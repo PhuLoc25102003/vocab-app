@@ -194,7 +194,8 @@
     "adminHiddenSetsDescription": "Search, filter visible or hidden public sets, and moderate as needed.",
     "adminClasses": "Classes & Students",
     "adminClassesDescription": "Manage all classes by teacher and unassigned students.",
-    "leaderboard": "Leaderboard"
+    "leaderboard": "Leaderboard",
+    "weeklyReport": "Weekly report"
   },
   "session": {
     "login": "Sign in",
@@ -278,7 +279,8 @@
     "testSent": "Test sent, check your device",
     "testFailed": "Could not send the test",
     "testTitle": "Test notification",
-    "testBody": "Reminders work on this device."
+    "testBody": "Reminders work on this device.",
+    "typeWeekly": "Weekly report (Sunday)"
   },
   "unsubscribe": {
     "title": "Unsubscribe from reminders",

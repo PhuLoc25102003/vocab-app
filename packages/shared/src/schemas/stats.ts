@@ -30,6 +30,52 @@ export type StatsOverview = z.infer<typeof statsOverviewSchema>;
 
 export const statsOverviewResponseSchema = z.object({ data: statsOverviewSchema });
 
+/** Xem báo cáo của tuần này (0) hoặc tối đa 8 tuần trước. */
+export const WEEKLY_REPORT_MAX_WEEKS_AGO = 8;
+
+export const weeklyReportQuerySchema = z.object({
+  weeksAgo: z.coerce.number().int().min(0).max(WEEKLY_REPORT_MAX_WEEKS_AGO).default(0),
+});
+export type WeeklyReportQuery = z.infer<typeof weeklyReportQuerySchema>;
+
+/** Số liệu học của một tuần (thứ Hai đến Chủ nhật, giờ Việt Nam). */
+export const weekTotalsSchema = z.object({
+  /** Số từ khác nhau đã trả lời trong tuần. */
+  words: z.number(),
+  /** Số từ lần đầu học trong tuần. */
+  newWords: z.number(),
+  answers: z.number(),
+  correct: z.number(),
+  xp: z.number(),
+  /** Số ngày có học, từ 0 đến 7. */
+  studyDays: z.number(),
+  /** Số phút học, mỗi câu tính tối đa 1 phút để bỏ lúc treo máy. */
+  minutes: z.number(),
+});
+export type WeekTotals = z.infer<typeof weekTotalsSchema>;
+
+export const weeklyReportSchema = z.object({
+  /** Thứ Hai đầu tuần và Chủ nhật cuối tuần, dạng `YYYY-MM-DD`. */
+  weekStart: z.string(),
+  weekEnd: z.string(),
+  /** Tuần đang diễn ra thì số liệu mới tính tới hôm nay. */
+  current: z.boolean(),
+  totals: weekTotalsSchema,
+  previous: weekTotalsSchema,
+  /** Bảy ngày của tuần: số câu trả lời và XP. */
+  days: z.array(z.object({ day: z.string(), answers: z.number(), xp: z.number() })),
+  dailyGoalXp: z.number(),
+  /** Số ngày trong tuần đạt mục tiêu XP. */
+  goalDays: z.number(),
+  streakDays: z.number(),
+  /** Từ hay sai hiện tại, sai nhiều nhất trước, tối đa 5. */
+  hardWords: z.array(z.object({ term: z.string(), setTitle: z.string(), lapses: z.number() })),
+  hardWordCount: z.number(),
+});
+export type WeeklyReport = z.infer<typeof weeklyReportSchema>;
+
+export const weeklyReportResponseSchema = z.object({ data: weeklyReportSchema });
+
 export const setProgressSchema = z.object({
   total: z.number(),
   mastered: z.number(),

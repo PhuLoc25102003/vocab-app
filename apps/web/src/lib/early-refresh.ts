@@ -8,6 +8,7 @@ export const APP_PATH_PREFIXES = [
   '/dashboard',
   '/explore',
   '/leaderboard',
+  '/report',
   '/review',
   '/sets',
 ] as const;

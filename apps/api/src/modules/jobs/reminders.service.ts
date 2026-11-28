@@ -3,6 +3,7 @@ import { ConfigService } from '@nestjs/config';
 import {
   notificationPrefsSchema,
   startOfStudyDay,
+  startOfStudyWeek,
   STUDY_DAY_OFFSET_HOURS,
   toStudyDay,
 } from '@vocab/shared';
@@ -12,9 +13,11 @@ import { Mailer } from '../../infrastructure/mail/mailer';
 import type { NewNotification } from '../notifications/notifications.repository';
 import { NotificationsService } from '../notifications/notifications.service';
 import { createUnsubscribeToken } from '../notifications/unsubscribe-token';
+import { StatsService } from '../progress/stats.service';
 import { StreakService } from '../progress/streak.service';
 import { buildReminderMail, type ReminderItem } from './reminder-mail';
 import { RemindersRepository } from './reminders.repository';
+import { buildWeeklyReportMail } from './weekly-report-mail';
 
 const DAY_MS = 86_400_000;
 /** Chuỗi từ bao nhiêu ngày thì nhắc giữ chuỗi. */
@@ -44,6 +47,23 @@ export function inDailyReminderWindow(now: Date): boolean {
   return hour >= DAILY_REMINDER_HOURS.from && hour < DAILY_REMINDER_HOURS.to;
 }
 
+/**
+ * Tuần cần gửi báo cáo khi job chạy lúc `now`: tối Chủ nhật (trong khung giờ nhắc) gửi tuần đang
+ * kết thúc; thứ Hai, thứ Ba gửi tiếp tuần trước cho người chưa nhận vì hết hạn mức mail. Ngày khác
+ * không gửi. `weeksAgo` dùng cho `StatsService.weekly`.
+ */
+export function weeklyReportWeek(now: Date): { weeksAgo: 0 | 1; key: string } | null {
+  const weekday = new Date(`${toStudyDay(now)}T00:00:00Z`).getUTCDay();
+  const weekStart = startOfStudyWeek(now);
+  if (weekday === 0 && inDailyReminderWindow(now)) {
+    return { weeksAgo: 0, key: toStudyDay(weekStart) };
+  }
+  if (weekday === 1 || weekday === 2) {
+    return { weeksAgo: 1, key: toStudyDay(new Date(weekStart.getTime() - 7 * DAY_MS)) };
+  }
+  return null;
+}
+
 export type Reminder = { userId: string } & NewNotification;
 
 /**
@@ -61,6 +81,7 @@ export class RemindersService {
     private readonly notifications: NotificationsService,
     private readonly mailer: Mailer,
     private readonly config: ConfigService<Env, true>,
+    private readonly stats: StatsService,
   ) {}
 
   async runDaily(now = new Date()) {
@@ -81,7 +102,76 @@ export class RemindersService {
       ...assignments.map(({ key: _key, ...reminder }) => reminder),
     ]);
     const emails = await this.mailReminders(daily, assignments, now);
-    return ok({ daily: daily.length, assignments: assignments.length, emails });
+    const weeklyEmails = await this.mailWeeklyReports(now);
+    return ok({ daily: daily.length, assignments: assignments.length, emails, weeklyEmails });
+  }
+
+  /** Mail còn được gửi hôm nay, đã chừa phần cho quên mật khẩu. */
+  private async mailBudget(now: Date): Promise<number> {
+    const limit = this.config.get('MAIL_DAILY_LIMIT', { infer: true });
+    return (
+      limit - MAIL_RESERVED_FOR_AUTH - (await this.reminders.countEmailsSince(startOfStudyDay(now)))
+    );
+  }
+
+  /**
+   * Gửi mail báo cáo tuần sau mail nhắc học, trong phần hạn mức còn lại. Người tắt `weeklyEmail`
+   * vẫn được ghi `ReminderLog` để không xét lại; hết hạn mức thì dừng, người còn lại nhận vào hôm
+   * sau (tới thứ Ba).
+   */
+  private async mailWeeklyReports(now: Date): Promise<number> {
+    const week = weeklyReportWeek(now);
+    if (!week) return 0;
+    const from = new Date(
+      Date.parse(`${week.key}T00:00:00.000Z`) - STUDY_DAY_OFFSET_HOURS * 3_600_000,
+    );
+    const targets = await this.reminders.findWeeklyTargets(
+      week.key,
+      from,
+      new Date(from.getTime() + 7 * DAY_MS),
+    );
+    if (targets.length === 0) return 0;
+    let budget = await this.mailBudget(now);
+    const secret = this.config.get('JWT_REFRESH_SECRET', { infer: true });
+    const webOrigin = resolveWebOrigin(
+      this.config.get('WEB_ORIGIN', { infer: true }),
+      this.config.get('CORS_ORIGINS', { infer: true }),
+    );
+    let sent = 0;
+    for (const target of targets) {
+      const prefs = notificationPrefsSchema
+        .catch(notificationPrefsSchema.parse({}))
+        .parse(target.notificationPrefs ?? {});
+      if (!prefs.weeklyEmail) {
+        await this.reminders.logReminders([
+          { userId: target.id, kind: 'WEEKLY_REPORT', key: week.key },
+        ]);
+        continue;
+      }
+      if (budget <= 0) break;
+      try {
+        const { data: report } = await this.stats.weekly(target, week.weeksAgo);
+        await this.mailer.send(
+          buildWeeklyReportMail({
+            to: target.email,
+            displayName: target.displayName,
+            locale: target.locale === 'en' ? 'en' : 'vi',
+            report,
+            webOrigin,
+            unsubscribeToken: createUnsubscribeToken(target.id, secret),
+          }),
+        );
+        await this.reminders.logEmail(target.id);
+        await this.reminders.logReminders([
+          { userId: target.id, kind: 'WEEKLY_REPORT', key: week.key },
+        ]);
+        budget -= 1;
+        sent += 1;
+      } catch (error) {
+        this.logger.error('Không gửi được mail báo cáo tuần', error);
+      }
+    }
+    return sent;
   }
 
   /**
@@ -114,11 +204,7 @@ export class RemindersService {
     }
     if (items.size === 0) return 0;
 
-    const limit = this.config.get('MAIL_DAILY_LIMIT', { infer: true });
-    let budget =
-      limit -
-      MAIL_RESERVED_FOR_AUTH -
-      (await this.reminders.countEmailsSince(startOfStudyDay(now)));
+    let budget = await this.mailBudget(now);
     const rank = (list: readonly ReminderItem[]) =>
       list.some(({ kind }) => kind === 'assignment')
         ? 0

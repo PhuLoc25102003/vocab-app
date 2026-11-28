@@ -11,6 +11,15 @@ export interface DailyCandidate {
   dueCards: number;
 }
 
+export interface WeeklyTarget {
+  id: string;
+  role: 'STUDENT' | 'TEACHER' | 'ADMIN';
+  email: string;
+  displayName: string;
+  locale: string | null;
+  notificationPrefs: unknown;
+}
+
 export interface DueAssignmentRow {
   assignmentId: string;
   userId: string;
@@ -76,6 +85,29 @@ export class RemindersRepository extends BaseRepository {
       LIMIT ${REMINDER_BATCH}::int`;
   }
 
+  /**
+   * Người có học trong tuần `[from, to)` mà chưa nhận báo cáo của tuần `week`. Bỏ tài khoản bị
+   * khoá hoặc đã xoá. Người học nhiều câu hơn đứng trước để hết hạn mức mail thì họ vẫn nhận.
+   */
+  findWeeklyTargets(week: string, from: Date, to: Date) {
+    return this.prisma.$queryRaw<WeeklyTarget[]>`
+      SELECT u.id, u.role::text AS role, u.email, u."displayName", u.locale, u."notificationPrefs"
+      FROM "User" u
+      JOIN (
+        SELECT s."userId", COUNT(*) AS answers
+        FROM "Attempt" a JOIN "StudySession" s ON s.id = a."sessionId"
+        WHERE a."createdAt" >= ${from} AND a."createdAt" < ${to}
+        GROUP BY s."userId"
+      ) w ON w."userId" = u.id
+      WHERE u."lockedAt" IS NULL AND u."deletedAt" IS NULL
+        AND NOT EXISTS (
+          SELECT 1 FROM "ReminderLog" r
+          WHERE r."userId" = u.id AND r.kind = 'WEEKLY_REPORT' AND r.key = ${week}
+        )
+      ORDER BY w.answers DESC
+      LIMIT ${REMINDER_BATCH}::int`;
+  }
+
   /** Người nhận mail: email, tên, ngôn ngữ, cài đặt nhắc và có Web Push không. */
   findMailTargets(userIds: readonly string[]) {
     return this.prisma.user.findMany({
@@ -100,7 +132,11 @@ export class RemindersRepository extends BaseRepository {
   }
 
   async logReminders(
-    rows: readonly { userId: string; kind: 'DAILY' | 'ASSIGNMENT_DUE'; key: string }[],
+    rows: readonly {
+      userId: string;
+      kind: 'DAILY' | 'ASSIGNMENT_DUE' | 'WEEKLY_REPORT';
+      key: string;
+    }[],
   ) {
     if (rows.length === 0) return;
     await this.prisma.reminderLog.createMany({ data: [...rows], skipDuplicates: true });

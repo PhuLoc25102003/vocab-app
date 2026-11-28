@@ -1,6 +1,11 @@
-import { Body, Controller, Get, Param, Put } from '@nestjs/common';
+import { Body, Controller, Get, Param, Put, Query } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { updateDailyGoalSchema, type UpdateDailyGoalInput } from '@vocab/shared';
+import {
+  updateDailyGoalSchema,
+  weeklyReportQuerySchema,
+  type UpdateDailyGoalInput,
+  type WeeklyReportQuery,
+} from '@vocab/shared';
 import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
@@ -27,6 +32,15 @@ export class StatsController {
   @ApiOperation({ summary: 'Tổng XP, cấp độ, XP hôm nay và mục tiêu ngày' })
   xp(@CurrentUser() user: CurrentUserData) {
     return this.stats.xp(user);
+  }
+
+  @Get('weekly')
+  @ApiOperation({ summary: 'Báo cáo học của một tuần, so với tuần trước đó' })
+  weekly(
+    @CurrentUser() user: CurrentUserData,
+    @Query(new ZodValidationPipe(weeklyReportQuerySchema)) query: WeeklyReportQuery,
+  ) {
+    return this.stats.weekly(user, query.weeksAgo);
   }
 
   @Get('badges')

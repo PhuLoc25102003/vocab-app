@@ -15,8 +15,14 @@ function weekday(day: string): string {
 export function ActivityChart({
   activity,
   frozenDays = [],
+  caption,
+  today = activity[activity.length - 1]?.day ?? null,
 }: {
   activity: StatsOverview['activity'];
+  /** Tiêu đề biểu đồ, mặc định "Hoạt động 7 ngày". */
+  caption?: string;
+  /** Ngày ghi "Nay" và in đậm; `null` khi xem tuần đã qua. Mặc định là ngày cuối. */
+  today?: string | null;
   /** Ngày đã dùng thẻ giữ chuỗi, hiện biểu tượng bông tuyết thay số câu. */
   frozenDays?: readonly string[];
 }) {
@@ -25,10 +31,10 @@ export function ActivityChart({
   const max = Math.max(1, ...activity.map(({ answers }) => answers));
   return (
     <figure className="flex flex-col gap-3 rounded-md border border-border bg-surface p-4">
-      <figcaption className="text-h3">{t('stats.activity')}</figcaption>
+      <figcaption className="text-h3">{caption ?? t('stats.activity')}</figcaption>
       <div aria-hidden className="flex items-end gap-2" style={{ height: BAR_AREA_PX + 40 }}>
-        {activity.map(({ day, answers }, index) => {
-          const today = index === activity.length - 1;
+        {activity.map(({ day, answers }) => {
+          const isToday = day === today;
           const isFrozen = frozen.has(day);
           return (
             <div
@@ -49,8 +55,8 @@ export function ActivityChart({
                 className="w-full max-w-8 rounded-t-sm bg-primary transition-[height] duration-base ease-standard"
                 style={{ height: answers > 0 ? Math.max(4, (answers / max) * BAR_AREA_PX) : 2 }}
               />
-              <span className={today ? 'text-tiny font-semibold' : 'text-tiny text-text-muted'}>
-                {today ? 'Nay' : weekday(day)}
+              <span className={isToday ? 'text-tiny font-semibold' : 'text-tiny text-text-muted'}>
+                {isToday ? 'Nay' : weekday(day)}
               </span>
             </div>
           );

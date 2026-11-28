@@ -108,6 +108,14 @@ Góp ý ngày 2026-11-27: học sinh thấy ôn từ nhàm chán, cần lý do q
   - Kiểu Nói: trình duyệt không hỗ trợ nhận dạng giọng nói (Firefox, một số WebView như Zalo) thì ẩn lựa chọn Nói và mở modal hướng dẫn trình duyệt có sẵn; chỉ xin quyền micro khi người học chọn Nói; bị chặn micro hoặc mất nhận dạng giữa ván thì tạm dừng và cho đổi sang kiểu Gõ mà không mất điểm đang có; tiếng ồn ra chữ không khớp mục tiêu nào thì bỏ qua, không trừ combo.
 - **Test:** unit cho lõi trò chơi (khoá mục tiêu, va chạm, đợt, combo, điểm, khớp kết quả nhận dạng với mục tiêu) chạy bằng đồng hồ giả; component kiểu Nói với bộ nhận dạng giả; integration lưu điểm cao chỉ khi cao hơn; component màn bắt đầu và kết quả; E2E chơi một đợt bằng bàn phím; thủ công 360 px, dark, giảm chuyển động, đo fps.
 
+## UC-G8. Báo cáo tuần
+
+- **Việc:** 7.36. **Người dùng:** người đã đăng nhập. **Trạng thái:** Đủ.
+- **Phải có:** trang `/report` "Báo cáo tuần": chọn tuần bằng mũi tên (tuần này đến 8 tuần trước); khối nổi bật số từ đã học kèm mũi tên và chữ so với tuần trước (không chỉ dựa vào màu) và một câu khích lệ theo số ngày học, độ chính xác; ô số liệu từ mới, tỉ lệ trả lời đúng, XP (so với tuần trước), ngày có học trên 7, ngày đạt mục tiêu XP, phút học; biểu đồ số câu 7 ngày; tối đa 5 từ hay sai kèm nút ôn. Tổng quan có thẻ "Báo cáo tuần" tóm tắt tuần này và dẫn tới trang. Mail báo cáo tuần gửi tối Chủ nhật cho người có học trong tuần, tắt được ở Tài khoản (dòng "Báo cáo tuần", chỉ kênh mail) hoặc link huỷ nhận trong mail.
+- **Luồng chính:** tối Chủ nhật nhận mail, bấm "Xem báo cáo đầy đủ", xem tuần này, lùi về tuần trước để so sánh, bấm ôn từ hay sai.
+- **Ngoại lệ:** tuần chưa học thì hiện lời mời học kèm nút "Ôn ngay"; tải lỗi thì có nút thử lại; hết hạn mức mail tối Chủ nhật thì người còn lại nhận vào thứ Hai, thứ Ba; người không học trong tuần không nhận mail.
+- **Test đã có:** `stats.integration` (báo cáo tuần), `reminders.integration` (mail báo cáo tuần), `weekly-report-mail.test`, `weekly-report.test`.
+
 ## UC-G7. Chuông thông báo trong app
 
 - **Việc:** 7.13. **Người dùng:** người đã đăng nhập. **Trạng thái:** Đủ.

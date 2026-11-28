@@ -72,7 +72,11 @@ export class NotificationsService {
         HttpStatus.BAD_REQUEST,
       );
     }
-    await this.updatePrefs(userId, { reviewEmail: false, assignmentEmail: false });
+    await this.updatePrefs(userId, {
+      reviewEmail: false,
+      assignmentEmail: false,
+      weeklyEmail: false,
+    });
   }
 
   async list(userId: string, query: Pagination) {

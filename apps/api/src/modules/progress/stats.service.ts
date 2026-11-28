@@ -6,8 +6,11 @@ import {
   ERROR_CODES,
   levelFromXp,
   startOfStudyDay,
+  startOfStudyWeek,
   toStudyDay,
   type UpdateDailyGoalInput,
+  type WeeklyReport,
+  type WeekTotals,
 } from '@vocab/shared';
 import { ok } from '../../common/base/pagination';
 import { AppError } from '../../common/errors/app-error';
@@ -18,6 +21,9 @@ import { StreakService } from './streak.service';
 /** Số ngày của biểu đồ hoạt động, tính cả hôm nay. */
 const ACTIVITY_DAYS = 7;
 const DAY_MS = 86_400_000;
+const WEEK_MS = 7 * DAY_MS;
+/** Số từ hay sai hiện trong báo cáo tuần. */
+const WEEKLY_HARD_WORDS = 5;
 
 @Injectable()
 export class StatsService {
@@ -73,6 +79,63 @@ export class StatsService {
       answersToday,
       dueCards,
       hardCards,
+    });
+  }
+
+  /**
+   * Báo cáo của tuần `weeksAgo` tuần trước (0 là tuần này, tính tới lúc gọi), kèm số liệu tuần
+   * trước đó để so sánh. Tuần tính từ 00:00 thứ Hai giờ Việt Nam.
+   */
+  async weekly(viewer: SetViewer, weeksAgo: number): Promise<{ data: WeeklyReport }> {
+    const now = new Date();
+    const from = new Date(startOfStudyWeek(now).getTime() - weeksAgo * WEEK_MS);
+    const to = new Date(from.getTime() + WEEK_MS);
+    const before = new Date(from.getTime() - WEEK_MS);
+    const freezes = await this.streak.refresh(viewer.id, now);
+    const [current, previous, byDay, prevByDay, dailyGoalXp, studyDays, hard] = await Promise.all([
+      this.stats.weekAnswerTotals(viewer.id, from, to),
+      this.stats.weekAnswerTotals(viewer.id, before, from),
+      this.stats.weekByDay(viewer.id, from, to),
+      this.stats.weekByDay(viewer.id, before, from),
+      this.stats.findDailyGoalXp(viewer.id),
+      this.stats.findStudyDays(viewer.id),
+      this.stats.findHardWordsPreview(viewer, WEEKLY_HARD_WORDS),
+    ]);
+    const goal = dailyGoalXp ?? DEFAULT_DAILY_GOAL_XP;
+    const days = Array.from({ length: 7 }, (_, index) => {
+      const day = toStudyDay(new Date(from.getTime() + index * DAY_MS));
+      return { day, answers: byDay.answers.get(day) ?? 0, xp: byDay.xp.get(day) ?? 0 };
+    });
+    const totals = (
+      {
+        answers,
+        correct,
+        words,
+        newWords,
+        ms,
+      }: Awaited<ReturnType<StatsRepository['weekAnswerTotals']>>,
+      perDay: Awaited<ReturnType<StatsRepository['weekByDay']>>,
+    ): WeekTotals => ({
+      words,
+      newWords,
+      answers,
+      correct,
+      xp: [...perDay.xp.values()].reduce((sum, value) => sum + value, 0),
+      studyDays: perDay.answers.size,
+      minutes: Math.round(ms / 60_000),
+    });
+    return ok({
+      weekStart: days[0]!.day,
+      weekEnd: days[6]!.day,
+      current: weeksAgo === 0,
+      totals: totals(current, byDay),
+      previous: totals(previous, prevByDay),
+      days,
+      dailyGoalXp: goal,
+      goalDays: days.filter(({ xp }) => xp >= goal).length,
+      streakDays: computeStreak(studyDays, now, freezes.frozenDays),
+      hardWords: hard.words,
+      hardWordCount: hard.count,
     });
   }
 

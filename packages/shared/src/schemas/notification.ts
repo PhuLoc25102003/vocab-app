@@ -93,6 +93,8 @@ export const notificationPrefsSchema = z.object({
   /** Bài tập mới và bài tập sắp hết hạn. */
   assignmentPush: z.boolean().default(true),
   assignmentEmail: z.boolean().default(true),
+  /** Mail báo cáo tuần, gửi tối Chủ nhật. */
+  weeklyEmail: z.boolean().default(true),
 });
 export type NotificationPrefs = z.infer<typeof notificationPrefsSchema>;
 
