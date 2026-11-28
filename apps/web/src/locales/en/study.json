@@ -228,15 +228,15 @@
     "now": "Review now",
     "hard": {
       "title": "Tricky words",
-      "description": "Words you just got wrong, or keep getting wrong, are collected here. Press \"Practise in Write\" to type them from memory.",
-      "summary": "{{count}} tricky words in {{sets}} sets. Practise them in Write to remember them for good and earn the most XP.",
+      "description": "Words you just got wrong, or keep getting wrong, are collected here and practised with the review modes you picked.",
+      "summary": "{{count}} tricky words in {{sets}} sets, practised with the review modes you picked.",
       "loading": "Loading tricky words",
       "loadFailed": "Could not load tricky words",
       "empty": "No tricky words yet. Words you get wrong will show up here for practice.",
       "badge": "Tricky",
       "count": "{{count}} tricky words",
-      "review": "Practise in Write",
-      "reviewSet": "Practise the tricky words in {{title}} with Write",
+      "review": "Practise",
+      "reviewSet": "Practise the tricky words in {{title}}",
       "more": "Showing {{shown}} of {{total}} sets with the most tricky words."
     }
   },

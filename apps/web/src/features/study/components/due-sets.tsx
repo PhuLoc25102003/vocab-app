@@ -5,7 +5,6 @@ import { paginationSchema, type StudyMode } from '@vocab/shared';
 import { CalendarClock, Check, ChevronDown, Info, Play } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
@@ -15,7 +14,8 @@ import { SetCardList, SetCardShell, SetCardsSkeleton } from '@/components/common
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { listDueSets } from '../api';
-import { loadReviewModes, REVIEW_MODES, reviewHref, saveReviewModes } from '../review-chain';
+import { useReviewModes } from '../hooks/use-review-modes';
+import { REVIEW_MODES, reviewHref } from '../review-chain';
 import { cn } from '@/lib/utils';
 import { studyKeys } from '../query-keys';
 import { Trans, useTranslation } from 'react-i18next';
@@ -89,7 +89,7 @@ interface ReviewSummaryProps {
 }
 
 /** Khối tóm tắt: số thẻ cần ôn cỡ lớn, chọn chế độ và nút ôn ngay. */
-function ReviewModePicker({
+export function ReviewModePicker({
   modes,
   onModesChange,
 }: {
@@ -217,16 +217,7 @@ function ReviewSummary({ dueCards, setCount, modes, onModesChange, first }: Revi
 
 export function DueSets() {
   const { t, i18n } = useTranslation(['study', 'common']);
-  const [modes, setModesState] = useState<StudyMode[]>(['FLASHCARD']);
-  useEffect(() => {
-    // Đọc lựa chọn đã lưu sau khi hiện để HTML từ máy chủ và trình duyệt giống nhau.
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- chỉ đọc localStorage một lần
-    setModesState(loadReviewModes());
-  }, []);
-  const setModes = (next: StudyMode[]) => {
-    setModesState(next);
-    saveReviewModes(next);
-  };
+  const [modes, setModes] = useReviewModes();
   const parsedPage = paginationSchema.shape.page.safeParse(useSearchParams().get('page'));
   const page = parsedPage.success ? parsedPage.data : 1;
   const due = useQuery({

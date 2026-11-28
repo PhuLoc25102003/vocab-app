@@ -1,27 +1,36 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import type { HardWordSetList } from '@vocab/shared';
-import { CircleAlert, RotateCcw, Target } from 'lucide-react';
+import type { HardWordSetList, StudyMode } from '@vocab/shared';
+import { CircleAlert, Target } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { ErrorState } from '@/components/common/error-state';
 import { LoadingState } from '@/components/common/loading-state';
 import { SetCardList, SetCardShell, SetCardsSkeleton } from '@/components/common/set-card-shell';
 import { Button } from '@/components/ui/button';
-import { listHardWords } from '../api';
+import { listDueSets, listHardWords } from '../api';
+import { useReviewModes } from '../hooks/use-review-modes';
 import { studyKeys } from '../query-keys';
-import { chainHref, clearReviewChain, HARD_WORD_MODE, saveReviewCards } from '../review-chain';
+import { chainHref, clearReviewChain, saveReviewCards, saveReviewChain } from '../review-chain';
+import { DUE_PAGE_SIZE, ReviewModePicker } from './due-sets';
 
 /** Số bộ hiện một lần; học sinh hiếm khi có nhiều bộ hay sai hơn. */
 export const HARD_WORDS_PAGE_SIZE = 12;
 
 type HardWordSet = HardWordSetList['data'][number];
 
-/** Lưu thẻ cần ôn trước khi mở phiên, phiên `review=1` đọc lại danh sách này. */
-function prepare({ setId, cardIds }: HardWordSet) {
+/**
+ * Lưu thẻ cần ôn và chuỗi chế độ trước khi mở phiên. Phiên `review=1` đọc lại đúng các thẻ này
+ * ở mọi chế độ trong chuỗi, như khi ôn nối tiếp thẻ đến hạn.
+ */
+function prepare({ setId, cardIds }: HardWordSet, modes: StudyMode[]) {
   saveReviewCards(setId, cardIds);
-  clearReviewChain(setId);
+  if (modes.length > 1) {
+    saveReviewChain(setId, modes);
+  } else {
+    clearReviewChain(setId);
+  }
 }
 
 function SectionHeader({ hardCards, setCount }: { hardCards?: number; setCount?: number }) {
@@ -47,13 +56,21 @@ function SectionHeader({ hardCards, setCount }: { hardCards?: number; setCount?:
 }
 
 /**
- * Từ hay sai ở mọi bộ, gom theo bộ, bộ nhiều từ hay sai nhất trước. Mỗi bộ ôn lại tối đa
- * `HARD_WORD_RULES.sessionMax` từ bằng Luyện viết: tự nhớ ra từ giúp nhớ chắc và được nhiều XP
- * nhất. Không có ô chọn chế độ riêng để khỏi lẫn với ô "Ôn bằng chế độ" của thẻ đến hạn.
+ * Từ hay sai ở mọi bộ, gom theo bộ, bộ nhiều từ hay sai nhất trước. Ôn bằng đúng các chế độ đã
+ * chọn ở ô "Ôn bằng chế độ" của trang (dùng chung với thẻ đến hạn), tối đa
+ * `HARD_WORD_RULES.sessionMax` từ mỗi bộ. Hôm nay không có thẻ đến hạn thì ô chọn chế độ hiện ở đây.
  */
 export function HardWords() {
   const { t } = useTranslation(['study', 'common']);
   const router = useRouter();
+  const [modes, setModes] = useReviewModes();
+  // Cùng khoá với trang 1 của danh sách đến hạn nên không gọi thêm API.
+  const due = useQuery({
+    queryKey: studyKeys.due(1),
+    queryFn: () => listDueSets({ page: 1, limit: DUE_PAGE_SIZE }),
+    staleTime: 0,
+  });
+  const showPicker = due.isSuccess && due.data.summary.dueCards === 0;
   const hard = useQuery({
     queryKey: studyKeys.hard(1),
     queryFn: () => listHardWords({ page: 1, limit: HARD_WORDS_PAGE_SIZE }),
@@ -86,15 +103,20 @@ export function HardWords() {
     const { data, meta } = hard.data;
     body = (
       <>
+        {showPicker ? (
+          <div className="rounded-2xl border border-board-muted/20 bg-board p-5 text-board-fg shadow-raised sm:p-6">
+            <ReviewModePicker modes={modes} onModesChange={setModes} />
+          </div>
+        ) : null}
         <SetCardList>
           {data.map((set) => {
-            const href = chainHref(set.setId, [HARD_WORD_MODE]);
+            const href = chainHref(set.setId, modes);
             return (
               <SetCardShell
                 key={set.setId}
                 href={href}
                 title={set.title}
-                onClickCapture={() => prepare(set)}
+                onClickCapture={() => prepare(set, modes)}
                 description={set.preview.map(({ term }) => term).join(' · ')}
                 badge={
                   <span className="flex items-center gap-1 rounded-sm bg-danger-soft px-2 text-tiny text-danger">
@@ -112,11 +134,10 @@ export function HardWords() {
                     type="button"
                     aria-label={t('review.hard.reviewSet', { title: set.title })}
                     onClick={() => {
-                      prepare(set);
+                      prepare(set, modes);
                       router.push(href);
                     }}
                   >
-                    <RotateCcw aria-hidden className="size-4" />
                     {t('review.hard.review')}
                   </Button>
                 }
