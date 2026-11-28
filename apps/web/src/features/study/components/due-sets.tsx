@@ -272,8 +272,11 @@ export function DueSets() {
       />
       <ScheduleNote />
       <section aria-labelledby="due-sets" className="flex flex-col gap-4">
-        <h2 id="due-sets" className="text-h3 font-semibold text-text">
+        <h2 id="due-sets" className="flex items-center gap-2 text-h3 font-semibold text-text">
           {t('review.setsWithDue')}
+          <span className="rounded-sm bg-primary-soft px-2 text-small font-semibold tabular-nums text-primary">
+            {summary.dueCards}
+          </span>
         </h2>
         <SetCardList>
           {data.map(({ setId, title, dueCount }) => (

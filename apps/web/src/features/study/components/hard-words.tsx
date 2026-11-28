@@ -38,7 +38,6 @@ function SectionHeader({ hardCards, setCount }: { hardCards?: number; setCount?:
   return (
     <div className="flex flex-col gap-1">
       <h2 id="hard-words" className="flex items-center gap-2 text-h3 font-semibold text-text">
-        <Target aria-hidden className="size-5 shrink-0 text-danger-mark" />
         {t('review.hard.title')}
         {hardCards ? (
           <span className="rounded-sm bg-danger-soft px-2 text-small font-semibold tabular-nums text-danger">
