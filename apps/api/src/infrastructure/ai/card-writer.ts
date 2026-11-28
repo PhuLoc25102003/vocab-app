@@ -1,0 +1,90 @@
+/** Viết thẻ từ vựng bằng một mô hình AI. Trả JSON thô, service tự kiểm tra lại từng thẻ. */
+export interface CardWriter {
+  writeCards(prompt: { system: string; user: string }): Promise<unknown>;
+}
+
+export const CARD_WRITER = Symbol('CARD_WRITER');
+
+/** Lỗi từ dịch vụ AI. `rateLimited` là gói miễn phí đang hết lượt theo phút hoặc theo ngày. */
+export class CardWriterError extends Error {
+  constructor(
+    message: string,
+    readonly rateLimited = false,
+  ) {
+    super(message);
+  }
+}
+
+const TIMEOUT_MS = 30_000;
+
+/** Định dạng trả về, Gemini bắt buộc tuân theo nên không phải đoán JSON từ chữ. */
+const RESPONSE_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    cards: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          term: { type: 'STRING' },
+          definition: { type: 'STRING' },
+          phonetic: { type: 'STRING' },
+          example: { type: 'STRING' },
+        },
+        required: ['term', 'definition', 'phonetic', 'example'],
+        propertyOrdering: ['term', 'definition', 'phonetic', 'example'],
+      },
+    },
+  },
+  required: ['cards'],
+};
+
+/** Gemini API gói miễn phí (Google AI Studio). */
+export class GeminiCardWriter implements CardWriter {
+  constructor(
+    private readonly apiKey: string,
+    private readonly model: string,
+  ) {}
+
+  async writeCards({ system, user }: { system: string; user: string }): Promise<unknown> {
+    let response: Response;
+    try {
+      response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent`,
+        {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', 'x-goog-api-key': this.apiKey },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: system }] },
+            contents: [{ role: 'user', parts: [{ text: user }] }],
+            generationConfig: {
+              temperature: 0.2,
+              responseMimeType: 'application/json',
+              responseSchema: RESPONSE_SCHEMA,
+              // Soạn thẻ không cần suy luận dài, tắt để trả lời nhanh và tốn ít lượt hơn.
+              thinkingConfig: { thinkingBudget: 0 },
+            },
+          }),
+          signal: AbortSignal.timeout(TIMEOUT_MS),
+        },
+      );
+    } catch (error) {
+      throw new CardWriterError(`Không gọi được Gemini: ${String(error)}`);
+    }
+    if (!response.ok) {
+      throw new CardWriterError(`Gemini trả ${response.status}`, response.status === 429);
+    }
+    const body = (await response.json()) as {
+      candidates?: { content?: { parts?: { text?: string }[] } }[];
+    };
+    const text = body.candidates?.[0]?.content?.parts?.map((part) => part.text ?? '').join('');
+    if (!text) {
+      throw new CardWriterError('Gemini không trả nội dung');
+    }
+    try {
+      return JSON.parse(text) as unknown;
+    } catch {
+      throw new CardWriterError('Gemini trả JSON hỏng');
+    }
+  }
+}

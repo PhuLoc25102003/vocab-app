@@ -114,6 +114,16 @@ Chọn Brevo vì gói miễn phí 300 thư mỗi ngày và gửi được khi ch
 
 Khi có tên miền riêng, xác minh tên miền trong Brevo để thư ít vào Spam hơn.
 
+### Điền bằng AI (việc 7.34): Gemini API gói miễn phí
+
+Gói miễn phí không cần thẻ thanh toán, giới hạn số lượt mỗi phút và mỗi ngày của cả dự án. Mỗi học sinh có `AI_DAILY_LIMIT_PER_USER` lượt một ngày (mặc định 20) để chia đều.
+
+1. Đăng nhập Google tại aistudio.google.com/apikey, bấm **Create API key** (chọn hoặc tạo một project Google Cloud, không cần bật thanh toán).
+2. Render, Environment: `GEMINI_API_KEY` = khoá vừa tạo. Có thể đặt `GEMINI_MODEL` (mặc định `gemini-2.5-flash`; `gemini-2.5-flash-lite` nhanh hơn và nhiều lượt miễn phí hơn) và `AI_DAILY_LIMIT_PER_USER`.
+3. Thử: trang tạo bộ từ hiện ô "Điền bằng AI", gõ vài từ rồi bấm "Điền thẻ bằng AI".
+
+Thiếu `GEMINI_API_KEY` thì ô này ẩn, mọi thứ khác chạy bình thường.
+
 ### Rate limit và cache dùng chung (việc 2.1, 2.2): Upstash Redis
 
 1. Đăng ký tại upstash.com, **Create Database**, loại Redis, region **ap-southeast-1 (Singapore)** cho gần Render, gói Free.

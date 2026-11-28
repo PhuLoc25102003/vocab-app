@@ -39,6 +39,8 @@
     "importTextTooLong": "The content can be at most 2 MB",
     "importNoCards": "There are no cards to import yet",
     "importTooManyCards": "You can import at most {{max}} cards at a time",
+    "aiTextRequired": "Type at least one word or phrase.",
+    "aiTextTooLong": "Up to {{max}} characters at a time.",
     "duplicateCard": "This card appears twice in the list"
   },
   "fields": {

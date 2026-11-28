@@ -2,7 +2,7 @@
 
 Nguồn: tách từ `spec-source.md`, đã đối chiếu với code. REST, tiền tố `/api/v1`, cổng local 4000.
 
-**Đã có:** `GET /health`, `POST /auth/register`, `POST /auth/login`, `POST /auth/google`, `POST /auth/google/redirect`, `POST /auth/refresh`, `POST /auth/logout`, `POST /auth/logout-all`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `GET`, `PATCH`, `DELETE /users/me`, các endpoint `/sets`, `/study/sessions`, `GET /review/due`, `GET /stats/overview`, `GET /stats/xp`, `PUT /stats/xp/goal`, `GET /stats/badges`, `GET /leaderboard`, `GET /leaderboard/classes/:id`, `PUT /leaderboard/visibility`, `GET /notifications`, `GET /notifications/unread-count`, `PATCH /notifications/:id/read`, `POST /notifications/read-all`, `POST /internal/jobs/daily-reminders`, `GET /push/config`, `POST /push/subscriptions`, `POST /push/subscriptions/remove`, `POST /notifications/unsubscribe`, `GET /notifications/prefs`, `PUT /notifications/prefs`, `POST /push/test`, `GET /sets/:id/word-rain/high-score`, `POST /study/sessions/:id/word-rain/score`. Các endpoint còn lại là hợp đồng cần làm theo.
+**Đã có:** `GET /health`, `POST /auth/register`, `POST /auth/login`, `POST /auth/google`, `POST /auth/google/redirect`, `POST /auth/refresh`, `POST /auth/logout`, `POST /auth/logout-all`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `GET`, `PATCH`, `DELETE /users/me`, các endpoint `/sets`, `/study/sessions`, `GET /review/due`, `GET /review/hard`, `GET /ai/config`, `POST /ai/cards`, `GET /stats/overview`, `GET /stats/xp`, `PUT /stats/xp/goal`, `GET /stats/badges`, `GET /leaderboard`, `GET /leaderboard/classes/:id`, `PUT /leaderboard/visibility`, `GET /notifications`, `GET /notifications/unread-count`, `PATCH /notifications/:id/read`, `POST /notifications/read-all`, `POST /internal/jobs/daily-reminders`, `GET /push/config`, `POST /push/subscriptions`, `POST /push/subscriptions/remove`, `POST /notifications/unsubscribe`, `GET /notifications/prefs`, `PUT /notifications/prefs`, `POST /push/test`, `GET /sets/:id/word-rain/high-score`, `POST /study/sessions/:id/word-rain/score`. Các endpoint còn lại là hợp đồng cần làm theo.
 
 ## Danh sách endpoint
 
@@ -62,11 +62,14 @@ Nguồn: tách từ `spec-source.md`, đã đối chiếu với code. REST, ti�
 | POST   | /import/preview                                | Đã đăng nhập                | Phân tích text/CSV/XLSX, trả danh sách thẻ + lỗi từng dòng |
 | POST   | /sets/:id/import                               | Chủ                         | Lưu kết quả đã xem trước                                   |
 | GET    | /uploads/config                                | Đã đăng nhập                | Tải ảnh đã bật chưa, giới hạn ảnh                          |
+| GET    | /ai/config                                     | Đã đăng nhập                | "Điền bằng AI" đã bật chưa, số lượt mỗi ngày               |
+| POST   | /ai/cards                                      | Đã đăng nhập                | AI soạn thẻ từ danh sách từ, cụm từ                        |
 | POST   | /uploads/presign                               | Đã đăng nhập                | URL ký sẵn 5 phút để tải ảnh lên R2                        |
 | POST   | /study/sessions                                | Đã đăng nhập                | Bắt đầu phiên, trả câu hỏi theo mode                       |
 | POST   | /study/sessions/:id/answers                    | Chủ phiên                   | Gửi đáp án theo lô, cập nhật SRS                           |
 | PATCH  | /study/sessions/:id/finish                     | Chủ phiên                   | Kết thúc, trả kết quả                                      |
 | GET    | /review/due                                    | Đã đăng nhập                | Thẻ đến hạn ôn hôm nay                                     |
+| GET    | /review/hard                                   | Đã đăng nhập                | Từ hay sai ở mọi bộ, gom theo bộ                           |
 | GET    | /stats/sets/:id                                | Người xem được bộ từ        | Tiến độ của tôi trong bộ từ                                |
 | GET    | /stats/overview                                | Đã đăng nhập                | Streak, số từ đã thuộc, từ hay sai                         |
 | GET    | /stats/xp                                      | Đã đăng nhập                | Tổng XP, cấp độ, XP hôm nay, mục tiêu ngày                 |
@@ -187,6 +190,7 @@ Lỗi (do `AllExceptionsFilter` trả về):
 - Hai route theo `:id` chỉ dành cho chủ phiên, kể cả ADMIN cũng không gọi thay được.
 
 - `GET /review/due` nhận `page`, `limit`, trả các bộ từ có thẻ đến hạn tại thời điểm gọi: `{ data: [{ setId, title, dueCount }], meta, summary: { dueCards, nextDueAt } }`, `nextDueAt` là lần đến hạn sớm nhất sau thời điểm gọi hoặc `null`, xếp theo tên. Chỉ tính bộ từ người gọi còn xem được.
+- `GET /review/hard` nhận `page`, `limit`, trả các bộ có từ hay sai của người gọi: `{ data: [{ setId, title, hardCount, cardIds, preview: [{ term, lapses }] }], meta, summary: { hardCards } }`. Từ hay sai theo `isHardWord` ở `packages/shared/src/study/hard-words.ts`: lần trả lời gần nhất sai, hoặc sai từ 2 lần (`lapses`) mà khoảng ôn chưa tới 6 ngày. Bộ nhiều từ hay sai trước; `cardIds` sai nhiều nhất trước, tối đa 30 thẻ cho một phiên (gửi vào `cardIds` của `POST /study/sessions`), `preview` tối đa 3 từ. Chỉ tính bộ người gọi còn xem được, bỏ bộ đã xoá.
 
 ## Quản trị người dùng
 
@@ -196,6 +200,8 @@ Lỗi (do `AllExceptionsFilter` trả về):
 - `PATCH /admin/users/:id/lock` nhận `{ reason }` (1 đến 500 ký tự), lưu thời điểm, lý do và id ADMIN, tăng `tokenVersion` và xoá mọi phiên refresh nên tài khoản bị đăng xuất ngay, trả 200 `{ data: user }`. Tự khoá mình trả 422 `CANNOT_LOCK_SELF`. `PATCH /admin/users/:id/unlock` xoá ba trường khoá. Không tìm thấy trả 404 `USER_NOT_FOUND`.
 - Tài khoản bị khoá đăng nhập bằng mật khẩu hoặc Google trả 403 `ACCOUNT_LOCKED`, chỉ sau khi mật khẩu đúng. Refresh trả 401 và access token cũ bị `AuthGuard` từ chối.
 
+- `GET /ai/config` trả `{ data: { fillCards, dailyLimit } }`; `fillCards` là `false` khi thiếu `GEMINI_API_KEY`, web ẩn ô "Điền bằng AI".
+- `POST /ai/cards` nhận `{ text, termLang, defLang }` (`aiFillCardsSchema`, `text` tối đa 3.000 ký tự), gửi cho Gemini (gói miễn phí, `GEMINI_MODEL`, mặc định `gemini-2.5-flash`) với định dạng JSON bắt buộc, trả 200 `{ data: { cards: [{ term, definition, phonetic, example }], remainingToday } }`, tối đa 40 thẻ. Server kiểm tra lại từng thẻ: bỏ thẻ thiếu từ hoặc nghĩa, bỏ từ trùng, cắt chữ quá giới hạn của thẻ. Không lưu gì vào database; web đưa thẻ vào form để người học sửa rồi mới lưu bộ. Lỗi: 503 `AI_DISABLED` khi chưa có khoá, 429 `TOO_MANY_REQUESTS` khi quá 4 lần mỗi phút, 429 `AI_QUOTA_EXCEEDED` khi hết `AI_DAILY_LIMIT_PER_USER` lượt (mặc định 20) trong 24 giờ, 503 `AI_FAILED` khi Gemini lỗi hoặc gói miễn phí đang hết lượt. Lượt được tính khi gửi, kể cả khi AI lỗi.
 - `GET /uploads/config` trả `{ data: { images, maxBytes, contentTypes } }`; `images` là `false` khi thiếu một trong các biến `R2_*`, web ẩn nút thêm ảnh.
 - `POST /uploads/presign` nhận `{ contentType, size }` (`image/png`, `image/jpeg`, `image/webp`, tối đa 1 MB), trả 200 `{ data: { uploadUrl, headers, publicUrl, expiresAt } }`. Trình duyệt `PUT` tệp lên `uploadUrl` kèm `headers` trong 5 phút; chữ ký gồm cả `content-type` và `content-length` nên tệp khác loại hoặc khác dung lượng bị R2 từ chối. Khoá tệp là `cards/<userId>/<uuid>.<đuôi>`. Thiếu khoá R2 trả 503 `UPLOADS_DISABLED`.
 - Thẻ nhận `imageUrl` khi tạo bộ (`POST /sets`) và khi lưu thẻ (`PUT /sets/:id/cards`). Địa chỉ phải bắt đầu bằng `${R2_PUBLIC_URL}/cards/`, nếu không trả 400 `CARD_IMAGE_INVALID` kèm `details[].path`. Trong `PUT /sets/:id/cards`, thiếu `imageUrl` thì giữ ảnh cũ, `null` thì gỡ ảnh. Nhập thẻ từ file không nhận ảnh.

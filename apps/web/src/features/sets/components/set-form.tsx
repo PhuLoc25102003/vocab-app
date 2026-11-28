@@ -2,7 +2,9 @@
 
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
+  MAX_CARDS_PER_SET,
   setFormSchema,
+  type AiFilledCard,
   type SetFormInput,
   type SetFormValues,
   type Visibility,
@@ -18,6 +20,7 @@ import { VisibilityField } from '@/components/common/visibility-field';
 import { Button } from '@/components/ui/button';
 import { applyFormError } from '@/lib/form-errors';
 import { useUnsavedGuard } from '@/components/common/use-unsaved-guard';
+import { AiFillPanel } from './ai-fill-panel';
 import { CardFields, EMPTY_CARD } from './card-fields';
 import { translateValidation } from '@/lib/validation-message';
 import { useTranslation } from 'react-i18next';
@@ -107,6 +110,7 @@ export function SetForm({
     reset,
     setError,
     setFocus,
+    setValue,
     getValues,
     trigger,
     formState: { errors, isDirty, isSubmitting },
@@ -138,6 +142,29 @@ export function SetForm({
   );
   const guard = useUnsavedGuard(isDirty, hasData);
 
+  // Thẻ AI soạn nối vào cuối danh sách: bỏ dòng trống, bỏ từ đã có, không vượt số thẻ tối đa.
+  const addAiCards = useCallback(
+    (filled: AiFilledCard[]) => {
+      const filledIn = (value: string | null | undefined) => Boolean(value?.trim());
+      const current = getValues('cards').filter(
+        ({ term, definition, phonetic, example }) =>
+          filledIn(term) || filledIn(definition) || filledIn(phonetic) || filledIn(example),
+      );
+      const known = new Set(current.map(({ term }) => term.trim().toLocaleLowerCase()));
+      const fresh = filled
+        .filter(({ term }) => !known.has(term.toLocaleLowerCase()))
+        .slice(0, Math.max(0, MAX_CARDS_PER_SET - current.length));
+      if (fresh.length === 0) return 0;
+      setValue('cards', [...current, ...fresh.map((card) => ({ ...EMPTY_CARD, ...card }))], {
+        shouldDirty: true,
+      });
+      // Đưa con trỏ tới thẻ mới đầu tiên để kiểm tra ngay.
+      requestAnimationFrame(() => setFocus(`cards.${current.length}.term`));
+      return fresh.length;
+    },
+    [getValues, setFocus, setValue],
+  );
+
   const submit = handleSubmit(async (values) => {
     try {
       const nextHref = await onSubmit(values);
@@ -159,6 +186,11 @@ export function SetForm({
         <FormError>{translateValidation(errors.root.message)}</FormError>
       ) : null}
       <SetDetailsFields initialValues={initialValues} register={register} errors={errors} />
+      <AiFillPanel
+        termLang={initialValues.termLang ?? 'en'}
+        defLang={initialValues.defLang ?? 'vi'}
+        onFilled={addAiCards}
+      />
       <CardFields control={control} register={register} setFocus={setFocus} errors={errors.cards} />
       <div className="flex flex-wrap gap-2">
         <Button type="submit" loading={isSubmitting}>

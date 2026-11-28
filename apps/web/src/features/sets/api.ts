@@ -1,4 +1,8 @@
 import {
+  aiConfigResponseSchema,
+  aiFillCardsResponseSchema,
+  type AiConfig,
+  type AiFillCardsInput,
   publicSetListSchema,
   setDetailResponseSchema,
   setListSchema,
@@ -99,4 +103,16 @@ export async function replaceCards(id: string, input: ReplaceCardsDto): Promise<
     method: 'PUT',
     body: JSON.stringify(input),
   });
+}
+
+/** Máy chủ có bật "Điền bằng AI" không. */
+export async function getAiConfig(): Promise<AiConfig> {
+  return aiConfigResponseSchema.parse(await http('/ai/config')).data;
+}
+
+/** AI soạn thẻ từ danh sách từ, cụm từ học sinh gõ. */
+export async function fillCardsWithAi(input: AiFillCardsInput) {
+  return aiFillCardsResponseSchema.parse(
+    await http('/ai/cards', { method: 'POST', body: JSON.stringify(input) }),
+  ).data;
 }

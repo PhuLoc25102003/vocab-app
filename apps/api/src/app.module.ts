@@ -1,3 +1,5 @@
+import { AiInfraModule } from './infrastructure/ai/ai.module';
+import { AiModule } from './modules/ai/ai.module';
 import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_GUARD, APP_INTERCEPTOR } from '@nestjs/core';
@@ -54,6 +56,8 @@ import { UsersModule } from './modules/users/users.module';
     JobsModule,
     HealthModule,
     UploadsModule,
+    AiInfraModule,
+    AiModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: AllExceptionsFilter },

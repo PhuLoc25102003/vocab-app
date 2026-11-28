@@ -21,4 +21,13 @@ export class ReviewController {
   ) {
     return this.study.listDueSets(user, query);
   }
+
+  @Get('hard')
+  @ApiOperation({ summary: 'Các bộ từ có từ hay sai, kèm thẻ cho một phiên ôn' })
+  hard(
+    @CurrentUser() user: CurrentUserData,
+    @Query(new ZodValidationPipe(paginationSchema)) query: Pagination,
+  ) {
+    return this.study.listHardWords(user, query);
+  }
 }

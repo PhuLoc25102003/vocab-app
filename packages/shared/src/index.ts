@@ -15,4 +15,5 @@ export * from './schemas/class';
 export * from './schemas/leaderboard';
 export * from './schemas/notification';
 export * from './schemas/upload';
+export * from './schemas/ai';
 export * from './validation';

@@ -6,6 +6,7 @@ import { Test } from '@nestjs/testing';
 import type { FastifyServerOptions } from 'fastify';
 import { AppModule } from '../../src/app.module';
 import { applyBodyLimits } from '../../src/config/body-limit';
+import { CARD_WRITER, type CardWriter } from '../../src/infrastructure/ai/card-writer';
 import { InMemoryPushSender, PushSender } from '../../src/infrastructure/push/push-sender';
 import { REDIS_CLIENT, type RedisClient } from '../../src/infrastructure/redis/redis-client';
 import {
@@ -25,7 +26,13 @@ export async function createTestApp(
     redis = null,
     storage = null,
     push = new InMemoryPushSender(),
-  }: { redis?: RedisClient | null; storage?: ObjectStorage | null; push?: PushSender } = {},
+    ai = null,
+  }: {
+    redis?: RedisClient | null;
+    storage?: ObjectStorage | null;
+    push?: PushSender;
+    ai?: CardWriter | null;
+  } = {},
 ): Promise<NestFastifyApplication> {
   const moduleRef = await Test.createTestingModule({
     imports: [AppModule],
@@ -37,6 +44,8 @@ export async function createTestApp(
     .useValue(storage)
     .overrideProvider(PushSender)
     .useValue(push)
+    .overrideProvider(CARD_WRITER)
+    .useValue(ai)
     .compile();
 
   const adapter = new FastifyAdapter({

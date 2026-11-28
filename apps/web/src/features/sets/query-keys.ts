@@ -7,4 +7,5 @@ export const setKeys = {
   publicList: (params: PublicSetListParams) => ['sets', 'public', params] as const,
   detail: (id: string) => ['sets', 'detail', id] as const,
   editor: (id: string) => ['sets', 'editor', id] as const,
+  aiConfig: ['ai', 'config'] as const,
 };

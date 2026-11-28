@@ -28,7 +28,7 @@ const textSchema = (field: string, max: number) =>
     .max(max, vm('tooLong', { field, max }))
     .refine((value) => !value.includes('\u0000'), vm('badChars', { field }));
 
-const languageSchema = z
+export const languageSchema = z
   .string()
   .trim()
   .max(35, vm('langTooLong'))
