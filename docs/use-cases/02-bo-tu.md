@@ -96,6 +96,14 @@ Giới hạn chung: tên bộ 200 ký tự, mô tả 2.000, từ 200, nghĩa 1.0
 - **Test đã có:** `sets-public.integration`, `explore-sets.test`, `explore-card-menu.test`, E2E khách tìm và học thử.
 - **Test cần thêm:** E2E người đã đăng nhập tìm rồi sao chép.
 
+## UC-S11. Điền bằng AI
+
+- **Việc:** 7.34. **Người dùng:** người đã đăng nhập. **Trạng thái:** Đủ.
+- **Phải có:** trong form tạo và sửa bộ từ có ô "Điền bằng AI" (chỉ hiện khi máy chủ có `GEMINI_API_KEY`): học sinh gõ tự do các từ, cụm từ cần học, mỗi dòng một mục, có thể kèm nghĩa; AI (Gemini gói miễn phí) trả thẻ có từ, nghĩa tiếng Việt kèm từ loại, phiên âm, câu ví dụ; thẻ được nối vào cuối danh sách thẻ của form (thay dòng trống, bỏ từ đã có), con trỏ tới thẻ mới đầu tiên để kiểm tra, rồi mới bấm Lưu.
+- **Luồng chính:** gõ danh sách, bấm "Điền thẻ bằng AI" hoặc Ctrl + Enter, chờ vài giây, xem thông báo "Đã thêm N thẻ", sửa nếu cần, lưu bộ.
+- **Ngoại lệ:** chưa gõ gì thì báo dưới ô; AI không tìm thấy từ hoặc mọi từ đã có thì báo dưới ô; hết lượt trong ngày, bấm quá nhanh hoặc AI quá tải thì báo lỗi và giữ nguyên nội dung đã gõ; dòng trạng thái đọc được bằng trình đọc màn hình (`aria-live`).
+- **Test đã có:** `ai.integration`, `ai-fill-panel.test`.
+
 ## UC-S10. Nhập danh sách từ
 
 - **Việc:** 1.21, 1.22, 1.23, 1.51 (XLSX), 1.53 (phiên âm, ví dụ), 1.54 (file mẫu). **Người dùng:** người đã đăng nhập. **Trạng thái:** Đủ. Có text, CSV, XLSX (1.51), cột phiên âm và ví dụ (1.53), file mẫu và nhận diện tiêu đề mẫu khi chọn file hoặc dán vào ô trống (1.54). Hiện web báo người dùng lưu file Excel thành CSV.

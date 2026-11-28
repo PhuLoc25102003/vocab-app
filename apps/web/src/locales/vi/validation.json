@@ -39,6 +39,8 @@
     "importTextTooLong": "Nội dung tối đa 2 MB",
     "importNoCards": "Chưa có thẻ nào để nhập",
     "importTooManyCards": "Mỗi lần nhập tối đa {{max}} thẻ",
+    "aiTextRequired": "Hãy gõ ít nhất một từ hoặc cụm từ.",
+    "aiTextTooLong": "Tối đa {{max}} ký tự mỗi lần.",
     "duplicateCard": "Thẻ bị trùng trong danh sách"
   },
   "fields": {

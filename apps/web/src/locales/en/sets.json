@@ -365,5 +365,20 @@
       "notText": "The file is not text. Choose a .txt or .csv file.",
       "encoding": "The file is damaged or not UTF-8 text."
     }
+  },
+  "aiFill": {
+    "title": "Fill with AI",
+    "description": "Type the words or phrases you want to learn, one per line, with a meaning if you already know it. The AI fills in the meaning, pronunciation and an example in the cards below so you can check them before saving.",
+    "label": "Words and phrases to learn",
+    "hint": "One word or phrase per line. Ctrl + Enter to send.",
+    "placeholder": "apple\nrun out of: hết\ntake care of",
+    "submit": "Fill cards with AI",
+    "working": "The AI is writing your cards, this takes a few seconds…",
+    "remaining": "{{count}} fills left today.",
+    "limit": "Up to {{max}} words at a time.",
+    "added": "Added {{count}} cards from AI",
+    "checkBeforeSave": "Check the meanings and examples before saving.",
+    "nothingFound": "The AI found no words in what you typed. Put one word or phrase on each line.",
+    "allExisting": "These words are already in the set."
   }
 }

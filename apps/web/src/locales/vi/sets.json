@@ -365,5 +365,20 @@
       "notText": "Nội dung file không phải văn bản. Hãy chọn file .txt hoặc .csv.",
       "encoding": "File bị hỏng hoặc không phải văn bản UTF-8."
     }
+  },
+  "aiFill": {
+    "title": "Điền bằng AI",
+    "description": "Gõ những từ hoặc cụm từ bạn muốn học, mỗi dòng một mục, có thể ghi kèm nghĩa nếu đã biết. AI sẽ điền nghĩa, phiên âm và câu ví dụ vào danh sách thẻ bên dưới để bạn kiểm tra trước khi lưu.",
+    "label": "Từ và cụm từ cần học",
+    "hint": "Mỗi dòng một từ hoặc cụm từ. Ctrl + Enter để gửi.",
+    "placeholder": "apple\nrun out of: hết\ntake care of",
+    "submit": "Điền thẻ bằng AI",
+    "working": "AI đang soạn thẻ, chờ vài giây nhé…",
+    "remaining": "Còn {{count}} lượt hôm nay.",
+    "limit": "Tối đa {{max}} từ mỗi lần.",
+    "added": "Đã thêm {{count}} thẻ từ AI",
+    "checkBeforeSave": "Kiểm tra lại nghĩa và ví dụ trước khi lưu.",
+    "nothingFound": "AI không tìm thấy từ nào trong nội dung bạn gõ. Hãy ghi mỗi dòng một từ hoặc cụm từ.",
+    "allExisting": "Các từ này đã có trong bộ."
   }
 }

@@ -72,6 +72,14 @@ const envSchema = z.object({
     .default(''),
   /** Khoá API Unsplash để tìm ảnh trực tuyến cho thẻ. */
   UNSPLASH_ACCESS_KEY: z.string().trim().default(''),
+  /**
+   * Khoá Gemini API gói miễn phí (Google AI Studio), dùng cho "Điền bằng AI" khi soạn bộ từ.
+   * Để trống thì tắt tính năng này.
+   */
+  GEMINI_API_KEY: z.string().trim().default(''),
+  GEMINI_MODEL: z.string().trim().min(1).default('gemini-2.5-flash'),
+  /** Số lượt "Điền bằng AI" mỗi ngày của một người, để gói miễn phí đủ cho mọi người. */
+  AI_DAILY_LIMIT_PER_USER: z.coerce.number().int().min(1).default(20),
   /** Khoá API Pixabay để tìm ảnh trực tuyến cho thẻ. */
   PIXABAY_API_KEY: z.string().trim().default(''),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),

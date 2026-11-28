@@ -95,6 +95,7 @@ Frontend cũng ẩn nút theo quyền (`<Can action="update" resource={set}>`), 
 - [x] Log không ghi mật khẩu, token, cookie: `redact` của Pino trong `apps/api/src/config/logger.ts`, query string bị bỏ khỏi URL trong log.
 - [x] `npm audit` và Dependabot bật trong CI.
 - [x] Dữ liệu học sinh: chỉ thu email và tên hiển thị; có nút xoá tài khoản xoá hẳn dữ liệu.
+- [x] "Điền bằng AI" (việc 7.34) chỉ gửi cho Gemini danh sách từ học sinh gõ và mã ngôn ngữ, không gửi email, tên hay id. Gói miễn phí của Google có thể dùng nội dung gửi lên để cải thiện mô hình, nên ô nhập chỉ dành cho từ vựng. Lời nhắc dặn AI coi nội dung là dữ liệu; kết quả luôn được kiểm tra lại bằng `aiFilledCardSchema` và chỉ vào form của chính người gọi. Giới hạn 4 lần mỗi phút và `AI_DAILY_LIMIT_PER_USER` lần mỗi ngày cho mỗi người, đếm qua Redis nếu có.
 
 ## Header bảo mật của web
 
