@@ -29,11 +29,20 @@ export class XpRecomputeRepository {
     return rows.map(({ userId }) => userId);
   }
 
+  /** Lúc hệ thống XP bắt đầu: sự kiện XP đầu tiên trong database. */
+  async findXpStart(): Promise<Date | null> {
+    const first = await this.prisma.xpEvent.findFirst({
+      orderBy: { createdAt: 'asc' },
+      select: { createdAt: true },
+    });
+    return first?.createdAt ?? null;
+  }
+
   /**
    * Dựng lại XP từ đáp án đã lưu. XP của phiên đã xoá không còn đáp án để chấm lại nên giữ
    * nguyên, nhưng vẫn tính vào trần của ngày đó.
    */
-  async compute(userId: string): Promise<UserXpRecompute> {
+  async compute(userId: string, xpFrom?: Date): Promise<UserXpRecompute> {
     const [attempts, events] = await Promise.all([
       this.prisma.attempt.findMany({
         where: { session: { userId } },
@@ -66,7 +75,7 @@ export class XpRecomputeRepository {
       kind: xpKindOf({ mode: session.mode, cardId: attempt.cardId, answer, term: card.term }),
     }));
     const kept = [...otherXp.values()].reduce((sum, amount) => sum + amount, 0);
-    const next = replayXp(replay, otherXp);
+    const next = replayXp(replay, otherXp, xpFrom);
     return {
       userId,
       before: events.reduce((sum, { amount }) => sum + amount, 0),

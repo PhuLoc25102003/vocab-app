@@ -125,6 +125,13 @@ describe('replayXp', () => {
     ]);
   });
 
+  it('đáp án trước lúc có XP chỉ dựng lịch ôn, không có XP', () => {
+    const attempts = [attempt('a', 0), attempt('b', 30)];
+    expect(replayXp(attempts, new Map(), at(10))).toEqual([
+      { sessionId: 's1', amount: recognition, createdAt: at(30) },
+    ]);
+  });
+
   it('XP không gắn đáp án vẫn tính vào trần ngày', () => {
     const dayStart = Date.UTC(2026, 9, 31, 17);
     const events = replayXp([attempt('a', 0)], new Map([[dayStart, XP_RULES.dailyCap]]));
