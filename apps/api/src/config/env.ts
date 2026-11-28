@@ -77,7 +77,11 @@ const envSchema = z.object({
    * Để trống thì tắt tính năng này.
    */
   GEMINI_API_KEY: z.string().trim().default(''),
-  GEMINI_MODEL: z.string().trim().min(1).default('gemini-2.5-flash'),
+  /**
+   * Bí danh "latest" luôn trỏ tới bản đang có của gói miễn phí, nên không hỏng khi Google ngừng
+   * một bản cũ (tài khoản mới không dùng được `gemini-2.5-flash` nữa).
+   */
+  GEMINI_MODEL: z.string().trim().min(1).default('gemini-flash-lite-latest'),
   /** Số lượt "Điền bằng AI" mỗi ngày của một người, để gói miễn phí đủ cho mọi người. */
   AI_DAILY_LIMIT_PER_USER: z.coerce.number().int().min(1).default(20),
   /** Khoá API Pixabay để tìm ảnh trực tuyến cho thẻ. */

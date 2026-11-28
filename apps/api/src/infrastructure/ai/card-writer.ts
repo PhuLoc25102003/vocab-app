@@ -60,9 +60,9 @@ export class GeminiCardWriter implements CardWriter {
             generationConfig: {
               temperature: 0.2,
               responseMimeType: 'application/json',
+              // Không đặt `thinkingConfig`: mỗi đời model nhận tham số khác nhau (`thinkingBudget: 0`
+              // bị model mới từ chối), để mặc định thì model nào cũng chạy.
               responseSchema: RESPONSE_SCHEMA,
-              // Soạn thẻ không cần suy luận dài, tắt để trả lời nhanh và tốn ít lượt hơn.
-              thinkingConfig: { thinkingBudget: 0 },
             },
           }),
           signal: AbortSignal.timeout(TIMEOUT_MS),
