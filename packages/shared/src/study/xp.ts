@@ -1,38 +1,79 @@
+import { gradeText } from './grading';
+import { testQuestionKind } from './modes/test';
+import type { StudyMode } from './types';
+
+/**
+ * Độ khó của một câu: `recall` là tự nhớ ra từ (gõ, nói từ), `recognition` là nhận ra đáp án có
+ * sẵn (chọn, ghép, đọc to từ đang hiện), `selfGraded` là người học tự chấm (Xem thẻ).
+ */
+export type XpKind = 'recall' | 'recognition' | 'selfGraded';
+
 /** Quy tắc XP dùng chung: server cộng XP theo các hằng số này, web hiển thị cùng con số. */
 export const XP_RULES = {
-  /** Mỗi câu đúng. */
-  correct: 10,
-  /** Thêm khi trả lời đúng một thẻ đã đến hạn ôn. */
+  /** XP của một từ trả lời đúng, theo độ khó của câu. Mỗi từ chỉ được trả một lần mỗi ngày học. */
+  perWord: { recall: 10, recognition: 5, selfGraded: 2 } satisfies Record<XpKind, number>,
+  /** Thêm khi trả lời đúng một thẻ đã đến hạn ôn (không áp dụng cho tự chấm). */
   dueBonus: 5,
   /** Cứ đủ số câu đúng liên tiếp này trong một phiên thì được thưởng. */
   comboSize: 5,
   comboBonus: 5,
-  /** Thẻ đã trả lời đúng trong khoảng này thì không được cộng lại. */
-  repeatWindowMs: 10 * 60_000,
   /** Trần XP mỗi ngày học. */
   dailyCap: 500,
-  /**
-   * Chế độ người học tự chấm (Xem thẻ: bấm "Biết rồi") không kiểm chứng được, nên mỗi câu "biết"
-   * chỉ được chừng này XP, không có thưởng thẻ đến hạn và không tính vào chuỗi.
-   */
-  selfGraded: 2,
   /** Tự chấm nhanh hơn mức này (lật rồi bấm liền) thì không có XP. */
   selfGradedMinMs: 1500,
 } as const;
 
-/** Mục tiêu XP mỗi ngày, khoảng 5, 10, 20, 30 câu đúng. */
+/** Mục tiêu XP mỗi ngày, khoảng 5, 10, 20, 30 từ học bằng chế độ tự nhớ. */
 export const DAILY_GOAL_OPTIONS = [50, 100, 200, 300] as const;
 export type DailyGoalXp = (typeof DAILY_GOAL_OPTIONS)[number];
 export const DEFAULT_DAILY_GOAL_XP: DailyGoalXp = 100;
 
+const MODE_KIND: Partial<Record<StudyMode, XpKind>> = {
+  FLASHCARD: 'selfGraded',
+  MCQ: 'recognition',
+  MATCH: 'recognition',
+  SPEAK: 'recognition',
+  WRITE: 'recall',
+  DICTATION: 'recall',
+  CLOZE: 'recall',
+  WORD_RAIN: 'recall',
+};
+
+/**
+ * Độ khó của một đáp án, chỉ dựa vào dữ liệu đã lưu trong `Attempt` để chấm lại XP cũ vẫn ra
+ * cùng kết quả. Kiểm tra cố định dạng câu theo id thẻ; Học kỹ trộn hai dạng, đáp án khớp từ là
+ * câu gõ từ, còn lại là câu chọn nghĩa.
+ */
+export function xpKindOf(attempt: {
+  mode: StudyMode;
+  cardId: string;
+  answer: string;
+  term: string;
+}): XpKind {
+  const fixed = MODE_KIND[attempt.mode];
+  if (fixed) {
+    return fixed;
+  }
+  if (attempt.mode === 'TEST') {
+    return testQuestionKind(attempt.cardId) === 'write' ? 'recall' : 'recognition';
+  }
+  return gradeText(attempt.term, attempt.answer).isCorrect ? 'recall' : 'recognition';
+}
+
+/** XP gốc của một câu đúng, chưa tính thưởng. Tự chấm quá nhanh thì bằng 0. */
+export function wordXp(kind: XpKind, timeMs?: number): number {
+  if (kind === 'selfGraded' && (timeMs ?? Number.POSITIVE_INFINITY) < XP_RULES.selfGradedMinMs) {
+    return 0;
+  }
+  return XP_RULES.perWord[kind];
+}
+
 export interface XpAnswer {
+  cardId: string;
   isCorrect: boolean;
+  kind: XpKind;
   /** Thẻ đã có lịch ôn và đã tới hạn khi trả lời. */
   wasDue: boolean;
-  /** Thẻ vừa được trả lời đúng trong `repeatWindowMs`. */
-  recentlyCorrect: boolean;
-  /** Đáp án do người học tự chấm (chế độ có `selfGraded`). */
-  selfGraded?: boolean;
   /** Thời gian trả lời, chỉ dùng để chặn tự chấm quá nhanh. */
   timeMs?: number;
 }
@@ -44,17 +85,26 @@ export interface XpScore {
   combo: number;
 }
 
+export interface XpContext {
+  /** Số câu đúng liên tiếp ở cuối các lô trước của cùng phiên. */
+  comboBefore: number;
+  /** XP đã nhận trong ngày học hiện tại. */
+  earnedToday: number;
+  /** XP gốc cao nhất từng trả cho mỗi thẻ trong ngày học hiện tại. Hàm không sửa map này. */
+  paidToday: ReadonlyMap<string, number>;
+}
+
 /**
- * Tính XP cho một lô đáp án theo thứ tự trả lời. `comboBefore` là số câu đúng liên tiếp ở cuối
- * các lô trước của cùng phiên, `earnedToday` là XP đã nhận trong ngày học hiện tại.
- * Câu đúng lặp lại trong 10 phút không có XP và không tính vào chuỗi, nhưng cũng không làm đứt chuỗi.
- * Câu tự chấm "biết" chỉ được `selfGraded` XP (không có nếu trả lời dưới `selfGradedMinMs`), không
- * có thưởng và không tính vào chuỗi.
+ * Tính XP cho một lô đáp án theo thứ tự trả lời. XP tính theo từ: mỗi thẻ chỉ được trả XP gốc
+ * một lần mỗi ngày học. Học lại bằng chế độ khó hơn thì chỉ được phần chênh lệch, dễ hơn hoặc
+ * bằng thì 0. Thưởng thẻ đến hạn và thưởng chuỗi chỉ đi kèm câu có XP, tự chấm không có thưởng.
+ * Câu sai làm đứt chuỗi; chuỗi đếm mọi câu đúng để lô chia thế nào cũng ra cùng kết quả.
  */
 export function scoreAnswers(
   answers: readonly XpAnswer[],
-  { comboBefore, earnedToday }: { comboBefore: number; earnedToday: number },
+  { comboBefore, earnedToday, paidToday }: XpContext,
 ): XpScore {
+  const paid = new Map(paidToday);
   let raw = 0;
   let combo = comboBefore;
   for (const answer of answers) {
@@ -62,19 +112,18 @@ export function scoreAnswers(
       combo = 0;
       continue;
     }
-    if (answer.recentlyCorrect) {
-      continue;
-    }
-    if (answer.selfGraded) {
-      if ((answer.timeMs ?? Number.POSITIVE_INFINITY) >= XP_RULES.selfGradedMinMs) {
-        raw += XP_RULES.selfGraded;
-      }
-      continue;
-    }
-    raw += XP_RULES.correct + (answer.wasDue ? XP_RULES.dueBonus : 0);
     combo += 1;
-    if (combo % XP_RULES.comboSize === 0) {
-      raw += XP_RULES.comboBonus;
+    const value = wordXp(answer.kind, answer.timeMs);
+    const before = paid.get(answer.cardId) ?? 0;
+    const gain = value - before;
+    if (gain <= 0) {
+      continue;
+    }
+    paid.set(answer.cardId, value);
+    raw += gain;
+    if (answer.kind !== 'selfGraded') {
+      raw += answer.wasDue ? XP_RULES.dueBonus : 0;
+      raw += combo % XP_RULES.comboSize === 0 ? XP_RULES.comboBonus : 0;
     }
   }
   const room = Math.max(0, XP_RULES.dailyCap - earnedToday);

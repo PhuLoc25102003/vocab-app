@@ -5,11 +5,13 @@ import {
   scoreAnswers,
   startOfStudyDay,
   trailingCombo,
-  XP_RULES,
+  wordXp,
+  xpKindOf,
   type Pagination,
   type StudyMode,
   type SrsState,
   type XpAnswer,
+  type XpKind,
 } from '@vocab/shared';
 import { BaseRepository } from '../../common/base/base.repository';
 import { toSkipTake } from '../../common/base/pagination';
@@ -44,6 +46,8 @@ export interface GradedAnswer {
   answer: string;
   isCorrect: boolean;
   timeMs: number;
+  /** Độ khó của câu, chỉ dùng để tính XP, không lưu vào `Attempt`. */
+  xpKind: XpKind;
 }
 
 @Injectable()
@@ -157,12 +161,12 @@ export class StudyRepository extends BaseRepository {
     sessionId: string,
     answers: GradedAnswer[],
     now: Date,
-    /** Chế độ tự chấm (Xem thẻ): XP tính theo `XP_RULES.selfGraded`. */
-    selfGraded = false,
   ): Promise<number> {
     return this.prisma.$transaction(
       async (tx) => {
-        const [previous, earned] = await Promise.all([
+        const cardIds = [...new Set(answers.map(({ cardId }) => cardId))];
+        const dayStart = startOfStudyDay(now);
+        const [previous, earned, paidAttempts] = await Promise.all([
           tx.attempt.findMany({
             where: { sessionId },
             orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
@@ -170,21 +174,41 @@ export class StudyRepository extends BaseRepository {
             select: { isCorrect: true },
           }),
           tx.xpEvent.aggregate({
-            where: { userId, createdAt: { gte: startOfStudyDay(now) } },
+            where: { userId, createdAt: { gte: dayStart } },
             _sum: { amount: true },
           }),
+          // Câu đúng hôm nay của các thẻ trong lô, để mỗi từ chỉ được XP một lần mỗi ngày.
+          tx.attempt.findMany({
+            where: {
+              cardId: { in: cardIds },
+              isCorrect: true,
+              createdAt: { gte: dayStart },
+              session: { userId },
+            },
+            select: {
+              cardId: true,
+              answer: true,
+              timeMs: true,
+              session: { select: { mode: true } },
+              card: { select: { term: true } },
+            },
+          }),
         ]);
+        const paidToday = new Map<string, number>();
+        for (const { cardId, answer, timeMs, session, card } of paidAttempts) {
+          const kind = xpKindOf({ mode: session.mode, cardId, answer, term: card.term });
+          paidToday.set(cardId, Math.max(paidToday.get(cardId) ?? 0, wordXp(kind, timeMs)));
+        }
 
         await tx.attempt.createMany({
           // Lệch từng mili giây để giữ đúng thứ tự trả lời trong cùng một lô.
-          data: answers.map((answer, index) => ({
+          data: answers.map(({ xpKind: _xpKind, ...answer }, index) => ({
             ...answer,
             sessionId,
             createdAt: new Date(now.getTime() + index),
           })),
         });
 
-        const cardIds = [...new Set(answers.map(({ cardId }) => cardId))];
         const saved = await tx.cardProgress.findMany({
           where: { userId, cardId: { in: cardIds } },
           select: {
@@ -195,33 +219,21 @@ export class StudyRepository extends BaseRepository {
             lapses: true,
             dueAt: true,
             lastResult: true,
-            updatedAt: true,
           },
         });
         const states = new Map<string, SrsState>(
-          saved.map(({ cardId, updatedAt: _updatedAt, ...state }) => [cardId, state]),
-        );
-        /** Lần trả lời đúng gần nhất của từng thẻ, để không cộng XP lặp lại trong 10 phút. */
-        const lastCorrectAt = new Map<string, number>(
-          saved
-            .filter(({ lastResult }) => lastResult === true)
-            .map(({ cardId, updatedAt }) => [cardId, updatedAt.getTime()]),
+          saved.map(({ cardId, ...state }) => [cardId, state]),
         );
         const xpAnswers: XpAnswer[] = [];
-        for (const { cardId, isCorrect, timeMs } of answers) {
+        for (const { cardId, isCorrect, timeMs, xpKind } of answers) {
           const known = states.get(cardId);
-          const lastCorrect = lastCorrectAt.get(cardId);
           xpAnswers.push({
+            cardId,
             isCorrect,
+            kind: xpKind,
             wasDue: known !== undefined && known.reps > 0 && known.dueAt <= now,
-            recentlyCorrect:
-              lastCorrect !== undefined && now.getTime() - lastCorrect < XP_RULES.repeatWindowMs,
-            selfGraded,
             timeMs,
           });
-          if (isCorrect) {
-            lastCorrectAt.set(cardId, now.getTime());
-          }
           states.set(cardId, applyReview(known ?? createSrsState(now), isCorrect, now));
         }
 
@@ -236,6 +248,7 @@ export class StudyRepository extends BaseRepository {
         const { xp } = scoreAnswers(xpAnswers, {
           comboBefore: trailingCombo(previous.map(({ isCorrect }) => isCorrect).reverse()),
           earnedToday: earned._sum.amount ?? 0,
+          paidToday,
         });
         if (xp > 0) {
           await tx.xpEvent.create({

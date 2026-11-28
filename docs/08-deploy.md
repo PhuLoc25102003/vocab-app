@@ -49,6 +49,17 @@ Gói Free giới hạn 100 lần deploy mỗi ngày, mỗi lần push lên nhán
 
 Hiện web chạy ở `https://vocab-app-nine-psi.vercel.app`.
 
+## Tính lại XP
+
+Khi đổi luật XP trong `packages/shared/src/study/xp.ts`, chấm lại XP cũ của mọi người theo luật mới. Lệnh mặc định chỉ chạy thử và in XP trước, sau của từng id người dùng; thêm `--apply` để ghi. Chạy lúc ít người học, sau khi API mới đã deploy.
+
+```bash
+npm run xp:recompute -w @vocab/api                 # chạy thử
+npm run xp:recompute -w @vocab/api -- --apply      # ghi XP mới
+```
+
+Trên production dùng chuỗi kết nối Neon như mục dưới. Người có lịch sử học từ trước khi có XP cũng được tính XP cho các lần học đó. Huy hiệu đã đạt không bị thu lại.
+
 ## Cấp vai trò ADMIN, TEACHER
 
 Tài khoản mới luôn là `STUDENT`. Khi chưa có quy trình cấp quyền giáo viên (việc 3.2), gán vai trò bằng lệnh sau. Tài khoản phải đăng ký trên web trước.

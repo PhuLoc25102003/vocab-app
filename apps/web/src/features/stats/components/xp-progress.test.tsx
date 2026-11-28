@@ -86,7 +86,7 @@ describe('DailyGoalSettings', () => {
       'aria-checked',
       'true',
     );
-    expect(screen.getByRole('radio', { name: /^100 XP/ })).toHaveTextContent('khoảng 10 câu đúng');
+    expect(screen.getByRole('radio', { name: /^100 XP/ })).toHaveTextContent('khoảng 10 từ');
     await userEvent.click(screen.getByRole('radio', { name: /^200 XP/ }));
 
     expect(http).toHaveBeenCalledWith('/stats/xp/goal', {
@@ -104,9 +104,10 @@ describe('XpGuide', () => {
   it('giải thích luật XP bằng đúng các con số của server', async () => {
     renderWith(<XpGuide />);
     await userEvent.click(screen.getByText('Cách tính XP'));
-    expect(screen.getByText(/các chế độ có chấm.*\+10 XP\./)).toBeVisible();
-    expect(XP_RULES.correct).toBe(10);
-    expect(screen.getByText(/Xem thẻ là bạn tự đánh giá.*\+2 XP.*dưới 1,5 giây/)).toBeVisible();
+    expect(screen.getByText(/Tự nhớ ra từ.*\+10 XP mỗi từ\./)).toBeVisible();
+    expect(screen.getByText(/Nhận ra đáp án có sẵn.*\+5 XP mỗi từ\./)).toBeVisible();
+    expect(XP_RULES.perWord.recall).toBe(10);
+    expect(screen.getByText(/Flashcard là bạn tự đánh giá.*\+2 XP.*dưới 1,5 giây/)).toBeVisible();
     expect(screen.getByText(/Tối đa 500 XP mỗi ngày/)).toBeVisible();
     expect(screen.getByText(/= 65 XP\./)).toBeVisible();
     expect(screen.getByText(/cấp 2 lên 3 cần 150 XP/)).toBeVisible();
