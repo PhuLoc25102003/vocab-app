@@ -24,6 +24,9 @@ vi.mock('@/features/leaderboard/components/leaderboard-preview', () => ({
 vi.mock('@/features/stats/components/xp-progress', () => ({
   XpProgress: () => <div data-testid="xp-progress">XP</div>,
 }));
+vi.mock('@/features/stats/components/weekly-summary', () => ({
+  WeeklySummary: () => <div data-testid="weekly-summary">Weekly</div>,
+}));
 vi.mock('@/features/stats/components/stats-overview', () => ({
   StatsOverview: () => <div data-testid="stats-overview">Stats Overview</div>,
 }));

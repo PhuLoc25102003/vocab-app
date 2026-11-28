@@ -228,16 +228,15 @@
     "now": "Ôn ngay",
     "hard": {
       "title": "Từ hay sai",
-      "description": "Từ bạn vừa trả lời sai hoặc sai nhiều lần sẽ được gom ở đây để ôn lại bằng chế độ tự nhớ.",
-      "summary": "{{count}} từ hay sai ở {{sets}} bộ. Ôn bằng chế độ tự nhớ để nhớ chắc và được nhiều XP hơn.",
-      "modeLegend": "Ôn bằng",
+      "description": "Từ bạn vừa trả lời sai hoặc sai nhiều lần được gom ở đây. Bấm \"Ôn bằng Luyện viết\" để tự gõ lại từ cho nhớ chắc.",
+      "summary": "{{count}} từ hay sai ở {{sets}} bộ. Ôn bằng Luyện viết để nhớ chắc và được nhiều XP nhất.",
       "loading": "Đang tải từ hay sai",
       "loadFailed": "Không tải được từ hay sai",
       "empty": "Chưa có từ hay sai. Từ nào bạn trả lời sai sẽ hiện ở đây để ôn lại.",
       "badge": "Hay sai",
       "count": "{{count}} từ hay sai",
-      "review": "Ôn lại",
-      "reviewSet": "Ôn lại từ hay sai của {{title}} bằng {{mode}}",
+      "review": "Ôn bằng Luyện viết",
+      "reviewSet": "Ôn từ hay sai của {{title}} bằng Luyện viết",
       "more": "Đang hiện {{shown}} trên {{total}} bộ có nhiều từ hay sai nhất."
     }
   },
@@ -453,5 +452,49 @@
     "missed": "Từ bị lọt, ôn lại nhé",
     "seeResults": "Xem kết quả",
     "playAgain": "Chơi lại"
+  },
+  "weekly": {
+    "title": "Báo cáo tuần",
+    "loading": "Đang tải báo cáo tuần",
+    "loadFailed": "Không tải được báo cáo tuần",
+    "summary": "Tuần này: {{words}} từ · {{xp}} XP · {{days}}/7 ngày học",
+    "summaryEmpty": "Tuần này bạn chưa học. Xem báo cáo các tuần trước.",
+    "summaryFailed": "Xem số liệu học của tuần này và tuần trước.",
+    "thisWeek": "Tuần này",
+    "lastWeek": "Tuần trước",
+    "weekOf": "Tuần",
+    "older": "Xem tuần trước",
+    "newer": "Xem tuần sau",
+    "heroCurrent": "Tuần này bạn đã học",
+    "heroPast": "Tuần này bạn đã học được",
+    "words": "từ",
+    "wordUnit": "từ",
+    "more": "Hơn tuần trước {{count}} {{unit}}",
+    "less": "Kém tuần trước {{count}} {{unit}}",
+    "same": "Bằng tuần trước",
+    "cheer": {
+      "steady": "Bạn học đều lắm, giữ nhịp này nhé!",
+      "accuracy": "Đúng chưa tới 60%: ôn lại từ hay sai bằng Luyện viết sẽ nhớ chắc hơn.",
+      "moreDaysNow": "Còn vài ngày nữa, học thêm hôm nay để tuần này đều hơn nhé.",
+      "moreDays": "Tuần sau thử học mỗi ngày một chút, nhớ lâu hơn học dồn.",
+      "good": "Tuần học tốt, tiếp tục nhé!"
+    },
+    "tiles": {
+      "newWords": "Từ mới",
+      "accuracy": "Trả lời đúng",
+      "xp": "XP",
+      "studyDays": "Ngày có học",
+      "goalDays": "Ngày đạt mục tiêu {{goal}} XP",
+      "minutes": "Phút học"
+    },
+    "chart": "Số câu mỗi ngày",
+    "hardTitle": "Từ cần ôn",
+    "hardNone": "Không có từ hay sai. Tuyệt vời!",
+    "lapses": "sai {{count}} lần",
+    "practise": "Ôn {{count}} từ hay sai",
+    "emptyCurrent": "Tuần này bạn chưa học",
+    "emptyPast": "Tuần này bạn không học",
+    "emptyHint": "Học vài phút mỗi ngày là đủ để báo cáo tuần có số liệu.",
+    "startNow": "Ôn ngay"
   }
 }

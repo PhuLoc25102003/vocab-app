@@ -19,6 +19,6 @@ import { StreakService } from './streak.service';
     BadgeService,
     BadgeRepository,
   ],
-  exports: [StreakService, BadgeService],
+  exports: [StreakService, BadgeService, StatsService],
 })
 export class ProgressModule {}

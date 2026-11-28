@@ -1,10 +1,20 @@
 import { Injectable } from '@nestjs/common';
-import { MASTERED_INTERVAL_DAYS, STUDY_DAY_OFFSET_HOURS } from '@vocab/shared';
+import { HARD_WORD_RULES, MASTERED_INTERVAL_DAYS, STUDY_DAY_OFFSET_HOURS } from '@vocab/shared';
 import { BaseRepository } from '../../common/base/base.repository';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { visibleTo, type SetViewer } from '../sets/sets.repository';
 
 const HARD_CARD_LIMIT = 5;
+/** Mỗi câu tính tối đa chừng này thời gian học, để lúc treo máy không thành giờ học. */
+const ANSWER_TIME_CAP_MS = 60_000;
+
+export interface WeekAnswerTotals {
+  answers: number;
+  correct: number;
+  words: number;
+  newWords: number;
+  ms: number;
+}
 /** Đủ cho chuỗi học dài nhiều năm mà không đọc toàn bộ lịch sử. */
 const STUDY_DAY_LIMIT = 1000;
 
@@ -142,6 +152,83 @@ export class StatsRepository extends BaseRepository {
           ]
         : [];
     });
+  }
+
+  /**
+   * Số câu, câu đúng, số từ khác nhau, số từ học lần đầu và thời gian học trong `[from, to)`.
+   * Thời gian mỗi câu tính tối đa `ANSWER_TIME_CAP_MS`.
+   */
+  async weekAnswerTotals(userId: string, from: Date, to: Date): Promise<WeekAnswerTotals> {
+    const [row] = await this.prisma.$queryRaw<WeekAnswerTotals[]>`
+      WITH mine AS (
+        SELECT a."cardId", a."isCorrect", a."timeMs", a."createdAt"
+        FROM "Attempt" a JOIN "StudySession" s ON s.id = a."sessionId"
+        WHERE s."userId" = ${userId} AND a."createdAt" < ${to}
+      )
+      SELECT
+        COUNT(*) FILTER (WHERE "createdAt" >= ${from})::int AS answers,
+        COUNT(*) FILTER (WHERE "createdAt" >= ${from} AND "isCorrect")::int AS correct,
+        COUNT(DISTINCT "cardId") FILTER (WHERE "createdAt" >= ${from})::int AS words,
+        (SELECT COUNT(*)::int FROM (
+          SELECT "cardId" FROM mine GROUP BY "cardId" HAVING MIN("createdAt") >= ${from}
+        ) first_time) AS "newWords",
+        COALESCE(SUM(LEAST("timeMs", ${ANSWER_TIME_CAP_MS}::int)) FILTER (WHERE "createdAt" >= ${from}), 0)::int AS ms
+      FROM mine`;
+    return row ?? { answers: 0, correct: 0, words: 0, newWords: 0, ms: 0 };
+  }
+
+  /** Số câu và XP theo ngày học trong `[from, to)`. */
+  async weekByDay(userId: string, from: Date, to: Date) {
+    const [answers, xp] = await Promise.all([
+      this.prisma.$queryRaw<{ day: string; value: number }[]>`
+        SELECT to_char(a."createdAt" + make_interval(hours => ${STUDY_DAY_OFFSET_HOURS}::int), 'YYYY-MM-DD') AS day,
+          COUNT(*)::int AS value
+        FROM "Attempt" a JOIN "StudySession" s ON s.id = a."sessionId"
+        WHERE s."userId" = ${userId} AND a."createdAt" >= ${from} AND a."createdAt" < ${to}
+        GROUP BY day`,
+      this.prisma.$queryRaw<{ day: string; value: number }[]>`
+        SELECT to_char(x."createdAt" + make_interval(hours => ${STUDY_DAY_OFFSET_HOURS}::int), 'YYYY-MM-DD') AS day,
+          SUM(x.amount)::int AS value
+        FROM "XpEvent" x
+        WHERE x."userId" = ${userId} AND x."createdAt" >= ${from} AND x."createdAt" < ${to}
+        GROUP BY day`,
+    ]);
+    return {
+      answers: new Map(answers.map(({ day: key, value }) => [key, value])),
+      xp: new Map(xp.map(({ day: key, value }) => [key, value])),
+    };
+  }
+
+  /** Từ hay sai hiện tại (`isHardWord`), sai nhiều nhất trước. */
+  async findHardWordsPreview(viewer: SetViewer, take: number) {
+    const where = {
+      userId: viewer.id,
+      OR: [
+        { lastResult: false },
+        { lapses: { gte: HARD_WORD_RULES.minLapses }, interval: { lt: MASTERED_INTERVAL_DAYS } },
+      ],
+      card: { set: { deletedAt: null, ...visibleTo(viewer) } },
+    };
+    const [rows, count] = await Promise.all([
+      this.prisma.cardProgress.findMany({
+        where,
+        orderBy: [{ lapses: 'desc' }, { updatedAt: 'desc' }],
+        take,
+        select: {
+          lapses: true,
+          card: { select: { term: true, set: { select: { title: true } } } },
+        },
+      }),
+      this.prisma.cardProgress.count({ where }),
+    ]);
+    return {
+      count,
+      words: rows.map(({ lapses, card }) => ({
+        term: card.term,
+        setTitle: card.set.title,
+        lapses,
+      })),
+    };
   }
 
   /** Tổng XP từ trước tới nay và XP từ `since`. */

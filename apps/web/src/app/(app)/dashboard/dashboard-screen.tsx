@@ -9,6 +9,7 @@ import { ClassWork } from '@/features/classes/components/class-work';
 import { TeacherOverview } from '@/features/classes/components/teacher-overview';
 import { RecentSets } from '@/features/sets/components/recent-sets';
 import { StatsOverview } from '@/features/stats/components/stats-overview';
+import { WeeklySummary } from '@/features/stats/components/weekly-summary';
 import { XpProgress } from '@/features/stats/components/xp-progress';
 import { LeaderboardPreview } from '@/features/leaderboard/components/leaderboard-preview';
 import { PushPrompt } from '@/features/notifications/components/push-prompt';
@@ -68,6 +69,7 @@ export function DashboardScreen() {
             <div className="flex flex-col gap-6">
               <h3 className="text-h3 font-semibold text-text">{t('pages.myLearning')}</h3>
               <ClassWork />
+              <WeeklySummary />
               <StatsOverview />
               <RecentSets />
             </div>
@@ -108,6 +110,7 @@ export function DashboardScreen() {
             </div>
           </summary>
           <div className="mt-6 flex flex-col gap-6 border-t border-border pt-6">
+            <WeeklySummary />
             <StatsOverview />
             <RecentSets />
           </div>
@@ -122,6 +125,7 @@ export function DashboardScreen() {
       <ClassWork />
       <PushPrompt />
       <MotivationRow />
+      <WeeklySummary />
       <StatsOverview />
       <RecentSets />
     </>

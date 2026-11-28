@@ -125,6 +125,7 @@ describe('Web Push', () => {
       reviewEmail: true,
       assignmentPush: true,
       assignmentEmail: true,
+      weeklyEmail: true,
     });
     const updated = await request(app.getHttpServer())
       .put('/api/v1/notifications/prefs')

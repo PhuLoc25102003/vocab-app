@@ -285,6 +285,8 @@ enum ReminderKind {
   DAILY
   /// Bài tập sắp hết hạn, một lần cho mỗi bài; `key` là id bài giao.
   ASSIGNMENT_DUE
+  /// Mail báo cáo tuần, một lần mỗi tuần; `key` là thứ Hai của tuần được báo cáo (YYYY-MM-DD).
+  WEEKLY_REPORT
 }
 
 /// Đã nhắc ai, việc gì, để job chạy lại không gửi trùng.

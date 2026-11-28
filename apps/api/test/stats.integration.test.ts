@@ -1,7 +1,7 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { MASTERED_INTERVAL_DAYS } from '@vocab/shared';
 import request from 'supertest';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { AccessTokenService } from '../src/common/auth/access-token.service';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import { createTestApp } from './support/app';
@@ -74,6 +74,51 @@ describe('GET /stats/overview', () => {
 
   afterAll(async () => {
     await app.close();
+  });
+
+  it('báo cáo tuần: tổng hợp tuần này, so với tuần trước, ngày đạt mục tiêu và từ hay sai', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], shouldAdvanceTime: true });
+    // Thứ Tư 25/11/2026, 12:00 giờ Việt Nam; tuần bắt đầu thứ Hai 23/11.
+    vi.setSystemTime(new Date('2026-11-25T05:00:00.000Z'));
+    try {
+      await addAttempts(owner.id, [
+        { cardId: cardIds[1]!, isCorrect: true, daysAgo: 7 },
+        { cardId: cardIds[0]!, isCorrect: true, daysAgo: 2 },
+        { cardId: cardIds[0]!, isCorrect: true, daysAgo: 0 },
+        { cardId: cardIds[1]!, isCorrect: false, daysAgo: 0 },
+      ]);
+      await prisma.xpEvent.create({ data: { userId: owner.id, amount: 60 } });
+      await prisma.user.update({ where: { id: owner.id }, data: { dailyGoalXp: 50 } });
+      await prisma.cardProgress.create({
+        data: { userId: owner.id, cardId: cardIds[1]!, lastResult: false, lapses: 1 },
+      });
+      const weekly = (query = '') =>
+        request(app.getHttpServer())
+          .get(`/api/v1/stats/weekly${query}`)
+          .set('Authorization', `Bearer ${owner.token}`);
+
+      const { body } = await weekly().expect(200);
+      expect(body.data).toMatchObject({
+        weekStart: '2026-11-23',
+        weekEnd: '2026-11-29',
+        current: true,
+        totals: { words: 2, newWords: 1, answers: 3, correct: 2, xp: 60, studyDays: 2, minutes: 0 },
+        previous: { words: 1, newWords: 1, answers: 1, correct: 1, xp: 0, studyDays: 1 },
+        dailyGoalXp: 50,
+        goalDays: 1,
+        hardWords: [{ term: 'pear', setTitle: 'Trái cây', lapses: 1 }],
+        hardWordCount: 1,
+      });
+      expect(body.data.days).toHaveLength(7);
+      expect(body.data.days[2]).toEqual({ day: '2026-11-25', answers: 2, xp: 60 });
+
+      const last = await weekly('?weeksAgo=1').expect(200);
+      expect(last.body.data).toMatchObject({ weekStart: '2026-11-16', current: false });
+      expect(last.body.data.totals.words).toBe(1);
+      await weekly('?weeksAgo=9').expect(400);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it('trả 401 khi chưa đăng nhập', async () => {

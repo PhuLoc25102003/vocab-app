@@ -194,7 +194,8 @@
     "adminHiddenSetsDescription": "Tìm kiếm, lọc bộ từ công khai đang hiển thị hoặc bị ẩn và kiểm duyệt nếu cần.",
     "adminClasses": "Lớp học & Học sinh",
     "adminClassesDescription": "Quản lý toàn bộ lớp học của từng giáo viên và học sinh chưa tham gia lớp.",
-    "leaderboard": "Xếp hạng"
+    "leaderboard": "Xếp hạng",
+    "weeklyReport": "Báo cáo tuần"
   },
   "session": {
     "login": "Đăng nhập",
@@ -278,7 +279,8 @@
     "testSent": "Đã gửi thử, kiểm tra thông báo trên thiết bị",
     "testFailed": "Không gửi thử được",
     "testTitle": "Thông báo thử",
-    "testBody": "Nhắc học đã hoạt động trên thiết bị này."
+    "testBody": "Nhắc học đã hoạt động trên thiết bị này.",
+    "typeWeekly": "Báo cáo tuần (Chủ nhật)"
   },
   "unsubscribe": {
     "title": "Huỷ nhận mail nhắc học",

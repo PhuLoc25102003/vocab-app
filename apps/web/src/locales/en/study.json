@@ -228,16 +228,15 @@
     "now": "Review now",
     "hard": {
       "title": "Tricky words",
-      "description": "Words you just got wrong, or keep getting wrong, are collected here so you can practise them in a recall mode.",
-      "summary": "{{count}} tricky words in {{sets}} sets. Practise them in a recall mode to remember them for good and earn more XP.",
-      "modeLegend": "Practise with",
+      "description": "Words you just got wrong, or keep getting wrong, are collected here. Press \"Practise in Write\" to type them from memory.",
+      "summary": "{{count}} tricky words in {{sets}} sets. Practise them in Write to remember them for good and earn the most XP.",
       "loading": "Loading tricky words",
       "loadFailed": "Could not load tricky words",
       "empty": "No tricky words yet. Words you get wrong will show up here for practice.",
       "badge": "Tricky",
       "count": "{{count}} tricky words",
-      "review": "Practise",
-      "reviewSet": "Practise the tricky words in {{title}} with {{mode}}",
+      "review": "Practise in Write",
+      "reviewSet": "Practise the tricky words in {{title}} with Write",
       "more": "Showing {{shown}} of {{total}} sets with the most tricky words."
     }
   },
@@ -453,5 +452,49 @@
     "missed": "Words that got through",
     "seeResults": "See results",
     "playAgain": "Play again"
+  },
+  "weekly": {
+    "title": "Weekly report",
+    "loading": "Loading weekly report",
+    "loadFailed": "Could not load the weekly report",
+    "summary": "This week: {{words}} words · {{xp}} XP · {{days}}/7 days",
+    "summaryEmpty": "No study yet this week. See earlier weeks.",
+    "summaryFailed": "See your study numbers for this week and last week.",
+    "thisWeek": "This week",
+    "lastWeek": "Last week",
+    "weekOf": "Week",
+    "older": "Previous week",
+    "newer": "Next week",
+    "heroCurrent": "This week you studied",
+    "heroPast": "That week you studied",
+    "words": "words",
+    "wordUnit": "words",
+    "more": "{{count}} {{unit}} more than the week before",
+    "less": "{{count}} {{unit}} fewer than the week before",
+    "same": "Same as the week before",
+    "cheer": {
+      "steady": "Very steady studying, keep it up!",
+      "accuracy": "Under 60% right: practising tricky words in Write will make them stick.",
+      "moreDaysNow": "A few days left, study a little today to spread your week out.",
+      "moreDays": "Next week try a little every day, it sticks better than cramming.",
+      "good": "Good week, keep going!"
+    },
+    "tiles": {
+      "newWords": "New words",
+      "accuracy": "Answered right",
+      "xp": "XP",
+      "studyDays": "Days studied",
+      "goalDays": "Days at {{goal}} XP goal",
+      "minutes": "Minutes"
+    },
+    "chart": "Answers per day",
+    "hardTitle": "Words to practise",
+    "hardNone": "No tricky words. Great!",
+    "lapses": "wrong {{count}} times",
+    "practise": "Practise {{count}} tricky words",
+    "emptyCurrent": "No study yet this week",
+    "emptyPast": "No study that week",
+    "emptyHint": "A few minutes a day is enough to fill your weekly report.",
+    "startNow": "Review now"
   }
 }

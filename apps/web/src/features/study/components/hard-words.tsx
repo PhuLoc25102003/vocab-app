@@ -4,24 +4,14 @@ import { useQuery } from '@tanstack/react-query';
 import type { HardWordSetList } from '@vocab/shared';
 import { CircleAlert, RotateCcw, Target } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ErrorState } from '@/components/common/error-state';
 import { LoadingState } from '@/components/common/loading-state';
 import { SetCardList, SetCardShell, SetCardsSkeleton } from '@/components/common/set-card-shell';
 import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
 import { listHardWords } from '../api';
 import { studyKeys } from '../query-keys';
-import {
-  chainHref,
-  clearReviewChain,
-  HARD_WORD_MODES,
-  loadHardWordMode,
-  saveHardWordMode,
-  saveReviewCards,
-  type HardWordMode,
-} from '../review-chain';
+import { chainHref, clearReviewChain, HARD_WORD_MODE, saveReviewCards } from '../review-chain';
 
 /** Số bộ hiện một lần; học sinh hiếm khi có nhiều bộ hay sai hơn. */
 export const HARD_WORDS_PAGE_SIZE = 12;
@@ -32,47 +22,6 @@ type HardWordSet = HardWordSetList['data'][number];
 function prepare({ setId, cardIds }: HardWordSet) {
   saveReviewCards(setId, cardIds);
   clearReviewChain(setId);
-}
-
-function ModePicker({
-  mode,
-  onChange,
-}: {
-  mode: HardWordMode;
-  onChange: (mode: HardWordMode) => void;
-}) {
-  const { t } = useTranslation(['study', 'common']);
-  return (
-    <fieldset className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-      <legend className="sr-only">{t('review.hard.modeLegend')}</legend>
-      <span aria-hidden className="text-small font-medium text-text-muted">
-        {t('review.hard.modeLegend')}
-      </span>
-      <div className="flex flex-wrap gap-2">
-        {HARD_WORD_MODES.map((item) => (
-          <label
-            key={item}
-            className={cn(
-              'inline-flex min-h-11 cursor-pointer items-center rounded-full border px-4 text-small font-medium transition-colors duration-fast ease-standard has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus motion-reduce:transition-none',
-              item === mode
-                ? 'border-primary bg-primary text-primary-fg'
-                : 'border-border bg-surface text-text hover:border-primary hover:bg-primary-soft',
-            )}
-          >
-            <input
-              type="radio"
-              name="hard-word-mode"
-              value={item}
-              checked={item === mode}
-              onChange={() => onChange(item)}
-              className="sr-only"
-            />
-            {t(`common:modes.${item}`)}
-          </label>
-        ))}
-      </div>
-    </fieldset>
-  );
 }
 
 function SectionHeader({ hardCards, setCount }: { hardCards?: number; setCount?: number }) {
@@ -99,21 +48,12 @@ function SectionHeader({ hardCards, setCount }: { hardCards?: number; setCount?:
 
 /**
  * Từ hay sai ở mọi bộ, gom theo bộ, bộ nhiều từ hay sai nhất trước. Mỗi bộ ôn lại tối đa
- * `HARD_WORD_RULES.sessionMax` từ bằng một chế độ tự nhớ để nhớ chắc (và được nhiều XP hơn).
+ * `HARD_WORD_RULES.sessionMax` từ bằng Luyện viết: tự nhớ ra từ giúp nhớ chắc và được nhiều XP
+ * nhất. Không có ô chọn chế độ riêng để khỏi lẫn với ô "Ôn bằng chế độ" của thẻ đến hạn.
  */
 export function HardWords() {
   const { t } = useTranslation(['study', 'common']);
   const router = useRouter();
-  const [mode, setModeState] = useState<HardWordMode>(HARD_WORD_MODES[0]);
-  useEffect(() => {
-    // Đọc lựa chọn đã lưu sau khi hiện để HTML từ máy chủ và trình duyệt giống nhau.
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- chỉ đọc localStorage một lần
-    setModeState(loadHardWordMode());
-  }, []);
-  const setMode = (next: HardWordMode) => {
-    setModeState(next);
-    saveHardWordMode(next);
-  };
   const hard = useQuery({
     queryKey: studyKeys.hard(1),
     queryFn: () => listHardWords({ page: 1, limit: HARD_WORDS_PAGE_SIZE }),
@@ -146,10 +86,9 @@ export function HardWords() {
     const { data, meta } = hard.data;
     body = (
       <>
-        <ModePicker mode={mode} onChange={setMode} />
         <SetCardList>
           {data.map((set) => {
-            const href = chainHref(set.setId, [mode]);
+            const href = chainHref(set.setId, [HARD_WORD_MODE]);
             return (
               <SetCardShell
                 key={set.setId}
@@ -171,10 +110,7 @@ export function HardWords() {
                 actions={
                   <Button
                     type="button"
-                    aria-label={t('review.hard.reviewSet', {
-                      title: set.title,
-                      mode: t(`common:modes.${mode}`),
-                    })}
+                    aria-label={t('review.hard.reviewSet', { title: set.title })}
                     onClick={() => {
                       prepare(set);
                       router.push(href);

@@ -352,7 +352,7 @@ model AssignmentSubmission {
 
 - `Notification` (việc 7.13): `type` là enum, `data` là JSON nhỏ (tên bộ, tên lớp, hạn, mã huy hiệu) để web dịch câu theo ngôn ngữ. Index `userId, createdAt` cho danh sách và `userId, readAt` cho số chưa đọc. Không có job dọn: thông báo quá 90 ngày bị xoá khi người nhận mở chuông.
 
-- `ReminderLog` (việc 7.7): khoá chính `userId, kind, key` với `key` là ngày (`DAILY`) hoặc id bài giao (`ASSIGNMENT_DUE`), để job nhắc học chạy lại không gửi trùng. Ghi log trước rồi mới tạo thông báo.
+- `ReminderLog` (việc 7.7): khoá chính `userId, kind, key` với `key` là ngày (`DAILY`), id bài giao (`ASSIGNMENT_DUE`) hoặc thứ Hai của tuần được báo cáo (`WEEKLY_REPORT`, migration `weekly_report_reminder`, việc 7.36, chỉ thêm giá trị enum), để job nhắc học chạy lại không gửi trùng. Ghi log trước rồi mới tạo thông báo.
 
 - `PushSubscription` (việc 7.8): `endpoint` duy nhất vì dịch vụ đẩy cấp mỗi trình duyệt một endpoint; một người có nhiều dòng (điện thoại, máy tính). Xoá người dùng thì xoá theo.
 

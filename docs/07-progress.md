@@ -25,8 +25,8 @@ Tỉ lệ tính theo số đầu việc, không phản ánh khối lượng củ
 | 4. Luyện nói và offline | Luyện phát âm, học khi mất mạng            |       6 |       6 | Xong       |
 | 5. Vai trò và lớp học   | Tổng quan theo vai trò, giao và nộp bài    |      39 |      39 | Xong       |
 | 6. Đa ngôn ngữ          | Toàn bộ giao diện tiếng Việt và tiếng Anh  |      22 |      22 | Xong       |
-| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      37 |      37 | Xong       |
-| **Toàn dự án**          |                                            | **224** | **228** | **98%**    |
+| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      39 |      39 | Xong       |
+| **Toàn dự án**          |                                            | **226** | **230** | **98%**    |
 
 ## Cách cập nhật
 
@@ -550,6 +550,8 @@ Thiết kế ở mục "5a. Danh sách lớn" của `docs/use-cases/06-vai-tro-v
 - [x] **7.32** XP tính theo số từ và độ khó chế độ: mỗi từ được XP một lần mỗi ngày học, tự nhớ ra từ +10, nhận ra đáp án +5, Xem thẻ +2; học lại bằng chế độ khó hơn chỉ được phần chênh lệch; vá lỗi trả lời sai rồi đúng lại được cộng XP lần nữa và lỗi cứ 10 phút cày lại cùng bộ là được XP; thưởng đến hạn và chuỗi chỉ đi kèm câu có XP. Lệnh `npm run xp:recompute -w @vocab/api -- [--apply]` chấm lại XP cũ của mọi người từ `Attempt` (dựng lại lịch ôn, chuỗi, trần ngày; mặc định chỉ đáp án từ lúc có XP mới được XP, `--all-history` tính cả lịch sử cũ), đã chạy trên production ngày 2026-11-28 (5.632 → 4.362 XP). Phần "Cách tính XP" và mục tiêu ngày ghi theo số từ (#452).
 - [x] **7.33** Từ hay sai: `GET /review/hard` gom từ hay sai ở mọi bộ theo `isHardWord` (`@vocab/shared/study/hard-words.ts`), mục "Từ hay sai" ở trang Ôn hôm nay mỗi bộ một thẻ có số từ, 3 từ xem trước, nút ôn lại tối đa 30 từ sai nhiều nhất bằng chế độ tự nhớ (Luyện viết, Nghe viết, Học kỹ), đủ trạng thái tải, rỗng, lỗi (UC-L14) (#455).
 - [x] **7.34** Điền bằng AI: `POST /ai/cards` gửi danh sách từ, cụm từ học sinh gõ tự do cho Gemini gói miễn phí (`GEMINI_API_KEY`, `GEMINI_MODEL`), trả thẻ có nghĩa tiếng Việt kèm từ loại, phiên âm, ví dụ, server kiểm tra lại từng thẻ; giới hạn 4 lần mỗi phút và `AI_DAILY_LIMIT_PER_USER` lần mỗi ngày; `GET /ai/config`; ô "Điền bằng AI" trong form tạo và sửa bộ từ nối thẻ vào form để sửa trước khi lưu, ẩn khi chưa có khoá (UC-S11) (#455).
+- [x] **7.35** Từ hay sai bỏ ô chọn chế độ riêng (dễ lẫn với ô "Ôn bằng chế độ" của thẻ đến hạn ngay phía trên), luôn ôn bằng Luyện viết, nút ghi rõ "Ôn bằng Luyện viết".
+- [x] **7.36** Báo cáo tuần: `GET /stats/weekly` (từ đã học, từ mới, độ chính xác, XP, ngày học, ngày đạt mục tiêu, phút học, so với tuần trước, 7 ngày, từ hay sai); trang `/report` có chuyển tuần, khối nổi bật, ô số liệu, biểu đồ, từ cần ôn, đủ trạng thái; thẻ "Báo cáo tuần" ở Tổng quan; mail báo cáo tối Chủ nhật qua job nhắc học (rải sang thứ Hai, thứ Ba khi hết hạn mức), `ReminderLog` loại `WEEKLY_REPORT`, cài đặt `weeklyEmail` (UC-G8).
 
 ### 7F. Chế độ Mưa từ
 

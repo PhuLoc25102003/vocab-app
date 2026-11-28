@@ -11,9 +11,12 @@ const SECRET = 'test-only-jobs-secret-at-least-32-characters';
 const DAY_MS = 86_400_000;
 const HOUR_MS = 3_600_000;
 const daysAgo = (days: number) => new Date(Date.now() - days * DAY_MS);
-/** Giờ Việt Nam `hour` của ngày học hiện tại, để job không phụ thuộc lúc chạy test. */
-const studyDayAt = (hour: number) =>
-  new Date(startOfStudyDay(new Date()).getTime() + hour * HOUR_MS);
+/**
+ * Giờ Việt Nam `hour` của một thứ Tư cố định, để job không phụ thuộc ngày chạy test (Chủ nhật đến
+ * thứ Ba còn gửi báo cáo tuần). `day` là ngày học khác, dạng YYYY-MM-DD.
+ */
+const studyDayAt = (hour: number, day = '2026-11-25') =>
+  new Date(startOfStudyDay(new Date(`${day}T05:00:00.000Z`)).getTime() + hour * HOUR_MS);
 
 describe('POST /internal/jobs/daily-reminders', () => {
   let app: NestFastifyApplication;
@@ -115,7 +118,7 @@ describe('POST /internal/jobs/daily-reminders', () => {
     await dueCards(doneToday, 12);
 
     const { body } = await run().expect(200);
-    expect(body.data).toEqual({ daily: 2, assignments: 0, emails: 2 });
+    expect(body.data).toEqual({ daily: 2, assignments: 0, emails: 2, weeklyEmails: 0 });
 
     const notes = await prisma.notification.findMany({ select: { userId: true, data: true } });
     expect(notes).toEqual(
@@ -127,7 +130,12 @@ describe('POST /internal/jobs/daily-reminders', () => {
     expect(notes).toHaveLength(2);
 
     // Chạy lại trong ngày không gửi trùng.
-    expect((await run().expect(200)).body.data).toEqual({ daily: 0, assignments: 0, emails: 0 });
+    expect((await run().expect(200)).body.data).toEqual({
+      daily: 0,
+      assignments: 0,
+      emails: 0,
+      weeklyEmails: 0,
+    });
   });
 
   it('gọi ngoài khung giờ (cron trễ) thì bỏ qua nhắc chuỗi và ôn, lần gọi đúng giờ vẫn nhắc', async () => {
@@ -135,11 +143,21 @@ describe('POST /internal/jobs/daily-reminders', () => {
     await dueCards(reviewer, 10);
 
     vi.setSystemTime(studyDayAt(4));
-    expect((await run().expect(200)).body.data).toEqual({ daily: 0, assignments: 0, emails: 0 });
+    expect((await run().expect(200)).body.data).toEqual({
+      daily: 0,
+      assignments: 0,
+      emails: 0,
+      weeklyEmails: 0,
+    });
     expect(await prisma.reminderLog.count()).toBe(0);
 
     vi.setSystemTime(studyDayAt(20));
-    expect((await run().expect(200)).body.data).toEqual({ daily: 1, assignments: 0, emails: 1 });
+    expect((await run().expect(200)).body.data).toEqual({
+      daily: 1,
+      assignments: 0,
+      emails: 1,
+      weeklyEmails: 0,
+    });
   });
 
   it('nhắc học sinh chưa nộp bài hết hạn trong 24 giờ, một lần mỗi bài', async () => {
@@ -173,7 +191,12 @@ describe('POST /internal/jobs/daily-reminders', () => {
       data: { assignmentId: soon.id, userId: submitted },
     });
 
-    expect((await run().expect(200)).body.data).toEqual({ daily: 0, assignments: 1, emails: 1 });
+    expect((await run().expect(200)).body.data).toEqual({
+      daily: 0,
+      assignments: 1,
+      emails: 1,
+      weeklyEmails: 0,
+    });
     const note = await prisma.notification.findFirstOrThrow({ where: { userId: waiting } });
     expect(note).toMatchObject({
       type: 'ASSIGNMENT_DUE',
@@ -224,5 +247,42 @@ describe('POST /internal/jobs/daily-reminders', () => {
     expect(prefs.notificationPrefs).toMatchObject({ reviewEmail: false, assignmentEmail: false });
     const bad = await unsubscribe(`${link}x`).expect(400);
     expect(bad.body.error.code).toBe('UNSUBSCRIBE_TOKEN_INVALID');
+  });
+
+  it('tối Chủ nhật gửi mail báo cáo tuần cho người có học, một lần mỗi tuần, tôn trọng cài đặt', async () => {
+    vi.setSystemTime(studyDayAt(20, '2026-11-29'));
+    const learner = await createUser('learner');
+    await studiedOn(learner, [0, 2]);
+    const optedOut = await createUser('optedout');
+    await studiedOn(optedOut, [1]);
+    await prisma.user.update({
+      where: { id: optedOut },
+      data: { notificationPrefs: { weeklyEmail: false } },
+    });
+    // Học từ tuần trước thì không có báo cáo tuần này.
+    const idle = await createUser('idle');
+    await studiedOn(idle, [8]);
+
+    const { body } = await run().expect(200);
+    expect(body.data.weeklyEmails).toBe(1);
+    const weekly = mailer.sent.filter(({ subject }) => subject.includes('Tuần này bạn đã học'));
+    expect(weekly.map(({ to }) => to)).toEqual(['learner@example.com']);
+    expect(weekly[0]!.subject).toBe('📊 Tuần này bạn đã học 1 từ');
+    expect(weekly[0]!.text).toContain('/report');
+    expect(
+      await prisma.reminderLog.findMany({
+        where: { kind: 'WEEKLY_REPORT' },
+        select: { userId: true, key: true },
+      }),
+    ).toEqual(
+      expect.arrayContaining([
+        { userId: learner, key: '2026-11-23' },
+        { userId: optedOut, key: '2026-11-23' },
+      ]),
+    );
+
+    // Thứ Hai chạy lại không gửi trùng tuần đó.
+    vi.setSystemTime(studyDayAt(20, '2026-11-30'));
+    expect((await run().expect(200)).body.data.weeklyEmails).toBe(0);
   });
 });

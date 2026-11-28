@@ -8,6 +8,8 @@ import {
   type SetProgress,
   type StatsOverview,
   type UpdateDailyGoalInput,
+  weeklyReportResponseSchema,
+  type WeeklyReport,
   xpSummaryResponseSchema,
   type XpSummary,
 } from '@vocab/shared';
@@ -41,4 +43,11 @@ export async function getSetProgress(setId: string): Promise<SetProgress> {
 export async function getCardProgress(setId: string): Promise<CardProgressItem[]> {
   const path = `/stats/sets/${encodeURIComponent(setId)}/cards`;
   return cardProgressListResponseSchema.parse(await http(path)).data;
+}
+
+export const weeklyReportKey = (weeksAgo: number) => ['stats', 'weekly', weeksAgo] as const;
+
+/** Báo cáo của tuần `weeksAgo` tuần trước, 0 là tuần này. */
+export async function getWeeklyReport(weeksAgo: number): Promise<WeeklyReport> {
+  return weeklyReportResponseSchema.parse(await http(`/stats/weekly?weeksAgo=${weeksAgo}`)).data;
 }

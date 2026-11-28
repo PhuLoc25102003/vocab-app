@@ -22,9 +22,11 @@ const HINTS: Partial<
 const ROWS = [
   { label: 'push.typeReview', push: 'reviewPush', email: 'reviewEmail' },
   { label: 'push.typeAssignment', push: 'assignmentPush', email: 'assignmentEmail' },
+  // Báo cáo tuần chỉ gửi qua mail.
+  { label: 'push.typeWeekly', push: null, email: 'weeklyEmail' },
 ] as const satisfies readonly {
   label: string;
-  push: keyof NotificationPrefs;
+  push: keyof NotificationPrefs | null;
   email: keyof NotificationPrefs;
 }[];
 
@@ -69,17 +71,23 @@ function PrefsGrid() {
         {ROWS.map((row) => (
           <div key={row.label} className="contents">
             <span className="min-w-0 break-words py-1">{t(row.label)}</span>
-            {([row.push, row.email] as const).map((key, index) => (
-              <Switch
-                key={key}
-                checked={prefs.data[key]}
-                aria-label={t('push.switchLabel', {
-                  type: t(row.label),
-                  channel: t(index === 0 ? 'push.channelPush' : 'push.channelEmail'),
-                })}
-                onCheckedChange={(checked) => save.mutate({ [key]: checked })}
-              />
-            ))}
+            {([row.push, row.email] as const).map((key, index) =>
+              key === null ? (
+                <span key="none" aria-hidden className="w-11 text-center text-text-muted">
+                  –
+                </span>
+              ) : (
+                <Switch
+                  key={key}
+                  checked={prefs.data[key]}
+                  aria-label={t('push.switchLabel', {
+                    type: t(row.label),
+                    channel: t(index === 0 ? 'push.channelPush' : 'push.channelEmail'),
+                  })}
+                  onCheckedChange={(checked) => save.mutate({ [key]: checked })}
+                />
+              ),
+            )}
           </div>
         ))}
       </div>

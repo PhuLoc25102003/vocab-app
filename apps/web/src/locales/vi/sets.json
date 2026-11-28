@@ -368,7 +368,7 @@
   },
   "aiFill": {
     "title": "Điền bằng AI",
-    "description": "Gõ những từ hoặc cụm từ bạn muốn học, mỗi dòng một mục, có thể ghi kèm nghĩa nếu đã biết. AI sẽ điền nghĩa, phiên âm và câu ví dụ vào danh sách thẻ bên dưới để bạn kiểm tra trước khi lưu.",
+    "description": "Gõ các từ hoặc cụm từ muốn học, mỗi dòng một mục (có thể kèm nghĩa). AI điền nghĩa, phiên âm và ví dụ vào các thẻ bên dưới để bạn kiểm tra trước khi lưu.",
     "label": "Từ và cụm từ cần học",
     "hint": "Mỗi dòng một từ hoặc cụm từ. Ctrl + Enter để gửi.",
     "placeholder": "apple\nrun out of: hết\ntake care of",

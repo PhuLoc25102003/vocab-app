@@ -45,7 +45,7 @@ describe('HardWords', () => {
     window.localStorage.clear();
   });
 
-  it('liệt kê bộ có từ hay sai và ôn lại bằng chế độ tự nhớ đã chọn', async () => {
+  it('liệt kê bộ có từ hay sai và ôn lại bằng Luyện viết, không có ô chọn chế độ riêng', async () => {
     vi.mocked(listHardWords).mockResolvedValue(list(2));
     renderHard();
 
@@ -56,11 +56,11 @@ describe('HardWords', () => {
       '/sets/s1/study/write?review=1',
     );
 
-    await userEvent.click(screen.getByRole('radio', { name: 'Nghe viết' }));
+    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
     await userEvent.click(
-      screen.getByRole('button', { name: 'Ôn lại từ hay sai của Trái cây bằng Nghe viết' }),
+      screen.getByRole('button', { name: 'Ôn từ hay sai của Trái cây bằng Luyện viết' }),
     );
-    expect(push).toHaveBeenCalledWith('/sets/s1/study/dictation?review=1');
+    expect(push).toHaveBeenCalledWith('/sets/s1/study/write?review=1');
     expect(loadReviewCards('s1')).toEqual(['c2', 'c1']);
   });
 

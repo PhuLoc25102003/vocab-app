@@ -95,7 +95,7 @@ export function AiFillPanel({ termLang, defLang, onFilled }: AiFillPanelProps) {
           <h2 id={titleId} className="text-h3 font-semibold text-text">
             {t('aiFill.title')}
           </h2>
-          <p className="max-w-[65ch] text-small text-text-muted">{t('aiFill.description')}</p>
+          <p className="text-small text-text-muted">{t('aiFill.description')}</p>
         </div>
       </div>
       <TextareaField
