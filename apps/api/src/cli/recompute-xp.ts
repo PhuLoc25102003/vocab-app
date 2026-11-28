@@ -9,12 +9,18 @@ import {
   type UserXpRecompute,
 } from '../modules/study/xp-recompute.repository';
 
-const USAGE = 'Cách dùng: npm run xp:recompute -w @vocab/api -- [--apply]';
+const USAGE = 'Cách dùng: npm run xp:recompute -w @vocab/api -- [--apply] [--all-history]';
+const FLAGS = new Set(['--apply', '--all-history']);
 
-export function parseRecomputeArgs(argv: readonly string[]): { apply: boolean } | null {
-  if (argv.length === 0) return { apply: false };
-  if (argv.length === 1 && argv[0] === '--apply') return { apply: true };
-  return null;
+/**
+ * Mặc định chỉ đáp án từ lúc có hệ thống XP mới được XP, đáp án trước đó chỉ dựng lịch ôn.
+ * `--all-history` tính XP cho cả lịch sử học trước đó.
+ */
+export function parseRecomputeArgs(
+  argv: readonly string[],
+): { apply: boolean; allHistory: boolean } | null {
+  if (argv.some((arg) => !FLAGS.has(arg)) || new Set(argv).size !== argv.length) return null;
+  return { apply: argv.includes('--apply'), allHistory: argv.includes('--all-history') };
 }
 
 /** Tóm tắt kết quả, chỉ in id người dùng, không in email. */
@@ -55,8 +61,9 @@ async function main(): Promise<void> {
   try {
     const repo = app.get(XpRecomputeRepository);
     const results: UserXpRecompute[] = [];
+    const xpFrom = args.allHistory ? undefined : ((await repo.findXpStart()) ?? undefined);
     for (const userId of await repo.findUserIds()) {
-      const result = await repo.compute(userId);
+      const result = await repo.compute(userId, xpFrom);
       if (args.apply && result.before !== result.after) {
         await repo.apply(result);
       }

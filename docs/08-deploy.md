@@ -58,7 +58,18 @@ npm run xp:recompute -w @vocab/api                 # chạy thử
 npm run xp:recompute -w @vocab/api -- --apply      # ghi XP mới
 ```
 
-Trên production dùng chuỗi kết nối Neon như mục dưới. Người có lịch sử học từ trước khi có XP cũng được tính XP cho các lần học đó. Huy hiệu đã đạt không bị thu lại.
+Mặc định chỉ đáp án từ sự kiện XP đầu tiên trong database (lúc có hệ thống XP) mới được XP, đáp án trước đó chỉ dùng để dựng lại lịch ôn; thêm `--all-history` để tính XP cho cả lịch sử cũ. Huy hiệu đã đạt không bị thu lại.
+
+Trên production dùng chuỗi kết nối Neon. Đặt `DATABASE_URL` trong `apps/api/.env.production` (đã bị `.gitignore` bỏ qua) rồi nạp bằng dotenv, vì `source` trong shell có thể không đọc được file lưu từ editor (BOM, CRLF) và lệnh sẽ lặng lẽ chạy trên database local:
+
+```bash
+npm run build -w @vocab/api
+cd apps/api
+DOTENV_CONFIG_PATH=.env.production node -r dotenv/config dist/cli/recompute-xp.js            # chạy thử
+DOTENV_CONFIG_PATH=.env.production node -r dotenv/config dist/cli/recompute-xp.js --apply    # ghi
+```
+
+Lần chạy ngày 2026-11-28 trên production: 21 người, 8 người đổi XP, tổng 5.632 → 4.362 XP; bản sao lưu bảng `XpEvent` trước khi ghi lưu ngoài repo.
 
 ## Cấp vai trò ADMIN, TEACHER
 

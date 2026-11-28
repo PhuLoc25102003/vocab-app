@@ -22,11 +22,13 @@ export interface ReplayXpEvent {
  * Chấm lại XP của một người học từ toàn bộ đáp án đã lưu, theo đúng luật đang chạy ở
  * `scoreAnswers`: dựng lại lịch ôn từng thẻ để biết thẻ đến hạn, chuỗi đúng theo phiên, XP mỗi từ
  * mỗi ngày và trần ngày. `otherXp` là XP không gắn với đáp án nào (phiên đã xoá) theo mốc đầu ngày
- * học, vẫn được tính vào trần. Trả về một sự kiện XP cho mỗi phiên trong mỗi ngày học.
+ * học, vẫn được tính vào trần. Đáp án trước `xpFrom` (lúc có hệ thống XP) chỉ dùng để dựng lịch ôn,
+ * không có XP. Trả về một sự kiện XP cho mỗi phiên trong mỗi ngày học.
  */
 export function replayXp(
   attempts: readonly ReplayAttempt[],
   otherXp: ReadonlyMap<number, number> = new Map(),
+  xpFrom?: Date,
 ): ReplayXpEvent[] {
   const sorted = [...attempts].sort((a, b) => a.createdAt.getTime() - b.createdAt.getTime());
   const srs = new Map<string, SrsState>();
@@ -45,6 +47,10 @@ export function replayXp(
       paid = new Map();
     }
     const known = srs.get(cardId);
+    if (xpFrom && createdAt < xpFrom) {
+      srs.set(cardId, applyReview(known ?? createSrsState(createdAt), isCorrect, createdAt));
+      continue;
+    }
     const { xp, combo } = scoreAnswers(
       [
         {
