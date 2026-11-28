@@ -4,6 +4,7 @@ import {
   getMode,
   learnLevel,
   isModeAvailable,
+  xpKindOf,
   type Pagination,
   type StartSessionDto,
   type SubmitAnswersDto,
@@ -171,6 +172,7 @@ export class StudyService {
 
     const strategy = getMode(session.mode);
     const questions = new Map(strategy.buildQuestions(set.cards, {}).map((q) => [q.id, q]));
+    const terms = new Map(set.cards.map(({ id, term }) => [id, term]));
     const graded: GradedAnswer[] = [];
     const results = [];
     // Thẻ có thể bị xoá khi đang học. Bỏ qua để lô đáp án còn lại vẫn được lưu.
@@ -184,6 +186,12 @@ export class StudyService {
           answer: answer.value,
           isCorrect: result.isCorrect,
           timeMs: answer.timeMs,
+          xpKind: xpKindOf({
+            mode: session.mode,
+            cardId: question.cardId,
+            answer: answer.value,
+            term: terms.get(question.cardId) ?? '',
+          }),
         });
       }
     }
@@ -198,10 +206,7 @@ export class StudyService {
     });
 
     const now = new Date();
-    const xpEarned =
-      fresh.length > 0
-        ? await this.study.saveAnswers(viewer.id, id, fresh, now, strategy.selfGraded === true)
-        : 0;
+    const xpEarned = fresh.length > 0 ? await this.study.saveAnswers(viewer.id, id, fresh, now) : 0;
     if (fresh.length > 0) {
       // Học hôm nay mà bỏ lỡ hôm qua thì dùng thẻ giữ chuỗi ngay, không chờ mở Tổng quan.
       await this.streak.refresh(viewer.id, now);

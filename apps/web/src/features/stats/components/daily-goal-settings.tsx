@@ -71,7 +71,7 @@ export function DailyGoalSettings() {
                   <span className="text-small opacity-80">{t(`xp.goal.names.${goal}`)}</span>
                 </span>
                 <span className="text-tiny opacity-80">
-                  {t('xp.goal.answers', { count: goal / XP_RULES.correct })}
+                  {t('xp.goal.answers', { count: goal / XP_RULES.perWord.recall })}
                 </span>
               </span>
             </button>

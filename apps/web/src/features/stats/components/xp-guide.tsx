@@ -6,7 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 
 const EXAMPLE = {
-  answers: XP_RULES.comboSize,
+  words: XP_RULES.comboSize,
   due: 2,
 };
 
@@ -16,17 +16,20 @@ const EXAMPLE = {
  */
 export function XpGuide({ className }: { className?: string }) {
   const { t, i18n } = useTranslation('study');
+  const { recall, recognition, selfGraded } = XP_RULES.perWord;
   const exampleTotal =
-    EXAMPLE.answers * XP_RULES.correct + EXAMPLE.due * XP_RULES.dueBonus + XP_RULES.comboBonus;
+    EXAMPLE.words * recall + EXAMPLE.due * XP_RULES.dueBonus + XP_RULES.comboBonus;
   const rules = [
-    t('xp.guide.correct', { xp: XP_RULES.correct }),
-    t('xp.guide.due', { xp: XP_RULES.dueBonus }),
-    t('xp.guide.combo', { size: XP_RULES.comboSize, xp: XP_RULES.comboBonus }),
-    t('xp.guide.repeat', { minutes: XP_RULES.repeatWindowMs / 60_000 }),
+    t('xp.guide.perWord'),
+    t('xp.guide.recall', { xp: recall }),
+    t('xp.guide.recognition', { xp: recognition }),
     t('xp.guide.selfGraded', {
-      xp: XP_RULES.selfGraded,
+      xp: selfGraded,
       seconds: new Intl.NumberFormat(i18n.language).format(XP_RULES.selfGradedMinMs / 1000),
     }),
+    t('xp.guide.repeat', { low: recognition, high: recall, diff: recall - recognition }),
+    t('xp.guide.due', { xp: XP_RULES.dueBonus }),
+    t('xp.guide.combo', { size: XP_RULES.comboSize, xp: XP_RULES.comboBonus }),
     t('xp.guide.cap', { xp: XP_RULES.dailyCap }),
   ];
 
@@ -48,7 +51,8 @@ export function XpGuide({ className }: { className?: string }) {
         </ul>
         <p className="rounded-md bg-primary-soft px-3 py-2 text-text">
           {t('xp.guide.example', {
-            correct: XP_RULES.correct,
+            words: EXAMPLE.words,
+            correct: recall,
             due: XP_RULES.dueBonus,
             combo: XP_RULES.comboBonus,
             total: exampleTotal,

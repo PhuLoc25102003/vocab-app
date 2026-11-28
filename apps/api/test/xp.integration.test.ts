@@ -4,10 +4,12 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { AccessTokenService } from '../src/common/auth/access-token.service';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
+import { XpRecomputeRepository } from '../src/modules/study/xp-recompute.repository';
 import { createTestApp } from './support/app';
 import { resetDatabase } from './support/database';
 
 const { known } = FLASHCARD_ANSWERS;
+const { recall, recognition, selfGraded } = XP_RULES.perWord;
 
 describe('XP', () => {
   let app: NestFastifyApplication;
@@ -27,7 +29,7 @@ describe('XP', () => {
   const ok = (cardId: string) => answer(cardId, termOf.get(cardId)!);
   const bad = (cardId: string) => answer(cardId, 'sai');
   // XP được kiểm chứng tính ở chế độ Viết; Xem thẻ tự chấm có luật riêng.
-  const startSession = async (mode: 'WRITE' | 'FLASHCARD' = 'WRITE') => {
+  const startSession = async (mode: 'WRITE' | 'MCQ' | 'FLASHCARD' = 'WRITE') => {
     const response = await server()
       .post('/api/v1/study/sessions')
       .set('Authorization', `Bearer ${user.token}`)
@@ -96,11 +98,11 @@ describe('XP', () => {
   it('cộng XP cho câu đúng, thưởng chuỗi 5 câu nối qua nhiều lô', async () => {
     const id = await startSession();
     const first = await submit(id, [ok(cardIds[0]!), ok(cardIds[1]!), bad(cardIds[2]!)]);
-    expect(first.body.data.xpEarned).toBe(2 * XP_RULES.correct);
+    expect(first.body.data.xpEarned).toBe(2 * recall);
 
     const second = await submit(id, [ok(cardIds[3]!), ok(cardIds[4]!), ok(cardIds[5]!)]);
     // Câu sai ở lô đầu làm đứt chuỗi nên chưa đủ 5 câu liên tiếp.
-    expect(second.body.data.xpEarned).toBe(3 * XP_RULES.correct);
+    expect(second.body.data.xpEarned).toBe(3 * recall);
 
     const { body } = await summary();
     expect(body.data).toMatchObject({ totalXp: 50, todayXp: 50, level: 1, xpIntoLevel: 50 });
@@ -120,24 +122,35 @@ describe('XP', () => {
       id,
       ids.slice(0, 7).map((cardId) => ok(cardId)),
     );
-    expect(first.body.data.xpEarned).toBe(7 * XP_RULES.correct + XP_RULES.comboBonus);
+    expect(first.body.data.xpEarned).toBe(7 * recall + XP_RULES.comboBonus);
     // Thêm 3 câu đúng là đủ 10 câu liên tiếp: thưởng lần nữa.
     const second = await submit(
       id,
       ids.slice(7, 10).map((cardId) => ok(cardId)),
     );
-    expect(second.body.data.xpEarned).toBe(3 * XP_RULES.correct + XP_RULES.comboBonus);
+    expect(second.body.data.xpEarned).toBe(3 * recall + XP_RULES.comboBonus);
   });
 
-  it('không cộng lại khi gửi lại cùng lô hoặc trả lời đúng lại trong 10 phút', async () => {
+  it('mỗi từ chỉ được XP một lần mỗi ngày, kể cả gửi lại lô, phiên mới hay sai rồi đúng', async () => {
     const id = await startSession();
     const batch = [ok(cardIds[0]!)];
-    expect((await submit(id, batch)).body.data.xpEarned).toBe(XP_RULES.correct);
+    expect((await submit(id, batch)).body.data.xpEarned).toBe(recall);
     expect((await submit(id, batch)).body.data.xpEarned).toBe(0);
+    await submit(id, [bad(cardIds[0]!)]);
+    expect((await submit(id, [answer(cardIds[0]!, 'one', 2000)])).body.data.xpEarned).toBe(0);
 
     const again = await startSession();
     expect((await submit(again, batch)).body.data.xpEarned).toBe(0);
     expect(await prisma.xpEvent.count({ where: { userId: user.id } })).toBe(1);
+  });
+
+  it('chế độ nhận diện được ít XP hơn, học lại bằng chế độ khó hơn chỉ được phần chênh lệch', async () => {
+    const mcq = await startSession('MCQ');
+    expect((await submit(mcq, [ok(cardIds[0]!)])).body.data.xpEarned).toBe(recognition);
+    const write = await startSession();
+    expect((await submit(write, [ok(cardIds[0]!)])).body.data.xpEarned).toBe(recall - recognition);
+    const mcqAgain = await startSession('MCQ');
+    expect((await submit(mcqAgain, [ok(cardIds[0]!)])).body.data.xpEarned).toBe(0);
   });
 
   it('thưởng thêm khi trả lời đúng thẻ đã đến hạn', async () => {
@@ -154,7 +167,7 @@ describe('XP', () => {
     });
     const id = await startSession();
     const { body } = await submit(id, [ok(cardIds[0]!)]);
-    expect(body.data.xpEarned).toBe(XP_RULES.correct + XP_RULES.dueBonus);
+    expect(body.data.xpEarned).toBe(recall + XP_RULES.dueBonus);
   });
 
   it('Xem thẻ tự chấm: mỗi thẻ biết chỉ +2 XP, không thưởng chuỗi, lật quá nhanh thì không có', async () => {
@@ -164,7 +177,7 @@ describe('XP', () => {
       id,
       cardIds.slice(0, 5).map((cardId) => answer(cardId, known, slow)),
     );
-    expect(body.data.xpEarned).toBe(5 * XP_RULES.selfGraded);
+    expect(body.data.xpEarned).toBe(5 * selfGraded);
 
     const fast = await submit(id, [answer(cardIds[5]!, known, slow - 1)]);
     expect(fast.body.data.xpEarned).toBe(0);
@@ -179,7 +192,7 @@ describe('XP', () => {
       .patch(`/api/v1/study/sessions/${id}/finish`)
       .set('Authorization', `Bearer ${user.token}`)
       .expect(200);
-    expect(body.data.xpEarned).toBe(2 * XP_RULES.correct);
+    expect(body.data.xpEarned).toBe(2 * recall);
   });
 
   it('đổi mục tiêu ngày, từ chối giá trị ngoài 50, 100, 200, 300', async () => {
@@ -200,5 +213,21 @@ describe('XP', () => {
     const { body } = await submit(id, [ok(cardIds[0]!)]);
     expect(body.data.xpEarned).toBe(5);
     expect((await summary()).body.data.todayXp).toBe(XP_RULES.dailyCap);
+  });
+
+  it('tính lại XP cũ theo luật mới, giữ XP của phiên đã xoá', async () => {
+    const id = await startSession();
+    await submit(id, [ok(cardIds[0]!)]);
+    // XP cày được theo luật cũ, gắn với phiên còn đáp án.
+    await prisma.xpEvent.create({ data: { userId: user.id, sessionId: id, amount: 90 } });
+    await prisma.xpEvent.create({ data: { userId: user.id, amount: 7 } });
+    const repo = new XpRecomputeRepository(prisma);
+    expect(await repo.findUserIds()).toEqual([user.id]);
+
+    const result = await repo.compute(user.id);
+    expect(result).toMatchObject({ before: recall + 97, after: recall + 7 });
+    await repo.apply(result);
+    expect((await summary()).body.data.totalXp).toBe(recall + 7);
+    expect((await repo.compute(user.id)).before).toBe(recall + 7);
   });
 });

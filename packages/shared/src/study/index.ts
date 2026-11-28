@@ -15,3 +15,4 @@ export * from './srs';
 export * from './stats';
 export * from './types';
 export * from './xp';
+export * from './xp-replay';

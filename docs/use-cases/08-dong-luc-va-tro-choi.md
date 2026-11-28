@@ -17,13 +17,14 @@ Góp ý ngày 2026-11-27: học sinh thấy ôn từ nhàm chán, cần lý do q
   - XP chỉ do server tính từ đáp án đã chấm, client không gửi số XP.
   - Quy tắc nằm trong `@vocab/shared/study/xp.ts` để web hiện trước được số XP dự kiến mà vẫn khớp server.
   - Ngày và tuần tính theo giờ Việt Nam (`Asia/Ho_Chi_Minh`).
+  - XP tính theo số từ trả lời đúng: mỗi từ được XP một lần mỗi ngày học, mức theo độ khó của chế độ (tự nhớ ra từ +10, nhận ra đáp án +5). Học lại bằng chế độ khó hơn chỉ được phần chênh lệch; làm lại bằng chế độ dễ hơn hoặc ngang thì 0, nên không cày điểm được bằng cách lặp một bộ từ.
   - Xem thẻ do người học tự đánh giá nên mỗi thẻ "Biết rồi" chỉ được +2 XP, không có thưởng; lật rồi bấm ngay (dưới 1,5 giây) thì không có XP. Lịch ôn vẫn cập nhật như cũ.
-  - Mục tiêu ngày chọn 50, 100, 200 hoặc 300 XP (khoảng 5, 10, 20, 30 câu đúng), mặc định 100. Trang Tài khoản có phần "Cách tính XP" giải thích luật cộng XP, lên cấp và mục tiêu, kèm ví dụ; thẻ hồ sơ hiện cấp độ, tổng XP và phần còn thiếu để lên cấp.
+  - Mục tiêu ngày chọn 50, 100, 200 hoặc 300 XP (khoảng 5, 10, 20, 30 từ học bằng chế độ tự nhớ), mặc định 100. Trang Tài khoản có phần "Cách tính XP" giải thích luật cộng XP, lên cấp và mục tiêu, kèm ví dụ; thẻ hồ sơ hiện cấp độ, tổng XP và phần còn thiếu để lên cấp.
 - **Luồng chính:** học xong phiên, màn kết quả hiện "+N XP", thanh cấp độ chạy tới mức mới; Tổng quan hiện vòng tròn mục tiêu ngày, đủ thì hiện "Hoàn thành hôm nay".
 - **Ngoại lệ:**
   - Khách học thử không có XP, màn kết quả mời đăng ký để lưu XP.
   - Phiên offline gửi lên muộn được tính vào lúc gửi lên, vì hàng đợi offline không gửi kèm thời điểm trả lời.
-  - Học lại cùng thẻ đã đúng trong 10 phút không được cộng; vượt trần 500 XP một ngày thì vẫn lưu tiến độ học nhưng XP bằng 0, màn kết quả nói rõ lý do.
+  - Từ đã có XP trong ngày không được cộng lại, kể cả trả lời sai rồi đúng; vượt trần 500 XP một ngày thì vẫn lưu tiến độ học nhưng XP bằng 0, màn kết quả nói rõ lý do.
   - Gửi lại cùng lô đáp án (thử lại do mạng) không cộng trùng: đáp án trùng đã bị bỏ qua trước khi tính XP.
 - **Test:** unit cho quy tắc XP và bảng cấp độ; integration kết thúc phiên cộng đúng XP, gửi lại không cộng trùng, trần ngày; component vòng tròn mục tiêu bốn trạng thái; thủ công giảm chuyển động.
 
