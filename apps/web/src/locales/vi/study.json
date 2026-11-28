@@ -228,16 +228,15 @@
     "now": "Ôn ngay",
     "hard": {
       "title": "Từ hay sai",
-      "description": "Từ bạn vừa trả lời sai hoặc sai nhiều lần sẽ được gom ở đây để ôn lại bằng chế độ tự nhớ.",
-      "summary": "{{count}} từ hay sai ở {{sets}} bộ. Ôn bằng chế độ tự nhớ để nhớ chắc và được nhiều XP hơn.",
-      "modeLegend": "Ôn bằng",
+      "description": "Từ bạn vừa trả lời sai hoặc sai nhiều lần được gom ở đây. Bấm \"Ôn bằng Luyện viết\" để tự gõ lại từ cho nhớ chắc.",
+      "summary": "{{count}} từ hay sai ở {{sets}} bộ. Ôn bằng Luyện viết để nhớ chắc và được nhiều XP nhất.",
       "loading": "Đang tải từ hay sai",
       "loadFailed": "Không tải được từ hay sai",
       "empty": "Chưa có từ hay sai. Từ nào bạn trả lời sai sẽ hiện ở đây để ôn lại.",
       "badge": "Hay sai",
       "count": "{{count}} từ hay sai",
-      "review": "Ôn lại",
-      "reviewSet": "Ôn lại từ hay sai của {{title}} bằng {{mode}}",
+      "review": "Ôn bằng Luyện viết",
+      "reviewSet": "Ôn từ hay sai của {{title}} bằng Luyện viết",
       "more": "Đang hiện {{shown}} trên {{total}} bộ có nhiều từ hay sai nhất."
     }
   },

@@ -15,16 +15,10 @@ export const REVIEW_MODES: readonly StudyMode[] = [
   'SPEAK',
 ];
 
-/** Chế độ tự nhớ dùng để ôn từ hay sai, chế độ đầu là mặc định. */
-export const HARD_WORD_MODES = [
-  'WRITE',
-  'DICTATION',
-  'LEARN',
-] as const satisfies readonly StudyMode[];
-export type HardWordMode = (typeof HARD_WORD_MODES)[number];
+/** Từ hay sai luôn ôn bằng Luyện viết: tự nhớ ra từ, được nhiều XP nhất. */
+export const HARD_WORD_MODE: StudyMode = 'WRITE';
 
 const MODES_KEY = 'vocab.review-modes';
-const HARD_MODE_KEY = 'vocab.hard-word-mode';
 const cardsKey = (setId: string) => `vocab.review-cards:${setId}`;
 const chainKey = (setId: string) => `vocab.review-chain:${setId}`;
 const slug = (mode: StudyMode) => mode.toLowerCase();
@@ -44,23 +38,6 @@ export function loadReviewModes(): StudyMode[] {
     return saved.length ? saved : ['FLASHCARD'];
   } catch {
     return ['FLASHCARD'];
-  }
-}
-
-export function loadHardWordMode(): HardWordMode {
-  try {
-    const saved = parseStudyMode(window.localStorage.getItem(HARD_MODE_KEY) ?? '');
-    return HARD_WORD_MODES.find((mode) => mode === saved) ?? HARD_WORD_MODES[0];
-  } catch {
-    return HARD_WORD_MODES[0];
-  }
-}
-
-export function saveHardWordMode(mode: HardWordMode): void {
-  try {
-    window.localStorage.setItem(HARD_MODE_KEY, slug(mode));
-  } catch {
-    // Không lưu được thì chỉ dùng trong lần này.
   }
 }
 
