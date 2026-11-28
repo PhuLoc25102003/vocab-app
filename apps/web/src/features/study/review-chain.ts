@@ -15,9 +15,6 @@ export const REVIEW_MODES: readonly StudyMode[] = [
   'SPEAK',
 ];
 
-/** Từ hay sai luôn ôn bằng Luyện viết: tự nhớ ra từ, được nhiều XP nhất. */
-export const HARD_WORD_MODE: StudyMode = 'WRITE';
-
 const MODES_KEY = 'vocab.review-modes';
 const cardsKey = (setId: string) => `vocab.review-cards:${setId}`;
 const chainKey = (setId: string) => `vocab.review-chain:${setId}`;

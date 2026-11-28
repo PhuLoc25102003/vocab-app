@@ -106,7 +106,7 @@
 ## UC-L14. Từ hay sai
 
 - **Việc:** 7.33. **Người dùng:** người đã đăng nhập. **Trạng thái:** Đủ.
-- **Phải có:** mục "Từ hay sai" ở trang Ôn hôm nay gom từ hay sai ở mọi bộ (`isHardWord`: lần gần nhất sai, hoặc sai từ 2 lần mà chưa thuộc), mỗi bộ một thẻ có số từ hay sai và 3 từ xem trước, bộ nhiều từ hay sai trước. Luôn ôn bằng Luyện viết (tự nhớ ra từ, nhiều XP nhất), không có ô chọn chế độ riêng để khỏi lẫn với ô "Ôn bằng chế độ" của thẻ đến hạn ngay phía trên (việc 7.35).
+- **Phải có:** mục "Từ hay sai" ở trang Ôn hôm nay gom từ hay sai ở mọi bộ (`isHardWord`: lần gần nhất sai, hoặc sai từ 2 lần mà chưa thuộc), mỗi bộ một thẻ có số từ hay sai và 3 từ xem trước, bộ nhiều từ hay sai trước. Ôn bằng đúng các chế độ đã chọn ở ô "Ôn bằng chế độ" của trang, dùng chung với thẻ đến hạn (`useReviewModes`), chọn nhiều thì ôn nối tiếp trên cùng các từ hay sai; hôm nay không có thẻ đến hạn thì ô chọn chế độ hiện ngay trong mục; nút ngắn "Ôn lại" như "Ôn ngay" để không đè tên bộ (việc 7.37).
 - **Luồng chính:** bấm thẻ hoặc nút "Ôn lại", web lưu tối đa 30 thẻ sai nhiều nhất vào `sessionStorage` (`vocab.review-cards:<setId>`) rồi mở phiên `review=1` như chuỗi ôn; trả lời đúng và ôn đủ thì từ rời danh sách, học xong phiên thì danh sách tải lại.
 - **Ngoại lệ:** chưa có từ hay sai thì báo một dòng nhẹ, không có nút ôn; tải lỗi thì có nút thử lại; mục luôn hiện kể cả khi không có thẻ đến hạn.
 - **Test đã có:** `review-hard.integration`, `hard-words.test`.
