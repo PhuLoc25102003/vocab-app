@@ -1,5 +1,7 @@
 import {
   dueSetListSchema,
+  hardWordSetListSchema,
+  type HardWordSetList,
   finishSessionResponseSchema,
   myAssignmentDetailResponseSchema,
   type MyAssignmentDetail,
@@ -68,6 +70,18 @@ export async function listDueSets({
 }): Promise<DueSetList> {
   const query = new URLSearchParams({ page: String(page), limit: String(limit) });
   return dueSetListSchema.parse(await http(`/review/due?${query}`));
+}
+
+/** Bộ từ có từ hay sai, kèm thẻ cho một phiên ôn lại. */
+export async function listHardWords({
+  page,
+  limit,
+}: {
+  page: number;
+  limit: number;
+}): Promise<HardWordSetList> {
+  const query = new URLSearchParams({ page: String(page), limit: String(limit) });
+  return hardWordSetListSchema.parse(await http(`/review/hard?${query}`));
 }
 
 /** Tiến độ bài giao để màn kết quả gợi ý chế độ tiếp theo. */

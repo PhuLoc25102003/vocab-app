@@ -1,5 +1,6 @@
 export * from './badges';
 export * from './grading';
+export * from './hard-words';
 export * from './modes/cloze';
 export * from './modes/dictation';
 export * from './modes/flashcard';

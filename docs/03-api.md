@@ -2,7 +2,7 @@
 
 Nguồn: tách từ `spec-source.md`, đã đối chiếu với code. REST, tiền tố `/api/v1`, cổng local 4000.
 
-**Đã có:** `GET /health`, `POST /auth/register`, `POST /auth/login`, `POST /auth/google`, `POST /auth/google/redirect`, `POST /auth/refresh`, `POST /auth/logout`, `POST /auth/logout-all`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `GET`, `PATCH`, `DELETE /users/me`, các endpoint `/sets`, `/study/sessions`, `GET /review/due`, `GET /stats/overview`, `GET /stats/xp`, `PUT /stats/xp/goal`, `GET /stats/badges`, `GET /leaderboard`, `GET /leaderboard/classes/:id`, `PUT /leaderboard/visibility`, `GET /notifications`, `GET /notifications/unread-count`, `PATCH /notifications/:id/read`, `POST /notifications/read-all`, `POST /internal/jobs/daily-reminders`, `GET /push/config`, `POST /push/subscriptions`, `POST /push/subscriptions/remove`, `POST /notifications/unsubscribe`, `GET /notifications/prefs`, `PUT /notifications/prefs`, `POST /push/test`, `GET /sets/:id/word-rain/high-score`, `POST /study/sessions/:id/word-rain/score`. Các endpoint còn lại là hợp đồng cần làm theo.
+**Đã có:** `GET /health`, `POST /auth/register`, `POST /auth/login`, `POST /auth/google`, `POST /auth/google/redirect`, `POST /auth/refresh`, `POST /auth/logout`, `POST /auth/logout-all`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `GET`, `PATCH`, `DELETE /users/me`, các endpoint `/sets`, `/study/sessions`, `GET /review/due`, `GET /review/hard`, `GET /stats/overview`, `GET /stats/xp`, `PUT /stats/xp/goal`, `GET /stats/badges`, `GET /leaderboard`, `GET /leaderboard/classes/:id`, `PUT /leaderboard/visibility`, `GET /notifications`, `GET /notifications/unread-count`, `PATCH /notifications/:id/read`, `POST /notifications/read-all`, `POST /internal/jobs/daily-reminders`, `GET /push/config`, `POST /push/subscriptions`, `POST /push/subscriptions/remove`, `POST /notifications/unsubscribe`, `GET /notifications/prefs`, `PUT /notifications/prefs`, `POST /push/test`, `GET /sets/:id/word-rain/high-score`, `POST /study/sessions/:id/word-rain/score`. Các endpoint còn lại là hợp đồng cần làm theo.
 
 ## Danh sách endpoint
 
@@ -67,6 +67,7 @@ Nguồn: tách từ `spec-source.md`, đã đối chiếu với code. REST, ti�
 | POST   | /study/sessions/:id/answers                    | Chủ phiên                   | Gửi đáp án theo lô, cập nhật SRS                           |
 | PATCH  | /study/sessions/:id/finish                     | Chủ phiên                   | Kết thúc, trả kết quả                                      |
 | GET    | /review/due                                    | Đã đăng nhập                | Thẻ đến hạn ôn hôm nay                                     |
+| GET    | /review/hard                                   | Đã đăng nhập                | Từ hay sai ở mọi bộ, gom theo bộ                           |
 | GET    | /stats/sets/:id                                | Người xem được bộ từ        | Tiến độ của tôi trong bộ từ                                |
 | GET    | /stats/overview                                | Đã đăng nhập                | Streak, số từ đã thuộc, từ hay sai                         |
 | GET    | /stats/xp                                      | Đã đăng nhập                | Tổng XP, cấp độ, XP hôm nay, mục tiêu ngày                 |
@@ -187,6 +188,7 @@ Lỗi (do `AllExceptionsFilter` trả về):
 - Hai route theo `:id` chỉ dành cho chủ phiên, kể cả ADMIN cũng không gọi thay được.
 
 - `GET /review/due` nhận `page`, `limit`, trả các bộ từ có thẻ đến hạn tại thời điểm gọi: `{ data: [{ setId, title, dueCount }], meta, summary: { dueCards, nextDueAt } }`, `nextDueAt` là lần đến hạn sớm nhất sau thời điểm gọi hoặc `null`, xếp theo tên. Chỉ tính bộ từ người gọi còn xem được.
+- `GET /review/hard` nhận `page`, `limit`, trả các bộ có từ hay sai của người gọi: `{ data: [{ setId, title, hardCount, cardIds, preview: [{ term, lapses }] }], meta, summary: { hardCards } }`. Từ hay sai theo `isHardWord` ở `packages/shared/src/study/hard-words.ts`: lần trả lời gần nhất sai, hoặc sai từ 2 lần (`lapses`) mà khoảng ôn chưa tới 6 ngày. Bộ nhiều từ hay sai trước; `cardIds` sai nhiều nhất trước, tối đa 30 thẻ cho một phiên (gửi vào `cardIds` của `POST /study/sessions`), `preview` tối đa 3 từ. Chỉ tính bộ người gọi còn xem được, bỏ bộ đã xoá.
 
 ## Quản trị người dùng
 

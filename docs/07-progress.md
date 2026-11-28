@@ -25,8 +25,8 @@ Tỉ lệ tính theo số đầu việc, không phản ánh khối lượng củ
 | 4. Luyện nói và offline | Luyện phát âm, học khi mất mạng            |       6 |       6 | Xong       |
 | 5. Vai trò và lớp học   | Tổng quan theo vai trò, giao và nộp bài    |      39 |      39 | Xong       |
 | 6. Đa ngôn ngữ          | Toàn bộ giao diện tiếng Việt và tiếng Anh  |      22 |      22 | Xong       |
-| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      35 |      35 | Xong       |
-| **Toàn dự án**          |                                            | **222** | **226** | **98%**    |
+| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      36 |      36 | Xong       |
+| **Toàn dự án**          |                                            | **223** | **227** | **98%**    |
 
 ## Cách cập nhật
 
@@ -548,6 +548,7 @@ Thiết kế ở mục "5a. Danh sách lớn" của `docs/use-cases/06-vai-tro-v
 - [x] **7.30** Chặn cày XP bằng Xem thẻ: chế độ tự chấm (`selfGraded` trên strategy, hiện là Xem thẻ) chỉ được `XP_RULES.selfGraded` = 2 XP mỗi thẻ "Biết rồi", không có thưởng thẻ đến hạn, không tính vào chuỗi combo; bấm dưới `selfGradedMinMs` = 1,5 giây thì không có XP. Lịch ôn của thẻ không đổi. Phần "Cách tính XP" có thêm dòng giải thích.
 - [x] **7.31** Huy hiệu rõ ràng hơn: sửa lỗi "Cú đêm" (và mọi huy hiệu) không sáng khi đạt điều kiện mà không kết thúc phiên, `GET /stats/badges` tự cấp huy hiệu còn thiếu kèm thông báo; thêm 5 mốc thử thách (`hard`): Năm trăm từ vững (500 từ), Trăm ngày rực lửa (chuỗi 100 ngày), Bất bại (10 bài Kiểm tra đúng hết), Kỷ luật thép (đạt mục tiêu 30 ngày), Phi công át chủ bài (5.000 điểm một ván Mưa từ, số liệu `wordRainBest` từ `GameHighScore`); danh sách huy hiệu thành lưới ô có thanh tiến độ và nhãn "Thử thách", thẻ hồ sơ ở Tài khoản hiện các huy hiệu đã đạt.
 - [x] **7.32** XP tính theo số từ và độ khó chế độ: mỗi từ được XP một lần mỗi ngày học, tự nhớ ra từ +10, nhận ra đáp án +5, Xem thẻ +2; học lại bằng chế độ khó hơn chỉ được phần chênh lệch; vá lỗi trả lời sai rồi đúng lại được cộng XP lần nữa và lỗi cứ 10 phút cày lại cùng bộ là được XP; thưởng đến hạn và chuỗi chỉ đi kèm câu có XP. Lệnh `npm run xp:recompute -w @vocab/api -- [--apply]` chấm lại XP cũ của mọi người từ `Attempt` (dựng lại lịch ôn, chuỗi, trần ngày; mặc định chỉ đáp án từ lúc có XP mới được XP, `--all-history` tính cả lịch sử cũ), đã chạy trên production ngày 2026-11-28 (5.632 → 4.362 XP). Phần "Cách tính XP" và mục tiêu ngày ghi theo số từ (#452).
+- [x] **7.33** Từ hay sai: `GET /review/hard` gom từ hay sai ở mọi bộ theo `isHardWord` (`@vocab/shared/study/hard-words.ts`), mục "Từ hay sai" ở trang Ôn hôm nay mỗi bộ một thẻ có số từ, 3 từ xem trước, nút ôn lại tối đa 30 từ sai nhiều nhất bằng chế độ tự nhớ (Luyện viết, Nghe viết, Học kỹ), đủ trạng thái tải, rỗng, lỗi (UC-L14).
 
 ### 7F. Chế độ Mưa từ
 

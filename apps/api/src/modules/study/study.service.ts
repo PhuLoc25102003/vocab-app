@@ -2,6 +2,8 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import {
   ERROR_CODES,
   getMode,
+  HARD_WORD_RULES,
+  type HardWordSetList,
   learnLevel,
   isModeAvailable,
   xpKindOf,
@@ -9,7 +11,7 @@ import {
   type StartSessionDto,
   type SubmitAnswersDto,
 } from '@vocab/shared';
-import { ok, paginated } from '../../common/base/pagination';
+import { ok, paginated, toSkipTake } from '../../common/base/pagination';
 import { AppError } from '../../common/errors/app-error';
 import type { SetViewer } from '../sets/sets.repository';
 import { BadgeService } from '../progress/badge.service';
@@ -151,6 +153,38 @@ export class StudyService {
       dueCount: _count.cards,
     }));
     return { ...paginated(items, total, query), summary: { dueCards, nextDueAt } };
+  }
+
+  /** Gom từ hay sai theo bộ, bộ nhiều từ hay sai nhất trước. */
+  async listHardWords(viewer: SetViewer, query: Pagination) {
+    const rows = await this.study.findHardWords(viewer);
+    const sets = new Map<string, HardWordSetList['data'][number]>();
+    for (const { cardId, lapses, card } of rows) {
+      let entry = sets.get(card.set.id);
+      if (!entry) {
+        entry = {
+          setId: card.set.id,
+          title: card.set.title,
+          hardCount: 0,
+          cardIds: [],
+          preview: [],
+        };
+        sets.set(card.set.id, entry);
+      }
+      entry.hardCount += 1;
+      if (entry.cardIds.length < HARD_WORD_RULES.sessionMax) entry.cardIds.push(cardId);
+      if (entry.preview.length < HARD_WORD_RULES.previewSize) {
+        entry.preview.push({ term: card.term, lapses });
+      }
+    }
+    const all = [...sets.values()].sort(
+      (a, b) => b.hardCount - a.hardCount || a.title.localeCompare(b.title, 'vi'),
+    );
+    const { skip, take } = toSkipTake(query);
+    return {
+      ...paginated(all.slice(skip, skip + take), all.length, query),
+      summary: { hardCards: rows.length },
+    };
   }
 
   async submitAnswers(id: string, viewer: SetViewer, { answers }: SubmitAnswersDto) {

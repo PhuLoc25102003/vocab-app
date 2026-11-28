@@ -113,6 +113,23 @@ export const dueSetListSchema = z.object({
 });
 export type DueSetList = z.infer<typeof dueSetListSchema>;
 
+/** Bộ từ có từ hay sai, sắp theo số từ hay sai giảm dần. */
+export const hardWordSetListSchema = z.object({
+  data: z.array(
+    z.object({
+      setId: z.string(),
+      title: z.string(),
+      hardCount: z.number(),
+      /** Thẻ cho một phiên ôn, sai nhiều nhất trước, tối đa `HARD_WORD_RULES.sessionMax`. */
+      cardIds: z.array(z.string()),
+      preview: z.array(z.object({ term: z.string(), lapses: z.number() })),
+    }),
+  ),
+  meta: paginationMetaSchema,
+  summary: z.object({ hardCards: z.number() }),
+});
+export type HardWordSetList = z.infer<typeof hardWordSetListSchema>;
+
 /** Điểm một ván Mưa từ, gửi sau khi kết thúc phiên. */
 export const wordRainScoreSchema = z.object({
   style: wordRainStyleSchema,

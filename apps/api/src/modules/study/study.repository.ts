@@ -2,6 +2,8 @@ import { Injectable } from '@nestjs/common';
 import {
   applyReview,
   createSrsState,
+  HARD_WORD_RULES,
+  MASTERED_INTERVAL_DAYS,
   scoreAnswers,
   startOfStudyDay,
   trailingCombo,
@@ -36,6 +38,9 @@ const SAVE_ANSWERS_TIMEOUT_MS = 30_000;
  * đếm thành 5 và thưởng tới muộn.
  */
 const COMBO_LOOKBACK = 100;
+
+/** Từ hay sai nhiều nhất người xem còn xem được; đủ cho mọi bộ của một học sinh. */
+const HARD_WORDS_SCAN_MAX = 2000;
 
 const dueCardWhere = (userId: string, now: Date) => ({
   progress: { some: { userId, dueAt: { lte: now } } },
@@ -99,6 +104,30 @@ export class StudyRepository extends BaseRepository {
       this.prisma.studySet.count({ where }),
       this.prisma.card.count({ where: { ...dueCard, set: visibleSet } }),
     ]);
+  }
+
+  /** Tiến độ của các từ hay sai (`isHardWord`), sai nhiều nhất trước. */
+  findHardWords(viewer: SetViewer) {
+    return this.prisma.cardProgress.findMany({
+      where: {
+        userId: viewer.id,
+        OR: [
+          { lastResult: false },
+          {
+            lapses: { gte: HARD_WORD_RULES.minLapses },
+            interval: { lt: MASTERED_INTERVAL_DAYS },
+          },
+        ],
+        card: { set: { deletedAt: null, ...visibleTo(viewer) } },
+      },
+      orderBy: [{ lapses: 'desc' }, { updatedAt: 'desc' }, { cardId: 'asc' }],
+      take: HARD_WORDS_SCAN_MAX,
+      select: {
+        cardId: true,
+        lapses: true,
+        card: { select: { term: true, set: { select: { id: true, title: true } } } },
+      },
+    });
   }
 
   /** Lần đến hạn sớm nhất sau `now` của thẻ người xem còn xem được. */
