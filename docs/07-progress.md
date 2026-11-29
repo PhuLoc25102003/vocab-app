@@ -25,8 +25,8 @@ Tỉ lệ tính theo số đầu việc, không phản ánh khối lượng củ
 | 4. Luyện nói và offline | Luyện phát âm, học khi mất mạng            |       6 |       6 | Xong       |
 | 5. Vai trò và lớp học   | Tổng quan theo vai trò, giao và nộp bài    |      39 |      39 | Xong       |
 | 6. Đa ngôn ngữ          | Toàn bộ giao diện tiếng Việt và tiếng Anh  |      22 |      22 | Xong       |
-| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      54 |      54 | Xong       |
-| **Toàn dự án**          |                                            | **241** | **245** | **98%**    |
+| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      55 |      55 | Xong       |
+| **Toàn dự án**          |                                            | **242** | **246** | **98%**    |
 
 ## Cách cập nhật
 
@@ -567,6 +567,7 @@ Thiết kế ở mục "5a. Danh sách lớn" của `docs/use-cases/06-vai-tro-v
 - [x] **7.49** Ảnh bìa cho bộ thẻ (`StudySet.coverImageUrl`): chọn trong form tạo/sửa bộ từ bằng tìm ảnh Unsplash/Pixabay theo tên bộ hoặc tải từ máy, gỡ được; hiện nhỏ cạnh tên ở thẻ bộ từ và ở đầu trang bộ từ; API kiểm tra nguồn ảnh như ảnh thẻ, sao chép bộ giữ ảnh bìa.
 - [x] **7.50** Mọi form (trang và dialog) bấm gửi mà còn lỗi thì cuộn ô lỗi đầu tiên ra giữa màn hình và focus vào đó (`withErrorReveal`, `revealFirstError`), không còn báo lỗi ở chỗ người dùng không nhìn thấy.
 - [x] **7.51** Kho ảnh chuyển từ Cloudflare R2 (cần thẻ thanh toán, chưa từng bật) sang Cloudinary gói Free (ADR 0006): API ký tham số, trình duyệt gửi ảnh thẳng lên Cloudinary, ảnh lưu WebP tối đa 1280 px; web thu nhỏ ảnh trước khi gửi nên nhận ảnh gốc tới 15 MB; bỏ hẳn mã R2 và SigV4.
+- [x] **7.52** Thẻ bộ từ có ảnh bìa dùng ảnh làm nền phủ cả thẻ, lớp phủ tối `scrim` và chữ `on-scrim` (token mới) giữ chữ đọc được (tên bộ ≥ 4,9:1 kể cả trên ảnh trắng), nút "⋯" có nền tối; thẻ giữ nguyên chiều cao, ảnh phóng nhẹ khi rê chuột (tắt khi giảm chuyển động).
 
 ### 7F. Chế độ Mưa từ
 
