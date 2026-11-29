@@ -1,10 +1,16 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { ERROR_CODES } from '@vocab/shared';
 import request from 'supertest';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import { createTestApp } from './support/app';
 import { resetDatabase } from './support/database';
+
+// ConfigModule đọc env khi nạp AppModule, nên phải đặt trước mọi import.
+const { CLOUD_URL } = vi.hoisted(() => {
+  process.env.CLOUDINARY_CLOUD_NAME = 'vocab-demo';
+  return { CLOUD_URL: 'https://res.cloudinary.com/vocab-demo/image/upload' };
+});
 
 const account = { email: 'an@example.com', password: 'mat-khau-dai', displayName: 'An' };
 const newPassword = 'mat-khau-moi-dai';
@@ -50,6 +56,7 @@ describe('tài khoản', () => {
 
   afterAll(async () => {
     await app.close();
+    delete process.env.CLOUDINARY_CLOUD_NAME;
   });
 
   it('cần đăng nhập', async () => {
@@ -68,7 +75,9 @@ describe('tài khoản', () => {
           email: account.email,
           displayName: 'An',
           role: 'STUDENT',
+          avatarUrl: null,
           hasPassword: true,
+          hasCustomAvatar: false,
         },
       },
     });
@@ -123,6 +132,42 @@ describe('tài khoản', () => {
       await refresh(refreshCookie(response.headers)).expect(200);
       await auth('login').send({ email: account.email, password: account.password }).expect(401);
       await login(newPassword);
+    });
+
+    it('đặt và gỡ ảnh đại diện tự tải, phiên làm mới cũng trả ảnh', async () => {
+      const userId = (await me('get').expect(200)).body.data.user.id as string;
+      const avatarUrl = `${CLOUD_URL}/cards/${userId}/anh.webp`;
+
+      const response = await me('patch').send({ avatarUrl }).expect(200);
+
+      expect(response.body.data.user).toMatchObject({ avatarUrl, displayName: 'An' });
+      expect((await me('get').expect(200)).body.data.user).toMatchObject({
+        avatarUrl,
+        hasCustomAvatar: true,
+      });
+      const refreshed = await refresh(refreshToken).expect(200);
+      expect(refreshed.body.data.user.avatarUrl).toBe(avatarUrl);
+
+      await me('patch').send({ avatarUrl: null }).expect(200);
+      expect((await me('get').expect(200)).body.data.user).toMatchObject({
+        avatarUrl: null,
+        hasCustomAvatar: false,
+      });
+    });
+
+    it.each([
+      ['ảnh của người khác', `${CLOUD_URL}/cards/nguoi-khac/anh.webp`],
+      ['ảnh ngoài kho', 'https://images.unsplash.com/photo-1'],
+      ['đường dẫn có ..', `${CLOUD_URL}/cards/ID/../nguoi-khac/anh.webp`],
+    ])('trả 400 khi ảnh đại diện là %s', async (_name, url) => {
+      const userId = (await me('get').expect(200)).body.data.user.id as string;
+
+      const response = await me('patch')
+        .send({ avatarUrl: url.replace('ID', userId) })
+        .expect(400);
+
+      expect(response.body.error.code).toBe(ERROR_CODES.CARD_IMAGE_INVALID);
+      expect((await me('get').expect(200)).body.data.user.avatarUrl).toBeNull();
     });
 
     it('giới hạn 5 lần mỗi phút cho mỗi tài khoản', async () => {

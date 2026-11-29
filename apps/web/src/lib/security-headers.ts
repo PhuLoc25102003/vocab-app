@@ -28,7 +28,7 @@ export function buildContentSecurityPolicy({
     `script-src 'self' 'unsafe-inline' ${GOOGLE_IDENTITY_URL}/client${isDev ? " 'unsafe-eval'" : ''}`,
     `style-src 'self' 'unsafe-inline' ${GOOGLE_IDENTITY_URL}/style`,
     // Ảnh của thẻ nằm ở Cloudinary (`res.cloudinary.com`) hoặc các nguồn ảnh trực tuyến (Unsplash, Pixabay).
-    `img-src 'self' data: blob: ${CLOUDINARY_IMAGE_ORIGIN} https://images.unsplash.com https://pixabay.com https://cdn.pixabay.com`,
+    `img-src 'self' data: blob: ${CLOUDINARY_IMAGE_ORIGIN} https://images.unsplash.com https://pixabay.com https://cdn.pixabay.com https://lh3.googleusercontent.com`,
     "font-src 'self'",
     [
       'connect-src',

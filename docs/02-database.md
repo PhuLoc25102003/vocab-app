@@ -49,6 +49,8 @@ model User {
   passwordHash String?
   googleId     String?   @unique
   displayName  String
+  avatarUrl    String?   // ảnh tự tải lên Cloudinary, ưu tiên hơn ảnh Google
+  googleAvatarUrl String? // ảnh hồ sơ Google, cập nhật mỗi lần đăng nhập Google
   displayNameSearch String @default("")
   role         Role      @default(STUDENT)
   tokenVersion Int       @default(0)

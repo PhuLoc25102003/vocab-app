@@ -12,6 +12,18 @@ export interface GoogleIdentity {
   googleId: string;
   email: string;
   displayName: string;
+  /** Ảnh hồ sơ Google, `null` khi không có hoặc không phải địa chỉ https. */
+  googleAvatarUrl: string | null;
+}
+
+const AVATAR_URL_MAX_LENGTH = 2000;
+
+function avatarOf(picture: unknown): string | null {
+  return typeof picture === 'string' &&
+    picture.startsWith('https://') &&
+    picture.length <= AVATAR_URL_MAX_LENGTH
+    ? picture
+    : null;
 }
 
 function unavailableError(): AppError {
@@ -60,6 +72,7 @@ export class GoogleIdentityService {
       googleId: payload.sub,
       email: email.data,
       displayName: name.success ? name.data : email.data.slice(0, email.data.indexOf('@')),
+      googleAvatarUrl: avatarOf(payload.picture),
     };
   }
 

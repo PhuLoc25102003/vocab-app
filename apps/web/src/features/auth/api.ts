@@ -68,6 +68,12 @@ export async function changeDisplayName(displayName: string): Promise<{ user: Au
   return { user };
 }
 
+/** `null` gỡ ảnh tự tải, quay về ảnh Google nếu có. */
+export async function changeAvatar(avatarUrl: string | null): Promise<{ user: AuthUser }> {
+  const { user } = await updateAccount({ avatarUrl });
+  return { user };
+}
+
 export async function changePassword(input: ChangePasswordInput): Promise<AuthSession> {
   return authSessionSchema.parse(await updateAccount(input));
 }

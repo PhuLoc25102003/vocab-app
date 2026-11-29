@@ -18,7 +18,7 @@ Nguồn: tách từ `spec-source.md`, đã đối chiếu với code. REST, ti�
 | POST   | /auth/forgot-password                          | Công khai                   | Gửi email liên kết đặt lại mật khẩu, trả 202               |
 | POST   | /auth/reset-password                           | Công khai                   | Đặt mật khẩu mới bằng token trong email                    |
 | GET    | /users/me                                      | Đã đăng nhập                | Thông tin tài khoản                                        |
-| PATCH  | /users/me                                      | Đã đăng nhập                | Sửa tên, mật khẩu                                          |
+| PATCH  | /users/me                                      | Đã đăng nhập                | Sửa tên, ảnh đại diện, mật khẩu                            |
 | DELETE | /users/me                                      | Đã đăng nhập                | Xoá hẳn tài khoản và dữ liệu                               |
 | GET    | /sets                                          | Đã đăng nhập                | Bộ từ của tôi, phân trang                                  |
 | GET    | /sets/public                                   | Công khai                   | Tìm bộ từ công khai                                        |
@@ -136,8 +136,9 @@ Lỗi (do `AllExceptionsFilter` trả về):
 
 ## Tài khoản
 
-- `GET /users/me` trả `{ "data": { "user": { id, email, displayName, role, hasPassword } } }`.
-- `PATCH /users/me` nhận `displayName`, hoặc `currentPassword` cùng `newPassword`. Khi đổi mật khẩu, mọi phiên cũ kết thúc, response có thêm `accessToken` và cookie refresh mới cho thiết bị đang dùng. Sai mật khẩu hiện tại trả 422 `WRONG_PASSWORD`.
+- `GET /users/me` trả `{ "data": { "user": { id, email, displayName, role, avatarUrl, hasPassword, hasCustomAvatar } } }`.
+- `avatarUrl` của người dùng (cả trong `login`, `google`, `refresh`) là ảnh tự tải, không có thì ảnh Google, không có cả hai là `null`. Ảnh Google lấy từ `picture` của ID token mỗi lần đăng nhập Google, chỉ nhận địa chỉ `https://`.
+- `PATCH /users/me` nhận `displayName`, `avatarUrl` (`null` gỡ ảnh tự tải), hoặc `currentPassword` cùng `newPassword`. `avatarUrl` phải bắt đầu bằng `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/cards/<id người dùng>/`, sai trả 400 `CARD_IMAGE_INVALID`. Khi đổi mật khẩu, mọi phiên cũ kết thúc, response có thêm `accessToken` và cookie refresh mới cho thiết bị đang dùng. Sai mật khẩu hiện tại trả 422 `WRONG_PASSWORD`.
 - `DELETE /users/me` nhận `{ password }`, trả 204 và xoá cookie. Tài khoản không có mật khẩu không cần gửi `password`.
 - Xoá tài khoản xoá luôn bộ từ của người đó, kèm tiến độ và phiên học của người khác trên các bộ từ này.
 - `PATCH` và `DELETE` giới hạn 5 lần/phút cho mỗi tài khoản.

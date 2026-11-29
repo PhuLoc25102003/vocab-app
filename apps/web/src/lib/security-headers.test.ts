@@ -40,7 +40,7 @@ describe('buildContentSecurityPolicy', () => {
     const policy = buildContentSecurityPolicy({ apiUrl, isDev: false });
 
     expect(directive(policy, 'img-src')).toBe(
-      "img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://pixabay.com https://cdn.pixabay.com",
+      "img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://pixabay.com https://cdn.pixabay.com https://lh3.googleusercontent.com",
     );
   });
 

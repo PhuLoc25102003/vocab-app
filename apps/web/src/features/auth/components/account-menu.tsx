@@ -4,6 +4,7 @@ import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { ChevronDown, LogOut, ShieldCheck, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
+import { UserAvatar } from '@/components/common/user-avatar';
 import { can } from '../permissions';
 import { signOut } from '../session';
 import { useAuthStore } from '../store';
@@ -37,17 +38,11 @@ export function AccountMenu() {
   const leaving = user !== null && leavingUser === user;
   const name = user?.displayName ?? t('title');
   const shortName = formatShortName(name);
-  const initial = name.trim().charAt(0).toLocaleUpperCase('vi') || '?';
 
   return (
     <DropdownMenu.Root>
       <DropdownMenu.Trigger className="glass-button-ghost flex min-h-11 min-w-11 shrink-0 items-center gap-2 rounded-full px-1 sm:pr-3">
-        <span
-          aria-hidden
-          className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-small font-semibold text-primary-fg"
-        >
-          {initial}
-        </span>
+        <UserAvatar name={name} src={user?.avatarUrl} className="size-9 text-small" />
         {/* Tên đọc được là "Tài khoản: <tên>", phần chữ hiện trên nút nằm trong đó. */}
         <span className="sr-only">{t('menuLabel')}</span>
         <span className="sr-only text-small font-medium lg:not-sr-only lg:max-w-20 lg:truncate lg:whitespace-nowrap xl:max-w-28">

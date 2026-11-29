@@ -46,5 +46,14 @@
   "passwordRow": "Mật khẩu",
   "googleOnly": "Đăng nhập bằng Google",
   "sessions": "Phiên đăng nhập",
-  "sessionsHint": "Đăng xuất khỏi mọi thiết bị, dùng khi bạn quên đăng xuất ở máy khác."
+  "sessionsHint": "Đăng xuất khỏi mọi thiết bị, dùng khi bạn quên đăng xuất ở máy khác.",
+  "avatar": {
+    "change": "Đổi ảnh",
+    "uploading": "Đang tải ảnh",
+    "remove": "Gỡ ảnh",
+    "saved": "Đã đổi ảnh đại diện",
+    "removed": "Đã gỡ ảnh đại diện",
+    "fromGoogle": "Đang dùng ảnh Google",
+    "failed": "Chưa tải được ảnh. Hãy thử lại."
+  }
 }

@@ -191,6 +191,20 @@ export class UploadsService {
     }
   }
 
+  /** Ảnh đại diện chỉ nhận ảnh người dùng tự tải lên kho Cloudinary của chính mình. */
+  assertAvatar(userId: string, url: string | null | undefined): void {
+    const cloudName = this.config.get('CLOUDINARY_CLOUD_NAME', { infer: true });
+    const ownPrefix = `${cloudinaryBaseUrl(cloudName)}/${CARD_IMAGE_PREFIX}/${userId}/`;
+    if (url && (!cloudName || url.includes('..') || !url.startsWith(ownPrefix))) {
+      throw new AppError(
+        ERROR_CODES.CARD_IMAGE_INVALID,
+        'Ảnh đại diện không hợp lệ. Hãy tải ảnh lên lại.',
+        HttpStatus.BAD_REQUEST,
+        [{ path: 'avatarUrl', message: 'Ảnh phải được tải lên từ máy của bạn' }],
+      );
+    }
+  }
+
   private isAllowedImage(url: string): boolean {
     const cloudName = this.config.get('CLOUDINARY_CLOUD_NAME', { infer: true });
     if (url.includes('..')) return false;
