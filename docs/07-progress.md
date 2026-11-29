@@ -557,7 +557,7 @@ Thiết kế ở mục "5a. Danh sách lớn" của `docs/use-cases/06-vai-tro-v
 - [x] **7.39** Quản trị người dùng: trạng thái hiện "Offline · 5 phút trước" và cập nhật ngay khi người dùng mở hoặc đóng web; bấm trạng thái mở modal tab Hoạt động (online, hoạt động lần cuối, ngày tham gia), tab Bộ từ đã học thay cho modal bộ từ gần đây.
 - [x] **7.40** Dialog giao bài trên điện thoại: hai nút cuối form cùng một hàng, mô tả dialog ẩn khi bàn phím mở, ô chọn bộ từ cuộn lên đầu để kết quả tìm không bị bàn phím che; thanh điều hướng dưới đáy ẩn khi bàn phím mở và hiện lại khi tắt bàn phím dù ô vẫn focus (#458, #459); "Chọn tất cả", "Bỏ chọn" có khung.
 - [x] **7.41** Sửa lại sau phản hồi: logic bàn phím (ẩn thanh điều hướng khi bàn phím mở) chỉ chạy trong Mưa từ, bỏ tự cuộn ô tìm làm chữ nhảy; dialog có ô tìm ẩn chân dialog trên điện thoại khi đang chạm vào ô tìm, rời ô thì hiện lại; trang báo cáo tuần có nút quay lại Tổng quan; online dự phòng theo lần gọi API trong 5 phút khi WebSocket không nối được; lọc Online tự tải lại khi có người vào hoặc thoát; ô tìm có độ trễ không còn xoá dấu cách vừa gõ khi kết quả tìm về giữa lúc gõ.
-- [x] **7.42** Tìm kiếm không dấu trên toàn web: cột `*Search` do trigger ghi cho tên bộ từ, lớp, người dùng; bộ lọc trên trình duyệt (thư mục, lớp, kết quả bài) cũng bỏ dấu; ô tìm chờ 2 giây sau khi ngừng gõ (`SEARCH_DEBOUNCE_MS`), Enter vẫn tìm ngay.
+- [x] **7.42** Tìm kiếm không dấu trên toàn web: cột `*Search` do trigger ghi cho tên bộ từ, lớp, người dùng; bộ lọc trên trình duyệt (thư mục, lớp, kết quả bài) cũng bỏ dấu; ô tìm chờ 1 giây sau khi ngừng gõ (`SEARCH_DEBOUNCE_MS`), Enter vẫn tìm ngay.
 
 ### 7F. Chế độ Mưa từ
 
