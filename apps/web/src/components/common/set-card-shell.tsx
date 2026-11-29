@@ -29,6 +29,8 @@ export interface SetCardShellProps extends Omit<ComponentPropsWithoutRef<'li'>, 
   /** Sau nhãn, ví dụ số thẻ. */
   count: ReactNode;
   description?: string | null;
+  /** Ảnh bìa của bộ, hiện nhỏ cạnh tên. */
+  coverUrl?: string | null;
   /** Cuối hàng thông tin: ngày cập nhật, tác giả... Thiếu chỗ thì xuống dòng. */
   footer?: ReactNode;
   /** Góc trên bên phải cạnh tên, nằm trên lớp link nên bấm được riêng. */
@@ -50,6 +52,7 @@ export const SetCardShell = forwardRef<HTMLLIElement, SetCardShellProps>(functio
     badge,
     count,
     description,
+    coverUrl,
     footer,
     actions,
     contextMenu,
@@ -59,16 +62,36 @@ export const SetCardShell = forwardRef<HTMLLIElement, SetCardShellProps>(functio
   },
   ref,
 ) {
+  const hasCover = Boolean(coverUrl);
   const card = (
     <li
       ref={ref}
       {...rest}
       {...itemProps}
       className={cn(
-        'glass-surface relative flex h-36 flex-col gap-1 overflow-hidden rounded-xl border border-border p-3.5 shadow-xs transition-all duration-fast ease-standard hover:border-primary/60 hover:bg-primary-soft hover:shadow-md',
+        'glass-surface group relative isolate flex h-36 flex-col gap-1 overflow-hidden rounded-xl border border-border p-3.5 shadow-xs transition-all duration-fast ease-standard hover:border-primary/60 hover:bg-primary-soft hover:shadow-md',
+        hasCover && 'text-on-scrim',
         className,
       )}
     >
+      {coverUrl ? (
+        <>
+          {/* Ảnh bìa phủ cả thẻ, lớp phủ tối giữ chữ sáng đọc được ở cả light và dark. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={coverUrl}
+            alt=""
+            aria-hidden
+            loading="lazy"
+            draggable={false}
+            className="absolute inset-0 -z-20 size-full object-cover transition-transform duration-base ease-standard group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+          />
+          <div
+            aria-hidden
+            className="absolute inset-0 -z-10 bg-linear-to-t from-scrim/90 via-scrim/75 to-scrim/60"
+          />
+        </>
+      ) : null}
       <div className="flex items-start gap-2">
         {/* Link phủ cả thẻ; tự nó cũng cao tối thiểu 44 px để đạt vùng bấm. */}
         <Link
@@ -82,18 +105,32 @@ export const SetCardShell = forwardRef<HTMLLIElement, SetCardShellProps>(functio
         {actions ? (
           <div
             onPointerDown={(e) => e.stopPropagation()}
-            className="relative z-10 -mt-1.5 -mr-1.5 flex shrink-0 items-center gap-1"
+            className={cn(
+              'relative z-10 -mt-1.5 -mr-1.5 flex shrink-0 items-center gap-1',
+              hasCover && 'rounded-full bg-scrim/60 [&_button]:text-on-scrim',
+            )}
           >
             {actions}
           </div>
         ) : null}
       </div>
       {description ? (
-        <p className="line-clamp-1 text-small wrap-anywhere text-text-muted" title={description}>
+        <p
+          className={cn(
+            'line-clamp-1 text-small wrap-anywhere',
+            hasCover ? 'text-on-scrim-muted' : 'text-text-muted',
+          )}
+          title={description}
+        >
           {description}
         </p>
       ) : null}
-      <div className="mt-auto flex min-w-0 items-center gap-x-2 pt-1 text-tiny text-text-muted sm:text-small">
+      <div
+        className={cn(
+          'mt-auto flex min-w-0 items-center gap-x-2 pt-1 text-tiny sm:text-small',
+          hasCover ? 'text-on-scrim-muted' : 'text-text-muted',
+        )}
+      >
         {badge ? <span className="shrink-0">{badge}</span> : null}
         <span className="flex shrink-0 items-center gap-1 whitespace-nowrap tabular-nums">
           {count}

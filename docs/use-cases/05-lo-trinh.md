@@ -20,16 +20,16 @@ Các việc này chưa bắt đầu. Trước khi làm, viết chi tiết thêm 
 
 ### UC-X3. Ảnh và âm thanh cho thẻ
 
-- **Việc:** 2.5a (API, xong), 2.5b (trình sửa và trang bộ từ, xong), 2.5c (ảnh khi học, xong), 2.6. **Người dùng:** chủ bộ từ. **Cách làm:** lưu trữ qua interface `ObjectStorage`, bản R2 tự ký URL theo SigV4 (không cần SDK) khi có đủ `R2_*`, test dùng R2 với khoá giả vì ký URL không cần mạng. Thiếu khoá R2 thì API trả 503 cho `POST /uploads/presign` và web ẩn nút thêm ảnh. TTS (2.6) cần chọn dịch vụ đọc văn bản, chưa có thì giữ giọng đọc của trình duyệt.
-- **Phải có:** URL ký sẵn 5 phút, ảnh PNG, JPEG, WebP tối đa 1 MB, xem trước, xoá ảnh; âm thanh TTS được lưu lại và dùng chung cho cùng từ, cùng ngôn ngữ.
+- **Việc:** 2.5a (API, xong), 2.5b (trình sửa và trang bộ từ, xong), 2.5c (ảnh khi học, xong), 2.6. **Người dùng:** chủ bộ từ. **Cách làm:** lưu trữ qua interface `ObjectStorage`, bản Cloudinary tự ký tham số tải lên (không cần SDK) khi có đủ `CLOUDINARY_*`, test dùng khoá giả vì ký không cần mạng. Thiếu khoá Cloudinary thì API trả 503 cho `POST /uploads/presign` và web ẩn nút thêm ảnh. TTS (2.6) cần chọn dịch vụ đọc văn bản, chưa có thì giữ giọng đọc của trình duyệt.
+- **Phải có:** tham số tải lên đã ký, ảnh PNG, JPEG, WebP (web thu nhỏ ảnh gốc tới 15 MB), xem trước, xoá ảnh; âm thanh TTS được lưu lại và dùng chung cho cùng từ, cùng ngôn ngữ.
 - **Ngoại lệ:** sai loại hoặc quá dung lượng; tải lên dở; dịch vụ lưu trữ lỗi thì quay về Web Speech; CSP phải cho phép domain ảnh.
-- **Test đã có:** `sigv4.test`, `uploads.integration` (ký URL, quyền, loại và dung lượng ảnh, ảnh ngoài kho), `card-image-field.test` (chọn, tải lên, xem trước, gỡ, lỗi), `security-headers.test`; E2E chạy với khoá R2 giả để audit trình sửa có ô ảnh.
-- **Còn thiếu:** E2E tải ảnh thật lên R2 cần tài khoản Cloudflare.
+- **Test đã có:** `cloudinary.test`, `uploads.integration` (ký tham số, quyền, loại và dung lượng ảnh, ảnh ngoài kho), `card-image-field.test` (chọn, tải lên, xem trước, gỡ, lỗi), `security-headers.test`.
+- **Còn thiếu:** E2E tải ảnh thật lên Cloudinary cần tài khoản Cloudinary.
 
 ### UC-X3b. Tìm và chọn ảnh minh hoạ trực tuyến qua Unsplash API
 
 - **Việc:** 2.5d. **Người dùng:** người tạo và sửa bộ từ. **Trạng thái:** Kế hoạch thực hiện.
-- **Mục tiêu:** Giúp người dùng gắn ảnh minh hoạ cho từ vựng nhanh chóng chỉ với 1-click mà không cần tải ảnh thủ công từ máy tính cá nhân lên hay phải cấu hình kho Cloudflare R2 trước.
+- **Mục tiêu:** Giúp người dùng gắn ảnh minh hoạ cho từ vựng nhanh chóng chỉ với 1-click mà không cần tải ảnh thủ công từ máy tính cá nhân lên hay phải cấu hình kho ảnh trước.
 - **Đăng ký & tích hợp:**
   - Người dùng đăng ký tài khoản Unsplash Developers (miễn phí, không cần thẻ tín dụng), tạo ứng dụng để nhận `UNSPLASH_ACCESS_KEY`.
   - Cấu hình biến môi trường: `UNSPLASH_ACCESS_KEY` trên API/Web; CSP cho phép nạp ảnh từ `images.unsplash.com`.

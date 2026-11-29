@@ -125,6 +125,7 @@ model StudySet {
   title        String
   titleSearch  String     @default("")
   description  String?
+  coverImageUrl String?
   termLang     String     @default("en")
   defLang      String     @default("vi")
   visibility   Visibility @default(PRIVATE)

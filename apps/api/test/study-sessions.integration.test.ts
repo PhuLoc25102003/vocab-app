@@ -86,7 +86,7 @@ describe('study sessions', () => {
     });
 
     it('Flashcard và Luyện viết kèm ảnh của thẻ, Trắc nghiệm thì không để khỏi lộ đáp án', async () => {
-      const image = 'https://pub.r2.dev/cards/u1/tao.png';
+      const image = 'https://res.cloudinary.com/demo/image/upload/cards/u1/tao.png';
       await prisma.card.updateMany({ where: { term: 'apple' }, data: { imageUrl: image } });
       const imageOf = (body: { data: { questions: { prompt: string; imageUrl?: string }[] } }) =>
         body.data.questions.map(({ imageUrl }) => imageUrl ?? null);

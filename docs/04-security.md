@@ -86,7 +86,7 @@ Frontend cũng ẩn nút theo quyền (`<Can action="update" resource={set}>`), 
 - [x] Chống IDOR: không truy vấn chỉ bằng `id`; luôn kèm `ownerId` hoặc qua `OwnershipGuard`.
 - [x] Chống mass assignment: DTO chỉ cho phép trường được liệt kê; không bao giờ nhận `role`, `ownerId` từ client.
 - [ ] Import file: giới hạn 2 MB, chỉ nhận `.csv .xlsx .txt`, kiểm tra MIME, không chạy công thức Excel; chặn CSV injection khi export (ký tự đầu `= + - @`). Đã có giới hạn 2.000.000 ký tự, 2.000 dòng và tổng 2.000 thẻ trên API, công thức được lưu như văn bản. Web nhận `.txt`, `.csv`, `.xlsx` tối đa 2 MB và kiểm tra MIME. File văn bản có byte NUL bị từ chối. File `.xlsx` được đọc trên trình duyệt bằng `read-excel-file`, chặn file trên 2 MB trước khi giải nén, chỉ đọc sheet đầu tiên, chỉ lấy giá trị đã tính sẵn, không chạy công thức (ADR 0002). File `.xls` cũ bị từ chối.
-- [x] Upload ảnh qua presigned URL có hạn 5 phút, giới hạn 1 MB, chỉ `image/png|jpeg|webp` (việc 2.5a). Chữ ký SigV4 gồm `content-type` và `content-length` nên không tải được tệp khác đã khai báo. Thẻ chỉ nhận ảnh dưới `${R2_PUBLIC_URL}/cards/`. Ảnh tải lên mà không lưu vào thẻ chưa được dọn tự động.
+- [x] Upload ảnh lên Cloudinary bằng tham số do API ký (SHA-1, API secret chỉ nằm ở API), chỉ PNG, JPEG, WebP, lưu dạng WebP cạnh dài tối đa 1280 px (việc 2.5a, ADR 0006). Chữ ký Cloudinary không giới hạn dung lượng; web thu nhỏ ảnh trước, gói Free giới hạn 10 MB mỗi ảnh. Thẻ và ảnh bìa chỉ nhận ảnh dưới `res.cloudinary.com/<cloud>/image/upload/cards/`, Unsplash, Pixabay. Ảnh tải lên mà không lưu vào thẻ chưa được dọn tự động.
 - [x] XSS: React tự escape; cấm `dangerouslySetInnerHTML` với nội dung người dùng; đặt Content-Security-Policy. Chỗ dùng duy nhất là script giao diện có nội dung cố định.
 - [x] Header bảo mật bằng `helmet` (BE) và `headers()` trong `next.config` (FE).
 - [x] CORS chỉ cho phép domain FE trong `CORS_ORIGINS`, `credentials: true`.
@@ -99,7 +99,7 @@ Frontend cũng ẩn nút theo quyền (`<Can action="update" resource={set}>`), 
 
 ## Header bảo mật của web
 
-`apps/web/src/lib/security-headers.ts` tạo header cho mọi route. CSP chỉ cho gọi origin của `NEXT_PUBLIC_API_URL`, Google Identity và `https://*.r2.cloudflarestorage.com` (tải ảnh lên bằng URL ký sẵn); `img-src` thêm `https://*.r2.dev` cho ảnh của thẻ. Đổi R2 sang tên miền riêng thì phải sửa CSP. Giá trị này được đọc lúc build, đổi API thì phải build lại.
+`apps/web/src/lib/security-headers.ts` tạo header cho mọi route. CSP chỉ cho gọi origin của `NEXT_PUBLIC_API_URL`, origin của `NEXT_PUBLIC_WS_URL` (WebSocket realtime), Google Identity và `https://api.cloudinary.com` (tải ảnh lên); `img-src` thêm `https://res.cloudinary.com`, Unsplash, Pixabay cho ảnh của thẻ. Giá trị này được đọc lúc build, đổi API thì phải build lại.
 
 `script-src` có `'unsafe-inline'` vì app dùng prerender một phần, phần tĩnh không nhận được nonce theo request. CSP vì vậy không chặn được script nội tuyến nếu có lỗi XSS, nên React escape và lệnh cấm `dangerouslySetInnerHTML` vẫn là lớp bảo vệ chính. Môi trường dev có thêm `'unsafe-eval'` và `ws:`.
 

@@ -29,6 +29,7 @@ import { SetForm } from '@/features/sets/components/set-form';
 import { getImportTarget, importAsNewSet, importIntoSet } from '../api';
 import { ImportSource, type ImportExtraColumns } from './import-source';
 import { useTranslation } from 'react-i18next';
+import { withErrorReveal } from '@/lib/reveal-error';
 
 // Danh sách bộ từ dùng khoá bắt đầu bằng 'sets', làm mới để thấy số thẻ mới.
 const SETS_QUERY_KEY = ['sets'] as const;
@@ -86,7 +87,7 @@ function ImportIntoSet({ setId, targetNote, initialCards, onRestart }: ImportInt
   });
 
   return (
-    <form onSubmit={submit} noValidate className="flex w-full flex-col gap-6">
+    <form onSubmit={withErrorReveal(submit)} noValidate className="flex w-full flex-col gap-6">
       {guard.dialog}
       {targetNote}
       {serverError ? <FormError>{serverError}</FormError> : null}

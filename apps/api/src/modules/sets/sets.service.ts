@@ -69,6 +69,7 @@ export class SetsService {
       }
     }
     this.uploads.assertCardImages(dto.cards);
+    this.uploads.assertCoverImage(dto.coverImageUrl);
     return ok(await this.sets.create(ownerId, dto));
   }
 
@@ -81,6 +82,7 @@ export class SetsService {
   }
 
   async update(id: string, dto: UpdateSetDto) {
+    this.uploads.assertCoverImage(dto.coverImageUrl);
     if (dto.folderId) {
       // ADMIN sửa bộ của người khác thì thư mục vẫn phải thuộc chủ bộ từ.
       const ownerId = await this.sets.findOwnerId(id);

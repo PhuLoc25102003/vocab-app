@@ -27,6 +27,7 @@ const SET_SUMMARY_SELECT = {
   ownerId: true,
   title: true,
   description: true,
+  coverImageUrl: true,
   termLang: true,
   defLang: true,
   visibility: true,
@@ -211,6 +212,7 @@ export class SetsRepository extends BaseRepository {
           select: {
             title: true,
             description: true,
+            coverImageUrl: true,
             termLang: true,
             defLang: true,
             cards: {

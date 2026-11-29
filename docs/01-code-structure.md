@@ -86,7 +86,7 @@ src/
 │   └── base/         base.repository.ts, pagination.ts
 ├── infrastructure/
 │   ├── prisma/       prisma.service.ts
-│   ├── storage/      object-storage.ts (R2), sigv4.ts, storage.module.ts
+│   ├── storage/      object-storage.ts (Cloudinary), storage.module.ts
 │   ├── tts/          tts.interface.ts, web-tts.provider.ts
 │   ├── mail/         mailer.ts (Brevo, bộ gửi trong bộ nhớ), mail.module.ts
 │   └── redis/        redis-client.ts (Upstash REST), shared-throttler.storage.ts

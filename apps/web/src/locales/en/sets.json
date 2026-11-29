@@ -78,7 +78,7 @@
   },
   "image": {
     "type": "Only PNG, JPEG or WebP images are accepted.",
-    "tooLarge": "The image is larger than 1 MB. Choose a smaller image or resize it.",
+    "tooLarge": "The image is too large. Choose one under 15 MB.",
     "uploadFailed": "Could not upload the image. Check your connection and try again.",
     "label": "Image (optional)",
     "alt": "Image for card {{number}}",
@@ -96,8 +96,8 @@
     "add": "Add image",
     "removeFor": "Remove the image from card {{number}}",
     "remove": "Remove image",
-    "rules": "PNG, JPEG or WebP, up to 1 MB.",
-    "rulesWithSearch": "Find free images from Unsplash/Pixabay or upload PNG, JPEG, WebP up to 1 MB.",
+    "rules": "PNG, JPEG or WebP, up to 15 MB. Large images are resized automatically.",
+    "rulesWithSearch": "Find free images on Unsplash/Pixabay or upload a PNG, JPEG or WebP up to 15 MB (large images are resized automatically).",
     "searchTitle": "Search illustration",
     "searchDescription": "Search and select photos for vocabulary from Unsplash or Pixabay",
     "searchPlaceholder": "Enter keyword (e.g. apple, school)...",
@@ -380,5 +380,12 @@
     "checkBeforeSave": "Check the meanings and examples before saving.",
     "nothingFound": "The AI found no words in what you typed. Put one word or phrase on each line.",
     "allExisting": "These words are already in the set."
+  },
+  "cover": {
+    "label": "Cover image (optional)",
+    "hint": "A picture of the topic, shown in lists and on the set page.",
+    "alt": "Set cover image",
+    "search": "Find a cover",
+    "remove": "Remove cover"
   }
 }

@@ -15,10 +15,10 @@ export const presignImageSchema = z.object({
 });
 export type PresignImageInput = z.infer<typeof presignImageSchema>;
 
-/** Trình duyệt `PUT` tệp lên `uploadUrl` kèm `headers`, rồi lưu `publicUrl` vào thẻ. */
+/** Trình duyệt `POST` form gồm `fields` đã ký và `file` lên Cloudinary, rồi lưu `publicUrl` vào thẻ. */
 export const presignedUploadSchema = z.object({
   uploadUrl: z.url(),
-  headers: z.record(z.string(), z.string()),
+  fields: z.record(z.string(), z.string()),
   publicUrl: z.url(),
   expiresAt: z.coerce.date(),
 });

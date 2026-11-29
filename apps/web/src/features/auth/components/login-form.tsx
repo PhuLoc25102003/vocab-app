@@ -17,6 +17,7 @@ import { startSession } from '../session';
 import { FormError, FormNotice } from '@/components/common/form-message';
 import { useTranslation } from 'react-i18next';
 import { toLocale } from '@/lib/i18n/config';
+import { withErrorReveal } from '@/lib/reveal-error';
 
 const FIELDS = ['email', 'password'] as const;
 
@@ -57,7 +58,7 @@ export function LoginForm() {
   const registerHref = next ? `/register?next=${encodeURIComponent(next)}` : '/register';
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+    <form onSubmit={withErrorReveal(onSubmit)} noValidate className="flex flex-col gap-4">
       {searchParams.get('registered') ? <FormNotice>{t('loginForm.registered')}</FormNotice> : null}
       {searchParams.get('reset') ? <FormNotice>{t('loginForm.reset')}</FormNotice> : null}
       {formError ? <FormError>{formError}</FormError> : null}

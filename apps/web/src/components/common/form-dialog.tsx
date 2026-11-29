@@ -1,11 +1,13 @@
 'use client';
 
 import { X } from 'lucide-react';
-import { useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import { FormError } from '@/components/common/form-message';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
+import { revealFirstError } from '@/lib/reveal-error';
+import { watchKeyboard } from '@/lib/use-typing-focus';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 
@@ -23,7 +25,7 @@ interface FormDialogProps {
   /** Đã nhập gì đó: đóng thì hỏi lại để không mất nội dung. */
   dirty?: boolean;
   /** Ví dụ `handleSubmit(save)` của react-hook-form. */
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void | Promise<void>;
   /** `lg` cho form có danh sách hoặc hai cột, ví dụ giao bài. */
   size?: 'md' | 'lg';
   children: ReactNode;
@@ -59,6 +61,16 @@ export function FormDialog({
   // Dùng pointerdown thay vì focus, vì dialog tự focus ô đầu tiên khi mở.
   const [searching, setSearching] = useState(false);
 
+  // Tắt bàn phím (nút back, "Xong") thì ô tìm vẫn giữ focus, nên đo viewport để hiện lại chân dialog.
+  useEffect(() => {
+    if (!searching) return;
+    let keyboardShown = false;
+    return watchKeyboard((open) => {
+      if (open) keyboardShown = true;
+      else if (keyboardShown) setSearching(false);
+    });
+  }, [searching]);
+
   const requestClose = () => {
     if (pending) {
       return;
@@ -73,7 +85,7 @@ export function FormDialog({
   const submit = (event: FormEvent<HTMLFormElement>) => {
     // Sự kiện React vẫn lan qua portal tới form cha của trang.
     event.stopPropagation();
-    onSubmit(event);
+    void Promise.resolve(onSubmit(event)).finally(() => revealFirstError(formRef.current));
   };
 
   return (

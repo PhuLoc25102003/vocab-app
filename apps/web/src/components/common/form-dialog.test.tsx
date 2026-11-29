@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { useState } from 'react';
 import { describe, expect, it, vi } from 'vitest';
@@ -153,5 +153,36 @@ describe('FormDialog', () => {
     expect(footer).toHaveClass('max-sm:hidden');
     fireEvent.blur(search);
     expect(footer).not.toHaveClass('max-sm:hidden');
+  });
+
+  it('tắt bàn phím điện thoại thì hiện lại chân dialog dù ô tìm vẫn focus', () => {
+    const viewport = Object.assign(new EventTarget(), { width: 360, height: 700 });
+    Object.defineProperty(window, 'visualViewport', { value: viewport, configurable: true });
+    const resize = (height: number) =>
+      act(() => {
+        viewport.height = height;
+        viewport.dispatchEvent(new Event('resize'));
+      });
+    render(
+      <FormDialog
+        open
+        onOpenChange={vi.fn()}
+        title="Giao bài"
+        submitLabel="Giao"
+        onSubmit={vi.fn()}
+      >
+        <input role="combobox" aria-label="Tìm bài" aria-expanded={false} aria-controls="list" />
+      </FormDialog>,
+    );
+    const footer = screen.getByRole('button', { name: 'Giao' }).closest('.border-t');
+    const search = screen.getByRole('combobox', { name: 'Tìm bài' });
+    search.focus();
+    fireEvent.pointerDown(search, { pointerType: 'touch' });
+    resize(400);
+    expect(footer).toHaveClass('max-sm:hidden');
+    resize(700);
+    expect(document.activeElement).toBe(search);
+    expect(footer).not.toHaveClass('max-sm:hidden');
+    Reflect.deleteProperty(window, 'visualViewport');
   });
 });

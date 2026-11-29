@@ -164,6 +164,14 @@ Xoá mềm dùng thông báo có nút "Hoàn tác" thay cho hộp xác nhận. C
 
 Tailwind có `bg-game-sky`, `bg-game-panel`, `text-game-ink`, `text-game-ink-muted`, `border-game-glow`. Chữ đã gõ và mục tiêu đang khoá dùng `--highlight`, mục tiêu lớn dùng `--danger`.
 
+- Ảnh bìa bộ từ (7.52): trên thẻ bộ từ, ảnh phủ cả thẻ, chữ đặt trên lớp phủ tối nên luôn sáng ở cả light và dark:
+
+| Token              | Light và dark  | Dùng cho                                                                                             |
+| ------------------ | -------------- | ---------------------------------------------------------------------------------------------------- |
+| `--scrim`          | `rgb(8 12 24)` | Lớp phủ trên ảnh: `bg-linear-to-t from-scrim/90 via-scrim/75 to-scrim/60`, nền nút "⋯" `bg-scrim/60` |
+| `--on-scrim`       | `#f8fafc`      | Tên bộ từ trên ảnh                                                                                   |
+| `--on-scrim-muted` | `#d5dceb`      | Mô tả, số thẻ, ngày trên ảnh                                                                         |
+
 Bàn phím trong game của Mưa từ: phím `bg-game-sky`, viền `border-game-glow/30`, chữ `text-game-ink`, lúc bấm đổi sang `bg-game-glow/25` và `text-highlight`. Phím cao 48 px; 10 phím một hàng nên ở 360 px mỗi phím rộng khoảng 30 px, là ngoại lệ có chủ ý của quy tắc vùng bấm 44 px, giống bàn phím của điện thoại.
 
 ## Giọng văn trên giao diện

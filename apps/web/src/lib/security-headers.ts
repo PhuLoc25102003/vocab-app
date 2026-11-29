@@ -1,7 +1,8 @@
 const GOOGLE_IDENTITY_URL = 'https://accounts.google.com/gsi';
 const DEFAULT_API_URL = 'http://localhost:4000/api/v1';
-const R2_PUBLIC_ORIGIN = 'https://*.r2.dev';
-const R2_UPLOAD_ORIGIN = 'https://*.r2.cloudflarestorage.com';
+/** Kho ảnh Cloudinary: trình duyệt gửi ảnh tới `api`, hiện ảnh từ `res`. */
+const CLOUDINARY_UPLOAD_ORIGIN = 'https://api.cloudinary.com';
+const CLOUDINARY_IMAGE_ORIGIN = 'https://res.cloudinary.com';
 
 interface SecurityHeaderOptions {
   apiUrl?: string;
@@ -26,8 +27,8 @@ export function buildContentSecurityPolicy({
     "default-src 'self'",
     `script-src 'self' 'unsafe-inline' ${GOOGLE_IDENTITY_URL}/client${isDev ? " 'unsafe-eval'" : ''}`,
     `style-src 'self' 'unsafe-inline' ${GOOGLE_IDENTITY_URL}/style`,
-    // Ảnh của thẻ nằm ở R2 (đọc qua `*.r2.dev`) hoặc các nguồn ảnh trực tuyến (Unsplash, Pixabay).
-    `img-src 'self' data: blob: ${R2_PUBLIC_ORIGIN} https://images.unsplash.com https://pixabay.com https://cdn.pixabay.com`,
+    // Ảnh của thẻ nằm ở Cloudinary (`res.cloudinary.com`) hoặc các nguồn ảnh trực tuyến (Unsplash, Pixabay).
+    `img-src 'self' data: blob: ${CLOUDINARY_IMAGE_ORIGIN} https://images.unsplash.com https://pixabay.com https://cdn.pixabay.com`,
     "font-src 'self'",
     [
       'connect-src',
@@ -35,7 +36,7 @@ export function buildContentSecurityPolicy({
       apiOrigin,
       wsOrigin,
       `${GOOGLE_IDENTITY_URL}/`,
-      R2_UPLOAD_ORIGIN,
+      CLOUDINARY_UPLOAD_ORIGIN,
       isDev ? 'ws:' : '',
     ]
       .filter(Boolean)

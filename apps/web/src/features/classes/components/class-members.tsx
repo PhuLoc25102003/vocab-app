@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Class, ClassMember, ClassMemberListQuery } from '@vocab/shared';
-import { AlertCircle, Award, CheckCircle2, Clock, X, type LucideIcon } from 'lucide-react';
+import { AlertCircle, Award, CheckCircle2, Clock, X } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useId, useState } from 'react';
@@ -29,9 +29,9 @@ import { Dialog } from '@/components/ui/dialog';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formErrorMessage } from '@/lib/form-errors';
-import { cn } from '@/lib/utils';
 import { classKeys, listMemberResults, listMembers, MEMBERS_PAGE_SIZE, removeMember } from '../api';
 import { formatDate, formatDateTime } from '../format';
+import { StatTile } from './stat-tile';
 import { StatusLabel, percent } from './status-label';
 import { useTranslation } from 'react-i18next';
 
@@ -40,34 +40,6 @@ type MemberSort = ClassMemberListQuery['sort'];
 const MEMBER_SORTS: readonly MemberSort[] = ['joinedAt', '-joinedAt', 'name', '-name'];
 
 const score = (value: number | null, none: string) => (value === null ? none : `${value}%`);
-
-function StatTile({
-  label,
-  value,
-  tone,
-  icon: Icon,
-  iconBg,
-}: {
-  label: string;
-  value: string;
-  tone?: string;
-  icon?: LucideIcon;
-  iconBg?: string;
-}) {
-  return (
-    <div className="glass-surface flex flex-col gap-1.5 rounded-xl border border-border p-3.5">
-      <div className="flex items-center justify-between">
-        <dt className="text-small font-medium text-text-muted">{label}</dt>
-        {Icon ? (
-          <span className={cn('p-1 rounded-md shrink-0', iconBg)}>
-            <Icon className={cn('size-4', tone)} />
-          </span>
-        ) : null}
-      </div>
-      <dd className={cn('text-h2 font-bold tabular-nums', tone)}>{value}</dd>
-    </div>
-  );
-}
 
 /** Modal hồ sơ học sinh: số liệu, 5 bài gần đây, xem tất cả và xoá khỏi lớp (việc 5.16c). */
 function MemberProfile({

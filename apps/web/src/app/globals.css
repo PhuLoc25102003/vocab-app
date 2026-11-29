@@ -33,6 +33,10 @@
   --game-sky-bottom: #1d3a7a;
   --game-ink: #f1f5f9;
   --game-ink-muted: #a5b4cf;
+  /* Lớp phủ tối trên ảnh (ảnh bìa bộ từ) và chữ trên nó; giống nhau ở light và dark. */
+  --scrim: rgb(8 12 24);
+  --on-scrim: #f8fafc;
+  --on-scrim-muted: #d5dceb;
   --game-panel: rgb(10 18 40 / 0.84);
   --game-steel: #475569;
   --game-glow: #38bdf8;
@@ -162,6 +166,9 @@
   --color-game-sky: var(--game-sky-top);
   --color-game-ink: var(--game-ink);
   --color-game-ink-muted: var(--game-ink-muted);
+  --color-scrim: var(--scrim);
+  --color-on-scrim: var(--on-scrim);
+  --color-on-scrim-muted: var(--on-scrim-muted);
   --color-game-panel: var(--game-panel);
   --color-game-glow: var(--game-glow);
   --color-text-muted: var(--text-muted);
