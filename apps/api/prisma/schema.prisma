@@ -39,6 +39,8 @@ model User {
   passwordHash String?
   googleId     String?   @unique
   displayName  String
+  /// Tên đã bỏ dấu, chữ thường để tìm không dấu. Trigger `search_normalize` tự ghi, code không ghi.
+  displayNameSearch String @default("")
   role         Role      @default(STUDENT)
   tokenVersion Int       @default(0)
   createdAt    DateTime  @default(now())
@@ -128,6 +130,8 @@ model StudySet {
   ownerId      String
   folderId     String?
   title        String
+  /// Tiêu đề đã bỏ dấu, chữ thường; trigger tự ghi.
+  titleSearch  String     @default("")
   description  String?
   termLang     String     @default("en")
   defLang      String     @default("vi")
@@ -370,6 +374,8 @@ model Class {
   id          String    @id @default(cuid())
   teacherId   String
   name        String
+  /// Tên lớp đã bỏ dấu, chữ thường; trigger tự ghi.
+  nameSearch  String    @default("")
   description String?
   joinCode    String    @unique
   archivedAt  DateTime?

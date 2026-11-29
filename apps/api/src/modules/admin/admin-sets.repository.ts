@@ -1,3 +1,4 @@
+import { normalizeSearch } from '@vocab/shared';
 import { Injectable } from '@nestjs/common';
 import type { AdminHiddenSetQuery, AdminSetQuery, HiddenSet } from '@vocab/shared';
 import { paginated, toSkipTake } from '../../common/base/pagination';
@@ -39,8 +40,8 @@ export class AdminSetsRepository extends BaseRepository {
       where.AND = [
         {
           OR: [
-            { title: { contains: query.q, mode: 'insensitive' } },
-            { owner: { displayName: { contains: query.q, mode: 'insensitive' } } },
+            { titleSearch: { contains: normalizeSearch(query.q) } },
+            { owner: { displayNameSearch: { contains: normalizeSearch(query.q) } } },
             { owner: { email: { contains: query.q, mode: 'insensitive' } } },
           ],
         },

@@ -131,4 +131,27 @@ describe('FormDialog', () => {
     fireEvent(screen.getByRole('dialog'), new Event('cancel', { cancelable: true }));
     expect(screen.getByLabelText('Tên lớp')).toBeInTheDocument();
   });
+
+  it('chạm vào ô tìm trên điện thoại thì ẩn chân dialog, rời ô thì hiện lại', () => {
+    render(
+      <FormDialog
+        open
+        onOpenChange={vi.fn()}
+        title="Giao bài"
+        submitLabel="Giao"
+        onSubmit={vi.fn()}
+      >
+        <input role="combobox" aria-label="Tìm bài" aria-expanded={false} aria-controls="list" />
+        <input aria-label="Hạn nộp" />
+      </FormDialog>,
+    );
+    const footer = screen.getByRole('button', { name: 'Giao' }).closest('.border-t');
+    const search = screen.getByRole('combobox', { name: 'Tìm bài' });
+    fireEvent.pointerDown(search, { pointerType: 'mouse' });
+    expect(footer).not.toHaveClass('max-sm:hidden');
+    fireEvent.pointerDown(search, { pointerType: 'touch' });
+    expect(footer).toHaveClass('max-sm:hidden');
+    fireEvent.blur(search);
+    expect(footer).not.toHaveClass('max-sm:hidden');
+  });
 });

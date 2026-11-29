@@ -75,6 +75,18 @@ describe('xem bộ từ', () => {
       expect(titles(response.body)).toEqual(['Trái cây']);
     });
 
+    it('tìm không dấu: "lop 6" ra "Lớp 6", đổi tên thì cột tìm theo kịp', async () => {
+      const set = await seedSet('Lớp 6', { visibility: 'PUBLIC' });
+      await seedSet('Lớp 7', { visibility: 'PUBLIC' });
+
+      const found = await get(`/public?q=${encodeURIComponent('lop 6')}`).expect(200);
+      expect(titles(found.body)).toEqual(['Lớp 6']);
+
+      await prisma.studySet.update({ where: { id: set.id }, data: { title: 'Đề ôn tập' } });
+      const renamed = await get(`/public?q=${encodeURIComponent('de on')}`).expect(200);
+      expect(titles(renamed.body)).toEqual(['Đề ôn tập']);
+    });
+
     it('từ chối từ khoá quá dài và sort không cho phép', async () => {
       await get(`/public?q=${'a'.repeat(101)}`).expect(400);
       await get('/public?sort=ownerId').expect(400);

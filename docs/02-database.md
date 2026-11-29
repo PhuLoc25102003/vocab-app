@@ -49,6 +49,7 @@ model User {
   passwordHash String?
   googleId     String?   @unique
   displayName  String
+  displayNameSearch String @default("")
   role         Role      @default(STUDENT)
   tokenVersion Int       @default(0)
   createdAt    DateTime  @default(now())
@@ -122,6 +123,7 @@ model StudySet {
   ownerId      String
   folderId     String?
   title        String
+  titleSearch  String     @default("")
   description  String?
   termLang     String     @default("en")
   defLang      String     @default("vi")
@@ -269,6 +271,7 @@ model Class {
   id          String    @id @default(cuid())
   teacherId   String
   name        String
+  nameSearch  String    @default("")
   description String?
   joinCode    String    @unique
   archivedAt  DateTime?
@@ -357,6 +360,7 @@ model AssignmentSubmission {
 - `PushSubscription` (việc 7.8): `endpoint` duy nhất vì dịch vụ đẩy cấp mỗi trình duyệt một endpoint; một người có nhiều dòng (điện thoại, máy tính). Xoá người dùng thì xoá theo.
 
 - `User.lastSeenAt` (việc 7.38): lần cuối mở hoặc đóng web, ghi khi người dùng mở kết nối WebSocket đầu tiên và đóng kết nối cuối cùng (ADR 0005), `null` khi chưa từng.
+- `User.displayNameSearch`, `StudySet.titleSearch`, `Class.nameSearch` (việc 7.42): bản bỏ dấu, chữ thường, gộp khoảng trắng của cột gốc để tìm không dấu ("lop 6" ra "Lớp 6"). Trigger `*_search_sync` gọi hàm `search_normalize` (dùng extension `unaccent`) tự ghi khi thêm hoặc đổi cột gốc, code không ghi các cột này. API bỏ dấu từ khoá bằng `normalizeSearch` trong `@vocab/shared` rồi lọc `contains` trên cột `*Search`.
 - `User.locale`, `User.notificationPrefs`, `EmailLog` (việc 7.9): `locale` ghi khi cookie ngôn ngữ khác giá trị đã lưu, `notificationPrefs` là JSON theo `notificationPrefsSchema` (thiếu khoá coi như bật), `EmailLog` đếm mail nhắc học đã gửi để giữ hạn mức Brevo free.
 
 - `StudyMode.WORD_RAIN`, `GameHighScore` (việc 7.11): khoá chính `userId, setId, style`, mỗi người một điểm cao nhất cho mỗi bộ và kiểu chơi (`TYPE`, `SPEAK`). Xoá bộ hoặc người dùng thì xoá theo.

@@ -1,3 +1,4 @@
+import { normalizeSearch } from '@vocab/shared';
 import { Injectable } from '@nestjs/common';
 import type { ClassListQuery } from '@vocab/shared';
 import type { Prisma } from '../../generated/prisma/client';
@@ -54,7 +55,7 @@ export class ClassesRepository extends BaseRepository {
     const where: Prisma.ClassWhereInput = {
       teacherId,
       archivedAt: query.archived ? { not: null } : null,
-      ...(query.q ? { name: { contains: query.q, mode: 'insensitive' } } : {}),
+      ...(query.q ? { nameSearch: { contains: normalizeSearch(query.q) } } : {}),
     };
     const ORDER: Record<ClassListQuery['sort'], Prisma.ClassOrderByWithRelationInput> = {
       '-createdAt': { createdAt: 'desc' },

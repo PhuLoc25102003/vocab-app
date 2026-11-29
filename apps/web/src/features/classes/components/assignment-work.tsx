@@ -7,7 +7,7 @@ import {
   type ProgressStatus,
   type StudyMode,
 } from '@vocab/shared';
-import { ArrowRight, CalendarClock, Check, RotateCcw, Send } from 'lucide-react';
+import { ArrowRight, CalendarClock, Check, ListChecks, RotateCcw, Send } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -107,7 +107,7 @@ function SubmitPanel({ assignment }: { assignment: MyAssignmentDetail }) {
   return (
     <section
       aria-label={t('submit.progress')}
-      className="flex flex-col gap-4 rounded-md border border-border bg-surface p-4 sm:p-6"
+      className="glass-surface flex flex-col gap-4 rounded-xl border border-border p-4 sm:p-5 lg:sticky lg:top-24"
     >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className={cn('flex items-center gap-1.5 font-semibold', className)}>
@@ -131,6 +131,17 @@ function SubmitPanel({ assignment }: { assignment: MyAssignmentDetail }) {
           style={{ width: `${progress.length ? (doneCount / progress.length) * 100 : 0}%` }}
         />
       </div>
+      {assignment.dueAt ? (
+        <p
+          className={cn(
+            'flex items-center gap-1.5 border-t border-border pt-3 text-small',
+            status === 'missed' ? 'text-danger' : 'text-text-muted',
+          )}
+        >
+          <CalendarClock aria-hidden className="size-4 shrink-0" />
+          {t('dueLabel')} <span className="tabular-nums">{formatDateTime(assignment.dueAt)}</span>
+        </p>
+      ) : null}
       {action}
       <ConfirmDialog
         open={confirming}
@@ -155,16 +166,30 @@ function ModeList({ assignment }: { assignment: MyAssignmentDetail }) {
   const { t } = useTranslation(['classes', 'common']);
   const { progress, setId, id } = assignment;
   return (
-    <section aria-labelledby="assignment-modes" className="flex flex-col gap-2">
-      <h2 id="assignment-modes" className="text-h3">
-        {t('modes.title')}
-      </h2>
-      <ol className="border-t border-border">
+    <section
+      aria-labelledby="assignment-modes"
+      className="glass-surface flex flex-col gap-4 rounded-xl border border-border p-4 sm:p-5"
+    >
+      <div className="flex items-center gap-3">
+        <span
+          aria-hidden
+          className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary"
+        >
+          <ListChecks className="size-5" />
+        </span>
+        <h2 id="assignment-modes" className="text-h3">
+          {t('modes.title')}
+        </h2>
+      </div>
+      <ol className="flex flex-col gap-2">
         {progress.map(({ mode, done, score }, index) => (
-          <li key={mode} className="border-b border-border">
+          <li key={mode}>
             <Link
               href={studyHref(setId, mode, id)}
-              className="flex min-h-14 items-center gap-3 py-2 transition-colors duration-fast ease-standard hover:bg-primary-soft sm:px-2"
+              className={cn(
+                'flex min-h-16 items-center gap-3 rounded-lg border bg-surface px-3 py-2 transition-colors duration-fast ease-standard hover:border-primary/50 hover:bg-primary-soft sm:px-4',
+                done ? 'border-success/30' : 'border-border',
+              )}
             >
               <span
                 aria-hidden
@@ -266,14 +291,15 @@ export function AssignmentWork({ assignmentId }: { assignmentId: string }) {
     <>
       {back}
       <PageHeader title={data.setTitle} description={t('work.class', { name: data.className })} />
-      {data.dueAt ? (
-        <p className="-mt-4 flex items-center gap-1.5 text-small text-text-muted">
-          <CalendarClock aria-hidden className="size-4" />
-          {t('dueLabel')} <span className="tabular-nums">{formatDateTime(data.dueAt)}</span>
-        </p>
-      ) : null}
-      <SubmitPanel assignment={data} />
-      <ModeList assignment={data} />
+      {/* Màn lớn: chế độ bên trái, tiến độ và nộp bài bên phải; điện thoại: tiến độ lên trước. */}
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="lg:order-2">
+          <SubmitPanel assignment={data} />
+        </div>
+        <div className="lg:order-1">
+          <ModeList assignment={data} />
+        </div>
+      </div>
     </>
   );
 }

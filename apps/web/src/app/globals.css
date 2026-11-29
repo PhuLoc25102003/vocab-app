@@ -858,11 +858,9 @@
 }
 
 /*
- * Bàn phím ảo đang mở (`data-keyboard` do `useKeyboardOpen` gắn) thì ẩn thanh điều hướng dưới đáy
- * và phần phụ có `.keyboard-hide` (mô tả dialog) để chừa chỗ cho kết quả tìm,
- * tắt bàn phím thì hiện lại dù ô nhập vẫn còn focus.
+ * Bàn phím ảo đang mở trong Mưa từ (`data-keyboard` do `KeyboardWatcher` của chế độ này gắn) thì ẩn
+ * thanh điều hướng dưới đáy, tắt bàn phím thì hiện lại dù ô nhập vẫn còn focus.
  */
-html[data-keyboard='open'] .mobile-nav,
-html[data-keyboard='open'] .keyboard-hide {
+html[data-keyboard='open'] .mobile-nav {
   display: none;
 }

@@ -1,5 +1,6 @@
 'use client';
 
+import { SEARCH_DEBOUNCE_MS } from '@vocab/shared';
 import { Search } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
@@ -99,7 +100,9 @@ export function ListToolbar({ tabs, search, filters }: ListToolbarProps) {
 
   if ((search?.value ?? '') !== prevSearchValue) {
     setPrevSearchValue(search?.value ?? '');
-    setDraft(search?.value ?? '');
+    // Kết quả tìm của chính chữ đang gõ thì giữ nguyên ô (cả dấu cách cuối vừa gõ),
+    // chỉ ghi đè khi giá trị đổi từ nơi khác như đổi tab hay xoá bộ lọc.
+    if (draft.trim() !== (search?.value ?? '')) setDraft(search?.value ?? '');
   }
 
   useEffect(() => {
@@ -108,7 +111,7 @@ export function ListToolbar({ tabs, search, filters }: ListToolbarProps) {
     if (trimmed === (search.value ?? '')) return;
     const timer = setTimeout(() => {
       search.onSearch(trimmed);
-    }, 300);
+    }, SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [draft, search]);
 

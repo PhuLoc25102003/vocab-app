@@ -37,7 +37,56 @@ const STAT_STYLES = {
   },
 } as const;
 
-export function StatsOverview() {
+/** Lời nhắc ôn thẻ đến hạn, kèm nút Ôn ngay. */
+function DueBannerView({ dueCards }: { dueCards: number }) {
+  const { t } = useTranslation('study');
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary-soft/60 px-4 py-3 sm:px-5 sm:py-3.5">
+      <p className="font-medium text-text">
+        {dueCards > 0 ? (
+          <>
+            <Trans
+              t={t}
+              i18nKey="stats.dueBanner"
+              values={{ count: dueCards }}
+              components={[<span key="c" className="font-semibold tabular-nums text-primary" />]}
+            />
+          </>
+        ) : (
+          t('stats.noDue')
+        )}
+      </p>
+      <Button asChild>
+        {dueCards > 0 ? (
+          <Link href="/review">{t('stats.reviewNow')}</Link>
+        ) : (
+          <Link href="/sets">{t('stats.keepStudying')}</Link>
+        )}
+      </Button>
+    </div>
+  );
+}
+
+/**
+ * Lời nhắc ôn đứng riêng, đặt cạnh bài tập lớp ở đầu Tổng quan. Dùng chung truy vấn với
+ * `StatsOverview` nên không gọi API thêm; đang tải hoặc lỗi thì để khối thống kê lo.
+ */
+export function DueReviewBanner() {
+  const stats = useQuery({
+    queryKey: ['stats', 'overview'],
+    queryFn: getStatsOverview,
+    staleTime: 0,
+  });
+  if (!stats.data) return null;
+  return <DueBannerView dueCards={stats.data.dueCards} />;
+}
+
+export function StatsOverview({
+  showDueBanner = true,
+}: {
+  /** `false` khi trang đã đặt `DueReviewBanner` ở chỗ khác. */
+  showDueBanner?: boolean;
+} = {}) {
   const { t } = useTranslation('study');
   const stats = useQuery({
     queryKey: ['stats', 'overview'],
@@ -109,29 +158,7 @@ export function StatsOverview() {
       <h2 id="stats-heading" className="sr-only">
         {t('stats.title')}
       </h2>
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary-soft/60 px-4 py-3 sm:px-5 sm:py-3.5">
-        <p className="font-medium text-text">
-          {dueCards > 0 ? (
-            <>
-              <Trans
-                t={t}
-                i18nKey="stats.dueBanner"
-                values={{ count: dueCards }}
-                components={[<span key="c" className="font-semibold tabular-nums text-primary" />]}
-              />
-            </>
-          ) : (
-            t('stats.noDue')
-          )}
-        </p>
-        <Button asChild>
-          {dueCards > 0 ? (
-            <Link href="/review">{t('stats.reviewNow')}</Link>
-          ) : (
-            <Link href="/sets">{t('stats.keepStudying')}</Link>
-          )}
-        </Button>
-      </div>
+      {showDueBanner ? <DueBannerView dueCards={dueCards} /> : null}
       {usedFreezeYesterday ? (
         <p
           role="status"

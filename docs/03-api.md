@@ -145,6 +145,7 @@ Lỗi (do `AllExceptionsFilter` trả về):
 ## Bộ từ
 
 - `GET /sets` và `GET /sets/public` sắp xếp theo `updatedAt`, `createdAt`, `title`, thêm `-` để giảm dần. Cả hai nhận thêm `q` để tìm theo tên.
+- Mọi tham số `q` tìm theo tên (bộ từ, lớp, người dùng) không phân biệt dấu và hoa thường từ việc 7.42: "lop 6" ra "Lớp 6". Tìm theo email vẫn so khớp không phân biệt hoa thường như cũ.
 - `POST /sets` nhận `{ title, description?, termLang?, defLang?, visibility?, cards? }`, trả 201. Mỗi thẻ gồm `term`, `definition`, `phonetic?`, `example?`. Body tối đa 5 MB.
 - `GET /sets/:id` trả bộ từ kèm `owner.displayName` và `cards`. Khách và người dùng khác xem được bộ `PUBLIC`. Bộ không được xem trả 404 như bộ không tồn tại. Bộ `CLASS` xem và học được bởi chủ, ADMIN, giáo viên và thành viên của lớp chưa lưu trữ đã được giao bộ đó; người khác nhận 404. Bộ `CLASS` không có trong Khám phá.
 - `PATCH` và `DELETE /sets/:id` dành cho chủ hoặc ADMIN. `DELETE` là xoá mềm, trả 204. Sau 30 ngày bộ từ bị xoá hẳn và không khôi phục được.
@@ -200,7 +201,7 @@ Lỗi (do `AllExceptionsFilter` trả về):
 - `POST /admin/classes/:id/members` (7.14) nhận `{ userId }`, xếp học sinh vào lớp như khi nhập mã, trả `{ data: { classId, className, userId, displayName, joinedAt, alreadyMember } }`. Đã ở trong lớp thì giữ ngày tham gia cũ và `alreadyMember: true`. Lớp không có trả 404 `CLASS_NOT_FOUND`, lớp đã lưu trữ trả 409 `CLASS_ARCHIVED`, người dùng không có hoặc đã xoá trả 404 `USER_NOT_FOUND`, tài khoản không phải học sinh trả 422 `USER_NOT_STUDENT`.
 - `PATCH /admin/users/:id/lock` nhận `{ reason }` (1 đến 500 ký tự), lưu thời điểm, lý do và id ADMIN, tăng `tokenVersion` và xoá mọi phiên refresh nên tài khoản bị đăng xuất ngay, trả 200 `{ data: user }`. Tự khoá mình trả 422 `CANNOT_LOCK_SELF`. `PATCH /admin/users/:id/unlock` xoá ba trường khoá. Không tìm thấy trả 404 `USER_NOT_FOUND`.
 - Tài khoản bị khoá đăng nhập bằng mật khẩu hoặc Google trả 403 `ACCOUNT_LOCKED`, chỉ sau khi mật khẩu đúng. Refresh trả 401 và access token cũ bị `AuthGuard` từ chối.
-- `GET /admin/users` trả thêm `isOnline` (đang có kết nối WebSocket realtime, tài khoản khoá luôn `false`), `lastActiveAt` (mốc muộn nhất trong lần gọi API, `User.lastSeenAt` và phiên học gần nhất, `null` khi chưa có) và `recentSets`. `status=online` lọc người đang có kết nối.
+- `GET /admin/users` trả thêm `isOnline` (đang có kết nối WebSocket realtime, hoặc gọi API trong 5 phút gần đây mà chưa đóng kết nối sau lần đó, phòng khi WebSocket không nối được; tài khoản khoá luôn `false`), `lastActiveAt` (mốc muộn nhất trong lần gọi API, `User.lastSeenAt` và phiên học gần nhất, `null` khi chưa có) và `recentSets`. `status=online` lọc theo cùng quy tắc.
 
 ## Realtime (WebSocket)
 

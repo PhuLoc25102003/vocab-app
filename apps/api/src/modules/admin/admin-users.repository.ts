@@ -6,6 +6,7 @@ import {
   type AdminUser,
   type AdminUserQuery,
   type Role,
+  normalizeSearch,
 } from '@vocab/shared';
 import { BaseRepository } from '../../common/base/base.repository';
 import { toSkipTake } from '../../common/base/pagination';
@@ -153,7 +154,7 @@ export class AdminUsersRepository extends BaseRepository {
         ? {
             OR: [
               { email: { contains: q, mode: 'insensitive' } },
-              { displayName: { contains: q, mode: 'insensitive' } },
+              { displayNameSearch: { contains: normalizeSearch(q) } },
             ],
           }
         : {}),

@@ -4,6 +4,7 @@ import {
   WebSocketGateway,
   type OnGatewayConnection,
   type OnGatewayDisconnect,
+  type OnGatewayInit,
 } from '@nestjs/websockets';
 import { REALTIME_WS_PATH } from '@vocab/shared';
 import type { IncomingMessage } from 'node:http';
@@ -30,7 +31,7 @@ interface ClientState {
  * không chạy; client phải gửi `{ type: 'auth', token }` trong 10 giây đầu, không thì bị đóng.
  */
 @WebSocketGateway({ path: REALTIME_WS_PATH, maxPayload: MAX_MESSAGE_BYTES })
-export class PresenceGateway implements OnGatewayConnection, OnGatewayDisconnect {
+export class PresenceGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
   private readonly logger = new Logger(PresenceGateway.name);
   private readonly origins: string[];
   private readonly clients = new Map<WebSocket, ClientState>();
@@ -43,6 +44,13 @@ export class PresenceGateway implements OnGatewayConnection, OnGatewayDisconnect
     this.origins = parseCorsOrigins(config.get('CORS_ORIGINS', { infer: true }));
     this.heartbeat = setInterval(() => this.ping(), HEARTBEAT_MS);
     this.heartbeat.unref();
+  }
+
+  afterInit(): void {
+    // Dòng này có trong log Render nghĩa là bản deploy đã có WebSocket.
+    this.logger.log(
+      `WebSocket realtime tại ${REALTIME_WS_PATH}, origin: ${this.origins.join(', ')}`,
+    );
   }
 
   handleConnection(client: WebSocket, request: IncomingMessage): void {

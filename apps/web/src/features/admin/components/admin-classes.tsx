@@ -1,5 +1,6 @@
 'use client';
 
+import { normalizeSearch } from '@vocab/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { AdminClassItem, AdminTeacherItem, AdminUnassignedStudent } from '@vocab/shared';
 import {
@@ -504,7 +505,7 @@ export function AdminClasses() {
   const teachers = data.teachers ?? [];
 
   // Lọc và sắp xếp danh sách giáo viên
-  const qTeacher = teacherFilter.trim().toLowerCase();
+  const qTeacher = normalizeSearch(teacherFilter);
   const filteredTeachers = teachers
     .filter((teacher) => {
       // Lọc theo tab trạng thái lớp
@@ -514,16 +515,16 @@ export function AdminClasses() {
       // Tìm kiếm từ khoá ngập khung
       if (!qTeacher) return true;
       const matchTeacher =
-        teacher.displayName.toLowerCase().includes(qTeacher) ||
-        teacher.email.toLowerCase().includes(qTeacher);
+        normalizeSearch(teacher.displayName).includes(qTeacher) ||
+        normalizeSearch(teacher.email).includes(qTeacher);
       const matchClasses = teacher.classes.some(
         (c) =>
-          c.name.toLowerCase().includes(qTeacher) ||
-          c.joinCode.toLowerCase().includes(qTeacher) ||
+          normalizeSearch(c.name).includes(qTeacher) ||
+          normalizeSearch(c.joinCode).includes(qTeacher) ||
           c.members.some(
             (m) =>
-              m.displayName.toLowerCase().includes(qTeacher) ||
-              m.email.toLowerCase().includes(qTeacher),
+              normalizeSearch(m.displayName).includes(qTeacher) ||
+              normalizeSearch(m.email).includes(qTeacher),
           ),
       );
       return matchTeacher || matchClasses;
@@ -544,7 +545,7 @@ export function AdminClasses() {
   );
 
   // Lọc và sắp xếp danh sách học sinh chưa có lớp
-  const qUnassigned = unassignedFilter.trim().toLowerCase();
+  const qUnassigned = normalizeSearch(unassignedFilter);
   const filteredUnassigned = data.unassignedStudents
     .filter((student) => {
       // Lọc theo tab trạng thái
@@ -554,8 +555,8 @@ export function AdminClasses() {
       // Tìm kiếm từ khoá ngập khung
       if (!qUnassigned) return true;
       return (
-        student.displayName.toLowerCase().includes(qUnassigned) ||
-        student.email.toLowerCase().includes(qUnassigned)
+        normalizeSearch(student.displayName).includes(qUnassigned) ||
+        normalizeSearch(student.email).includes(qUnassigned)
       );
     })
     .sort((a, b) => {

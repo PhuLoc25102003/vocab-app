@@ -12,11 +12,10 @@ import {
   type JoinClassInput,
   type JoinedClass,
   LIST_SEARCH_MAX_LENGTH,
-  type MyAssignment,
   myAssignmentListQuerySchema,
   paginationSchema,
 } from '@vocab/shared';
-import { CalendarClock, LogIn, LogOut } from 'lucide-react';
+import { LogIn, LogOut } from 'lucide-react';
 import type { Route } from 'next';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
@@ -59,12 +58,8 @@ import {
   MY_ASSIGNMENTS_PAGE_SIZE,
   type MyAssignmentFilter,
 } from '../api';
-import { formatDateTime } from '../format';
-import { AssignmentRow } from './assignment-row';
-import { PROGRESS_STATUS } from './status-label';
+import { MyAssignmentTable } from './my-assignment-table';
 import { useTranslation } from 'react-i18next';
-
-const assignmentHref = ({ id }: MyAssignment) => `/classes/assignments/${id}` as Route;
 
 function JoinDialog({
   open,
@@ -128,37 +123,6 @@ function JoinDialog({
         {...form.register('joinCode')}
       />
     </FormDialog>
-  );
-}
-
-function MyAssignmentRow({ item }: { item: MyAssignment }) {
-  const { t } = useTranslation(['classes', 'common']);
-  return (
-    <AssignmentRow
-      href={assignmentHref(item)}
-      status={{
-        ...PROGRESS_STATUS[item.progressStatus],
-        label: t(PROGRESS_STATUS[item.progressStatus].label),
-      }}
-      title={item.setTitle}
-    >
-      <span>{item.className}</span>
-      <span className="rounded-sm bg-primary-soft px-2 text-tiny text-primary">
-        {t(`common:modes.${item.mode}`)}
-        {item.modes.length > 1 ? ` +${item.modes.length - 1}` : ''}
-      </span>
-      {item.modes.length > 1 ? (
-        <span className="tabular-nums">
-          {t('work.modes', { done: item.doneModes, total: item.modes.length })}
-        </span>
-      ) : null}
-      {item.dueAt ? (
-        <span className="flex items-center gap-1">
-          <CalendarClock aria-hidden className="size-4" />
-          {t('dueAt', { date: formatDateTime(item.dueAt) })}
-        </span>
-      ) : null}
-    </AssignmentRow>
   );
 }
 
@@ -258,14 +222,10 @@ function MyAssignments({ view }: { view: ClassesView }) {
     );
   } else {
     body = (
-      <ul
-        aria-label={t('student.list', { group: t(`student.groups.${view.group}`) })}
-        className="flex flex-col"
-      >
-        {assignments.data.data.map((item) => (
-          <MyAssignmentRow key={item.id} item={item} />
-        ))}
-      </ul>
+      <MyAssignmentTable
+        items={assignments.data.data}
+        label={t('student.list', { group: t(`student.groups.${view.group}`) })}
+      />
     );
   }
 

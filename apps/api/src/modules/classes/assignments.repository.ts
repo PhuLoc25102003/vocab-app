@@ -1,3 +1,4 @@
+import { normalizeSearch } from '@vocab/shared';
 import { Injectable } from '@nestjs/common';
 import type { AssignmentListQuery, StudyMode } from '@vocab/shared';
 import type { Prisma } from '../../generated/prisma/client';
@@ -89,7 +90,7 @@ export class AssignmentsRepository extends BaseRepository {
       classId,
       set: {
         deletedAt: null,
-        ...(query.q ? { title: { contains: query.q, mode: 'insensitive' } } : {}),
+        ...(query.q ? { titleSearch: { contains: normalizeSearch(query.q) } } : {}),
       },
     };
     const open: Prisma.AssignmentWhereInput = { OR: [{ dueAt: null }, { dueAt: { gte: now } }] };
