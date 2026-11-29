@@ -200,7 +200,7 @@ Lỗi (do `AllExceptionsFilter` trả về):
 - `POST /admin/classes/:id/members` (7.14) nhận `{ userId }`, xếp học sinh vào lớp như khi nhập mã, trả `{ data: { classId, className, userId, displayName, joinedAt, alreadyMember } }`. Đã ở trong lớp thì giữ ngày tham gia cũ và `alreadyMember: true`. Lớp không có trả 404 `CLASS_NOT_FOUND`, lớp đã lưu trữ trả 409 `CLASS_ARCHIVED`, người dùng không có hoặc đã xoá trả 404 `USER_NOT_FOUND`, tài khoản không phải học sinh trả 422 `USER_NOT_STUDENT`.
 - `PATCH /admin/users/:id/lock` nhận `{ reason }` (1 đến 500 ký tự), lưu thời điểm, lý do và id ADMIN, tăng `tokenVersion` và xoá mọi phiên refresh nên tài khoản bị đăng xuất ngay, trả 200 `{ data: user }`. Tự khoá mình trả 422 `CANNOT_LOCK_SELF`. `PATCH /admin/users/:id/unlock` xoá ba trường khoá. Không tìm thấy trả 404 `USER_NOT_FOUND`.
 - Tài khoản bị khoá đăng nhập bằng mật khẩu hoặc Google trả 403 `ACCOUNT_LOCKED`, chỉ sau khi mật khẩu đúng. Refresh trả 401 và access token cũ bị `AuthGuard` từ chối.
-- `GET /admin/users` trả thêm `isOnline` (đang có kết nối WebSocket realtime, tài khoản khoá luôn `false`), `lastActiveAt` (mốc muộn nhất trong lần gọi API, `User.lastSeenAt` và phiên học gần nhất, `null` khi chưa có) và `recentSets`. `status=online` lọc người đang có kết nối.
+- `GET /admin/users` trả thêm `isOnline` (đang có kết nối WebSocket realtime, hoặc gọi API trong 5 phút gần đây mà chưa đóng kết nối sau lần đó, phòng khi WebSocket không nối được; tài khoản khoá luôn `false`), `lastActiveAt` (mốc muộn nhất trong lần gọi API, `User.lastSeenAt` và phiên học gần nhất, `null` khi chưa có) và `recentSets`. `status=online` lọc theo cùng quy tắc.
 
 ## Realtime (WebSocket)
 
