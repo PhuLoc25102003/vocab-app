@@ -38,7 +38,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
       </div>
-      <div className="md:hidden">
+      <div className="mobile-nav md:hidden">
         <Suspense fallback={<AppNavFallback />}>
           <AppNav />
         </Suspense>

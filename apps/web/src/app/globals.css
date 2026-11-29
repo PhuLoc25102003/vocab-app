@@ -856,3 +856,29 @@
     scrollbar-width: none;
   }
 }
+
+/*
+ * Bàn phím ảo mở (đang gõ trong ô nhập) thì ẩn thanh điều hướng dưới đáy: viewport co lại theo
+ * bàn phím (`interactive-widget=resizes-content`) nên thanh này bị đẩy lên che nội dung đang gõ.
+ */
+@media (pointer: coarse) {
+  body:has(
+      :is(
+        textarea,
+        [contenteditable='true'],
+        input:not(
+          [type='checkbox'],
+          [type='radio'],
+          [type='button'],
+          [type='submit'],
+          [type='reset'],
+          [type='range'],
+          [type='file'],
+          [type='color']
+        )
+      ):focus
+    )
+    .mobile-nav {
+    display: none;
+  }
+}
