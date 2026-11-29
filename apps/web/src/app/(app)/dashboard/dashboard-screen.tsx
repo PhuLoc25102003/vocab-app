@@ -8,7 +8,7 @@ import { useAuthStore } from '@/features/auth/store';
 import { ClassWork } from '@/features/classes/components/class-work';
 import { TeacherOverview } from '@/features/classes/components/teacher-overview';
 import { RecentSets } from '@/features/sets/components/recent-sets';
-import { StatsOverview } from '@/features/stats/components/stats-overview';
+import { DueReviewBanner, StatsOverview } from '@/features/stats/components/stats-overview';
 import { WeeklySummary } from '@/features/stats/components/weekly-summary';
 import { XpProgress } from '@/features/stats/components/xp-progress';
 import { LeaderboardPreview } from '@/features/leaderboard/components/leaderboard-preview';
@@ -82,7 +82,9 @@ export function DashboardScreen() {
   if (user?.role === 'TEACHER') {
     return (
       <div className="flex flex-col gap-8">
+        {/* Việc chính của giáo viên (lớp, bài giao) trước, rồi việc học của chính mình. */}
         <TeacherOverview />
+        <DueReviewBanner />
         <MotivationRow />
         <details className="group rounded-xl border border-border bg-surface p-4 shadow-sm transition-colors duration-fast hover:border-primary/50 sm:p-5">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 select-none">
@@ -111,7 +113,7 @@ export function DashboardScreen() {
           </summary>
           <div className="mt-6 flex flex-col gap-6 border-t border-border pt-6">
             <WeeklySummary />
-            <StatsOverview />
+            <StatsOverview showDueBanner={false} />
             <RecentSets />
           </div>
         </details>
@@ -122,11 +124,15 @@ export function DashboardScreen() {
   return (
     <>
       <PageHeader title={t('pages.dashboard')} />
+      {/* Việc cần làm ngay: bài tập lớp rồi thẻ đến hạn ôn. */}
       <ClassWork />
+      <DueReviewBanner />
       <PushPrompt />
+      {/* Động lực: XP, xếp hạng, báo cáo tuần. */}
       <MotivationRow />
       <WeeklySummary />
-      <StatsOverview />
+      {/* Chi tiết tiến độ và bộ từ gần đây. */}
+      <StatsOverview showDueBanner={false} />
       <RecentSets />
     </>
   );

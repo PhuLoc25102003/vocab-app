@@ -33,7 +33,9 @@
     "notFound": "Không tìm thấy bài tập",
     "notFoundHint": "Bài này đã bị xoá, hoặc bạn không còn trong lớp được giao bài.",
     "backToClasses": "Về lớp học",
-    "failedAssignment": "Không tải được bài tập"
+    "failedAssignment": "Không tải được bài tập",
+    "remaining": "Còn {{count}} bài cần làm",
+    "missedCount": "{{count}} bài bỏ lỡ"
   },
   "overview": {
     "submitted": "Đã nộp",
@@ -160,7 +162,15 @@
     "colClass": "Lớp học",
     "colTeacher": "Giáo viên",
     "colAction": "Thao tác",
-    "pageDescription": "Tham gia lớp bằng mã và làm bài giáo viên giao."
+    "pageDescription": "Tham gia lớp bằng mã và làm bài giáo viên giao.",
+    "columns": {
+      "assignment": "Bài tập",
+      "class": "Lớp",
+      "modes": "Chế độ",
+      "progress": "Tiến độ",
+      "due": "Hạn nộp",
+      "status": "Trạng thái"
+    }
   },
   "sort": {
     "due": "Hạn gần nhất",

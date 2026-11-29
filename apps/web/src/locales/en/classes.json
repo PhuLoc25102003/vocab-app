@@ -33,7 +33,9 @@
     "notFound": "Assignment not found",
     "notFoundHint": "This assignment was deleted, or you are no longer in the class.",
     "backToClasses": "Back to classes",
-    "failedAssignment": "Could not load the assignment"
+    "failedAssignment": "Could not load the assignment",
+    "remaining": "{{count}} to do",
+    "missedCount": "{{count}} missed"
   },
   "overview": {
     "submitted": "Submitted",
@@ -160,7 +162,15 @@
     "colClass": "Class",
     "colTeacher": "Teacher",
     "colAction": "Action",
-    "pageDescription": "Join classes with a code and do the work your teacher assigns."
+    "pageDescription": "Join classes with a code and do the work your teacher assigns.",
+    "columns": {
+      "assignment": "Assignment",
+      "class": "Class",
+      "modes": "Modes",
+      "progress": "Progress",
+      "due": "Due",
+      "status": "Status"
+    }
   },
   "sort": {
     "due": "Due soonest",

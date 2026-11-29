@@ -29,6 +29,7 @@ vi.mock('@/features/stats/components/weekly-summary', () => ({
 }));
 vi.mock('@/features/stats/components/stats-overview', () => ({
   StatsOverview: () => <div data-testid="stats-overview">Stats Overview</div>,
+  DueReviewBanner: () => <div data-testid="due-review">Due Review</div>,
 }));
 
 vi.mock('@/features/sets/components/recent-sets', () => ({
