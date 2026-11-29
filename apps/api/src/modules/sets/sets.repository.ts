@@ -11,6 +11,7 @@ import {
   type Role,
   type UpdateSetDto,
   type MySetQuery,
+  normalizeSearch,
 } from '@vocab/shared';
 import { BaseRepository } from '../../common/base/base.repository';
 import { toSkipTake } from '../../common/base/pagination';
@@ -137,7 +138,7 @@ export class SetsRepository extends BaseRepository {
       deletedAt: null,
       ...(folderId ? { folderId: folderId === NO_FOLDER ? null : folderId } : {}),
       ...(visibility ? { visibility } : {}),
-      ...(q ? { title: { contains: q, mode: 'insensitive' } } : {}),
+      ...(q ? { titleSearch: { contains: normalizeSearch(q) } } : {}),
     };
     return Promise.all([
       this.prisma.studySet.findMany({
@@ -156,7 +157,7 @@ export class SetsRepository extends BaseRepository {
       deletedAt: null,
       hiddenAt: null,
       owner: { deletedAt: null },
-      ...(q ? { title: { contains: q, mode: 'insensitive' } } : {}),
+      ...(q ? { titleSearch: { contains: normalizeSearch(q) } } : {}),
     };
     return Promise.all([
       this.prisma.studySet.findMany({

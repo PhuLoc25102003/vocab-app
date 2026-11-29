@@ -1,6 +1,6 @@
 'use client';
 
-import { NO_FOLDER } from '@vocab/shared';
+import { NO_FOLDER, normalizeSearch } from '@vocab/shared';
 import {
   Folder,
   FolderMinus,
@@ -82,10 +82,8 @@ export function FolderPanel() {
   const [filter, setFilter] = useState('');
 
   const list = folders.data?.data ?? [];
-  const keyword = filter.trim().toLocaleLowerCase('vi');
-  const shown = keyword
-    ? list.filter(({ name }) => name.toLocaleLowerCase('vi').includes(keyword))
-    : list;
+  const keyword = normalizeSearch(filter);
+  const shown = keyword ? list.filter(({ name }) => normalizeSearch(name).includes(keyword)) : list;
 
   return (
     <>

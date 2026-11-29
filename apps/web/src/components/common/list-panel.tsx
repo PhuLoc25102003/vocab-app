@@ -1,5 +1,6 @@
 'use client';
 
+import { SEARCH_DEBOUNCE_MS } from '@vocab/shared';
 import { Search } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
@@ -110,7 +111,7 @@ export function ListToolbar({ tabs, search, filters }: ListToolbarProps) {
     if (trimmed === (search.value ?? '')) return;
     const timer = setTimeout(() => {
       search.onSearch(trimmed);
-    }, 300);
+    }, SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [draft, search]);
 

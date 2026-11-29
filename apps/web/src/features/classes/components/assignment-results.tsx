@@ -8,6 +8,7 @@ import {
   type AssignmentResult,
   type AssignmentSummary,
   type ProgressStatus,
+  matchesSearch,
 } from '@vocab/shared';
 import type { Route } from 'next';
 import Link from 'next/link';
@@ -214,7 +215,7 @@ function ResultsList({ classId, assignmentId }: { classId: string; assignmentId:
 
   const { data, meta } = results.data;
   const filteredData = studentQuery
-    ? data.filter((row) => row.displayName.toLowerCase().includes(studentQuery.toLowerCase()))
+    ? data.filter((row) => matchesSearch(row.displayName, studentQuery))
     : data;
 
   let body;

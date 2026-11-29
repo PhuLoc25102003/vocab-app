@@ -1,3 +1,4 @@
+import { normalizeSearch } from '@vocab/shared';
 import { Injectable } from '@nestjs/common';
 import type { ClassMemberListQuery, JoinedClassListQuery } from '@vocab/shared';
 import { BaseRepository } from '../../common/base/base.repository';
@@ -50,7 +51,7 @@ export class ClassMembersRepository extends BaseRepository {
       userId,
       class: {
         archivedAt: null,
-        ...(query.q ? { name: { contains: query.q, mode: 'insensitive' as const } } : {}),
+        ...(query.q ? { nameSearch: { contains: normalizeSearch(query.q) } } : {}),
       },
     };
     const [rows, total] = await Promise.all([
@@ -85,7 +86,7 @@ export class ClassMembersRepository extends BaseRepository {
       classId,
       user: {
         deletedAt: null,
-        ...(query.q ? { displayName: { contains: query.q, mode: 'insensitive' as const } } : {}),
+        ...(query.q ? { displayNameSearch: { contains: normalizeSearch(query.q) } } : {}),
       },
     };
     const direction = query.sort.startsWith('-') ? ('desc' as const) : ('asc' as const);

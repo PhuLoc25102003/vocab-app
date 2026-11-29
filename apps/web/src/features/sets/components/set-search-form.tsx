@@ -1,6 +1,6 @@
 'use client';
 
-import { publicSetQuerySchema } from '@vocab/shared';
+import { publicSetQuerySchema, SEARCH_DEBOUNCE_MS } from '@vocab/shared';
 import { Search } from 'lucide-react';
 import { type FormEvent, useEffect, useState } from 'react';
 import { Input } from '@/components/ui/input';
@@ -36,7 +36,7 @@ export function SetSearchForm({ id, value, onSearch }: SetSearchFormProps) {
     if (trimmed === value) return;
     const timer = setTimeout(() => {
       onSearch(trimmed);
-    }, 300);
+    }, SEARCH_DEBOUNCE_MS);
     return () => clearTimeout(timer);
   }, [draft, value, onSearch]);
 

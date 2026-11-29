@@ -145,6 +145,7 @@ Lỗi (do `AllExceptionsFilter` trả về):
 ## Bộ từ
 
 - `GET /sets` và `GET /sets/public` sắp xếp theo `updatedAt`, `createdAt`, `title`, thêm `-` để giảm dần. Cả hai nhận thêm `q` để tìm theo tên.
+- Mọi tham số `q` tìm theo tên (bộ từ, lớp, người dùng) không phân biệt dấu và hoa thường từ việc 7.42: "lop 6" ra "Lớp 6". Tìm theo email vẫn so khớp không phân biệt hoa thường như cũ.
 - `POST /sets` nhận `{ title, description?, termLang?, defLang?, visibility?, cards? }`, trả 201. Mỗi thẻ gồm `term`, `definition`, `phonetic?`, `example?`. Body tối đa 5 MB.
 - `GET /sets/:id` trả bộ từ kèm `owner.displayName` và `cards`. Khách và người dùng khác xem được bộ `PUBLIC`. Bộ không được xem trả 404 như bộ không tồn tại. Bộ `CLASS` xem và học được bởi chủ, ADMIN, giáo viên và thành viên của lớp chưa lưu trữ đã được giao bộ đó; người khác nhận 404. Bộ `CLASS` không có trong Khám phá.
 - `PATCH` và `DELETE /sets/:id` dành cho chủ hoặc ADMIN. `DELETE` là xoá mềm, trả 204. Sau 30 ngày bộ từ bị xoá hẳn và không khôi phục được.

@@ -1,5 +1,6 @@
 'use client';
 
+import { normalizeSearch, SEARCH_DEBOUNCE_MS } from '@vocab/shared';
 import { Check, ChevronDown } from 'lucide-react';
 import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
@@ -37,19 +38,8 @@ interface ComboboxProps {
   debounceMs?: number;
 }
 
-/** Bỏ dấu, `đ` thành `d`, chữ thường: gõ "tieng viet" vẫn ra "Tiếng Việt". */
-export function normalizeSearch(text: string): string {
-  return text
-    .normalize('NFD')
-    .replace(/\p{Diacritic}/gu, '')
-    .replace(/đ/g, 'd')
-    .replace(/Đ/g, 'D')
-    .toLocaleLowerCase('vi')
-    .trim();
-}
-
 /** Thời gian chờ mặc định của mọi ô chọn có tìm kiếm. */
-export const COMBOBOX_DEBOUNCE_MS = 250;
+export const COMBOBOX_DEBOUNCE_MS = SEARCH_DEBOUNCE_MS;
 
 function filterOptions(options: ComboboxOption[], text: string): ComboboxOption[] {
   const needle = normalizeSearch(text);

@@ -1,5 +1,6 @@
 'use client';
 
+import { matchesSearch } from '@vocab/shared';
 import { useQuery } from '@tanstack/react-query';
 import type { MemberResult } from '@vocab/shared';
 import type { Route } from 'next';
@@ -159,7 +160,7 @@ export function MemberResults({ classId, userId }: { classId: string; userId: st
 
   const filtered = rows.filter((item) => {
     if (status && item.status !== status) return false;
-    if (q && !item.setTitle.toLowerCase().includes(q.toLowerCase())) return false;
+    if (q && !matchesSearch(item.setTitle, q)) return false;
     return true;
   });
 
