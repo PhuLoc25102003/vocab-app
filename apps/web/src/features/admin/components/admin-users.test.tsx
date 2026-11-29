@@ -272,4 +272,25 @@ describe('AdminUsers', () => {
     await userEvent.click(screen.getByRole('tab', { name: 'Hoạt động' }));
     expect(screen.getByText('Đang mở web')).toBeVisible();
   });
+
+  it('đang lọc Online thì người vừa vào hoặc vừa thoát làm danh sách tải lại', async () => {
+    navigation.params = new URLSearchParams('status=online');
+    vi.mocked(listAdminUsers).mockResolvedValueOnce(page([]));
+    vi.mocked(listAdminUsers).mockResolvedValue(
+      page([user({ id: 'u2', displayName: 'Mai', isOnline: true })]),
+    );
+    renderPage();
+    await waitFor(() => expect(listAdminUsers).toHaveBeenCalledTimes(1));
+
+    act(() =>
+      realtime.listener?.({
+        type: 'presence',
+        userId: 'u2',
+        online: true,
+        lastActiveAt: new Date().toISOString(),
+      }),
+    );
+    expect(await screen.findByRole('button', { name: 'Xem hoạt động của Mai' })).toBeVisible();
+    expect(listAdminUsers).toHaveBeenCalledTimes(2);
+  });
 });

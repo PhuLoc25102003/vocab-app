@@ -295,6 +295,9 @@ export function AdminUsersLoading() {
   );
 }
 
+/** Vị trí `status` trong `adminKeys.userList`. */
+const USERS_KEY_STATUS = 5;
+
 /** Cập nhật online, offline trong danh sách ngay khi server báo qua WebSocket. */
 function useLivePresence() {
   const queryClient = useQueryClient();
@@ -320,6 +323,12 @@ function useLivePresence() {
               }
             : list,
         );
+        // Lọc "Online" thì người vừa vào phải thêm vào danh sách, người vừa thoát phải bỏ ra,
+        // nên tải lại các trang đang lọc theo trạng thái thay vì chỉ sửa dòng có sẵn.
+        void queryClient.invalidateQueries({
+          queryKey: adminKeys.users,
+          predicate: ({ queryKey }) => queryKey[USERS_KEY_STATUS] === 'online',
+        });
       }),
     [queryClient],
   );
