@@ -8,11 +8,11 @@ function directive(policy: string, name: string): string {
 }
 
 describe('buildContentSecurityPolicy', () => {
-  it('chỉ cho gọi API, Google và URL tải ảnh lên R2', () => {
+  it('chỉ cho gọi API, Google và nơi tải ảnh lên Cloudinary', () => {
     const connect = directive(buildContentSecurityPolicy({ apiUrl, isDev: false }), 'connect-src');
 
     expect(connect).toBe(
-      "connect-src 'self' https://api.example.com https://accounts.google.com/gsi/ https://*.r2.cloudflarestorage.com",
+      "connect-src 'self' https://api.example.com https://accounts.google.com/gsi/ https://api.cloudinary.com",
     );
   });
 
@@ -20,7 +20,7 @@ describe('buildContentSecurityPolicy', () => {
     const policy = buildContentSecurityPolicy({ apiUrl: '/api/v1', isDev: false });
 
     expect(directive(policy, 'connect-src')).toBe(
-      "connect-src 'self' https://accounts.google.com/gsi/ https://*.r2.cloudflarestorage.com",
+      "connect-src 'self' https://accounts.google.com/gsi/ https://api.cloudinary.com",
     );
   });
 
@@ -32,15 +32,15 @@ describe('buildContentSecurityPolicy', () => {
     });
 
     expect(directive(policy, 'connect-src')).toBe(
-      "connect-src 'self' wss://api.example.com https://accounts.google.com/gsi/ https://*.r2.cloudflarestorage.com",
+      "connect-src 'self' wss://api.example.com https://accounts.google.com/gsi/ https://api.cloudinary.com",
     );
   });
 
-  it('chỉ hiện ảnh của app, ảnh thẻ trên R2 và nguồn ảnh Unsplash/Pixabay', () => {
+  it('chỉ hiện ảnh của app, ảnh thẻ trên Cloudinary và nguồn ảnh Unsplash/Pixabay', () => {
     const policy = buildContentSecurityPolicy({ apiUrl, isDev: false });
 
     expect(directive(policy, 'img-src')).toBe(
-      "img-src 'self' data: blob: https://*.r2.dev https://images.unsplash.com https://pixabay.com https://cdn.pixabay.com",
+      "img-src 'self' data: blob: https://res.cloudinary.com https://images.unsplash.com https://pixabay.com https://cdn.pixabay.com",
     );
   });
 

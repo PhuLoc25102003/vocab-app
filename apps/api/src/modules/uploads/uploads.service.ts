@@ -12,7 +12,11 @@ import {
 import { ok } from '../../common/base/pagination';
 import { AppError } from '../../common/errors/app-error';
 import type { Env } from '../../config/env';
-import { OBJECT_STORAGE, type ObjectStorage } from '../../infrastructure/storage/object-storage';
+import {
+  cloudinaryBaseUrl,
+  OBJECT_STORAGE,
+  type ObjectStorage,
+} from '../../infrastructure/storage/object-storage';
 
 const PRESIGN_TTL_SECONDS = 300;
 const CARD_IMAGE_PREFIX = 'cards';
@@ -147,7 +151,7 @@ export class UploadsService {
 
   /**
    * Thẻ chỉ được trỏ tới ảnh trong kho của app, hoặc các nguồn ảnh trực tuyến hợp lệ (Unsplash, Pixabay).
-   * Dùng `R2_PUBLIC_URL` thay vì kho đang bật, để tắt tải ảnh rồi vẫn lưu được thẻ có ảnh cũ.
+   * Dùng `CLOUDINARY_CLOUD_NAME` thay vì kho đang bật, để tắt tải ảnh rồi vẫn lưu được thẻ có ảnh cũ.
    */
   assertCardImages(cards: readonly Pick<CardInput, 'imageUrl'>[]): void {
     const invalid = cards.flatMap(({ imageUrl }, index) =>
@@ -188,10 +192,11 @@ export class UploadsService {
   }
 
   private isAllowedImage(url: string): boolean {
-    const base = this.config.get('R2_PUBLIC_URL', { infer: true }).replace(/\/$/, '');
-    const prefix = base ? `${base}/${CARD_IMAGE_PREFIX}/` : null;
+    const cloudName = this.config.get('CLOUDINARY_CLOUD_NAME', { infer: true });
     if (url.includes('..')) return false;
-    if (prefix && url.startsWith(prefix)) return true;
+    if (cloudName && url.startsWith(`${cloudinaryBaseUrl(cloudName)}/${CARD_IMAGE_PREFIX}/`)) {
+      return true;
+    }
     if (url.startsWith('https://images.unsplash.com/')) return true;
     return url.startsWith('https://pixabay.com/') || url.startsWith('https://cdn.pixabay.com/');
   }

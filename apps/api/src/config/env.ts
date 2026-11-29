@@ -59,17 +59,14 @@ const envSchema = z.object({
     .pipe(z.union([z.literal(''), z.url()]))
     .default(''),
   UPSTASH_REDIS_REST_TOKEN: z.string().trim().default(''),
-  /** Cloudflare R2 cho ảnh của thẻ. Thiếu một biến thì tắt tải ảnh (docs/08-deploy.md). */
-  R2_ACCOUNT_ID: z.string().trim().default(''),
-  R2_ACCESS_KEY_ID: z.string().trim().default(''),
-  R2_SECRET_ACCESS_KEY: z.string().trim().default(''),
-  R2_BUCKET: z.string().trim().default(''),
-  /** Địa chỉ công khai của bucket, ví dụ https://pub-xxx.r2.dev. */
-  R2_PUBLIC_URL: z
+  /** Kho ảnh Cloudinary (gói Free, không cần thẻ). Thiếu một biến thì tắt tải ảnh (docs/08-deploy.md). */
+  CLOUDINARY_CLOUD_NAME: z
     .string()
     .trim()
-    .pipe(z.union([z.literal(''), z.url()]))
+    .regex(/^[a-z0-9_-]*$/i, 'Chỉ gồm chữ, số, - và _')
     .default(''),
+  CLOUDINARY_API_KEY: z.string().trim().default(''),
+  CLOUDINARY_API_SECRET: z.string().trim().default(''),
   /** Khoá API Unsplash để tìm ảnh trực tuyến cho thẻ. */
   UNSPLASH_ACCESS_KEY: z.string().trim().default(''),
   /**

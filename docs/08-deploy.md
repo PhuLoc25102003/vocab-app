@@ -141,13 +141,15 @@ Làm sau khi phát hành vào `main`, vì staging sẽ theo `develop`.
 3. Vercel: **Settings**, **Domains**, thêm một tên miền phụ cho nhánh `develop` (ví dụ `vocab-app-staging.vercel.app`, chọn **Git Branch** là `develop`). **Environment Variables** thêm `API_INTERNAL_URL` cho môi trường Preview trỏ tới API staging.
 4. Gói Free của Render có 750 giờ mỗi tháng cho tất cả service, hai service cùng ngủ khi không dùng nên vẫn đủ.
 
-### Ảnh và âm thanh (việc 2.5, 2.6): Cloudflare R2
+### Ảnh và âm thanh (việc 2.5, 2.6): Cloudinary
 
-1. Đăng ký Cloudflare, vào **R2 Object Storage**, bật R2 (cần thêm thẻ thanh toán nhưng gói Free có 10 GB và không tính tiền tải xuống).
-2. **Create bucket** tên `vocab-media`, location Asia Pacific.
-3. Trong bucket, **Settings**, **Public access**, bật **R2.dev subdomain** và chép địa chỉ công khai. **CORS Policy** cho phép `PUT`, `GET` từ địa chỉ web production và staging, `AllowedHeaders` là `content-type`.
-4. **R2**, **Manage API tokens**, **Create API token**, quyền **Object Read & Write**, chỉ bucket `vocab-media`. Chép Account ID, Access Key ID, Secret Access Key.
-5. Render, Environment: `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET=vocab-media`, `R2_PUBLIC_URL` là địa chỉ công khai ở bước 3.
+Cloudinary gói Free không cần thẻ thanh toán (ADR 0006). Trình duyệt gửi ảnh thẳng lên Cloudinary bằng tham số do API ký, ảnh không đi qua API và không lưu trong database.
+
+1. Đăng ký ở cloudinary.com (email hoặc Google), chọn gói **Free**.
+2. **Dashboard** (hoặc **Settings**, **API Keys**): chép **Cloud name**, **API Key**, **API Secret** (bấm biểu tượng con mắt để hiện secret).
+3. Render, Environment: `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET`. Thiếu một biến thì nút "Tải từ máy" bị ẩn, tìm ảnh Unsplash/Pixabay vẫn chạy.
+4. Không cần cấu hình CORS hay upload preset: lần tải lên dùng chữ ký, CSP của web đã cho `api.cloudinary.com` và `res.cloudinary.com`.
+5. Kiểm tra: mở trang sửa bộ từ, bấm **Tải từ máy** ở một thẻ, chọn ảnh, lưu. Ảnh hiện lại sau khi tải lại trang và nằm trong **Media Library**, thư mục `cards/<userId>`.
 6. Âm thanh TTS (2.6) cần thêm một dịch vụ đọc văn bản (ví dụ Google Cloud Text-to-Speech, có gói miễn phí nhưng cần thẻ). Chưa có thì app tiếp tục dùng giọng đọc của trình duyệt như hiện nay.
 
 ### Theo dõi lỗi và uptime (việc 1.31, đã hoãn)

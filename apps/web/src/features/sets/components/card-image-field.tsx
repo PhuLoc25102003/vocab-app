@@ -1,18 +1,13 @@
 'use client';
 
-import {
-  IMAGE_CONTENT_TYPES,
-  IMAGE_MAX_BYTES,
-  type SetFormInput,
-  type SetFormValues,
-} from '@vocab/shared';
+import { IMAGE_CONTENT_TYPES, type SetFormInput, type SetFormValues } from '@vocab/shared';
 import { ImagePlus, RefreshCw, Search, X } from 'lucide-react';
 import { useRef, useState, type ChangeEvent } from 'react';
 import { useController, useWatch, type Control } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { formErrorMessage } from '@/lib/form-errors';
 import { HttpError } from '@/lib/http';
-import { uploadCardImage } from '@/lib/uploads';
+import { checkImageFile, ImageTooLargeError, uploadCardImage } from '@/lib/uploads';
 import { ImageSearchDialog } from '@/components/common/image-search-dialog';
 import { useTranslation } from 'react-i18next';
 
@@ -22,16 +17,6 @@ interface CardImageFieldProps {
   canUpload?: boolean;
   canSearch?: boolean;
   error?: string;
-}
-
-function checkFile(file: File): 'image.type' | 'image.tooLarge' | null {
-  if (!(IMAGE_CONTENT_TYPES as readonly string[]).includes(file.type)) {
-    return 'image.type';
-  }
-  if (file.size > IMAGE_MAX_BYTES) {
-    return 'image.tooLarge';
-  }
-  return null;
 }
 
 /** Ảnh của một thẻ: tìm trực tuyến qua Unsplash / Pixabay hoặc tải lên kho ảnh. */
@@ -58,7 +43,7 @@ export function CardImageField({
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
-    const problem = checkFile(file);
+    const problem = checkImageFile(file);
     setUploadError(problem && t(problem));
     if (problem) return;
     setUploading(true);
@@ -66,7 +51,11 @@ export function CardImageField({
       field.onChange(await uploadCardImage(file));
     } catch (failure) {
       setUploadError(
-        failure instanceof HttpError ? formErrorMessage(failure) : t('image.uploadFailed'),
+        failure instanceof ImageTooLargeError
+          ? t('image.tooLarge')
+          : failure instanceof HttpError
+            ? formErrorMessage(failure)
+            : t('image.uploadFailed'),
       );
     } finally {
       setUploading(false);

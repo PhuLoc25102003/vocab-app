@@ -26,7 +26,7 @@ export class UploadsController {
 
   @Post('presign')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'URL ký sẵn 5 phút để tải một ảnh của thẻ lên R2' })
+  @ApiOperation({ summary: 'Tham số đã ký để trình duyệt tải một ảnh lên Cloudinary' })
   @ApiZodBody(presignImageSchema)
   presign(
     @CurrentUser() user: CurrentUserData,

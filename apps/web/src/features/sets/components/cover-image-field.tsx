@@ -1,12 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import {
-  IMAGE_CONTENT_TYPES,
-  IMAGE_MAX_BYTES,
-  type SetFormInput,
-  type SetFormValues,
-} from '@vocab/shared';
+import { IMAGE_CONTENT_TYPES, type SetFormInput, type SetFormValues } from '@vocab/shared';
 import { ImagePlus, Search, Upload, X } from 'lucide-react';
 import { useRef, useState, type ChangeEvent } from 'react';
 import { useController, useWatch, type Control } from 'react-hook-form';
@@ -15,18 +10,18 @@ import { ImageSearchDialog } from '@/components/common/image-search-dialog';
 import { Button } from '@/components/ui/button';
 import { formErrorMessage } from '@/lib/form-errors';
 import { HttpError } from '@/lib/http';
-import { getUploadConfig, uploadCardImage, uploadKeys } from '@/lib/uploads';
+import {
+  checkImageFile,
+  getUploadConfig,
+  ImageTooLargeError,
+  uploadCardImage,
+  uploadKeys,
+} from '@/lib/uploads';
 import { translateValidation } from '@/lib/validation-message';
 
 interface CoverImageFieldProps {
   control: Control<SetFormInput, unknown, SetFormValues>;
   error?: string;
-}
-
-function fileProblem(file: File): 'image.type' | 'image.tooLarge' | null {
-  if (!(IMAGE_CONTENT_TYPES as readonly string[]).includes(file.type)) return 'image.type';
-  if (file.size > IMAGE_MAX_BYTES) return 'image.tooLarge';
-  return null;
 }
 
 /**
@@ -62,7 +57,7 @@ export function CoverImageField({ control, error }: CoverImageFieldProps) {
     const file = event.target.files?.[0];
     event.target.value = '';
     if (!file) return;
-    const problem = fileProblem(file);
+    const problem = checkImageFile(file);
     setUploadError(problem && t(problem));
     if (problem) return;
     setUploading(true);
@@ -70,7 +65,11 @@ export function CoverImageField({ control, error }: CoverImageFieldProps) {
       choose(await uploadCardImage(file));
     } catch (failure) {
       setUploadError(
-        failure instanceof HttpError ? formErrorMessage(failure) : t('image.uploadFailed'),
+        failure instanceof ImageTooLargeError
+          ? t('image.tooLarge')
+          : failure instanceof HttpError
+            ? formErrorMessage(failure)
+            : t('image.uploadFailed'),
       );
     } finally {
       setUploading(false);

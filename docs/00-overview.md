@@ -36,7 +36,7 @@ Vercel: Next.js                  Render: API NestJS (JWT guard + phân quyền,
 (SSR, cache trang công khai,      Controller → Service → Repository, Zod, Swagger)
  giao diện, proxy)                     │ Prisma                 │ cấp URL ký sẵn
                                        ▼                        ▼
-                                 Neon PostgreSQL          Cloudflare R2 (ảnh, âm thanh)
+                                 Neon PostgreSQL          Cloudinary (ảnh)
                                                                 ▲
 Trình duyệt ── tải ảnh lên bằng URL ký sẵn do API cấp ──────────┘
 ```
@@ -59,8 +59,8 @@ Toàn bộ viết bằng TypeScript trong một monorepo, nên kiểu dữ liệ
 | ORM                | Prisma 7 (driver adapter `@prisma/adapter-pg`)                  | Schema rõ ràng, migration, type an toàn                                    |
 | Database           | PostgreSQL trên Neon (local: Docker postgres:17)                | Gói free lâu dài, scale to zero                                            |
 | Cache / rate limit | Upstash Redis (giai đoạn 2)                                     | Rate limit đăng nhập, cache bộ từ công khai                                |
-| Lưu file           | Cloudflare R2                                                   | Ảnh thẻ từ, file âm thanh; không tính phí egress                           |
-| Phát âm            | Web Speech API; TTS cache lên R2 sau này                        | Miễn phí, chạy trên trình duyệt                                            |
+| Lưu file           | Cloudinary (ADR 0006)                                           | Ảnh thẻ và ảnh bìa; gói Free không cần thẻ thanh toán, có CDN              |
+| Phát âm            | Web Speech API; TTS cache lên kho file sau này                  | Miễn phí, chạy trên trình duyệt                                            |
 | Test               | Vitest, Testing Library, Supertest, Playwright                  | Unit, integration, e2e                                                     |
 | Deploy             | Vercel (FE), Render → Railway (BE), Neon (DB)                   | Miễn phí giai đoạn đầu                                                     |
 | Giám sát           | Sentry (FE + BE), log JSON bằng Pino                            | Bắt lỗi production, truy vết request                                       |
@@ -69,15 +69,15 @@ Toàn bộ viết bằng TypeScript trong một monorepo, nên kiểu dữ liệ
 
 Mỗi tính năng là một module độc lập; thêm chế độ học mới chỉ cần thêm một class, không sửa code cũ.
 
-| Nguyên tắc                | Áp dụng cụ thể trong dự án                                                                                                                          |
-| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| S – Single responsibility | Controller chỉ nhận request và trả response; Service chứa nghiệp vụ; Repository chỉ truy vấn DB                                                     |
-| O – Open/closed           | Mỗi chế độ học là một `StudyModeStrategy`; mỗi định dạng import là một `ImportParser`; đăng ký vào registry                                         |
-| L – Liskov                | Mọi strategy trả về cùng kiểu `Question` và `GradeResult`, UI không cần biết đang dùng strategy nào                                                 |
-| I – Interface segregation | Tách `CardReader` / `CardWriter`, `TokenSigner` / `TokenVerifier` thay vì một interface lớn                                                         |
-| D – Dependency inversion  | Service phụ thuộc vào interface (`ICardRepository`, `IStorageService`, `ITtsProvider`), inject qua NestJS DI; đổi R2 sang S3 không phải sửa service |
-| DRY                       | Zod schema và type nằm ở `packages/shared`, dùng cho cả validate API và form; thuật toán chấm điểm, SRS cũng ở đây                                  |
-| KISS / YAGNI              | Chưa tách microservice, chưa dùng message queue cho đến khi có nhu cầu thật                                                                         |
+| Nguyên tắc                | Áp dụng cụ thể trong dự án                                                                                                                                        |
+| ------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| S – Single responsibility | Controller chỉ nhận request và trả response; Service chứa nghiệp vụ; Repository chỉ truy vấn DB                                                                   |
+| O – Open/closed           | Mỗi chế độ học là một `StudyModeStrategy`; mỗi định dạng import là một `ImportParser`; đăng ký vào registry                                                       |
+| L – Liskov                | Mọi strategy trả về cùng kiểu `Question` và `GradeResult`, UI không cần biết đang dùng strategy nào                                                               |
+| I – Interface segregation | Tách `CardReader` / `CardWriter`, `TokenSigner` / `TokenVerifier` thay vì một interface lớn                                                                       |
+| D – Dependency inversion  | Service phụ thuộc vào interface (`ICardRepository`, `IStorageService`, `ITtsProvider`), inject qua NestJS DI; đổi Cloudinary sang kho khác không phải sửa service |
+| DRY                       | Zod schema và type nằm ở `packages/shared`, dùng cho cả validate API và form; thuật toán chấm điểm, SRS cũng ở đây                                                |
+| KISS / YAGNI              | Chưa tách microservice, chưa dùng message queue cho đến khi có nhu cầu thật                                                                                       |
 
 **Strategy cho chế độ học** (dùng chung FE và BE, đặt trong `packages/shared/src/study`):
 
@@ -106,7 +106,7 @@ Dự án đang làm MVP, tiến độ từng việc nằm ở `07-progress.md`. 
 | Trạng thái | Thành phần                                                                                                                                                                                                                                                                                                                |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Đã có      | npm workspaces, Turborepo, Next.js 16, React 19, Tailwind v4, TanStack Query, Zustand, React Hook Form, NestJS 11 + Fastify, Prisma 7, PostgreSQL 17 trong Docker, Zod 4, JWT, helmet, Swagger, Vitest, Playwright, Testing Library, Supertest, log JSON bằng Pino, shadcn/ui, Prettier, ESLint 9, CI bằng GitHub Actions |
-| Chưa có    | Redis, R2, Sentry, cấu hình deploy                                                                                                                                                                                                                                                                                        |
+| Chưa có    | Redis, khoá Cloudinary, Sentry, cấu hình deploy                                                                                                                                                                                                                                                                           |
 
 Runtime: Node 24 LTS (`^24.11.0`, bản dùng khi phát triển ghi trong `.nvmrc`), npm 11. Môi trường deploy cũng phải đặt Node 24.
 
