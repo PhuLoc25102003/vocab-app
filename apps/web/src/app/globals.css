@@ -858,27 +858,9 @@
 }
 
 /*
- * Bàn phím ảo mở (đang gõ trong ô nhập) thì ẩn thanh điều hướng dưới đáy: viewport co lại theo
- * bàn phím (`interactive-widget=resizes-content`) nên thanh này bị đẩy lên che nội dung đang gõ.
+ * Bàn phím ảo đang mở (`data-keyboard` do `useKeyboardOpen` gắn) thì ẩn thanh điều hướng dưới đáy,
+ * tắt bàn phím thì hiện lại dù ô nhập vẫn còn focus.
  */
-@media (pointer: coarse) {
-  body:has(
-      :is(
-        textarea,
-        [contenteditable='true'],
-        input:not(
-          [type='checkbox'],
-          [type='radio'],
-          [type='button'],
-          [type='submit'],
-          [type='reset'],
-          [type='range'],
-          [type='file'],
-          [type='color']
-        )
-      ):focus
-    )
-    .mobile-nav {
-    display: none;
-  }
+html[data-keyboard='open'] .mobile-nav {
+  display: none;
 }
