@@ -90,7 +90,7 @@ export function FormDialog({
                 {title}
               </h2>
               {description ? (
-                <div id={descriptionId} className="text-small text-text-muted">
+                <div id={descriptionId} className="keyboard-hide text-small text-text-muted">
                   {description}
                 </div>
               ) : null}
@@ -112,7 +112,7 @@ export function FormDialog({
           </div>
           <div className="flex flex-col gap-3 border-t border-border px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
             {error ? <FormError>{error}</FormError> : null}
-            <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+            <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
               <Button type="button" variant="secondary" disabled={pending} onClick={requestClose}>
                 {cancelLabel ?? t('actions.cancel')}
               </Button>

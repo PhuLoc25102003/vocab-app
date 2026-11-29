@@ -1,7 +1,7 @@
 'use client';
 
 import { Check, ChevronDown } from 'lucide-react';
-import { useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { useDebouncedValue } from '@/lib/use-debounced-value';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
@@ -107,6 +107,17 @@ export function Combobox({
     setQuery(null);
   };
 
+  // Điện thoại: danh sách inline mở thì đưa ô lên đầu vùng cuộn, kể cả khi bàn phím vừa bật làm
+  // màn hình thấp lại, để kết quả tìm nằm dưới ô thay vì bị bàn phím và chân dialog che.
+  useEffect(() => {
+    if (!open || !inline || !window.matchMedia?.('(pointer: coarse)').matches) return;
+    const toTop = () => inputRef.current?.scrollIntoView?.({ block: 'start' });
+    toTop();
+    const viewport = window.visualViewport;
+    viewport?.addEventListener('resize', toTop);
+    return () => viewport?.removeEventListener('resize', toTop);
+  }, [open, inline]);
+
   const choose = (option: ComboboxOption) => {
     onChange(option.value);
     close();
@@ -193,7 +204,7 @@ export function Combobox({
             onBlur?.();
           }}
           onKeyDown={onKeyDown}
-          className="min-h-11 w-full rounded-md border border-border-strong bg-surface py-2 pr-10 pl-3 text-body transition-colors duration-fast ease-standard hover:border-text-muted focus-visible:border-primary disabled:bg-bg aria-invalid:border-danger-mark"
+          className="min-h-11 w-full scroll-mt-8 rounded-md border border-border-strong bg-surface py-2 pr-10 pl-3 text-body transition-colors duration-fast ease-standard hover:border-text-muted focus-visible:border-primary disabled:bg-bg aria-invalid:border-danger-mark"
         />
         <button
           type="button"

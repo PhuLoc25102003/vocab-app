@@ -555,6 +555,7 @@ Thiết kế ở mục "5a. Danh sách lớn" của `docs/use-cases/06-vai-tro-v
 - [x] **7.37** Từ hay sai ôn bằng các chế độ đã chọn ở ô "Ôn bằng chế độ" (dùng chung với thẻ đến hạn qua `useReviewModes`, chọn nhiều thì ôn nối tiếp), ô chọn chế độ hiện trong mục khi không có thẻ đến hạn; nút "Ôn lại" ngắn để không đè tên bộ. Thay cách làm của 7.35.
 - [x] **7.38** Realtime bằng WebSocket (ADR 0005): `/ws` trên API, online là còn kết nối mở, `User.lastSeenAt` lưu lần cuối mở hoặc đóng web; thông báo mới đẩy qua WebSocket để chuông cập nhật ngay thay vì đợi tới một phút. Cần `NEXT_PUBLIC_WS_URL` trên Vercel.
 - [x] **7.39** Quản trị người dùng: trạng thái hiện "Offline · 5 phút trước" và cập nhật ngay khi người dùng mở hoặc đóng web; bấm trạng thái mở modal tab Hoạt động (online, hoạt động lần cuối, ngày tham gia), tab Bộ từ đã học thay cho modal bộ từ gần đây.
+- [x] **7.40** Dialog giao bài trên điện thoại: hai nút cuối form cùng một hàng, mô tả dialog ẩn khi bàn phím mở, ô chọn bộ từ cuộn lên đầu để kết quả tìm không bị bàn phím che; thanh điều hướng dưới đáy ẩn khi bàn phím mở và hiện lại khi tắt bàn phím dù ô vẫn focus (#458, #459); "Chọn tất cả", "Bỏ chọn" có khung.
 
 ### 7F. Chế độ Mưa từ
 
