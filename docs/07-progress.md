@@ -25,8 +25,8 @@ Tỉ lệ tính theo số đầu việc, không phản ánh khối lượng củ
 | 4. Luyện nói và offline | Luyện phát âm, học khi mất mạng            |       6 |       6 | Xong       |
 | 5. Vai trò và lớp học   | Tổng quan theo vai trò, giao và nộp bài    |      39 |      39 | Xong       |
 | 6. Đa ngôn ngữ          | Toàn bộ giao diện tiếng Việt và tiếng Anh  |      22 |      22 | Xong       |
-| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      52 |      52 | Xong       |
-| **Toàn dự án**          |                                            | **239** | **243** | **98%**    |
+| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      53 |      53 | Xong       |
+| **Toàn dự án**          |                                            | **240** | **244** | **98%**    |
 
 ## Cách cập nhật
 
@@ -565,6 +565,7 @@ Thiết kế ở mục "5a. Danh sách lớn" của `docs/use-cases/06-vai-tro-v
 - [x] **7.47** Dialog có ô tìm (giao bài) hiện lại nút Huỷ, Giao khi tắt bàn phím điện thoại dù ô tìm vẫn focus (đo `visualViewport` qua `watchKeyboard`).
 - [x] **7.48** Trang kết quả bài giao của giáo viên cùng kiểu trang làm bài của học sinh: khung tiến độ nộp (thanh tiến độ, hạn, chế độ) và từ hay sai ở cột phải dính khi cuộn, ô số liệu có icon (`StatTile` dùng chung với hồ sơ học sinh), bảng học sinh bên trái; điện thoại xếp tiến độ nộp lên đầu.
 - [x] **7.49** Ảnh bìa cho bộ thẻ (`StudySet.coverImageUrl`): chọn trong form tạo/sửa bộ từ bằng tìm ảnh Unsplash/Pixabay theo tên bộ hoặc tải từ máy, gỡ được; hiện nhỏ cạnh tên ở thẻ bộ từ và ở đầu trang bộ từ; API kiểm tra nguồn ảnh như ảnh thẻ, sao chép bộ giữ ảnh bìa.
+- [x] **7.50** Mọi form (trang và dialog) bấm gửi mà còn lỗi thì cuộn ô lỗi đầu tiên ra giữa màn hình và focus vào đó (`withErrorReveal`, `revealFirstError`), không còn báo lỗi ở chỗ người dùng không nhìn thấy.
 
 ### 7F. Chế độ Mưa từ
 

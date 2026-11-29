@@ -14,6 +14,7 @@ import { registerAccount } from '../api';
 import { applyFormError } from '@/lib/form-errors';
 import { FormError } from '@/components/common/form-message';
 import { useTranslation } from 'react-i18next';
+import { withErrorReveal } from '@/lib/reveal-error';
 
 const FIELDS = ['displayName', 'email', 'password'] as const;
 
@@ -47,7 +48,7 @@ export function RegisterForm() {
   });
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+    <form onSubmit={withErrorReveal(onSubmit)} noValidate className="flex flex-col gap-4">
       {formError ? <FormError>{formError}</FormError> : null}
       <FormField
         label={t('displayName')}

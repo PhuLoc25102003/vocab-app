@@ -6,6 +6,7 @@ import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import { FormError } from '@/components/common/form-message';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
+import { revealFirstError } from '@/lib/reveal-error';
 import { watchKeyboard } from '@/lib/use-typing-focus';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
@@ -24,7 +25,7 @@ interface FormDialogProps {
   /** Đã nhập gì đó: đóng thì hỏi lại để không mất nội dung. */
   dirty?: boolean;
   /** Ví dụ `handleSubmit(save)` của react-hook-form. */
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void | Promise<void>;
   /** `lg` cho form có danh sách hoặc hai cột, ví dụ giao bài. */
   size?: 'md' | 'lg';
   children: ReactNode;
@@ -84,7 +85,7 @@ export function FormDialog({
   const submit = (event: FormEvent<HTMLFormElement>) => {
     // Sự kiện React vẫn lan qua portal tới form cha của trang.
     event.stopPropagation();
-    onSubmit(event);
+    void Promise.resolve(onSubmit(event)).finally(() => revealFirstError(formRef.current));
   };
 
   return (

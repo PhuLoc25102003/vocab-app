@@ -43,6 +43,7 @@ describe('CreateSet', () => {
     await save();
 
     expect(await screen.findByText('Hãy nhập tên bộ từ')).toBeInTheDocument();
+    expect(screen.getByLabelText('Tên bộ từ')).toHaveFocus();
     expect(screen.getByLabelText('Tên bộ từ')).toHaveAttribute('aria-invalid', 'true');
     expect(createSet).not.toHaveBeenCalled();
   });

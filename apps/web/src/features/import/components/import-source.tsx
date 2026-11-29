@@ -30,6 +30,7 @@ import { previewImport } from '../api';
 import { IMPORT_FILE_ACCEPT, ImportFileError, readImportFile } from '../read-file';
 import { downloadTemplate } from '../template-file';
 import { useTranslation } from 'react-i18next';
+import { withErrorReveal } from '@/lib/reveal-error';
 
 const DELIMITERS: readonly ImportDelimiter[] = ['auto', 'tab', 'comma', 'semicolon', 'dash'];
 const COLUMN_CHOICES = Array.from({ length: 10 }, (_, index) => index + 1);
@@ -218,7 +219,7 @@ export function ImportSource({ onPreview }: ImportSourceProps) {
   ];
 
   return (
-    <form onSubmit={submit} noValidate className="flex w-full flex-col gap-6">
+    <form onSubmit={withErrorReveal(submit)} noValidate className="flex w-full flex-col gap-6">
       {preview.error ? <FormError>{formErrorMessage(preview.error)}</FormError> : null}
       <section
         aria-labelledby="template-title"

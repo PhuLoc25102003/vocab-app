@@ -25,6 +25,7 @@ import { CardFields, EMPTY_CARD } from './card-fields';
 import { CoverImageField } from './cover-image-field';
 import { translateValidation } from '@/lib/validation-message';
 import { useTranslation } from 'react-i18next';
+import { withErrorReveal } from '@/lib/reveal-error';
 
 const FIELDS = [
   'title',
@@ -191,7 +192,7 @@ export function SetForm({
   });
 
   return (
-    <form onSubmit={submit} noValidate className="flex w-full flex-col gap-6">
+    <form onSubmit={withErrorReveal(submit)} noValidate className="flex w-full flex-col gap-6">
       {guard.dialog}
       {errors.root?.message ? (
         <FormError>{translateValidation(errors.root.message)}</FormError>
