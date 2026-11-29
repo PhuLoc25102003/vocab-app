@@ -17,3 +17,4 @@ export * from './schemas/notification';
 export * from './schemas/upload';
 export * from './schemas/ai';
 export * from './validation';
+export * from './schemas/realtime';

@@ -31,6 +31,7 @@ import { SetsModule } from './modules/sets/sets.module';
 import { StudyModule } from './modules/study/study.module';
 import { UploadsModule } from './modules/uploads/uploads.module';
 import { UsersModule } from './modules/users/users.module';
+import { PresenceModule } from './modules/presence/presence.module';
 
 @Module({
   imports: [
@@ -43,6 +44,7 @@ import { UsersModule } from './modules/users/users.module';
     AuthCoreModule,
     AuthModule,
     UsersModule,
+    PresenceModule,
     SetsModule,
     CardsModule,
     FoldersModule,

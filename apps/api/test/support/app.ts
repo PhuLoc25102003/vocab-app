@@ -1,3 +1,4 @@
+import { WsAdapter } from '@nestjs/platform-ws';
 import { randomUUID } from 'node:crypto';
 import cookie from '@fastify/cookie';
 import type { ModuleMetadata } from '@nestjs/common';
@@ -57,6 +58,7 @@ export async function createTestApp(
 
   const app = moduleRef.createNestApplication<NestFastifyApplication>(adapter, { logger: false });
   app.setGlobalPrefix('api/v1');
+  app.useWebSocketAdapter(new WsAdapter(app));
   await app.register(cookie);
   await app.init();
   await app.getHttpAdapter().getInstance().ready();

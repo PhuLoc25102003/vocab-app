@@ -26,6 +26,7 @@ const ADMIN_USER_SELECT = {
   lockedAt: true,
   lockReason: true,
   lockedById: true,
+  lastSeenAt: true,
 } as const;
 
 function toOrderBy(sort: string): Prisma.UserOrderByWithRelationInput[] {
@@ -136,7 +137,6 @@ export class AdminUsersRepository extends BaseRepository {
 
   async findMany(query: AdminUserQuery): Promise<[AdminUser[], number]> {
     const { q, role, status } = query;
-    const fifteenMinutesAgo = new Date(Date.now() - 15 * 60 * 1000);
     const onlineIds = this.presence.getOnlineUserIds();
 
     const where: Prisma.UserWhereInput = {
@@ -147,14 +147,7 @@ export class AdminUsersRepository extends BaseRepository {
         : status === 'active'
           ? { lockedAt: null }
           : status === 'online'
-            ? {
-                lockedAt: null,
-                OR: [
-                  ...(onlineIds.length > 0 ? [{ id: { in: onlineIds } }] : []),
-                  { studySessions: { some: { startedAt: { gte: fifteenMinutesAgo } } } },
-                  { cardProgress: { some: { updatedAt: { gte: fifteenMinutesAgo } } } },
-                ],
-              }
+            ? { lockedAt: null, id: { in: onlineIds } }
             : {}),
       ...(q
         ? {
@@ -173,7 +166,6 @@ export class AdminUsersRepository extends BaseRepository {
         orderBy: toOrderBy(query.sort),
         select: {
           ...ADMIN_USER_SELECT,
-          updatedAt: true,
           studySessions: {
             orderBy: { startedAt: 'desc' },
             take: 50,
@@ -208,18 +200,6 @@ export class AdminUsersRepository extends BaseRepository {
     const mappedUsers: AdminUser[] = users.map((u) => {
       const recentSets = buildRecentSets(u.studySessions);
 
-      const memoryActive = this.presence.getLastActive(u.id);
-      const sessionActive = u.studySessions[0]?.startedAt;
-      const lastActiveAt =
-        [memoryActive, sessionActive, u.updatedAt]
-          .filter((d): d is Date => d instanceof Date)
-          .sort((a, b) => b.getTime() - a.getTime())[0] ?? null;
-
-      const isOnline =
-        !u.lockedAt &&
-        (this.presence.isOnline(u.id) ||
-          (lastActiveAt ? Date.now() - lastActiveAt.getTime() < 15 * 60 * 1000 : false));
-
       return {
         id: u.id,
         email: u.email,
@@ -229,8 +209,8 @@ export class AdminUsersRepository extends BaseRepository {
         lockedAt: u.lockedAt,
         lockReason: u.lockReason,
         lockedById: u.lockedById,
-        isOnline,
-        lastActiveAt,
+        isOnline: !u.lockedAt && this.presence.isOnline(u.id),
+        lastActiveAt: this.lastActiveAt(u.id, u.lastSeenAt, u.studySessions[0]?.startedAt),
         recentSets,
       };
     });
@@ -248,15 +228,25 @@ export class AdminUsersRepository extends BaseRepository {
       lockedAt: Date | null;
       lockReason: string | null;
       lockedById: string | null;
+      lastSeenAt: Date | null;
     } | null,
   ): AdminUser | null {
     if (!u) return null;
+    const { lastSeenAt, ...user } = u;
     return {
-      ...u,
-      isOnline: this.presence.isOnline(u.id),
-      lastActiveAt: this.presence.getLastActive(u.id),
+      ...user,
+      isOnline: !u.lockedAt && this.presence.isOnline(u.id),
+      lastActiveAt: this.lastActiveAt(u.id, lastSeenAt),
       recentSets: [],
     };
+  }
+
+  /** Mốc hoạt động muộn nhất: gọi API (bộ nhớ), đóng mở web (`lastSeenAt`), bắt đầu phiên học. */
+  private lastActiveAt(id: string, ...dates: (Date | null | undefined)[]): Date | null {
+    const times = [this.presence.getLastActive(id), ...dates]
+      .filter((d): d is Date => d instanceof Date)
+      .map((d) => d.getTime());
+    return times.length > 0 ? new Date(Math.max(...times)) : null;
   }
 
   /**

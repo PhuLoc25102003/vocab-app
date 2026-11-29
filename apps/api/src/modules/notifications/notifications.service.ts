@@ -12,6 +12,7 @@ import {
 } from '@vocab/shared';
 import { ok, paginated } from '../../common/base/pagination';
 import { AppError } from '../../common/errors/app-error';
+import { RealtimeHub } from '../../common/realtime/realtime-hub.service';
 import type { Env } from '../../config/env';
 import { NotificationsRepository, type NewNotification } from './notifications.repository';
 import { PushService } from './push.service';
@@ -43,6 +44,7 @@ export class NotificationsService {
   constructor(
     private readonly notifications: NotificationsRepository,
     private readonly push: PushService,
+    private readonly realtime: RealtimeHub,
     private readonly config: ConfigService<Env, true>,
   ) {}
 
@@ -131,6 +133,9 @@ export class NotificationsService {
     } catch (error) {
       this.logger.error('Không tạo được thông báo', error);
       return;
+    }
+    for (const userId of new Set(rows.map((row) => row.userId))) {
+      this.realtime.send(userId, { type: 'notification' });
     }
     try {
       await this.push.sendEach(pickPushes(rows));

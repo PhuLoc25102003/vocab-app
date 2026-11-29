@@ -39,6 +39,12 @@ export function configureHttpAuth(next: HttpAuth | null): void {
   auth = next;
 }
 
+/** Access token hiện tại, hoặc token mới khi `refresh` (dùng cho kết nối WebSocket). */
+export async function accessToken({ refresh = false } = {}): Promise<string | null> {
+  if (!auth) return null;
+  return refresh ? auth.refreshAccessToken() : auth.getAccessToken();
+}
+
 async function send<T>(path: string, init: RequestInit, token: string | null): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body && !headers.has('Content-Type')) {

@@ -356,6 +356,7 @@ model AssignmentSubmission {
 
 - `PushSubscription` (việc 7.8): `endpoint` duy nhất vì dịch vụ đẩy cấp mỗi trình duyệt một endpoint; một người có nhiều dòng (điện thoại, máy tính). Xoá người dùng thì xoá theo.
 
+- `User.lastSeenAt` (việc 7.38): lần cuối mở hoặc đóng web, ghi khi người dùng mở kết nối WebSocket đầu tiên và đóng kết nối cuối cùng (ADR 0005), `null` khi chưa từng.
 - `User.locale`, `User.notificationPrefs`, `EmailLog` (việc 7.9): `locale` ghi khi cookie ngôn ngữ khác giá trị đã lưu, `notificationPrefs` là JSON theo `notificationPrefsSchema` (thiếu khoá coi như bật), `EmailLog` đếm mail nhắc học đã gửi để giữ hạn mức Brevo free.
 
 - `StudyMode.WORD_RAIN`, `GameHighScore` (việc 7.11): khoá chính `userId, setId, style`, mỗi người một điểm cao nhất cho mỗi bộ và kiểu chơi (`TYPE`, `SPEAK`). Xoá bộ hoặc người dùng thì xoá theo.
