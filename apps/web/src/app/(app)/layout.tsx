@@ -10,7 +10,6 @@ import { RealtimeConnection } from '@/components/common/realtime-connection';
 import { AccountMenu } from '@/features/auth/components/account-menu';
 import { NotificationBell } from '@/features/notifications/components/notification-bell';
 import { getT } from '@/lib/i18n/server';
-import { KeyboardWatcher } from '@/lib/use-keyboard-open';
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const t = await getT('common');
@@ -40,7 +39,6 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
       </div>
-      <KeyboardWatcher />
       <div className="mobile-nav md:hidden">
         <Suspense fallback={<AppNavFallback />}>
           <AppNav />

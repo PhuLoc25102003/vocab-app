@@ -8,6 +8,7 @@ import { useTranslation } from 'react-i18next';
 import { EmptyState } from '@/components/common/empty-state';
 import { Button } from '@/components/ui/button';
 import { isRecognitionSupported } from '@/lib/speech-recognition';
+import { KeyboardWatcher } from '@/lib/use-keyboard-open';
 import { cn } from '@/lib/utils';
 import { getWordRainBest, saveWordRainScore, wordRainKeys } from '../../api';
 import type { StudyModeProps } from '../views';
@@ -98,15 +99,19 @@ export function WordRainModeView({
 
   if (phase === 'playing') {
     return (
-      <WordRainGame
-        key={game}
-        questions={questions}
-        style={style}
-        speechLang={languages.term}
-        best={best.data?.score ?? null}
-        onFinish={finish}
-        onSwitchToTyping={() => setStyle('TYPE')}
-      />
+      <>
+        {/* Chỉ Mưa từ cần ẩn thanh điều hướng khi bàn phím máy mở, các trang khác giữ nguyên. */}
+        <KeyboardWatcher />
+        <WordRainGame
+          key={game}
+          questions={questions}
+          style={style}
+          speechLang={languages.term}
+          best={best.data?.score ?? null}
+          onFinish={finish}
+          onSwitchToTyping={() => setStyle('TYPE')}
+        />
+      </>
     );
   }
 
