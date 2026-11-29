@@ -553,6 +553,7 @@ Thiết kế ở mục "5a. Danh sách lớn" của `docs/use-cases/06-vai-tro-v
 - [x] **7.35** Từ hay sai bỏ ô chọn chế độ riêng (dễ lẫn với ô "Ôn bằng chế độ" của thẻ đến hạn ngay phía trên), luôn ôn bằng Luyện viết, nút ghi rõ "Ôn bằng Luyện viết".
 - [x] **7.36** Báo cáo tuần: `GET /stats/weekly` (từ đã học, từ mới, độ chính xác, XP, ngày học, ngày đạt mục tiêu, phút học, so với tuần trước, 7 ngày, từ hay sai); trang `/report` có chuyển tuần, khối nổi bật, ô số liệu, biểu đồ, từ cần ôn, đủ trạng thái; thẻ "Báo cáo tuần" ở Tổng quan; mail báo cáo tối Chủ nhật qua job nhắc học (rải sang thứ Hai, thứ Ba khi hết hạn mức), `ReminderLog` loại `WEEKLY_REPORT`, cài đặt `weeklyEmail` (UC-G8).
 - [x] **7.37** Từ hay sai ôn bằng các chế độ đã chọn ở ô "Ôn bằng chế độ" (dùng chung với thẻ đến hạn qua `useReviewModes`, chọn nhiều thì ôn nối tiếp), ô chọn chế độ hiện trong mục khi không có thẻ đến hạn; nút "Ôn lại" ngắn để không đè tên bộ. Thay cách làm của 7.35.
+- [x] **7.38** Realtime bằng WebSocket (ADR 0005): `/ws` trên API, online là còn kết nối mở, `User.lastSeenAt` lưu lần cuối mở hoặc đóng web; thông báo mới đẩy qua WebSocket để chuông cập nhật ngay thay vì đợi tới một phút. Cần `NEXT_PUBLIC_WS_URL` trên Vercel.
 
 ### 7F. Chế độ Mưa từ
 

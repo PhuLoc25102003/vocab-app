@@ -13,11 +13,12 @@ import {
 } from 'lucide-react';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isBadgeCode } from '@/components/common/badge-icon';
 import { Button } from '@/components/ui/button';
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/components/ui/menu';
+import { subscribeRealtime } from '@/lib/realtime';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import {
@@ -36,7 +37,7 @@ const ICONS: Record<Notification['type'], LucideIcon> = {
   STREAK_FROZEN: Snowflake,
 };
 
-/** Tự làm mới số chưa đọc mỗi phút và khi quay lại tab. */
+/** Có thông báo mới thì server báo qua WebSocket; vẫn hỏi lại mỗi phút phòng khi mất kết nối. */
 const POLL_MS = 60_000;
 
 function useNotificationText() {
@@ -117,6 +118,15 @@ export function NotificationBell() {
     staleTime: 0,
   });
   const refresh = () => void queryClient.invalidateQueries({ queryKey: notificationKeys.all });
+  useEffect(
+    () =>
+      subscribeRealtime((event) => {
+        if (event.type === 'notification') {
+          void queryClient.invalidateQueries({ queryKey: notificationKeys.all });
+        }
+      }),
+    [queryClient],
+  );
   const readOne = useMutation({ mutationFn: markNotificationRead, onSettled: refresh });
   const readAll = useMutation({ mutationFn: markAllNotificationsRead, onSettled: refresh });
 

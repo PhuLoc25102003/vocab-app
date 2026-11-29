@@ -41,7 +41,7 @@ Hiện API chạy ở `https://vocab-app-rj0t.onrender.com`, deploy từ nhánh 
 
 Biến mới dùng lúc build phải khai báo trong `env` của `turbo.json`, nếu không Turborepo bỏ biến đó và `rewrites` không được tạo, `/api/v1` trả 404.
 
-Biến môi trường: `NEXT_PUBLIC_API_URL=/api/v1`, `API_INTERNAL_URL=https://<tên>.onrender.com/api/v1`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID` để trống nếu chưa bật Google. Chọn loại Config, tick Production và Preview. Biến `NEXT_PUBLIC_*` nằm trong code gửi xuống trình duyệt nên không phải secret, và chỉ có tác dụng sau khi build lại.
+Biến môi trường: `NEXT_PUBLIC_API_URL=/api/v1`, `API_INTERNAL_URL=https://<tên>.onrender.com/api/v1`, `NEXT_PUBLIC_GOOGLE_CLIENT_ID` để trống nếu chưa bật Google, `NEXT_PUBLIC_WS_URL=wss://<tên>.onrender.com/ws` vì Vercel không chuyển tiếp WebSocket (ADR 0005; thiếu biến này thì không có online realtime và thông báo tới chậm tới một phút). Chọn loại Config, tick Production và Preview. Biến `NEXT_PUBLIC_*` nằm trong code gửi xuống trình duyệt nên không phải secret, và chỉ có tác dụng sau khi build lại.
 
 Lần deploy đầu khi tạo project luôn lên Production. Các lần sau chỉ nhánh trong **Settings**, **Environments**, **Production**, **Branch Tracking** mới lên Production, nhánh khác thành Preview. Đặt nhánh này là `develop` cho đến khi phát hành vào `main`, giống Render. Bản Preview cần lên ngay thì dùng **Promote to Production**.
 

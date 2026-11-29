@@ -60,6 +60,8 @@ model User {
   locale            String?
   /// Bật tắt từng loại nhắc theo kênh, xem `notificationPrefsSchema` trong `@vocab/shared`.
   notificationPrefs Json    @default("{}")
+  /// Lần cuối còn mở web (kết nối WebSocket presence mở hoặc đóng), null khi chưa từng.
+  lastSeenAt        DateTime?
 
   refreshSessions     RefreshSession[]
   passwordResetTokens PasswordResetToken[]
