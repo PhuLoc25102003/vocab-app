@@ -27,7 +27,8 @@ export function SetSearchForm({ id, value, onSearch }: SetSearchFormProps) {
 
   if (value !== prevValue) {
     setPrevValue(value);
-    setDraft(value);
+    // Kết quả tìm của chính chữ đang gõ thì giữ nguyên ô (cả dấu cách cuối vừa gõ).
+    if (draft.trim() !== value) setDraft(value);
   }
 
   useEffect(() => {
