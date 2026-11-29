@@ -24,6 +24,18 @@ describe('buildContentSecurityPolicy', () => {
     );
   });
 
+  it('cho mở WebSocket tới API khi API được chuyển tiếp qua web', () => {
+    const policy = buildContentSecurityPolicy({
+      apiUrl: '/api/v1',
+      wsUrl: 'wss://api.example.com/ws',
+      isDev: false,
+    });
+
+    expect(directive(policy, 'connect-src')).toBe(
+      "connect-src 'self' wss://api.example.com https://accounts.google.com/gsi/ https://*.r2.cloudflarestorage.com",
+    );
+  });
+
   it('chỉ hiện ảnh của app, ảnh thẻ trên R2 và nguồn ảnh Unsplash/Pixabay', () => {
     const policy = buildContentSecurityPolicy({ apiUrl, isDev: false });
 

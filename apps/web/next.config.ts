@@ -16,6 +16,7 @@ const nextConfig: NextConfig = {
         source: '/:path*',
         headers: buildSecurityHeaders({
           apiUrl: process.env.NEXT_PUBLIC_API_URL,
+          wsUrl: process.env.NEXT_PUBLIC_WS_URL,
           isDev: process.env.NODE_ENV === 'development',
         }),
       },

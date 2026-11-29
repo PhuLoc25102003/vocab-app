@@ -5,6 +5,8 @@ const R2_UPLOAD_ORIGIN = 'https://*.r2.cloudflarestorage.com';
 
 interface SecurityHeaderOptions {
   apiUrl?: string;
+  /** `NEXT_PUBLIC_WS_URL`: WebSocket đi thẳng tới API vì Vercel không chuyển tiếp (ADR 0005). */
+  wsUrl?: string;
   isDev: boolean;
 }
 
@@ -12,9 +14,14 @@ interface SecurityHeaderOptions {
  * Trang dùng prerender một phần nên không gắn được nonce vào script của phần tĩnh.
  * Vì vậy `script-src` phải có `'unsafe-inline'`, các nguồn ngoài vẫn bị giới hạn.
  */
-export function buildContentSecurityPolicy({ apiUrl, isDev }: SecurityHeaderOptions): string {
+export function buildContentSecurityPolicy({
+  apiUrl,
+  wsUrl,
+  isDev,
+}: SecurityHeaderOptions): string {
   // Đường dẫn tương đối là API được chuyển tiếp qua chính web, đã nằm trong 'self'.
   const apiOrigin = apiUrl?.startsWith('/') ? '' : new URL(apiUrl || DEFAULT_API_URL).origin;
+  const wsOrigin = wsUrl ? new URL(wsUrl).origin : '';
   const directives = [
     "default-src 'self'",
     `script-src 'self' 'unsafe-inline' ${GOOGLE_IDENTITY_URL}/client${isDev ? " 'unsafe-eval'" : ''}`,
@@ -26,6 +33,7 @@ export function buildContentSecurityPolicy({ apiUrl, isDev }: SecurityHeaderOpti
       'connect-src',
       "'self'",
       apiOrigin,
+      wsOrigin,
       `${GOOGLE_IDENTITY_URL}/`,
       R2_UPLOAD_ORIGIN,
       isDev ? 'ws:' : '',
