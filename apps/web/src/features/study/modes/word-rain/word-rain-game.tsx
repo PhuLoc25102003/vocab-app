@@ -41,7 +41,7 @@ import {
   type RainQuestion,
   type RainState,
 } from './engine';
-import { foldText, readInputChange } from './input-diff';
+import { foldText, readInputChange, wordEnded } from './input-diff';
 import { RainKeyboard } from './rain-keyboard';
 import { applyEvents, createFx, drawFrame, readPalette, type Fx } from './renderer';
 import { useSpeechInput } from './use-speech-input';
@@ -156,6 +156,9 @@ export function WordRainGame({
     const lockedTarget = next.targets.find(({ key }) => key === next.lockedKey);
     const nextTyped = lockedTarget ? lockedTarget.answer.slice(0, lockedTarget.typed) : '';
     typedRef.current = nextTyped;
+    // Bàn phím điện thoại soạn cả từ trong một lần composition, nên chờ `compositionend` thì từ cũ
+    // còn nằm trong ô. Hết từ thì thôi chờ và xoá ngay để người học gõ từ mới.
+    if (wordEnded(previous, next)) composingRef.current = false;
     syncInput();
     setAimingAt(lockedTarget?.prompt ?? null);
     if (next.events.some(({ type }) => type === 'wrong')) {

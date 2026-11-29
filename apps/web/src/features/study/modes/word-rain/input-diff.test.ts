@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { foldText, readInputChange } from './input-diff';
+import type { RainEvent } from './engine';
+import { foldText, readInputChange, wordEnded } from './input-diff';
 
 describe('readInputChange', () => {
   it('lấy các chữ mới gõ thêm ở cuối', () => {
@@ -26,5 +27,25 @@ describe('readInputChange', () => {
 
   it('chữ bị thay ở giữa thì chỉ cập nhật mốc', () => {
     expect(readInputChange('teh', 'the')).toEqual({ kind: 'rewrite', fed: 'the' });
+  });
+});
+
+describe('wordEnded', () => {
+  const state = (lockedKey: number | null, events: RainEvent[] = []) => ({ lockedKey, events });
+
+  it('xong một từ (bắn hạ hoặc trúng boss) thì phải xoá ô gõ', () => {
+    const destroy: RainEvent = { type: 'destroy', key: 1, boss: false, points: 10 };
+    expect(wordEnded(state(1), state(null, [destroy]))).toBe(true);
+    expect(wordEnded(state(1), state(1, [{ type: 'hit', key: 1 }]))).toBe(true);
+  });
+
+  it('mục tiêu đang khoá rơi xuống đất hoặc bị bỏ khoá thì cũng xoá', () => {
+    expect(wordEnded(state(1), state(null, [{ type: 'miss', key: 1 }]))).toBe(true);
+    expect(wordEnded(state(1), state(null))).toBe(true);
+  });
+
+  it('đang gõ dở hoặc chưa khoá thì giữ nguyên', () => {
+    expect(wordEnded(state(1), state(1, [{ type: 'shot', key: 1 }]))).toBe(false);
+    expect(wordEnded(state(null), state(null, [{ type: 'wrong' }]))).toBe(false);
   });
 });

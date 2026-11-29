@@ -1,4 +1,4 @@
-import { foldChar } from './engine';
+import { foldChar, type RainState } from './engine';
 
 /** Bỏ dấu và hạ chữ thường cả chuỗi, để chữ do bộ gõ tiếng Việt dựng lại vẫn so được. */
 export function foldText(text: string): string {
@@ -22,4 +22,15 @@ export function readInputChange(fed: string, value: string): InputChange {
   }
   if (fed.startsWith(folded)) return { kind: 'delete', fed: folded };
   return { kind: 'rewrite', fed: folded };
+}
+
+type LockView = Pick<RainState, 'lockedKey' | 'events'>;
+
+/**
+ * Từ đang gõ đã kết thúc (bắn hạ, trúng boss, rơi xuống đất, bỏ khoá): ô gõ phải trống cho từ mới,
+ * kể cả khi bàn phím điện thoại vẫn đang soạn chữ (composition) và chưa gửi `compositionend`.
+ */
+export function wordEnded(previous: LockView, next: LockView): boolean {
+  if (next.events.some(({ type }) => type === 'destroy' || type === 'hit')) return true;
+  return previous.lockedKey !== null && next.lockedKey === null;
 }
