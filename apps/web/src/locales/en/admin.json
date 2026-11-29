@@ -112,7 +112,19 @@
     "modeInProgress": "In progress",
     "modeProgress": "Studied {{answered}}/{{total}}",
     "modeAccuracy": "{{correct}}/{{answered}} correct ({{percent}}%)",
-    "close": "Close"
+    "close": "Close",
+    "offlineAgo": "Offline · {{ago}}",
+    "openActivity": "View activity of {{name}}",
+    "activityTabs": "User details",
+    "tabActivity": "Activity",
+    "tabSets": "Studied sets",
+    "onlineNow": "Has the app open",
+    "offlineNow": "App not open",
+    "lastActive": "Last active",
+    "lastActiveNever": "Not recorded yet",
+    "joinedAt": "Joined",
+    "setsStudied": "Recently studied sets",
+    "justNow": "just now"
   },
   "hide": {
     "unhidden": "Set unhidden",
