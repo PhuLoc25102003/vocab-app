@@ -211,11 +211,11 @@ export function AssignDialog({
 
       <fieldset className="flex flex-col gap-2">
         <legend className="text-small font-medium">{t('assign.modes')}</legend>
-        <div className="-mt-1 flex flex-wrap gap-1">
+        <div className="flex flex-wrap gap-2">
           <div className="contents">
             <Button
               type="button"
-              variant="ghost"
+              variant="secondary"
               disabled={others.every((mode) => tooFewCards(mode))}
               onClick={() => setModes([...modes, ...others.filter((mode) => !tooFewCards(mode))])}
             >
@@ -223,7 +223,7 @@ export function AssignDialog({
             </Button>
             <Button
               type="button"
-              variant="ghost"
+              variant="secondary"
               disabled={modes.length === 0}
               onClick={() => setModes([])}
             >
