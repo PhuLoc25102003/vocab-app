@@ -25,8 +25,8 @@ Tỉ lệ tính theo số đầu việc, không phản ánh khối lượng củ
 | 4. Luyện nói và offline | Luyện phát âm, học khi mất mạng            |       6 |       6 | Xong       |
 | 5. Vai trò và lớp học   | Tổng quan theo vai trò, giao và nộp bài    |      39 |      39 | Xong       |
 | 6. Đa ngôn ngữ          | Toàn bộ giao diện tiếng Việt và tiếng Anh  |      22 |      22 | Xong       |
-| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      49 |      49 | Xong       |
-| **Toàn dự án**          |                                            | **236** | **240** | **98%**    |
+| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      50 |      50 | Xong       |
+| **Toàn dự án**          |                                            | **237** | **241** | **98%**    |
 
 ## Cách cập nhật
 
@@ -562,6 +562,7 @@ Thiết kế ở mục "5a. Danh sách lớn" của `docs/use-cases/06-vai-tro-v
 - [x] **7.44** WebSocket gắn thẳng vào HTTP server bằng gói `ws` (bỏ `@nestjs/websockets`, `@nestjs/platform-ws`) vì gateway Nest không xử lý kết nối trên Render; thanh điều hướng dưới đáy ẩn khi bàn phím mở trên mọi trang và hiện lại khi tắt bàn phím; số câu trong màn học hiện lại khi tắt bàn phím dù ô vẫn focus.
 - [x] **7.45** CSP `connect-src` có origin của `NEXT_PUBLIC_WS_URL`: production chỉ cho `'self'` nên trình duyệt chặn WebSocket tới Render, local chạy được vì dev cho `ws:`.
 - [x] **7.46** Mưa từ xoá ô gõ ngay khi xong một từ (bắn hạ, trúng boss, rơi đất, bỏ khoá) kể cả khi bàn phím điện thoại đang soạn chữ (composition), để gõ từ mới không dính chữ cũ.
+- [x] **7.47** Dialog có ô tìm (giao bài) hiện lại nút Huỷ, Giao khi tắt bàn phím điện thoại dù ô tìm vẫn focus (đo `visualViewport` qua `watchKeyboard`).
 
 ### 7F. Chế độ Mưa từ
 
