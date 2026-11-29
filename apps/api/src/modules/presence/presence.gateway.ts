@@ -1,14 +1,15 @@
-import { Logger } from '@nestjs/common';
-import { ConfigService } from '@nestjs/config';
 import {
-  WebSocketGateway,
-  type OnGatewayConnection,
-  type OnGatewayDisconnect,
-  type OnGatewayInit,
-} from '@nestjs/websockets';
+  Injectable,
+  Logger,
+  type OnApplicationBootstrap,
+  type OnModuleDestroy,
+} from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import { HttpAdapterHost } from '@nestjs/core';
 import { REALTIME_WS_PATH } from '@vocab/shared';
-import type { IncomingMessage } from 'node:http';
-import type { WebSocket } from 'ws';
+import type { IncomingMessage, Server } from 'node:http';
+import type { Duplex } from 'node:stream';
+import { WebSocketServer, type WebSocket } from 'ws';
 import { parseCorsOrigins, type Env } from '../../config/env';
 import { PresenceService } from './presence.service';
 
@@ -27,33 +28,65 @@ interface ClientState {
 }
 
 /**
- * WebSocket realtime (online, offline và thông báo mới). Gateway này không dùng `@SubscribeMessage` nên `AuthGuard` toàn cục
- * không chạy; client phải gửi `{ type: 'auth', token }` trong 10 giây đầu, không thì bị đóng.
+ * WebSocket realtime (online, offline và thông báo mới), gắn thẳng vào HTTP server bằng gói `ws`.
+ * Không dùng `@WebSocketGateway`: trên Render, gateway của Nest nhận bắt tay nhưng không gọi
+ * `handleConnection`, nên kết nối treo không ai xử lý. Client phải gửi `{ type: 'auth', token }`
+ * trong 10 giây đầu, không thì bị đóng.
  */
-@WebSocketGateway({ path: REALTIME_WS_PATH, maxPayload: MAX_MESSAGE_BYTES })
-export class PresenceGateway implements OnGatewayInit, OnGatewayConnection, OnGatewayDisconnect {
+@Injectable()
+export class PresenceGateway implements OnApplicationBootstrap, OnModuleDestroy {
   private readonly logger = new Logger(PresenceGateway.name);
   private readonly origins: string[];
   private readonly clients = new Map<WebSocket, ClientState>();
-  private readonly heartbeat: NodeJS.Timeout;
+  private readonly wss = new WebSocketServer({ noServer: true, maxPayload: MAX_MESSAGE_BYTES });
+  private heartbeat?: NodeJS.Timeout;
+  private server?: Server;
 
   constructor(
     private readonly service: PresenceService,
+    private readonly adapterHost: HttpAdapterHost,
     config: ConfigService<Env, true>,
   ) {
     this.origins = parseCorsOrigins(config.get('CORS_ORIGINS', { infer: true }));
-    this.heartbeat = setInterval(() => this.ping(), HEARTBEAT_MS);
-    this.heartbeat.unref();
   }
 
-  afterInit(): void {
+  onApplicationBootstrap(): void {
+    this.server = this.adapterHost.httpAdapter.getHttpServer() as Server;
+    this.server.on('upgrade', this.onUpgrade);
+    this.heartbeat = setInterval(() => this.ping(), HEARTBEAT_MS);
+    this.heartbeat.unref();
     // Dòng này có trong log Render nghĩa là bản deploy đã có WebSocket.
     this.logger.log(
       `WebSocket realtime tại ${REALTIME_WS_PATH}, origin: ${this.origins.join(', ')}`,
     );
   }
 
-  handleConnection(client: WebSocket, request: IncomingMessage): void {
+  onModuleDestroy(): void {
+    this.server?.off('upgrade', this.onUpgrade);
+    clearInterval(this.heartbeat);
+    for (const client of this.clients.keys()) client.terminate();
+    this.wss.close();
+  }
+
+  private readonly onUpgrade = (request: IncomingMessage, socket: Duplex, head: Buffer): void => {
+    let pathname: string;
+    try {
+      pathname = new URL(request.url ?? '/', 'http://localhost').pathname;
+    } catch {
+      socket.destroy();
+      return;
+    }
+    if (pathname !== REALTIME_WS_PATH) {
+      socket.destroy();
+      return;
+    }
+    socket.on('error', () => socket.destroy());
+    this.wss.handleUpgrade(request, socket, head, (client) =>
+      this.handleConnection(client, request),
+    );
+  };
+
+  private handleConnection(client: WebSocket, request: IncomingMessage): void {
     const origin = request.headers.origin;
     if (origin && !this.origins.includes(origin)) {
       this.logger.warn(`Từ chối WebSocket từ origin ${origin}, thêm vào CORS_ORIGINS nếu là web`);
@@ -69,10 +102,12 @@ export class PresenceGateway implements OnGatewayInit, OnGatewayConnection, OnGa
     client.on('pong', () => {
       state.alive = true;
     });
+    client.on('error', () => client.terminate());
+    client.on('close', () => this.handleDisconnect(client));
     client.once('message', (data: Buffer) => void this.authenticate(client, state, String(data)));
   }
 
-  handleDisconnect(client: WebSocket): void {
+  private handleDisconnect(client: WebSocket): void {
     const state = this.clients.get(client);
     if (!state) return;
     this.clients.delete(client);
