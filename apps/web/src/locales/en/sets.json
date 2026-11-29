@@ -380,5 +380,12 @@
     "checkBeforeSave": "Check the meanings and examples before saving.",
     "nothingFound": "The AI found no words in what you typed. Put one word or phrase on each line.",
     "allExisting": "These words are already in the set."
+  },
+  "cover": {
+    "label": "Cover image (optional)",
+    "hint": "A picture of the topic, shown in lists and on the set page.",
+    "alt": "Set cover image",
+    "search": "Find a cover",
+    "remove": "Remove cover"
   }
 }

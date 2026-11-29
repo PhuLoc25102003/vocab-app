@@ -13,7 +13,7 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useEffect, useRef, useState, useCallback } from 'react';
-import { useForm, type FieldErrors, type UseFormRegister } from 'react-hook-form';
+import { useForm, type Control, type FieldErrors, type UseFormRegister } from 'react-hook-form';
 import { FormError } from '@/components/common/form-message';
 import { FormField, TextareaField } from '@/components/common/form-field';
 import { VisibilityField } from '@/components/common/visibility-field';
@@ -22,15 +22,24 @@ import { applyFormError } from '@/lib/form-errors';
 import { useUnsavedGuard } from '@/components/common/use-unsaved-guard';
 import { AiFillPanel } from './ai-fill-panel';
 import { CardFields, EMPTY_CARD } from './card-fields';
+import { CoverImageField } from './cover-image-field';
 import { translateValidation } from '@/lib/validation-message';
 import { useTranslation } from 'react-i18next';
 
-const FIELDS = ['title', 'description', 'termLang', 'defLang', 'visibility'] as const;
+const FIELDS = [
+  'title',
+  'description',
+  'coverImageUrl',
+  'termLang',
+  'defLang',
+  'visibility',
+] as const;
 const SELECTABLE_VISIBILITY: readonly Visibility[] = ['PRIVATE', 'PUBLIC'];
 
 export const EMPTY_SET_FORM: SetFormInput = {
   title: '',
   description: '',
+  coverImageUrl: null,
   termLang: 'en',
   defLang: 'vi',
   visibility: 'PRIVATE',
@@ -45,10 +54,11 @@ function withCurrent<T extends string>(options: readonly T[], current: T): reado
 interface SetDetailsFieldsProps {
   initialValues: SetFormInput;
   register: UseFormRegister<SetFormInput>;
+  control: Control<SetFormInput, unknown, SetFormValues>;
   errors: FieldErrors<SetFormInput>;
 }
 
-function SetDetailsFields({ initialValues, register, errors }: SetDetailsFieldsProps) {
+function SetDetailsFields({ initialValues, register, control, errors }: SetDetailsFieldsProps) {
   const { t } = useTranslation('sets');
   return (
     <div className="glass-surface flex flex-col gap-4 rounded-xl border border-border p-5">
@@ -60,6 +70,7 @@ function SetDetailsFields({ initialValues, register, errors }: SetDetailsFieldsP
         error={errors.description?.message}
         {...register('description')}
       />
+      <CoverImageField control={control} error={errors.coverImageUrl?.message} />
       <VisibilityField
         options={withCurrent(SELECTABLE_VISIBILITY, initialValues.visibility)}
         error={errors.visibility?.message}
@@ -185,7 +196,12 @@ export function SetForm({
       {errors.root?.message ? (
         <FormError>{translateValidation(errors.root.message)}</FormError>
       ) : null}
-      <SetDetailsFields initialValues={initialValues} register={register} errors={errors} />
+      <SetDetailsFields
+        initialValues={initialValues}
+        register={register}
+        control={control}
+        errors={errors}
+      />
       <AiFillPanel
         termLang={initialValues.termLang ?? 'en'}
         defLang={initialValues.defLang ?? 'vi'}

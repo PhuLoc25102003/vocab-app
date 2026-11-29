@@ -44,7 +44,8 @@ export function EditSet({ id }: { id: string }) {
     return <SetLoadFailure error={set.error} onRetry={() => void set.refetch()} />;
   }
 
-  const { title, description, termLang, defLang, visibility, updatedAt, cards } = set.data;
+  const { title, description, coverImageUrl, termLang, defLang, visibility, updatedAt, cards } =
+    set.data;
 
   const save = async ({
     description: nextDescription,
@@ -67,6 +68,7 @@ export function EditSet({ id }: { id: string }) {
       defaultValues={{
         title,
         description: description ?? '',
+        coverImageUrl: coverImageUrl ?? null,
         termLang,
         defLang,
         visibility,

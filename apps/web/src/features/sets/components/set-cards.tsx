@@ -69,11 +69,13 @@ export function SetCardGrid<T extends SetCardData>({
   return (
     <SetCardList>
       {sets.map((set) => {
-        const { id, title, description, cardCount, visibility, updatedAt, owner } = set;
+        const { id, title, description, coverImageUrl, cardCount, visibility, updatedAt, owner } =
+          set;
         const cardProps: SetCardShellProps = {
           href: hrefFor(id),
           title,
           description,
+          coverUrl: coverImageUrl,
           itemProps: itemProps?.(set),
           badge:
             variant === 'library' ? (

@@ -35,6 +35,8 @@ export const languageSchema = z
   .regex(/^[a-zA-Z]{2,3}(-[a-zA-Z0-9]{2,8})*$/, vm('langInvalid'));
 
 const titleSchema = lineSchema('setTitle', SET_TITLE_MAX_LENGTH);
+/** Ảnh đã tải lên qua `POST /uploads/presign` hoặc chọn từ Unsplash / Pixabay. */
+const imageUrlSchema = z.url(vm('imageUrlInvalid')).max(2000, vm('imageUrlTooLong'));
 const descriptionSchema = textSchema('description', SET_DESCRIPTION_MAX_LENGTH);
 
 export const cardInputSchema = z.object({
@@ -45,14 +47,15 @@ export const cardInputSchema = z.object({
   ),
   phonetic: lineSchema('phonetic', CARD_TERM_MAX_LENGTH).optional(),
   example: textSchema('example', CARD_DEFINITION_MAX_LENGTH).optional(),
-  /** Ảnh đã tải lên qua `POST /uploads/presign` hoặc chọn từ Unsplash / Pixabay. */
-  imageUrl: z.url(vm('imageUrlInvalid')).max(2000, vm('imageUrlTooLong')).nullable().optional(),
+  imageUrl: imageUrlSchema.nullable().optional(),
 });
 export type CardInput = z.infer<typeof cardInputSchema>;
 
 export const createSetSchema = z.object({
   title: titleSchema,
   description: descriptionSchema.optional(),
+  /** Ảnh bìa của bộ, cùng nguồn với ảnh thẻ. */
+  coverImageUrl: imageUrlSchema.nullable().optional(),
   termLang: languageSchema.default('en'),
   defLang: languageSchema.default('vi'),
   visibility: visibilitySchema.default('PRIVATE'),
@@ -73,6 +76,7 @@ export const setSummarySchema = z.object({
   ownerId: z.string(),
   title: z.string(),
   description: z.string().nullable(),
+  coverImageUrl: z.string().nullable().optional(),
   termLang: z.string(),
   defLang: z.string(),
   visibility: visibilitySchema,
@@ -145,6 +149,8 @@ export const updateSetSchema = z
   .object({
     title: titleSchema.optional(),
     description: descriptionSchema.nullable().optional(),
+    /** `null` để gỡ ảnh bìa. */
+    coverImageUrl: imageUrlSchema.nullable().optional(),
     termLang: languageSchema.optional(),
     defLang: languageSchema.optional(),
     visibility: visibilitySchema.optional(),
@@ -199,6 +205,8 @@ const cardDraftSchema = z
 export const setFormSchema = z.object({
   title: titleSchema,
   description: descriptionSchema,
+  /** `null` là bộ không có ảnh bìa. */
+  coverImageUrl: imageUrlSchema.nullable().optional(),
   termLang: languageSchema,
   defLang: languageSchema,
   visibility: visibilitySchema,

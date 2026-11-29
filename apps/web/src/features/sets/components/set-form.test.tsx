@@ -58,6 +58,7 @@ describe('CreateSet', () => {
     expect(vi.mocked(createSet).mock.calls[0]?.[0]).toEqual({
       title: 'Trái cây',
       description: undefined,
+      coverImageUrl: null,
       termLang: 'en',
       defLang: 'vi',
       visibility: 'PUBLIC',
@@ -209,11 +210,31 @@ describe('EditSet', () => {
     expect(updateSet).toHaveBeenCalledWith('s1', {
       title: 'Trái cây',
       description: null,
+      coverImageUrl: null,
       termLang: 'en',
       defLang: 'vi',
       visibility: 'CLASS',
     });
     expect(replaceCards).toHaveBeenCalledWith('s1', { cards: [] });
+  });
+
+  it('hiện ảnh bìa đang có và gửi null khi gỡ ảnh bìa', async () => {
+    const cover = 'https://images.unsplash.com/photo-1?w=800';
+    vi.mocked(getSet).mockResolvedValue({ ...detail, coverImageUrl: cover });
+    vi.mocked(updateSet).mockResolvedValue(summary);
+    vi.mocked(replaceCards).mockResolvedValue();
+    renderWithQuery(<EditSet id="s1" />);
+
+    expect(await screen.findByRole('img', { name: 'Ảnh bìa của bộ từ' })).toHaveAttribute(
+      'src',
+      cover,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Gỡ ảnh bìa' }));
+    expect(screen.queryByRole('img', { name: 'Ảnh bìa của bộ từ' })).not.toBeInTheDocument();
+    await save();
+
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith('/sets/s1'));
+    expect(vi.mocked(updateSet).mock.calls[0]?.[1]).toMatchObject({ coverImageUrl: null });
   });
 
   it('báo không tìm thấy khi API trả 404', async () => {

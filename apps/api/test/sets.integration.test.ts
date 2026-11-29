@@ -168,6 +168,40 @@ describe('bộ từ', () => {
       await call('patch', `/${id}`, admin.token).send({ title: 'C' }).expect(200);
     });
 
+    it('đặt, đổi và gỡ ảnh bìa; từ chối ảnh ngoài nguồn hỗ trợ', async () => {
+      const { id } = await seedSet(owner.id);
+      const cover = 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=800';
+
+      const set = await call('patch', `/${id}`, owner.token)
+        .send({ coverImageUrl: cover })
+        .expect(200);
+      expect(set.body.data.coverImageUrl).toBe(cover);
+      const listed = await call('get', '', owner.token).expect(200);
+      expect(listed.body.data[0].coverImageUrl).toBe(cover);
+
+      const rejected = await call('patch', `/${id}`, owner.token)
+        .send({ coverImageUrl: 'https://evil.example.com/a.png' })
+        .expect(400);
+      expect(rejected.body.error.code).toBe(ERROR_CODES.CARD_IMAGE_INVALID);
+      await call('patch', `/${id}`, other.token).send({ coverImageUrl: cover }).expect(403);
+
+      const removed = await call('patch', `/${id}`, owner.token)
+        .send({ coverImageUrl: null })
+        .expect(200);
+      expect(removed.body.data.coverImageUrl).toBeNull();
+    });
+
+    it('tạo bộ từ kèm ảnh bìa', async () => {
+      const cover = 'https://cdn.pixabay.com/photo/2020/01/01/apple.jpg';
+      const created = await call('post', '', owner.token)
+        .send({ title: 'Trái cây', coverImageUrl: cover })
+        .expect(201);
+      expect(created.body.data.coverImageUrl).toBe(cover);
+      await call('post', '', owner.token)
+        .send({ title: 'Trái cây', coverImageUrl: 'https://evil.example.com/a.png' })
+        .expect(400);
+    });
+
     it('trả 400 khi không có thay đổi', async () => {
       const { id } = await seedSet(owner.id);
 

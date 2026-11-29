@@ -150,18 +150,8 @@ export class UploadsService {
    * Dùng `R2_PUBLIC_URL` thay vì kho đang bật, để tắt tải ảnh rồi vẫn lưu được thẻ có ảnh cũ.
    */
   assertCardImages(cards: readonly Pick<CardInput, 'imageUrl'>[]): void {
-    const base = this.config.get('R2_PUBLIC_URL', { infer: true }).replace(/\/$/, '');
-    const prefix = base ? `${base}/${CARD_IMAGE_PREFIX}/` : null;
-    const isAllowed = (url: string) => {
-      if (url.includes('..')) return false;
-      if (prefix && url.startsWith(prefix)) return true;
-      if (url.startsWith('https://images.unsplash.com/')) return true;
-      if (url.startsWith('https://pixabay.com/') || url.startsWith('https://cdn.pixabay.com/'))
-        return true;
-      return false;
-    };
     const invalid = cards.flatMap(({ imageUrl }, index) =>
-      imageUrl && !isAllowed(imageUrl)
+      imageUrl && !this.isAllowedImage(imageUrl)
         ? [
             {
               path: `cards.${index}.imageUrl`,
@@ -178,5 +168,31 @@ export class UploadsService {
         invalid,
       );
     }
+  }
+
+  /** Ảnh bìa bộ từ theo cùng nguồn với ảnh thẻ. */
+  assertCoverImage(url: string | null | undefined): void {
+    if (url && !this.isAllowedImage(url)) {
+      throw new AppError(
+        ERROR_CODES.CARD_IMAGE_INVALID,
+        'Ảnh bìa không hợp lệ. Hãy tải ảnh lên lại.',
+        HttpStatus.BAD_REQUEST,
+        [
+          {
+            path: 'coverImageUrl',
+            message: 'Ảnh không thuộc kho ảnh của Nhớ Từ hoặc nguồn ảnh hỗ trợ',
+          },
+        ],
+      );
+    }
+  }
+
+  private isAllowedImage(url: string): boolean {
+    const base = this.config.get('R2_PUBLIC_URL', { infer: true }).replace(/\/$/, '');
+    const prefix = base ? `${base}/${CARD_IMAGE_PREFIX}/` : null;
+    if (url.includes('..')) return false;
+    if (prefix && url.startsWith(prefix)) return true;
+    if (url.startsWith('https://images.unsplash.com/')) return true;
+    return url.startsWith('https://pixabay.com/') || url.startsWith('https://cdn.pixabay.com/');
   }
 }

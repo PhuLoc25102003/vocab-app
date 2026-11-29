@@ -29,6 +29,8 @@ export interface SetCardShellProps extends Omit<ComponentPropsWithoutRef<'li'>, 
   /** Sau nhãn, ví dụ số thẻ. */
   count: ReactNode;
   description?: string | null;
+  /** Ảnh bìa của bộ, hiện nhỏ cạnh tên. */
+  coverUrl?: string | null;
   /** Cuối hàng thông tin: ngày cập nhật, tác giả... Thiếu chỗ thì xuống dòng. */
   footer?: ReactNode;
   /** Góc trên bên phải cạnh tên, nằm trên lớp link nên bấm được riêng. */
@@ -50,6 +52,7 @@ export const SetCardShell = forwardRef<HTMLLIElement, SetCardShellProps>(functio
     badge,
     count,
     description,
+    coverUrl,
     footer,
     actions,
     contextMenu,
@@ -70,6 +73,16 @@ export const SetCardShell = forwardRef<HTMLLIElement, SetCardShellProps>(functio
       )}
     >
       <div className="flex items-start gap-2">
+        {coverUrl ? (
+          // Ảnh trang trí: tên bộ nằm ngay cạnh nên để alt rỗng.
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={coverUrl}
+            alt=""
+            loading="lazy"
+            className="size-11 shrink-0 rounded-md border border-border object-cover"
+          />
+        ) : null}
         {/* Link phủ cả thẻ; tự nó cũng cao tối thiểu 44 px để đạt vùng bấm. */}
         <Link
           href={href}
