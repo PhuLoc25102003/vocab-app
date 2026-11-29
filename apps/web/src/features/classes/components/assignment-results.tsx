@@ -5,11 +5,21 @@ import {
   paginationSchema,
   PROGRESS_STATUSES,
   progressStatusSchema,
+  type Assignment,
   type AssignmentResult,
   type AssignmentSummary,
   type ProgressStatus,
   matchesSearch,
 } from '@vocab/shared';
+import {
+  AlertCircle,
+  Award,
+  CalendarClock,
+  CheckCircle2,
+  Clock,
+  Send,
+  TriangleAlert,
+} from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -36,73 +46,157 @@ import {
   RESULTS_PAGE_SIZE,
 } from '../api';
 import { cn } from '@/lib/utils';
+import { StatTile } from './stat-tile';
 import { percent, PROGRESS_STATUS } from './status-label';
 import { formatDateTime } from '../format';
 import { useTranslation } from 'react-i18next';
 
-function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
+/** Khung tiến độ nộp bài của cả lớp, cùng kiểu khung tiến độ ở trang làm bài của học sinh. */
+function HandInPanel({
+  summary,
+  assignment,
+}: {
+  summary: AssignmentSummary;
+  assignment: Assignment;
+}) {
+  const { t } = useTranslation(['classes', 'common']);
+  const { memberCount, submittedCount, lateCount } = summary;
+  const handedIn = submittedCount + lateCount;
+  const modes = assignment.modes?.length ? assignment.modes : [assignment.mode];
+  // Giờ mở trang, đủ để tô đỏ hạn đã qua; không cần cập nhật theo từng giây.
+  const [now] = useState(() => Date.now());
+  const overdue = assignment.dueAt !== null && Date.parse(assignment.dueAt) < now;
   return (
-    <div className="flex flex-col gap-1 rounded-xl border border-border/80 bg-surface p-4 shadow-2xs">
-      <dt className="text-small font-medium text-text-muted">{label}</dt>
-      <dd className="text-h2 font-extrabold tabular-nums tracking-tight text-text">{value}</dd>
-      {note ? <dd className="text-small text-text-muted">{note}</dd> : null}
-    </div>
+    <section
+      aria-labelledby="hand-in-title"
+      className="glass-surface flex flex-col gap-4 rounded-xl border border-border p-4 sm:p-5"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="hand-in-title" className="flex items-center gap-1.5 font-semibold">
+          <Send aria-hidden className="size-5 shrink-0 text-primary" />
+          {t('results.handedIn')}
+        </h2>
+        <span className="text-h3 font-bold tabular-nums">{`${handedIn}/${memberCount}`}</span>
+      </div>
+      <div
+        role="progressbar"
+        aria-labelledby="hand-in-title"
+        aria-valuemin={0}
+        aria-valuemax={memberCount}
+        aria-valuenow={handedIn}
+        className="h-2 w-full overflow-hidden rounded-full bg-border"
+      >
+        <div
+          className="h-full bg-primary transition-[width] duration-base ease-standard"
+          style={{ width: `${memberCount ? (handedIn / memberCount) * 100 : 0}%` }}
+        />
+      </div>
+      <p className="text-small text-text-muted">
+        {memberCount
+          ? t('results.percentStudents', { percent: percent(handedIn, memberCount) })
+          : t('results.noStudents')}
+      </p>
+      <div className="flex flex-col gap-3 border-t border-border pt-3 text-small">
+        <p className={cn('flex items-center gap-1.5', overdue ? 'text-danger' : 'text-text-muted')}>
+          <CalendarClock aria-hidden className="size-4 shrink-0" />
+          {t('dueLabel')}{' '}
+          <span className="tabular-nums">
+            {assignment.dueAt ? formatDateTime(assignment.dueAt) : t('results.noDueLower')}
+          </span>
+        </p>
+        <ul aria-label={t('results.modeScores')} className="flex flex-wrap gap-1.5">
+          {modes.map((mode) => (
+            <li
+              key={mode}
+              className="rounded-full bg-primary-soft px-2.5 py-0.5 text-tiny font-medium text-primary"
+            >
+              {t(`common:modes.${mode}`)}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 
-function SummaryView({ summary }: { summary: AssignmentSummary }) {
+function SummaryStats({ summary }: { summary: AssignmentSummary }) {
   const { t } = useTranslation('classes');
-  const { memberCount, submittedCount, lateCount, missedCount, averageScore, hardCards } = summary;
-  const handedIn = submittedCount + lateCount;
+  const { submittedCount, lateCount, missedCount, averageScore } = summary;
   return (
-    <>
-      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat
-          label={t('results.handedIn')}
-          value={`${handedIn}/${memberCount}`}
-          note={
-            memberCount
-              ? t('results.percentStudents', { percent: percent(handedIn, memberCount) })
-              : t('results.noStudents')
-          }
-        />
-        <Stat label={t('results.late')} value={String(lateCount)} />
-        <Stat label={t('results.missed')} value={String(missedCount)} />
-        <Stat
-          label={t('results.average')}
-          value={averageScore === null ? t('results.none') : `${averageScore}%`}
-          note={t('results.averageNote')}
-        />
-      </dl>
-      <section
-        aria-labelledby="hard-cards-title"
-        className="flex flex-col gap-3 rounded-xl border border-border/80 bg-surface p-4 sm:p-5 shadow-2xs"
-      >
-        <h2 id="hard-cards-title" className="text-h3 font-bold text-text">
+    <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <StatTile
+        label={t('members.onTime')}
+        value={String(submittedCount)}
+        tone="text-success"
+        icon={CheckCircle2}
+        iconBg="bg-success-soft"
+      />
+      <StatTile
+        label={t('results.late')}
+        value={String(lateCount)}
+        tone="text-warning"
+        icon={Clock}
+        iconBg="bg-warning-soft"
+      />
+      <StatTile
+        label={t('results.missed')}
+        value={String(missedCount)}
+        tone="text-danger"
+        icon={AlertCircle}
+        iconBg="bg-danger-soft"
+      />
+      <StatTile
+        label={t('results.average')}
+        value={averageScore === null ? t('results.none') : `${averageScore}%`}
+        note={t('results.averageNote')}
+        tone="text-primary"
+        icon={Award}
+        iconBg="bg-primary-soft"
+      />
+    </dl>
+  );
+}
+
+function HardWords({ summary }: { summary: AssignmentSummary }) {
+  const { t } = useTranslation('classes');
+  const { hardCards } = summary;
+  return (
+    <section
+      aria-labelledby="hard-cards-title"
+      className="glass-surface flex flex-col gap-4 rounded-xl border border-border p-4 sm:p-5"
+    >
+      <div className="flex items-center gap-3">
+        <span
+          aria-hidden
+          className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-danger-soft text-danger"
+        >
+          <TriangleAlert className="size-5" />
+        </span>
+        <h2 id="hard-cards-title" className="text-h3">
           {t('results.hardWords')}
         </h2>
-        {hardCards.length === 0 ? (
-          <p className="text-text-muted">{t('results.noWrong')}</p>
-        ) : (
-          <ol className="flex flex-col">
-            {hardCards.map((card) => (
-              <li
-                key={card.cardId}
-                className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border/80 py-2.5 last:border-b-0"
-              >
-                <span className="min-w-0 wrap-anywhere">
-                  <span className="font-semibold text-text">{card.term}</span>
-                  <span className="text-text-muted"> · {card.definition}</span>
-                </span>
-                <span className="text-small font-semibold text-danger tabular-nums">
-                  {t('results.wrongRatio', { wrong: card.wrongCount, attempts: card.attemptCount })}
-                </span>
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
-    </>
+      </div>
+      {hardCards.length === 0 ? (
+        <p className="text-text-muted">{t('results.noWrong')}</p>
+      ) : (
+        <ol className="flex flex-col gap-2">
+          {hardCards.map((card) => (
+            <li
+              key={card.cardId}
+              className="flex flex-col gap-1 rounded-lg border border-border bg-surface px-3 py-2"
+            >
+              <span className="min-w-0 wrap-anywhere">
+                <span className="font-semibold text-text">{card.term}</span>
+                <span className="text-text-muted"> · {card.definition}</span>
+              </span>
+              <span className="text-small font-semibold text-danger tabular-nums">
+                {t('results.wrongRatio', { wrong: card.wrongCount, attempts: card.attemptCount })}
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
   );
 }
 
@@ -354,9 +448,25 @@ export function AssignmentResults({
     <>
       <BackLink href={backHref} label={t('backToClass')} />
       <PageHeader title={assignment.setTitle} description={`${modesText} · ${dueText}`} />
-      <div className="flex flex-col gap-6">
-        <SummaryView summary={summary.data} />
-        <ResultsList classId={classId} assignmentId={assignmentId} />
+      {/* Màn rộng: số liệu và bảng học sinh bên trái, tiến độ nộp và từ hay sai bên phải.
+          Điện thoại: hai cột tan ra (`contents`), xếp tiến độ nộp, số liệu, bảng, từ hay sai. */}
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="flex flex-col gap-6 max-xl:contents xl:sticky xl:top-24 xl:order-2">
+          <div className="max-xl:order-1">
+            <HandInPanel summary={summary.data} assignment={assignment} />
+          </div>
+          <div className="max-xl:order-4">
+            <HardWords summary={summary.data} />
+          </div>
+        </div>
+        <div className="flex min-w-0 flex-col gap-6 max-xl:contents xl:order-1">
+          <div className="max-xl:order-2">
+            <SummaryStats summary={summary.data} />
+          </div>
+          <div className="min-w-0 max-xl:order-3">
+            <ResultsList classId={classId} assignmentId={assignmentId} />
+          </div>
+        </div>
       </div>
     </>
   );
