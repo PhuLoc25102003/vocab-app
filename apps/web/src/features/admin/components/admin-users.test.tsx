@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import type { AdminUser } from '@vocab/shared';
-import { render, screen, waitFor } from '@testing-library/react';
+import type { AdminUser, RealtimeEvent } from '@vocab/shared';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HttpError } from '@/lib/http';
@@ -18,6 +18,14 @@ vi.mock('../api', async (importOriginal) => ({
   lockUser: vi.fn(),
   unlockUser: vi.fn(),
   setUserRole: vi.fn(),
+}));
+
+const realtime = vi.hoisted(() => ({ listener: null as ((event: RealtimeEvent) => void) | null }));
+vi.mock('@/lib/realtime', () => ({
+  subscribeRealtime: (listener: (event: RealtimeEvent) => void) => {
+    realtime.listener = listener;
+    return () => undefined;
+  },
 }));
 
 const user = (overrides: Partial<AdminUser>): AdminUser => ({
@@ -218,7 +226,9 @@ describe('AdminUsers', () => {
     expect(btn).toBeInTheDocument();
     await userEvent.click(btn);
 
-    expect(await screen.findByText('Bộ từ gần đây của Mai')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('tab', { name: 'Bộ từ đã học (1)', selected: true }),
+    ).toBeVisible();
     expect(screen.getByText('Unit 1 Leisure time')).toBeInTheDocument();
     expect(screen.getByText('20 từ')).toBeInTheDocument();
     expect(screen.getByText('Đã học 1/20 từ')).toBeInTheDocument();
@@ -228,6 +238,38 @@ describe('AdminUsers', () => {
 
     // Bấm vào link bộ từ phải đóng modal để không khoá click ở trang mới
     await userEvent.click(screen.getByRole('link', { name: 'Unit 1 Leisure time' }));
-    expect(screen.queryByText('Bộ từ gần đây của Mai')).not.toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: 'Bộ từ đã học (1)' })).not.toBeInTheDocument();
+  });
+
+  it('bấm trạng thái mở tab hoạt động, và cập nhật online ngay khi server báo', async () => {
+    const lastActiveAt = new Date(Date.now() - 5 * 60_000);
+    vi.mocked(listAdminUsers).mockResolvedValue(
+      page([user({ id: 'u2', displayName: 'Mai', isOnline: false, lastActiveAt })]),
+    );
+    renderPage();
+
+    const status = await screen.findByRole('button', { name: 'Xem hoạt động của Mai' });
+    expect(status).toHaveTextContent('Offline · 5 phút trước');
+    await userEvent.click(status);
+    expect(screen.getByRole('tab', { name: 'Hoạt động', selected: true })).toBeVisible();
+    expect(screen.getByText('Hoạt động lần cuối')).toBeVisible();
+    expect(screen.getByText('Không mở web')).toBeVisible();
+
+    await userEvent.click(screen.getByRole('tab', { name: 'Bộ từ đã học (0)' }));
+    expect(screen.getByText('Chưa có hoạt động học nào gần đây.')).toBeVisible();
+
+    act(() =>
+      realtime.listener?.({
+        type: 'presence',
+        userId: 'u2',
+        online: true,
+        lastActiveAt: new Date().toISOString(),
+      }),
+    );
+    expect(await screen.findByText('Đang mở web', {}, { timeout: 2000 }).catch(() => null)).toBe(
+      null,
+    );
+    await userEvent.click(screen.getByRole('tab', { name: 'Hoạt động' }));
+    expect(screen.getByText('Đang mở web')).toBeVisible();
   });
 });

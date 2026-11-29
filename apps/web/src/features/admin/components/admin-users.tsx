@@ -6,12 +6,13 @@ import {
   adminUserQuerySchema,
   roleSchema,
   type AdminUser,
+  type AdminUserList,
   type AdminUserSort,
   type Role,
 } from '@vocab/shared';
 import { type Route } from 'next';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { BookOpen, GraduationCap, Lock, ShieldCheck, Unlock, User } from 'lucide-react';
@@ -31,6 +32,7 @@ import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formErrorMessage } from '@/lib/form-errors';
 import { HttpError } from '@/lib/http';
+import { subscribeRealtime } from '@/lib/realtime';
 import { cn } from '@/lib/utils';
 import {
   adminKeys,
@@ -41,7 +43,7 @@ import {
   type AdminUsersView,
 } from '../api';
 import { LockDialog } from './lock-dialog';
-import { RecentStudySetsDialog } from './recent-study-sets-dialog';
+import { UserActivityDialog, useTimeAgo, type ActivityTab } from './user-activity-dialog';
 
 const STATUS_TABS = [undefined, 'online', 'active', 'locked'] as const;
 
@@ -109,7 +111,8 @@ function UserRow({ user }: { user: AdminUser }) {
   const { t } = useTranslation('admin');
   const queryClient = useQueryClient();
   const [locking, setLocking] = useState(false);
-  const [recentSetsOpen, setRecentSetsOpen] = useState(false);
+  const [activityTab, setActivityTab] = useState<ActivityTab | null>(null);
+  const ago = useTimeAgo();
   const unlock = useMutation({
     mutationFn: () => unlockUser(user.id),
     onSuccess: async () => {
@@ -174,10 +177,14 @@ function UserRow({ user }: { user: AdminUser }) {
             <span aria-hidden className="size-1.5 rounded-full bg-current" />
             {locked ? t('locked') : t('active')}
           </span>
-          <span
+          <button
+            type="button"
+            onClick={() => setActivityTab('activity')}
+            aria-label={t('users.openActivity', { name: user.displayName })}
             className={cn(
-              'inline-flex items-center gap-1 rounded-sm px-1.5 py-0.5 text-tiny font-medium w-fit whitespace-nowrap',
-              user.isOnline ? 'bg-success-soft text-success' : 'bg-muted/40 text-text-muted',
+              'glass-button-ghost relative inline-flex w-fit cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-tiny font-medium',
+              'after:absolute after:-inset-x-1 after:-inset-y-3 after:content-[""]',
+              user.isOnline ? 'bg-success-soft text-success' : 'text-text-muted hover:text-text',
             )}
           >
             <span
@@ -187,8 +194,12 @@ function UserRow({ user }: { user: AdminUser }) {
                 user.isOnline ? 'bg-success' : 'bg-text-muted/60',
               )}
             />
-            {user.isOnline ? t('users.online') : t('users.offline')}
-          </span>
+            {user.isOnline
+              ? t('users.online')
+              : user.lastActiveAt
+                ? t('users.offlineAgo', { ago: ago(user.lastActiveAt) })
+                : t('users.offline')}
+          </button>
         </div>
         {locked && user.lockReason ? (
           <span className="text-tiny text-danger truncate block" title={user.lockReason}>
@@ -202,7 +213,7 @@ function UserRow({ user }: { user: AdminUser }) {
         {user.recentSets && user.recentSets.length > 0 ? (
           <button
             type="button"
-            onClick={() => setRecentSetsOpen(true)}
+            onClick={() => setActivityTab('sets')}
             className="glass-button-ghost inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-tiny font-medium text-primary"
             title={t('users.recentSetsCount', { count: user.recentSets.length })}
           >
@@ -214,7 +225,7 @@ function UserRow({ user }: { user: AdminUser }) {
         ) : (
           <span className="text-tiny text-text-muted px-2 py-1 block">—</span>
         )}
-        <RecentStudySetsDialog user={user} open={recentSetsOpen} onOpenChange={setRecentSetsOpen} />
+        <UserActivityDialog user={user} tab={activityTab} onTabChange={setActivityTab} />
       </div>
 
       {/* Cột 4: Vai trò (Badge trực quan) */}
@@ -284,6 +295,36 @@ export function AdminUsersLoading() {
   );
 }
 
+/** Cập nhật online, offline trong danh sách ngay khi server báo qua WebSocket. */
+function useLivePresence() {
+  const queryClient = useQueryClient();
+  useEffect(
+    () =>
+      subscribeRealtime((event) => {
+        if (event.type !== 'presence') return;
+        queryClient.setQueriesData<AdminUserList>({ queryKey: adminKeys.users }, (list) =>
+          list
+            ? {
+                ...list,
+                data: list.data.map((user) =>
+                  user.id === event.userId
+                    ? {
+                        ...user,
+                        isOnline: event.online && user.lockedAt === null,
+                        lastActiveAt: event.lastActiveAt
+                          ? new Date(event.lastActiveAt)
+                          : user.lastActiveAt,
+                      }
+                    : user,
+                ),
+              }
+            : list,
+        );
+      }),
+    [queryClient],
+  );
+}
+
 export function AdminUsers() {
   const { t } = useTranslation('admin');
   const router = useRouter();
@@ -295,6 +336,7 @@ export function AdminUsers() {
     queryKey: adminKeys.userList(view),
     queryFn: () => listAdminUsers(view),
   });
+  useLivePresence();
 
   if (users.isError && users.error instanceof HttpError && users.error.status === 403) {
     return <EmptyState title={t('users.forbidden')} description={t('users.forbiddenHint')} />;

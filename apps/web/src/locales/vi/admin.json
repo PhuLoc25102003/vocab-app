@@ -113,7 +113,19 @@
     "modeInProgress": "Đang học",
     "modeProgress": "Đã học {{answered}}/{{total}} từ",
     "modeAccuracy": "Đúng {{correct}}/{{answered}} ({{percent}}%)",
-    "close": "Đóng"
+    "close": "Đóng",
+    "offlineAgo": "Offline · {{ago}}",
+    "openActivity": "Xem hoạt động của {{name}}",
+    "activityTabs": "Thông tin người dùng",
+    "tabActivity": "Hoạt động",
+    "tabSets": "Bộ từ đã học",
+    "onlineNow": "Đang mở web",
+    "offlineNow": "Không mở web",
+    "lastActive": "Hoạt động lần cuối",
+    "lastActiveNever": "Chưa ghi nhận",
+    "joinedAt": "Tham gia",
+    "setsStudied": "Bộ từ học gần đây",
+    "justNow": "vừa xong"
   },
   "hide": {
     "unhidden": "Đã bỏ ẩn bộ từ",
