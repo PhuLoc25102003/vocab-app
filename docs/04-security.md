@@ -99,7 +99,7 @@ Frontend cũng ẩn nút theo quyền (`<Can action="update" resource={set}>`), 
 
 ## Header bảo mật của web
 
-`apps/web/src/lib/security-headers.ts` tạo header cho mọi route. CSP chỉ cho gọi origin của `NEXT_PUBLIC_API_URL`, origin của `NEXT_PUBLIC_WS_URL` (WebSocket realtime), Google Identity và `https://api.cloudinary.com` (tải ảnh lên); `img-src` thêm `https://res.cloudinary.com`, Unsplash, Pixabay cho ảnh của thẻ. Giá trị này được đọc lúc build, đổi API thì phải build lại.
+`apps/web/src/lib/security-headers.ts` tạo header cho mọi route. CSP chỉ cho gọi origin của `NEXT_PUBLIC_API_URL`, origin của `NEXT_PUBLIC_WS_URL` (WebSocket realtime), Google Identity và `https://api.cloudinary.com` (tải ảnh lên); `img-src` thêm `https://res.cloudinary.com`, Unsplash, Pixabay cho ảnh của thẻ và `https://lh3.googleusercontent.com` cho ảnh đại diện Google (tải với `referrerPolicy="no-referrer"`). Giá trị này được đọc lúc build, đổi API thì phải build lại.
 
 `script-src` có `'unsafe-inline'` vì app dùng prerender một phần, phần tĩnh không nhận được nonce theo request. CSP vì vậy không chặn được script nội tuyến nếu có lỗi XSS, nên React escape và lệnh cấm `dangerouslySetInnerHTML` vẫn là lớp bảo vệ chính. Môi trường dev có thêm `'unsafe-eval'` và `ws:`.
 

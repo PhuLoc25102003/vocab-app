@@ -39,6 +39,10 @@ model User {
   passwordHash        String?
   googleId            String?   @unique
   displayName         String
+  /// Ảnh đại diện người dùng tự tải lên Cloudinary, ưu tiên hơn ảnh Google.
+  avatarUrl           String?
+  /// Ảnh hồ sơ Google, cập nhật mỗi lần đăng nhập bằng Google.
+  googleAvatarUrl     String?
   /// Tên đã bỏ dấu, chữ thường để tìm không dấu. Trigger `search_normalize` tự ghi, code không ghi.
   displayNameSearch   String    @default("")
   role                Role      @default(STUDENT)

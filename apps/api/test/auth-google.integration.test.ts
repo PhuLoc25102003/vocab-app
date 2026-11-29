@@ -25,6 +25,7 @@ const GOOGLE_USER = {
   email: 'an@example.com',
   email_verified: true,
   name: 'An Nguyễn',
+  picture: 'https://lh3.googleusercontent.com/a/anh-cu',
 };
 
 describe('POST /auth/google', () => {
@@ -95,6 +96,24 @@ describe('POST /auth/google', () => {
     expect(await prisma.user.count()).toBe(1);
   });
 
+  it('lưu ảnh Google, cập nhật khi ảnh đổi, ảnh tự tải vẫn được ưu tiên', async () => {
+    const first = await post().expect(200);
+    expect(first.body.data.user.avatarUrl).toBe(GOOGLE_USER.picture);
+
+    const newPicture = 'https://lh3.googleusercontent.com/a/anh-moi';
+    signInWith({ ...GOOGLE_USER, picture: newPicture });
+    expect((await post().expect(200)).body.data.user.avatarUrl).toBe(newPicture);
+
+    const custom = 'https://res.cloudinary.com/demo/image/upload/cards/u/anh.webp';
+    await prisma.user.update({ where: { email: GOOGLE_USER.email }, data: { avatarUrl: custom } });
+    signInWith({ ...GOOGLE_USER, picture: 'http://khong-an-toan.example/anh' });
+    const third = await post().expect(200);
+
+    expect(third.body.data.user.avatarUrl).toBe(custom);
+    const user = await prisma.user.findUniqueOrThrow({ where: { email: GOOGLE_USER.email } });
+    expect(user.googleAvatarUrl).toBeNull();
+  });
+
   it('gộp vào tài khoản mật khẩu cùng email và huỷ mật khẩu, phiên cũ', async () => {
     const password = 'mat-khau-dai';
     const email = GOOGLE_USER.email;
@@ -106,7 +125,7 @@ describe('POST /auth/google', () => {
 
     const response = await post().expect(200);
 
-    expect(response.body.data.user).toEqual(oldUser);
+    expect(response.body.data.user).toEqual({ ...oldUser, avatarUrl: GOOGLE_USER.picture });
     const user = await prisma.user.findUniqueOrThrow({ where: { id: oldUser.id } });
     expect(user).toMatchObject({ googleId: GOOGLE_USER.sub, passwordHash: null });
     expect(await prisma.studySet.count({ where: { ownerId: oldUser.id } })).toBe(1);

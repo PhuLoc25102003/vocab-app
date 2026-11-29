@@ -11,14 +11,41 @@ const ACCOUNT_SELECT = {
   email: true,
   displayName: true,
   role: true,
+  avatarUrl: true,
+  googleAvatarUrl: true,
   tokenVersion: true,
   lockedAt: true,
 } as const;
 
 type NewUser = Pick<RegisterInput, 'email' | 'displayName'> & { passwordHash: string };
-type NewGoogleUser = Pick<RegisterInput, 'email' | 'displayName'> & { googleId: string };
-export type Account = AuthUser & { tokenVersion: number; lockedAt: Date | null };
+type NewGoogleUser = Pick<RegisterInput, 'email' | 'displayName'> & {
+  googleId: string;
+  googleAvatarUrl: string | null;
+};
+/** Ảnh trong hàng `User`: `avatarUrl` là ảnh tự tải, khác `AuthUser.avatarUrl` (ảnh đang hiện). */
+export interface AvatarColumns {
+  avatarUrl: string | null;
+  googleAvatarUrl: string | null;
+}
+export type Account = Omit<AuthUser, 'avatarUrl'> &
+  AvatarColumns & { tokenVersion: number; lockedAt: Date | null };
 export type UserCredentials = Account & { passwordHash: string | null };
+export interface ProfileChange {
+  displayName?: string;
+  avatarUrl?: string | null;
+}
+
+/** Ảnh tự tải được ưu tiên, không có thì dùng ảnh Google. */
+export function toAuthUser({
+  id,
+  email,
+  displayName,
+  role,
+  avatarUrl,
+  googleAvatarUrl,
+}: Omit<AuthUser, 'avatarUrl'> & AvatarColumns): AuthUser {
+  return { id, email, displayName, role, avatarUrl: avatarUrl ?? googleAvatarUrl };
+}
 
 @Injectable()
 export class UsersRepository extends BaseRepository {
@@ -47,11 +74,15 @@ export class UsersRepository extends BaseRepository {
    * Gắn Google vào tài khoản cùng email. Đăng ký bằng mật khẩu chưa xác minh email, nên
    * mật khẩu và các phiên cũ có thể thuộc người khác và phải hết hiệu lực.
    */
-  linkGoogleByEmail(email: string, googleId: string): Promise<Account | null> {
+  linkGoogleByEmail(
+    email: string,
+    googleId: string,
+    googleAvatarUrl: string | null,
+  ): Promise<Account | null> {
     return this.prisma.$transaction(async (tx) => {
       const { count } = await tx.user.updateMany({
         where: { email, googleId: null, deletedAt: null },
-        data: { googleId, passwordHash: null, tokenVersion: { increment: 1 } },
+        data: { googleId, googleAvatarUrl, passwordHash: null, tokenVersion: { increment: 1 } },
       });
       if (count === 0) {
         return null;
@@ -93,21 +124,36 @@ export class UsersRepository extends BaseRepository {
     });
   }
 
-  updateDisplayName(id: string, displayName: string): Promise<Account> {
+  /** Ảnh Google đổi thì lưu ảnh mới, ảnh tự tải giữ nguyên. */
+  async setGoogleAvatar(account: Account, googleAvatarUrl: string | null): Promise<Account> {
+    if (account.googleAvatarUrl === googleAvatarUrl) return account;
+    await this.prisma.user.update({
+      where: { id: account.id },
+      data: { googleAvatarUrl },
+      select: { id: true },
+    });
+    return { ...account, googleAvatarUrl };
+  }
+
+  updateProfile(id: string, change: ProfileChange): Promise<Account> {
     return this.prisma.user.update({
       where: { id },
-      data: { displayName },
+      data: change,
       select: ACCOUNT_SELECT,
     });
   }
 
   /** Đổi mật khẩu và kết thúc mọi phiên cũ trong cùng một transaction. */
-  async changePassword(id: string, passwordHash: string, displayName?: string): Promise<Account> {
+  async changePassword(
+    id: string,
+    passwordHash: string,
+    change: ProfileChange = {},
+  ): Promise<Account> {
     const [, account] = await this.prisma.$transaction([
       this.prisma.refreshSession.deleteMany({ where: { userId: id } }),
       this.prisma.user.update({
         where: { id },
-        data: { passwordHash, displayName, tokenVersion: { increment: 1 } },
+        data: { ...change, passwordHash, tokenVersion: { increment: 1 } },
         select: ACCOUNT_SELECT,
       }),
     ]);

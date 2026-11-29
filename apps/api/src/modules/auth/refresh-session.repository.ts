@@ -36,6 +36,8 @@ export class RefreshSessionRepository extends BaseRepository {
             email: true,
             displayName: true,
             role: true,
+            avatarUrl: true,
+            googleAvatarUrl: true,
             tokenVersion: true,
             deletedAt: true,
             lockedAt: true,

@@ -8,6 +8,7 @@ import {
   confirmPasswordSchema,
   ERROR_CODES,
   type Account,
+  type AuthUser,
   type ChangeDisplayNameInput,
   type ChangePasswordInput,
   type ConfirmPasswordInput,
@@ -28,6 +29,7 @@ import { HttpError } from '@/lib/http';
 import { cn } from '@/lib/utils';
 import { changeDisplayName, changePassword, deleteAccount, getAccount, logoutAll } from '../api';
 import { leaveSession, startSession } from '../session';
+import { AvatarEditor } from './avatar-editor';
 import { useAuthStore } from '../store';
 import { useTranslation } from 'react-i18next';
 
@@ -357,6 +359,7 @@ export function AccountSettings({
   profileExtra?: ReactNode;
 }) {
   const { t } = useTranslation(['account', 'common']);
+  const queryClient = useQueryClient();
   const account = useQuery({ queryKey: ACCOUNT_KEY, queryFn: getAccount });
   const [editing, setEditing] = useState<'name' | 'password' | null>(null);
 
@@ -381,7 +384,13 @@ export function AccountSettings({
   }
 
   const { email, role, hasPassword, displayName } = account.data;
-  const initial = displayName.trim().charAt(0).toLocaleUpperCase('vi') || '?';
+  const onAvatarSaved = (user: AuthUser, hasCustomAvatar: boolean) => {
+    const { accessToken } = useAuthStore.getState();
+    if (accessToken) startSession({ user, accessToken });
+    queryClient.setQueryData<Account>(ACCOUNT_KEY, (current) =>
+      current ? { ...current, ...user, hasCustomAvatar } : current,
+    );
+  };
 
   return (
     <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start">
@@ -389,12 +398,7 @@ export function AccountSettings({
         aria-label={t('profile')}
         className="flex flex-col items-center gap-2 rounded-lg border border-border bg-surface p-5 text-center lg:sticky lg:top-20"
       >
-        <span
-          aria-hidden
-          className="flex size-16 items-center justify-center rounded-full bg-primary text-h2 font-semibold text-primary-fg"
-        >
-          {initial}
-        </span>
+        <AvatarEditor account={account.data} onSaved={onAvatarSaved} />
         <p className="text-h3 wrap-anywhere">{displayName}</p>
         <p className="text-small wrap-anywhere text-text-muted">{email}</p>
         <span className="rounded-sm bg-primary-soft px-2 text-tiny text-primary">

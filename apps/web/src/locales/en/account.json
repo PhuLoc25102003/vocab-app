@@ -46,5 +46,14 @@
   "passwordRow": "Password",
   "googleOnly": "Signed in with Google",
   "sessions": "Sessions",
-  "sessionsHint": "Sign out of every device, useful if you forgot to sign out somewhere."
+  "sessionsHint": "Sign out of every device, useful if you forgot to sign out somewhere.",
+  "avatar": {
+    "change": "Change photo",
+    "uploading": "Uploading",
+    "remove": "Remove photo",
+    "saved": "Profile photo updated",
+    "removed": "Profile photo removed",
+    "fromGoogle": "Using your Google photo",
+    "failed": "Couldn't upload the photo. Try again."
+  }
 }

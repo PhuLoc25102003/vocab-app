@@ -1,21 +1,13 @@
 import { PublicSetCache } from '../sets/public-set-cache';
 import { HttpStatus, Injectable } from '@nestjs/common';
-import {
-  ERROR_CODES,
-  type AuthUser,
-  type DeleteAccountInput,
-  type UpdateAccountInput,
-} from '@vocab/shared';
+import { ERROR_CODES, type DeleteAccountInput, type UpdateAccountInput } from '@vocab/shared';
 import { unauthorizedError } from '../../common/auth/access-token.service';
 import { ok } from '../../common/base/pagination';
 import { AppError } from '../../common/errors/app-error';
 import { AuthSessionService, type SessionClient } from '../auth/auth-session.service';
 import { PasswordService } from '../auth/password.service';
-import { UsersRepository, type Account, type UserCredentials } from './users.repository';
-
-function toAuthUser({ id, email, displayName, role }: Account): AuthUser {
-  return { id, email, displayName, role };
-}
+import { UploadsService } from '../uploads/uploads.service';
+import { toAuthUser, UsersRepository, type UserCredentials } from './users.repository';
 
 @Injectable()
 export class UsersService {
@@ -24,30 +16,39 @@ export class UsersService {
     private readonly passwords: PasswordService,
     private readonly sessions: AuthSessionService,
     private readonly setCache: PublicSetCache,
+    private readonly uploads: UploadsService,
   ) {}
 
   async getMe(userId: string) {
     const account = await this.requireAccount(userId);
-    return ok({ user: { ...toAuthUser(account), hasPassword: account.passwordHash !== null } });
+    return ok({
+      user: {
+        ...toAuthUser(account),
+        hasPassword: account.passwordHash !== null,
+        hasCustomAvatar: account.avatarUrl !== null,
+      },
+    });
   }
 
   async updateMe(
     userId: string,
-    { displayName, currentPassword, newPassword }: UpdateAccountInput,
+    { displayName, avatarUrl, currentPassword, newPassword }: UpdateAccountInput,
     client: SessionClient,
   ) {
+    this.uploads.assertAvatar(userId, avatarUrl);
+    const change = { displayName, avatarUrl };
     if (!newPassword) {
-      // Schema bảo đảm có `displayName` khi không đổi mật khẩu.
-      const account = await this.users.updateDisplayName(userId, displayName as string);
+      // Schema bảo đảm có `displayName` hoặc `avatarUrl` khi không đổi mật khẩu.
+      const account = await this.users.updateProfile(userId, change);
       // Bộ từ công khai trong cache còn giữ tên cũ.
-      await this.setCache.invalidateOwner(userId);
+      if (displayName) await this.setCache.invalidateOwner(userId);
       return { body: ok({ user: toAuthUser(account) }), session: null };
     }
 
     const current = await this.requireAccount(userId);
     await this.assertPassword(current, currentPassword);
     const passwordHash = await this.passwords.hash(newPassword);
-    const account = await this.users.changePassword(userId, passwordHash, displayName);
+    const account = await this.users.changePassword(userId, passwordHash, change);
     if (displayName) await this.setCache.invalidateOwner(userId);
     // Mọi phiên cũ đã kết thúc, thiết bị đang dùng nhận phiên mới để không bị đăng xuất.
     const session = await this.sessions.start(account, client);
