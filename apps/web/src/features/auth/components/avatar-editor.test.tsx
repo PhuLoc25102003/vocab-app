@@ -27,7 +27,12 @@ const account: Account = {
 };
 
 function renderEditor(value: Account = account, images = true) {
-  vi.mocked(getUploadConfig).mockResolvedValue({ images, imageSearch: false });
+  vi.mocked(getUploadConfig).mockResolvedValue({
+    images,
+    imageSearch: false,
+    maxBytes: 1_048_576,
+    contentTypes: ['image/png', 'image/jpeg', 'image/webp'],
+  });
   const onSaved = vi.fn();
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   const view = render(
