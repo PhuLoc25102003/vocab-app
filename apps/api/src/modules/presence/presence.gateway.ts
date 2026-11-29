@@ -1,3 +1,4 @@
+import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import {
   WebSocketGateway,
@@ -10,8 +11,10 @@ import type { WebSocket } from 'ws';
 import { parseCorsOrigins, type Env } from '../../config/env';
 import { PresenceService } from './presence.service';
 
-/** Mã đóng riêng của ứng dụng (4000–4999): chưa xác thực hoặc origin lạ. */
+/** Mã đóng riêng của ứng dụng (4000–4999). `4401`: token sai hoặc hết hạn, web làm mới token. */
 const CLOSE_UNAUTHORIZED = 4401;
+/** Origin không nằm trong `CORS_ORIGINS`: làm mới token cũng vô ích. */
+const CLOSE_FORBIDDEN_ORIGIN = 4403;
 const AUTH_TIMEOUT_MS = 10_000;
 const HEARTBEAT_MS = 30_000;
 const MAX_MESSAGE_BYTES = 8 * 1024;
@@ -28,6 +31,7 @@ interface ClientState {
  */
 @WebSocketGateway({ path: REALTIME_WS_PATH, maxPayload: MAX_MESSAGE_BYTES })
 export class PresenceGateway implements OnGatewayConnection, OnGatewayDisconnect {
+  private readonly logger = new Logger(PresenceGateway.name);
   private readonly origins: string[];
   private readonly clients = new Map<WebSocket, ClientState>();
   private readonly heartbeat: NodeJS.Timeout;
@@ -44,7 +48,8 @@ export class PresenceGateway implements OnGatewayConnection, OnGatewayDisconnect
   handleConnection(client: WebSocket, request: IncomingMessage): void {
     const origin = request.headers.origin;
     if (origin && !this.origins.includes(origin)) {
-      client.close(CLOSE_UNAUTHORIZED, 'origin');
+      this.logger.warn(`Từ chối WebSocket từ origin ${origin}, thêm vào CORS_ORIGINS nếu là web`);
+      client.close(CLOSE_FORBIDDEN_ORIGIN, 'origin');
       return;
     }
     const state: ClientState = { authed: false, alive: true, cleanup: [] };

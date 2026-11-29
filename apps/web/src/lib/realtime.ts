@@ -1,7 +1,7 @@
 import { REALTIME_WS_PATH, realtimeEventSchema, type RealtimeEvent } from '@vocab/shared';
 import { accessToken, BROWSER_API_URL } from './http';
 
-/** Server đóng với mã này khi token sai hoặc hết hạn: làm mới token rồi nối lại. */
+/** Server đóng với mã này khi token sai hoặc hết hạn: làm mới token rồi nối lại. Mã khác chỉ nối lại. */
 const CLOSE_UNAUTHORIZED = 4401;
 const MAX_BACKOFF_MS = 30_000;
 

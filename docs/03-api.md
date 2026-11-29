@@ -204,7 +204,7 @@ Lỗi (do `AllExceptionsFilter` trả về):
 
 ## Realtime (WebSocket)
 
-- `GET /ws` (không có tiền tố `/api/v1`, ADR 0005) nâng cấp lên WebSocket. Origin phải nằm trong `CORS_ORIGINS`. Tin đầu tiên phải là `{ type: 'auth', token }` (`realtimeAuthMessageSchema`, access token như header `Authorization`) trong 10 giây; token sai, hết hạn, tài khoản khoá hoặc đã đăng xuất mọi nơi thì server đóng với mã `4401`, web làm mới token rồi nối lại. Tin tối đa 8 KB. Server ping mỗi 30 giây.
+- `GET /ws` (không có tiền tố `/api/v1`, ADR 0005) nâng cấp lên WebSocket. Origin phải nằm trong `CORS_ORIGINS`. Tin đầu tiên phải là `{ type: 'auth', token }` (`realtimeAuthMessageSchema`, access token như header `Authorization`) trong 10 giây; token sai, hết hạn, tài khoản khoá hoặc đã đăng xuất mọi nơi thì server đóng với mã `4401`, web làm mới token rồi nối lại. Origin không nằm trong `CORS_ORIGINS` thì đóng với mã `4403` và ghi cảnh báo vào log, web chỉ thử nối lại với thời gian chờ tăng dần. Tin tối đa 8 KB. Server ping mỗi 30 giây.
 - Server gửi JSON theo `realtimeEventSchema`: `{ type: 'notification' }` cho người nhận ngay khi có thông báo mới (web tải lại số chưa đọc), và với ADMIN `{ type: 'presence', userId, online, lastActiveAt }` khi một người mở kết nối đầu tiên hoặc đóng kết nối cuối cùng.
 
 - `GET /ai/config` trả `{ data: { fillCards, dailyLimit } }`; `fillCards` là `false` khi thiếu `GEMINI_API_KEY`, web ẩn ô "Điền bằng AI".
