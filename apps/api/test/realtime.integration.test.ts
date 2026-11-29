@@ -84,6 +84,13 @@ describe('WebSocket realtime', () => {
     expect(await client.closed).toBe(4401);
   });
 
+  it('origin lạ thì đóng với mã 4403 để web không làm mới token vô ích', async () => {
+    const socket = new WebSocket(url, { origin: 'https://evil.example' });
+    sockets.push(socket);
+    const code = await new Promise<number>((resolve) => socket.on('close', (c) => resolve(c)));
+    expect(code).toBe(4403);
+  });
+
   it('ADMIN thấy người dùng online, offline và lastSeenAt được lưu', async () => {
     const admin = await createUser('admin', 'ADMIN');
     const student = await createUser('hs');

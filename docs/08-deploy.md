@@ -201,3 +201,10 @@ Khi đổi địa chỉ web, cập nhật **Authorized JavaScript origins**, **A
 4. Trang đăng nhập có nút Google và đăng nhập Google được, cả trên máy tính (popup) lẫn điện thoại (chuyển trang rồi quay về trang đích).
 5. `/privacy` và `/terms` mở được, footer trang chủ có link tới hai trang.
 6. Tạo bộ từ, học một phiên, xem thống kê.
+7. WebSocket realtime (ADR 0005) đã lên: lệnh dưới đây trả `101`. Trả `404` là Render chưa chạy bản có `/ws`, bấm **Manual Deploy**. Log Render có dòng "Từ chối WebSocket từ origin" thì thêm địa chỉ web vào `CORS_ORIGINS`.
+
+   ```bash
+   curl -s -o /dev/null -w "%{http_code}\n" -H "Connection: Upgrade" -H "Upgrade: websocket" \
+     -H "Sec-WebSocket-Version: 13" -H "Sec-WebSocket-Key: dGhlIHNhbXBsZSBub25jZQ==" \
+     -H "Origin: https://<web>.vercel.app" https://<tên>.onrender.com/ws
+   ```
