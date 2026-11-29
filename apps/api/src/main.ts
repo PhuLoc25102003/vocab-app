@@ -6,7 +6,6 @@ import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
 import { FastifyAdapter, NestFastifyApplication } from '@nestjs/platform-fastify';
-import { WsAdapter } from '@nestjs/platform-ws';
 import { config as loadEnvFile } from 'dotenv';
 import { AppModule } from './app.module';
 import { applyBodyLimits } from './config/body-limit';
@@ -34,8 +33,6 @@ async function bootstrap(): Promise<void> {
 
   app.setGlobalPrefix('api/v1');
   app.enableShutdownHooks();
-  // WebSocket presence dùng chung cổng HTTP, xem ADR 0005.
-  app.useWebSocketAdapter(new WsAdapter(app));
   await app.register(helmet);
   await app.register(cookie);
   app.enableCors({

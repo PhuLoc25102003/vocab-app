@@ -9,6 +9,7 @@ import { OfflineSync } from '@/features/study/components/offline-sync';
 import { RealtimeConnection } from '@/components/common/realtime-connection';
 import { AccountMenu } from '@/features/auth/components/account-menu';
 import { NotificationBell } from '@/features/notifications/components/notification-bell';
+import { KeyboardWatcher } from '@/lib/use-keyboard-open';
 import { getT } from '@/lib/i18n/server';
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
@@ -39,6 +40,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
           </div>
         </header>
       </div>
+      <KeyboardWatcher />
       <div className="mobile-nav md:hidden">
         <Suspense fallback={<AppNavFallback />}>
           <AppNav />
