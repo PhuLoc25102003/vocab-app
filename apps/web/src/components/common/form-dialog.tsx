@@ -6,6 +6,7 @@ import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import { FormError } from '@/components/common/form-message';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
+import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 
 interface FormDialogProps {
@@ -54,6 +55,9 @@ export function FormDialog({
   const formRef = useRef<HTMLFormElement>(null);
   const { t } = useTranslation();
   const [confirmDiscard, setConfirmDiscard] = useState(false);
+  // Đang chạm vào ô tìm (combobox) trên điện thoại thì ẩn chân dialog để chừa chỗ cho kết quả.
+  // Dùng pointerdown thay vì focus, vì dialog tự focus ô đầu tiên khi mở.
+  const [searching, setSearching] = useState(false);
 
   const requestClose = () => {
     if (pending) {
@@ -83,14 +87,25 @@ export function FormDialog({
         layout="sheet"
         size={size}
       >
-        <form ref={formRef} onSubmit={submit} noValidate className="flex max-h-[inherit] flex-col">
+        <form
+          ref={formRef}
+          onSubmit={submit}
+          onPointerDown={(event) => {
+            if (event.pointerType !== 'mouse' && isCombobox(event.target)) setSearching(true);
+          }}
+          onBlur={(event) => {
+            if (isCombobox(event.target)) setSearching(false);
+          }}
+          noValidate
+          className="flex max-h-[inherit] flex-col"
+        >
           <div className="flex items-start gap-3 border-b border-border px-6 pt-5 pb-4">
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <h2 id={titleId} className="text-h3 wrap-anywhere">
                 {title}
               </h2>
               {description ? (
-                <div id={descriptionId} className="keyboard-hide text-small text-text-muted">
+                <div id={descriptionId} className="text-small text-text-muted">
                   {description}
                 </div>
               ) : null}
@@ -110,7 +125,12 @@ export function FormDialog({
           <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto overscroll-contain px-6 py-5">
             {children}
           </div>
-          <div className="flex flex-col gap-3 border-t border-border px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
+          <div
+            className={cn(
+              'flex flex-col gap-3 border-t border-border px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]',
+              searching && 'max-sm:hidden',
+            )}
+          >
             {error ? <FormError>{error}</FormError> : null}
             <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
               <Button type="button" variant="secondary" disabled={pending} onClick={requestClose}>
@@ -137,4 +157,8 @@ export function FormDialog({
       />
     </>
   );
+}
+
+function isCombobox(target: EventTarget): boolean {
+  return target instanceof HTMLElement && target.getAttribute('role') === 'combobox';
 }
