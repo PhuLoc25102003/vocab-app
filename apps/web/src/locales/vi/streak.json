@@ -1,6 +1,4 @@
 {
-  "label_one": "Chuỗi {{count}} ngày học liên tiếp",
-  "label_other": "Chuỗi {{count}} ngày học liên tiếp",
   "title": "Chuỗi ngày học",
   "days_one": "{{count}} ngày liên tiếp",
   "days_other": "{{count}} ngày liên tiếp",

@@ -37,7 +37,6 @@ export function StreakSummary() {
       <MenuTrigger asChild>
         <button
           type="button"
-          aria-label={t('label', { count: streakDays })}
           className="group flex min-h-11 w-full items-center gap-3 border-t border-border pt-3 text-left outline-none focus-visible:ring-2 focus-visible:ring-focus"
         >
           <Flame

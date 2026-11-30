@@ -5,6 +5,7 @@ import { buildXlsx } from '../src/lib/xlsx';
 import { AUDIT_VIEWS, auditFocus, auditPage, applyAuditView } from './audit';
 
 const stamp = Date.now();
+const ownerEmail = `e2e-owner-${stamp}@example.com`;
 const password = 'mat-khau-e2e-123';
 const cards = [
   { term: 'cat', definition: 'con mèo' },
@@ -95,7 +96,13 @@ test.describe.serial('quản lý bộ từ và các chế độ học', () => {
         webkitSpeechRecognition: FakeRecognition,
       });
     });
-    await signUp(page, 'Chủ bộ từ', `e2e-owner-${stamp}@example.com`);
+    await signUp(page, 'Chủ bộ từ', ownerEmail);
+    // Học sinh chỉ có bộ riêng tư, chủ bộ công khai phải là giáo viên.
+    const promoted = spawnSync('node', ['e2e/run-sql.mjs'], {
+      input: `UPDATE "User" SET role = 'TEACHER' WHERE email = '${ownerEmail}';`,
+      encoding: 'utf8',
+    });
+    expect(promoted.status, promoted.stderr).toBe(0);
   });
 
   test.afterAll(async () => {

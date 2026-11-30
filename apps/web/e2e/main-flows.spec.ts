@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
 
 const stamp = Date.now();
@@ -62,6 +63,12 @@ test.describe.serial('luồng chính', () => {
     await page.getByLabel('Mật khẩu', { exact: true }).fill(account.password);
     await page.getByRole('button', { name: 'Tạo tài khoản' }).click();
     await page.waitForURL('**/login?registered=1');
+    // Học sinh chỉ có bộ riêng tư, chủ bộ công khai phải là giáo viên.
+    const promoted = spawnSync('node', ['e2e/run-sql.mjs'], {
+      input: `UPDATE "User" SET role = 'TEACHER' WHERE email = '${account.email}';`,
+      encoding: 'utf8',
+    });
+    expect(promoted.status, promoted.stderr).toBe(0);
     await logIn(page);
     await page.waitForURL('**/dashboard');
 

@@ -1,6 +1,4 @@
 {
-  "label_one": "{{count}}-day study streak",
-  "label_other": "{{count}}-day study streak",
   "title": "Study streak",
   "days_one": "{{count}} day in a row",
   "days_other": "{{count}} days in a row",
