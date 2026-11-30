@@ -63,6 +63,12 @@ describe('CreateSet', () => {
       termLang: 'en',
       defLang: 'vi',
       visibility: 'PUBLIC',
+      category: null,
+      topic: null,
+      level: null,
+      grade: null,
+      series: null,
+      seriesOrder: null,
       cards: [],
     });
   });
@@ -215,6 +221,12 @@ describe('EditSet', () => {
       termLang: 'en',
       defLang: 'vi',
       visibility: 'CLASS',
+      category: null,
+      topic: null,
+      level: null,
+      grade: null,
+      series: null,
+      seriesOrder: null,
     });
     expect(replaceCards).toHaveBeenCalledWith('s1', { cards: [] });
   });

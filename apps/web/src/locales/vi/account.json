@@ -55,5 +55,13 @@
     "removed": "Đã gỡ ảnh đại diện",
     "fromGoogle": "Đang dùng ảnh Google",
     "failed": "Chưa tải được ảnh. Hãy thử lại."
+  },
+  "grade": {
+    "label": "Lớp đang học",
+    "hint": "Trang Khám phá gợi ý bộ từ hợp với lớp này.",
+    "none": "Chưa chọn",
+    "option": "Lớp {{grade}}",
+    "saved": "Đã lưu lớp đang học",
+    "failed": "Chưa lưu được lớp. Kiểm tra mạng rồi thử lại."
   }
 }

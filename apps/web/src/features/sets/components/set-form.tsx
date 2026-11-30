@@ -23,6 +23,7 @@ import { useUnsavedGuard } from '@/components/common/use-unsaved-guard';
 import { AiFillPanel } from './ai-fill-panel';
 import { CardFields, EMPTY_CARD } from './card-fields';
 import { CoverImageField } from './cover-image-field';
+import { SetCatalogFields } from './set-catalog-fields';
 import { translateValidation } from '@/lib/validation-message';
 import { useTranslation } from 'react-i18next';
 import { withErrorReveal } from '@/lib/reveal-error';
@@ -34,6 +35,12 @@ const FIELDS = [
   'termLang',
   'defLang',
   'visibility',
+  'category',
+  'topic',
+  'level',
+  'grade',
+  'series',
+  'seriesOrder',
 ] as const;
 const SELECTABLE_VISIBILITY: readonly Visibility[] = ['PRIVATE', 'PUBLIC'];
 
@@ -76,6 +83,17 @@ function SetDetailsFields({ initialValues, register, control, errors }: SetDetai
         options={withCurrent(SELECTABLE_VISIBILITY, initialValues.visibility)}
         error={errors.visibility?.message}
         {...register('visibility')}
+      />
+      <SetCatalogFields
+        register={register}
+        errors={errors}
+        defaultOpen={[
+          initialValues.category,
+          initialValues.topic,
+          initialValues.level,
+          initialValues.grade,
+          initialValues.series,
+        ].some((value) => value !== null && value !== undefined)}
       />
     </div>
   );

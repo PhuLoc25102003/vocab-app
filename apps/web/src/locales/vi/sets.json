@@ -387,5 +387,77 @@
     "alt": "Ảnh bìa của bộ từ",
     "search": "Tìm ảnh bìa",
     "remove": "Gỡ ảnh bìa"
+  },
+  "catalog": {
+    "category": {
+      "TEXTBOOK": "Theo sách",
+      "TOPIC": "Theo chủ đề",
+      "EXAM": "Ôn thi",
+      "OCCASION": "Dịp lễ"
+    },
+    "level": {
+      "EASY": "Dễ",
+      "MEDIUM": "Vừa",
+      "HARD": "Khó"
+    },
+    "topic": {
+      "school": "Trường học",
+      "family": "Gia đình",
+      "food": "Đồ ăn",
+      "animals": "Động vật",
+      "body": "Cơ thể",
+      "clothes": "Quần áo",
+      "home": "Nhà cửa",
+      "weather": "Thời tiết",
+      "nature": "Thiên nhiên",
+      "jobs": "Nghề nghiệp",
+      "environment": "Môi trường",
+      "technology": "Công nghệ",
+      "transport": "Giao thông",
+      "places": "Địa điểm",
+      "sports": "Thể thao",
+      "hobbies": "Sở thích",
+      "health": "Sức khoẻ",
+      "holidays": "Lễ hội",
+      "culture": "Văn hoá",
+      "grammar": "Từ loại"
+    },
+    "grade": "Lớp {{grade}}"
+  },
+  "exploreFilters": {
+    "grade": "Lớp",
+    "topic": "Chủ đề",
+    "category": "Loại",
+    "all": "Tất cả",
+    "clear": "Bỏ lọc",
+    "forYou": "Dành cho lớp {{grade}} của bạn",
+    "forYouHint": "Bộ theo sách lớp {{grade}} và bộ chủ đề vừa sức.",
+    "seeAll": "Xem tất cả",
+    "changeGrade": "Đổi lớp",
+    "pickGrade": "Bạn đang học lớp mấy?",
+    "pickGradeHint": "Chọn một lần, trang Khám phá sẽ gợi ý bộ từ hợp với lớp của bạn.",
+    "gradeSaved": "Đã lưu lớp {{grade}}",
+    "gradeFailed": "Chưa lưu được lớp. Kiểm tra mạng rồi thử lại.",
+    "books": "Học theo sách",
+    "lessonCount_one": "{{count}} bài",
+    "lessonCount_other": "{{count}} bài",
+    "allSets": "Tất cả bộ từ",
+    "results": "Kết quả",
+    "backToAll": "Tất cả bộ từ",
+    "bookLessons": "Các bài theo thứ tự trong sách.",
+    "noFilterMatch": "Chưa có bộ từ nào khớp bộ lọc này. Thử bỏ bớt lọc hoặc chọn lớp khác.",
+    "label": "Lọc bộ từ"
+  },
+  "formCatalog": {
+    "title": "Phân loại",
+    "hint": "Giúp học sinh tìm thấy bộ này trên trang Khám phá.",
+    "category": "Loại",
+    "topic": "Chủ đề",
+    "level": "Mức độ",
+    "grade": "Lớp",
+    "series": "Sách hoặc bộ sưu tập",
+    "seriesHint": "Ví dụ: Tiếng Anh lớp 6. Bộ cùng tên được gom thành một sách.",
+    "seriesOrder": "Bài số",
+    "none": "Không chọn"
   }
 }

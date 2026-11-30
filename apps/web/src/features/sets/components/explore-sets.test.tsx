@@ -3,7 +3,7 @@ import type { PublicSetList } from '@vocab/shared';
 import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { listPublicSets } from '../api';
+import { listPublicSeries, listPublicSets } from '../api';
 import { EXPLORE_PAGE_SIZE, ExploreSets } from './explore-sets';
 
 const navigation = vi.hoisted(() => ({ params: new URLSearchParams(), push: vi.fn() }));
@@ -47,6 +47,10 @@ describe('ExploreSets', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     navigation.params = new URLSearchParams();
+    vi.mocked(listPublicSeries).mockResolvedValue({
+      data: [],
+      meta: { page: 1, limit: 12, total: 0 },
+    });
   });
 
   it('đưa khách tới trang công khai của bộ từ', async () => {
@@ -127,6 +131,98 @@ describe('ExploreSets', () => {
 
     expect(await screen.findByText('Trang này không có bộ từ')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Về trang đầu' })).toHaveAttribute('href', '/explore');
+  });
+
+  it('lọc theo lớp và chủ đề trên URL, ẩn mục gợi ý và cho bỏ lọc', async () => {
+    navigation.params = new URLSearchParams('grade=6&topic=school');
+    vi.mocked(listPublicSets).mockResolvedValue({
+      ...result,
+      data: [{ ...result.data[0]!, grade: 6, topic: 'school' }],
+    });
+    renderExplore();
+
+    expect(await screen.findByText('Lớp 6 · Trường học')).toBeInTheDocument();
+    expect(listPublicSets).toHaveBeenCalledWith(
+      expect.objectContaining({ grade: 6, topic: 'school', page: 1 }),
+    );
+    expect(screen.getByRole('link', { name: 'Lớp 6' })).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByRole('link', { name: 'Lớp 7' })).toHaveAttribute(
+      'href',
+      '/explore?grade=7&topic=school',
+    );
+    expect(screen.getByRole('heading', { name: 'Kết quả' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Bỏ lọc' })).toHaveAttribute('href', '/explore');
+    expect(listPublicSeries).not.toHaveBeenCalled();
+  });
+
+  it('hiện sách và mở sách thì xếp bài theo thứ tự trong sách', async () => {
+    vi.mocked(listPublicSets).mockResolvedValue(result);
+    vi.mocked(listPublicSeries).mockResolvedValue({
+      data: [
+        {
+          ownerId: 'u1',
+          ownerName: 'Lan',
+          name: 'Tiếng Anh lớp 6',
+          setCount: 12,
+          grade: 6,
+          coverImageUrl: null,
+        },
+      ],
+      meta: { page: 1, limit: 12, total: 1 },
+    });
+    renderExplore();
+
+    expect(await screen.findByRole('link', { name: 'Tiếng Anh lớp 6' })).toHaveAttribute(
+      'href',
+      '/explore?series=Ti%E1%BA%BFng+Anh+l%E1%BB%9Bp+6&owner=u1',
+    );
+    expect(screen.getByText('12 bài')).toBeInTheDocument();
+  });
+
+  it('trang một sách gọi API theo tên sách, chủ và số bài', async () => {
+    navigation.params = new URLSearchParams('series=Tiếng Anh lớp 6&owner=u1');
+    vi.mocked(listPublicSets).mockResolvedValue(result);
+    renderExplore();
+
+    expect(await screen.findByRole('heading', { name: 'Tiếng Anh lớp 6' })).toBeInTheDocument();
+    expect(listPublicSets).toHaveBeenCalledWith(
+      expect.objectContaining({ series: 'Tiếng Anh lớp 6', ownerId: 'u1', sort: 'seriesOrder' }),
+    );
+    expect(screen.getByRole('link', { name: 'Tất cả bộ từ' })).toHaveAttribute('href', '/explore');
+  });
+
+  it('hỏi lớp khi học sinh chưa chọn và lưu lớp đã chọn', async () => {
+    vi.mocked(listPublicSets).mockResolvedValue(result);
+    const change = vi.fn().mockResolvedValue(undefined);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <ExploreSets grade={{ value: null, change, pending: false }} />
+      </QueryClientProvider>,
+    );
+
+    expect(screen.getByRole('heading', { name: 'Bạn đang học lớp mấy?' })).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Lớp 6' }));
+    expect(change).toHaveBeenCalledWith(6);
+  });
+
+  it('gợi ý bộ hợp với lớp đã chọn', async () => {
+    vi.mocked(listPublicSets).mockResolvedValue(result);
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    render(
+      <QueryClientProvider client={client}>
+        <ExploreSets grade={{ value: 6, change: vi.fn(), pending: false }} />
+      </QueryClientProvider>,
+    );
+
+    expect(
+      await screen.findByRole('heading', { name: 'Dành cho lớp 6 của bạn' }),
+    ).toBeInTheDocument();
+    expect(listPublicSets).toHaveBeenCalledWith(expect.objectContaining({ grade: 6, limit: 4 }));
+    expect(screen.getByRole('link', { name: /Xem tất cả/ })).toHaveAttribute(
+      'href',
+      '/explore?grade=6',
+    );
   });
 
   it('cho thử lại khi tải thất bại', async () => {

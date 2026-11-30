@@ -387,5 +387,77 @@
     "alt": "Set cover image",
     "search": "Find a cover",
     "remove": "Remove cover"
+  },
+  "catalog": {
+    "category": {
+      "TEXTBOOK": "Textbook",
+      "TOPIC": "Topic",
+      "EXAM": "Exam prep",
+      "OCCASION": "Holidays"
+    },
+    "level": {
+      "EASY": "Easy",
+      "MEDIUM": "Medium",
+      "HARD": "Hard"
+    },
+    "topic": {
+      "school": "School",
+      "family": "Family",
+      "food": "Food",
+      "animals": "Animals",
+      "body": "Body",
+      "clothes": "Clothes",
+      "home": "Home",
+      "weather": "Weather",
+      "nature": "Nature",
+      "jobs": "Jobs",
+      "environment": "Environment",
+      "technology": "Technology",
+      "transport": "Transport",
+      "places": "Places",
+      "sports": "Sports",
+      "hobbies": "Hobbies",
+      "health": "Health",
+      "holidays": "Festivals",
+      "culture": "Culture",
+      "grammar": "Word classes"
+    },
+    "grade": "Grade {{grade}}"
+  },
+  "exploreFilters": {
+    "grade": "Grade",
+    "topic": "Topic",
+    "category": "Type",
+    "all": "All",
+    "clear": "Clear filters",
+    "forYou": "For your grade {{grade}}",
+    "forYouHint": "Grade {{grade}} textbook sets and topic sets at your level.",
+    "seeAll": "See all",
+    "changeGrade": "Change grade",
+    "pickGrade": "Which grade are you in?",
+    "pickGradeHint": "Pick once and Explore will suggest sets for your grade.",
+    "gradeSaved": "Saved grade {{grade}}",
+    "gradeFailed": "Couldn't save your grade. Check your connection and try again.",
+    "books": "Study by textbook",
+    "lessonCount_one": "{{count}} lesson",
+    "lessonCount_other": "{{count}} lessons",
+    "allSets": "All sets",
+    "results": "Results",
+    "backToAll": "All sets",
+    "bookLessons": "Lessons in textbook order.",
+    "noFilterMatch": "No sets match these filters yet. Try removing a filter or picking another grade.",
+    "label": "Filter sets"
+  },
+  "formCatalog": {
+    "title": "Category",
+    "hint": "Helps students find this set on Explore.",
+    "category": "Type",
+    "topic": "Topic",
+    "level": "Level",
+    "grade": "Grade",
+    "series": "Textbook or collection",
+    "seriesHint": "For example: English Grade 6. Sets with the same name are grouped into one book.",
+    "seriesOrder": "Lesson no.",
+    "none": "None"
   }
 }

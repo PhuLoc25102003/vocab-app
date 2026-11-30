@@ -7,6 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { ContextMenuItem } from '@/components/ui/context-menu';
 import { MenuItem } from '@/components/ui/menu';
 import { useAdminHideSet } from '@/features/admin/hooks/use-admin-hide-set';
+import { useAccount, useChangeGrade } from '@/features/auth/hooks/use-account';
 import { useAuthStore } from '@/features/auth/store';
 import {
   ExploreCardActionsDropdown,
@@ -97,10 +98,17 @@ function ExploreCardActionsDropdownWrapper({ set, href }: { set: PublicSetSummar
 
 export function ExploreScreen() {
   const hrefFor = (id: string) => `/sets/${id}?from=explore` as Route;
+  const account = useAccount();
+  const changeGrade = useChangeGrade();
 
   return (
     <ExploreSets
       audience="member"
+      grade={{
+        value: account.isSuccess ? (account.data.grade ?? null) : undefined,
+        change: (grade) => changeGrade.mutateAsync(grade),
+        pending: changeGrade.isPending,
+      }}
       renderActions={(set) => (
         <ExploreCardActionsDropdownWrapper set={set} href={hrefFor(set.id)} />
       )}

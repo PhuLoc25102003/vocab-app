@@ -1,6 +1,6 @@
 'use client';
 
-import type { PublicSetSummary, SetSummary } from '@vocab/shared';
+import { SET_TOPICS, type PublicSetSummary, type SetSummary, type SetTopic } from '@vocab/shared';
 import { Layers } from 'lucide-react';
 import type { Route } from 'next';
 import { Fragment, type ReactNode } from 'react';
@@ -38,6 +38,19 @@ export interface SetCardGridProps<T extends SetCardData> {
 
 const memberSetHref = (id: string) => `/sets/${id}` as Route;
 
+/** "Lớp 6 · Trường học" hoặc "Vừa · Động vật" để học sinh biết bộ hợp với mình. */
+export function useCatalogLabel() {
+  const { t } = useTranslation('sets');
+  return ({ grade, level, topic }: Pick<SetSummary, 'grade' | 'level' | 'topic'>) => {
+    const known = (SET_TOPICS as readonly string[]).includes(topic ?? '');
+    const parts = [
+      grade ? t('catalog.grade', { grade }) : level ? t(`catalog.level.${level}`) : null,
+      known ? t(`catalog.topic.${topic as SetTopic}`) : null,
+    ].filter(Boolean);
+    return parts.length ? parts.join(' · ') : null;
+  };
+}
+
 function OwnerLine({ name }: { name: string }) {
   const initial = name.trim().charAt(0).toLocaleUpperCase('vi') || '?';
   return (
@@ -66,11 +79,13 @@ export function SetCardGrid<T extends SetCardData>({
   itemProps,
 }: SetCardGridProps<T>) {
   const { t, i18n } = useTranslation(['sets', 'common']);
+  const catalogLabel = useCatalogLabel();
   return (
     <SetCardList>
       {sets.map((set) => {
         const { id, title, description, coverImageUrl, cardCount, visibility, updatedAt, owner } =
           set;
+        const catalog = variant === 'community' ? catalogLabel(set) : null;
         const cardProps: SetCardShellProps = {
           href: hrefFor(id),
           title,
@@ -81,6 +96,10 @@ export function SetCardGrid<T extends SetCardData>({
             variant === 'library' ? (
               <span className="rounded-sm bg-primary-soft px-2 text-tiny text-primary">
                 {t(`common:visibility.${visibility}`)}
+              </span>
+            ) : catalog ? (
+              <span className="rounded-sm bg-primary-soft px-2 text-tiny text-primary">
+                {catalog}
               </span>
             ) : undefined,
           count: (

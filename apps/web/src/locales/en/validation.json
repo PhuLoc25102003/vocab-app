@@ -62,6 +62,7 @@
   },
   "fieldTitles": {
     "setTitle": "The set name",
+    "series": "Textbook or collection",
     "description": "The description",
     "term": "The term",
     "definition": "The definition",
