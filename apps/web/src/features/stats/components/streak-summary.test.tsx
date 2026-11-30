@@ -3,22 +3,21 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { http } from '@/lib/http';
-import { StreakChip } from './streak-chip';
+import { StreakSummary } from './streak-summary';
 
 vi.mock('@/lib/http', () => ({ http: vi.fn() }));
-vi.mock('next/navigation', () => ({ usePathname: () => '/dashboard' }));
 
 function renderChip(data: Record<string, unknown>) {
   vi.mocked(http).mockResolvedValue({ data });
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <StreakChip />
+      <StreakSummary />
     </QueryClientProvider>,
   );
 }
 
-describe('StreakChip', () => {
+describe('StreakSummary', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('hiện chuỗi, số thẻ giữ chuỗi và cách tính khi bấm', async () => {
@@ -28,11 +27,10 @@ describe('StreakChip', () => {
       await screen.findByRole('button', { name: 'Chuỗi 5 ngày học liên tiếp' }),
     );
 
-    expect(await screen.findByText('5 ngày liên tiếp')).toBeInTheDocument();
-    expect(screen.getByText('Hôm nay bạn đã học, chuỗi đã được tính.')).toBeInTheDocument();
+    expect(await screen.findByText('Hôm nay bạn đã học, chuỗi đã được tính.')).toBeInTheDocument();
     expect(screen.getByText('Thẻ giữ chuỗi: 1/2')).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Còn thẻ' })).toBeInTheDocument();
-    expect(screen.getByRole('img', { name: 'Đã dùng' })).toBeInTheDocument();
+    expect(screen.getAllByRole('img', { name: 'Còn thẻ' }).length).toBeGreaterThan(0);
+    expect(screen.getAllByRole('img', { name: 'Đã dùng' }).length).toBeGreaterThan(0);
     expect(screen.getByText(/Bỏ lỡ 1 ngày, app tự dùng 1 thẻ/)).toBeInTheDocument();
     expect(screen.queryByRole('menuitem', { name: 'Học ngay' })).not.toBeInTheDocument();
   });

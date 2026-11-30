@@ -239,7 +239,7 @@
       "ASSIGNMENT_DUE": "Due soon: {{setTitle}}, due {{dueAt}}",
       "REVIEW_DUE": "Time to review: {{count}} cards are waiting",
       "BADGE_EARNED": "You earned the {{badge}} badge",
-      "STREAK_FROZEN": "You missed {{day}}, so a streak freeze was used automatically. Your streak is safe; tap the flame to see freezes left",
+      "STREAK_FROZEN": "You missed {{day}}, so a streak freeze was used automatically. Your streak is safe; see freezes left on the dashboard",
       "REVIEW_DUE_streak": "Your {{streakDays}}-day streak is about to end! {{count}} cards to review",
       "REVIEW_DUE_streakOnly": "Your {{streakDays}}-day streak is about to end! Study one session to keep it"
     }

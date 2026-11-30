@@ -8,7 +8,6 @@ import { SignedIn } from '@/features/auth/components/signed-in';
 import { RealtimeConnection } from '@/components/common/realtime-connection';
 import { AccountMenu } from '@/features/auth/components/account-menu';
 import { NotificationBell } from '@/features/notifications/components/notification-bell';
-import { StreakChip } from '@/features/stats/components/streak-chip';
 import { KeyboardWatcher } from '@/lib/use-keyboard-open';
 import { getT } from '@/lib/i18n/server';
 import { ViewerRoleBridge } from './viewer-role-bridge';
@@ -35,7 +34,6 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
             <LanguageToggle />
             <ThemeToggle />
             <SignedIn>
-              <StreakChip />
               <NotificationBell />
             </SignedIn>
             <AccountMenu />
