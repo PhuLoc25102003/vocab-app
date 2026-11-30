@@ -33,6 +33,8 @@ export interface StudyCard {
   id: string;
   term: string;
   definition: string;
+  /** Phiên âm của từ, chỉ đưa vào các chế độ phù hợp để không lộ đáp án. */
+  phonetic?: string | null;
   /** Câu ví dụ, chế độ Điền từ cần có. */
   example?: string | null;
   /** Ảnh minh hoạ, chỉ chế độ không lộ đáp án mới đưa vào câu hỏi. */
@@ -64,6 +66,14 @@ export interface Question {
   hint?: string;
   /** Ảnh minh hoạ nghĩa của thẻ, hiện cùng nghĩa. */
   imageUrl?: string;
+  /** Phiên âm của từ, hiện kèm từ hoặc trong phần giải thích sau khi chấm. */
+  phonetic?: string;
+}
+
+/** Trả về `{ phonetic }` khi thẻ có phiên âm khác rỗng để tránh lặp logic ở các strategy. */
+export function optionalPhonetic(phonetic: string | null | undefined): { phonetic?: string } {
+  const trimmed = phonetic?.trim();
+  return trimmed ? { phonetic: trimmed } : {};
 }
 
 export interface UserAnswer {

@@ -73,4 +73,9 @@ describe('ClozeMode', () => {
     );
     expect(question?.imageUrl).toBe('https://images.unsplash.com/photo-1');
   });
+
+  it('gắn phonetic khi thẻ có phiên âm', () => {
+    const [question] = mode.buildQuestions([{ ...cards[0]!, phonetic: '/ˈæp.əl/' }], {});
+    expect(question?.phonetic).toBe('/ˈæp.əl/');
+  });
 });

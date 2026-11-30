@@ -72,7 +72,7 @@ export function FlashcardMode({ question, languages, onAnswer }: StudyModeProps)
         >
           <div
             aria-hidden={flipped}
-            className={cn(FACE, 'paper-grid border border-border shadow-raised')}
+            className={cn(FACE, 'paper-grid flex-col gap-2 border border-border shadow-raised')}
           >
             <p
               className={cn(
@@ -82,6 +82,11 @@ export function FlashcardMode({ question, languages, onAnswer }: StudyModeProps)
             >
               {question.prompt}
             </p>
+            {question.phonetic ? (
+              <p className="max-w-full rounded-md bg-surface px-3 font-phonetic text-body break-words text-text-muted">
+                {question.phonetic}
+              </p>
+            ) : null}
           </div>
           <div
             aria-hidden={!flipped}

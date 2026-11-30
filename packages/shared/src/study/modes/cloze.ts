@@ -1,12 +1,13 @@
 import { gradeText } from '../grading';
 import { registerMode } from '../registry';
-import type {
-  GradeResult,
-  Question,
-  StudyCard,
-  StudyModeStrategy,
-  StudyOptions,
-  UserAnswer,
+import {
+  optionalPhonetic,
+  type GradeResult,
+  type Question,
+  type StudyCard,
+  type StudyModeStrategy,
+  type StudyOptions,
+  type UserAnswer,
 } from '../types';
 
 export const CLOZE_BLANK = '_____';
@@ -34,7 +35,7 @@ export class ClozeMode implements StudyModeStrategy {
   readonly mode = 'CLOZE' as const;
 
   buildQuestions(cards: StudyCard[], { limit }: StudyOptions): Question[] {
-    const questions = cards.flatMap(({ id, term, definition, example, imageUrl }) => {
+    const questions = cards.flatMap(({ id, term, definition, phonetic, example, imageUrl }) => {
       const prompt = example ? makeCloze(example, term) : null;
       return prompt
         ? [
@@ -45,6 +46,7 @@ export class ClozeMode implements StudyModeStrategy {
               prompt,
               expected: term,
               hint: definition,
+              ...optionalPhonetic(phonetic),
               ...(imageUrl ? { imageUrl } : {}),
             },
           ]

@@ -187,4 +187,16 @@ describe('SpeakModeView', () => {
     expect(await screen.findByText(/Chính xác/)).toHaveTextContent('Bạn nói: Apple.');
     expect(onChecked).toHaveBeenCalledWith(expect.objectContaining({ value: 'Apple.' }));
   });
+
+  it('hiện phiên âm dưới từ khi thẻ có phiên âm', () => {
+    render(
+      <SpeakModeView
+        question={{ ...question, phonetic: '/ˈæp.əl/' }}
+        languages={{ term: 'en', definition: 'vi' }}
+        onAnswer={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText('/ˈæp.əl/')).toBeInTheDocument();
+  });
 });

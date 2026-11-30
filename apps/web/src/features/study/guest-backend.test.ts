@@ -7,11 +7,11 @@ vi.mock('@/lib/http', async (importOriginal) => ({
   http: vi.fn(),
 }));
 
-const card = (id: string, term: string) => ({
+const card = (id: string, term: string, phonetic: string | null = null) => ({
   id,
   term,
   definition: `nghĩa ${term}`,
-  phonetic: null,
+  phonetic,
   example: null,
   imageUrl: null,
   audioUrl: null,
@@ -78,5 +78,12 @@ describe('createGuestBackend', () => {
     const second = await backend.start('set1', 'FLASHCARD');
 
     expect(second.session.id).not.toBe(first.session.id);
+  });
+
+  it('giữ phiên âm từ bộ từ công khai cho các chế độ phù hợp', async () => {
+    vi.mocked(http).mockResolvedValue(detail([card('c1', 'apple', '/ˈæp.əl/')]));
+    const { questions } = await createGuestBackend().start('set1', 'SPEAK');
+
+    expect(questions[0]?.phonetic).toBe('/ˈæp.əl/');
   });
 });

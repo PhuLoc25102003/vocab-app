@@ -29,6 +29,12 @@ function WrongAnswer({ value, expected }: { value: string; expected: string }) {
   );
 }
 
+function PhoneticHint({ text }: { text?: string }) {
+  return text ? (
+    <p className="font-phonetic text-small break-words text-text-muted">{text}</p>
+  ) : null;
+}
+
 /** Khung chung của các chế độ gõ đáp án: gửi để chấm, xem kết quả, rồi sang câu sau. */
 export function TypedAnswer({
   question,
@@ -115,10 +121,13 @@ export function TypedAnswer({
 
         <div role="status">
           {result?.isCorrect ? (
-            <p className="feedback-correct flex items-center gap-2 rounded-lg bg-success-soft p-4 font-medium text-success">
-              <Check aria-hidden className="size-5 shrink-0" />
-              {t('correct')}
-            </p>
+            <div className="feedback-correct flex flex-col gap-1 rounded-lg bg-success-soft p-4">
+              <p className="flex items-center gap-2 font-medium text-success">
+                <Check aria-hidden className="size-5 shrink-0" />
+                {t('correct')}
+              </p>
+              <PhoneticHint text={question.phonetic} />
+            </div>
           ) : null}
           {result && !result.isCorrect ? (
             <div className="feedback-wrong flex flex-col gap-2 rounded-lg bg-danger-soft p-4">
@@ -131,6 +140,7 @@ export function TypedAnswer({
               <p lang={languages.term} className="font-card text-h3 break-words text-success">
                 {result.expected}
               </p>
+              <PhoneticHint text={question.phonetic} />
             </div>
           ) : null}
         </div>

@@ -90,4 +90,12 @@ describe('FlashcardMode', () => {
 
     expect(screen.getByRole('button', { name: 'Lật về mặt trước' })).toBeInTheDocument();
   });
+
+  it('hiện phiên âm ở mặt trước khi thẻ có phiên âm', () => {
+    setup({ ...question, phonetic: '/ˈæp.əl/' });
+
+    const phonetic = screen.getByText('/ˈæp.əl/');
+    expect(phonetic).toBeInTheDocument();
+    expect(phonetic.parentElement).toHaveAttribute('aria-hidden', 'false');
+  });
 });
