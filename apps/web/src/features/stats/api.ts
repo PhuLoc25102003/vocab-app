@@ -5,6 +5,8 @@ import {
   setProgressResponseSchema,
   type CardProgressItem,
   statsOverviewResponseSchema,
+  streakSummaryResponseSchema,
+  type StreakSummary,
   type SetProgress,
   type StatsOverview,
   type UpdateDailyGoalInput,
@@ -17,6 +19,12 @@ import { http } from '@/lib/http';
 
 export async function getStatsOverview(): Promise<StatsOverview> {
   return statsOverviewResponseSchema.parse(await http('/stats/overview')).data;
+}
+
+export const STREAK_KEY = ['stats', 'streak'] as const;
+
+export async function getStreakSummary(): Promise<StreakSummary> {
+  return streakSummaryResponseSchema.parse(await http('/stats/streak')).data;
 }
 
 export async function getBadges(): Promise<Badge[]> {

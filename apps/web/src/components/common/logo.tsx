@@ -1,5 +1,6 @@
 import type { Route } from 'next';
 import Link from 'next/link';
+import { cn } from '@/lib/utils';
 
 export const BRAND_NAME = 'Nhớ Từ';
 
@@ -50,14 +51,21 @@ function LogoMark() {
   );
 }
 
-export function Logo({ href }: { href: Route }) {
+export function Logo({
+  href,
+  compact = false,
+}: {
+  href: Route;
+  /** Thanh có nhiều nút: màn hình rất hẹp chỉ hiện biểu tượng để không tràn ngang. */
+  compact?: boolean;
+}) {
   return (
     <Link
       href={href}
       className="group flex min-h-11 shrink-0 items-center gap-1.5 font-card text-body font-bold tracking-tight text-text sm:gap-2.5 sm:text-h3"
     >
       <LogoMark />
-      <span>{BRAND_NAME}</span>
+      <span className={cn(compact && 'sr-only min-[400px]:not-sr-only')}>{BRAND_NAME}</span>
     </Link>
   );
 }

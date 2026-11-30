@@ -33,7 +33,8 @@ Góp ý ngày 2026-11-27: học sinh thấy ôn từ nhàm chán, cần lý do q
 - **Phải có:** mỗi thứ Hai nhận 1 thẻ, giữ tối đa 2; bỏ lỡ đúng 1 ngày thì tự dùng 1 thẻ; ngày dùng thẻ hiện ❄️ trên lịch 7 ngày.
 - **Luồng chính:** học sinh quên học thứ Ba, thứ Tư mở app thấy "Đã dùng thẻ giữ chuỗi hôm qua, chuỗi vẫn là 9 ngày, còn 1 thẻ".
 - **Ngoại lệ:** bỏ lỡ 2 ngày liên tiếp mà chỉ còn 1 thẻ thì chuỗi về 0, không dùng thẻ phí; tài khoản mới nhận thẻ đầu tiên ngay khi tạo.
-- **Test:** unit tính chuỗi với 0, 1, 2 thẻ và các khoảng trống; integration `GET /stats/overview`.
+- **Test:** unit tính chuỗi với 0, 1, 2 thẻ và các khoảng trống; integration `GET /stats/overview` và `GET /stats/streak`.
+- **Nơi hiện:** ô ngọn lửa kèm số ngày trên thanh trên cùng cho mọi vai trò, sáng khi hôm nay đã học. Bấm vào mở bảng có chuỗi hiện tại, hôm nay đã học chưa, số thẻ giữ chuỗi (biểu tượng bông tuyết) và 3 dòng cách tính; chưa học thì có lối "Học ngay". Thông báo khi dùng thẻ nói rõ ngày bỏ lỡ và chỉ tới ô ngọn lửa.
 
 ## UC-G3. Huy hiệu
 

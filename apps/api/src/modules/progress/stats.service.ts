@@ -5,6 +5,8 @@ import {
   DEFAULT_DAILY_GOAL_XP,
   ERROR_CODES,
   levelFromXp,
+  MAX_STREAK_FREEZES,
+  type StreakSummary,
   startOfStudyDay,
   startOfStudyWeek,
   toStudyDay,
@@ -48,6 +50,19 @@ export class StatsService {
   async updateDailyGoal(viewer: SetViewer, { dailyGoalXp }: UpdateDailyGoalInput) {
     await this.stats.updateDailyGoalXp(viewer.id, dailyGoalXp);
     return this.xp(viewer);
+  }
+
+  /** Chuỗi hiện tại và số thẻ giữ chuỗi; cũng cấp và dùng thẻ như `overview`. */
+  async streakSummary(viewer: SetViewer): Promise<{ data: StreakSummary }> {
+    const now = new Date();
+    const freezes = await this.streak.refresh(viewer.id, now);
+    const days = await this.stats.findStudyDays(viewer.id);
+    return ok({
+      streakDays: computeStreak(days, now, freezes.frozenDays),
+      studiedToday: days.includes(toStudyDay(now)),
+      streakFreezes: freezes.held,
+      maxStreakFreezes: MAX_STREAK_FREEZES,
+    });
   }
 
   async overview(viewer: SetViewer) {

@@ -239,7 +239,7 @@
       "ASSIGNMENT_DUE": "Sắp hết hạn: {{setTitle}}, hạn {{dueAt}}",
       "REVIEW_DUE": "Đến giờ ôn tập: {{count}} thẻ đang chờ bạn",
       "BADGE_EARNED": "Bạn vừa nhận huy hiệu {{badge}}",
-      "STREAK_FROZEN": "Đã dùng 1 thẻ giữ chuỗi cho ngày {{day}}, chuỗi vẫn được giữ",
+      "STREAK_FROZEN": "Bạn chưa học ngày {{day}} nên app đã tự dùng 1 thẻ giữ chuỗi. Chuỗi vẫn còn, bấm biểu tượng ngọn lửa để xem số thẻ còn lại",
       "REVIEW_DUE_streak": "Chuỗi {{streakDays}} ngày sắp mất! Còn {{count}} thẻ cần ôn",
       "REVIEW_DUE_streakOnly": "Chuỗi {{streakDays}} ngày sắp mất! Học một phiên để giữ chuỗi"
     }

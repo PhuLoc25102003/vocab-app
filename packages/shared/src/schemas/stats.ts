@@ -28,6 +28,17 @@ export const statsOverviewSchema = z.object({
 });
 export type StatsOverview = z.infer<typeof statsOverviewSchema>;
 
+/** Chuỗi ngày học cho thanh trên cùng, gọn hơn `statsOverviewSchema`. */
+export const streakSummarySchema = z.object({
+  streakDays: z.number(),
+  /** Hôm nay (giờ Việt Nam) đã trả lời ít nhất một câu. */
+  studiedToday: z.boolean(),
+  streakFreezes: z.number(),
+  maxStreakFreezes: z.number(),
+});
+export type StreakSummary = z.infer<typeof streakSummarySchema>;
+export const streakSummaryResponseSchema = z.object({ data: streakSummarySchema });
+
 export const statsOverviewResponseSchema = z.object({ data: statsOverviewSchema });
 
 /** Xem báo cáo của tuần này (0) hoặc tối đa 8 tuần trước. */

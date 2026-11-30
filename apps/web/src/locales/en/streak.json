@@ -1,0 +1,19 @@
+{
+  "label_one": "{{count}}-day study streak",
+  "label_other": "{{count}}-day study streak",
+  "title": "Study streak",
+  "days_one": "{{count}} day in a row",
+  "days_other": "{{count}} days in a row",
+  "todayDone": "You studied today, so today counts.",
+  "todayPending": "You have not studied today. Finish a session before midnight to keep your streak.",
+  "start": "Finish a session today to start a streak.",
+  "freezes": "Streak freezes: {{count}}/{{max}}",
+  "freezeHas": "Available",
+  "freezeEmpty": "Used",
+  "how": "How it works",
+  "ruleDay": "Any day you answer at least one question counts, in Vietnam time.",
+  "ruleGrant": "You get 1 streak freeze every Monday and can hold up to {{max}}.",
+  "ruleUse": "Miss 1 day and a freeze is used automatically. Miss 2 days in a row and the streak resets.",
+  "studyNow": "Study now",
+  "failed": "Could not load your streak"
+}

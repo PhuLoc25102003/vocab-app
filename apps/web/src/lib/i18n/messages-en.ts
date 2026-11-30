@@ -7,6 +7,7 @@ import classes from '@/locales/en/classes.json';
 import study from '@/locales/en/study.json';
 import sets from '@/locales/en/sets.json';
 import explore from '@/locales/en/explore.json';
+import streak from '@/locales/en/streak.json';
 import errors from '@/locales/en/errors.json';
 import validation from '@/locales/en/validation.json';
 import type { Messages } from './messages-vi';
@@ -22,6 +23,7 @@ export const en: Messages = {
   study,
   sets,
   explore,
+  streak,
   errors,
   validation,
 };

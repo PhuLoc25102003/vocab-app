@@ -118,4 +118,38 @@ describe('Thẻ giữ chuỗi', () => {
     const saved = await prisma.user.findUniqueOrThrow({ where: { id: user.id } });
     expect(saved.streakFreezeWeek).toBe(toStudyWeek(new Date()));
   });
+
+  describe('GET /stats/streak', () => {
+    const summary = async () =>
+      (
+        await server()
+          .get('/api/v1/stats/streak')
+          .set('Authorization', `Bearer ${user.token}`)
+          .expect(200)
+      ).body.data as Record<string, unknown>;
+
+    it('cần đăng nhập', async () => {
+      await server().get('/api/v1/stats/streak').expect(401);
+    });
+
+    it('chưa học hôm nay thì chuỗi vẫn giữ từ hôm qua', async () => {
+      await studiedOn(2, 1);
+      expect(await summary()).toEqual({
+        streakDays: 2,
+        studiedToday: false,
+        streakFreezes: 1,
+        maxStreakFreezes: 2,
+      });
+    });
+
+    it('học hôm nay thì được tính và báo đã học', async () => {
+      await studiedOn(1, 0);
+      expect(await summary()).toMatchObject({ streakDays: 2, studiedToday: true });
+    });
+
+    it('dùng thẻ giống trang Tổng quan khi bỏ lỡ đúng hôm qua', async () => {
+      await studiedOn(3, 2);
+      expect(await summary()).toMatchObject({ streakDays: 2, streakFreezes: 0 });
+    });
+  });
 });
