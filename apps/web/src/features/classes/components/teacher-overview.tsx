@@ -335,24 +335,31 @@ export function TeacherOverview() {
         ) : (
           <ul className="flex flex-col">
             {data.recentSubmissions.map((item) => (
+              // Cùng kiểu dòng với "Sắp đến hạn": cả dòng là liên kết, chữ chính trên, phụ dưới.
               <li
                 key={`${item.assignmentId}:${item.userId}`}
-                className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 border-b border-border py-2 text-small last:border-b-0"
+                className="border-b border-border last:border-b-0"
               >
                 <Link
                   href={`/classes/${item.classId}/members/${item.userId}` as Route}
-                  className="inline-flex min-h-11 items-center font-medium text-primary wrap-anywhere"
+                  className="flex min-h-14 items-center justify-between gap-3 py-2 hover:bg-primary-soft sm:px-2"
                 >
-                  {item.displayName}
+                  <span className="flex min-w-0 flex-col">
+                    <span className="font-medium wrap-anywhere">{item.displayName}</span>
+                    <span className="text-small text-text-muted wrap-anywhere">
+                      {item.setTitle} · {item.className}
+                    </span>
+                  </span>
+                  <span className="flex shrink-0 flex-col items-end text-right">
+                    <span className="font-medium tabular-nums">
+                      {item.score === null ? t('overview.submitted') : `${item.score}%`}
+                      {item.late ? <span className="text-danger">{t('overview.late')}</span> : null}
+                    </span>
+                    <span className="text-small text-text-muted tabular-nums">
+                      {formatDateTime(item.submittedAt)}
+                    </span>
+                  </span>
                 </Link>
-                <span className="min-w-0 wrap-anywhere">
-                  {item.setTitle} · {item.className}
-                </span>
-                <span className="tabular-nums">
-                  {item.score === null ? t('overview.submitted') : `${item.score}%`}
-                  {item.late ? t('overview.late') : ''}
-                </span>
-                <span className="ml-auto text-text-muted">{formatDateTime(item.submittedAt)}</span>
               </li>
             ))}
           </ul>
