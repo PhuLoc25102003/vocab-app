@@ -10,7 +10,6 @@ import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
 import { Pagination } from '@/components/common/pagination';
 import { Button } from '@/components/ui/button';
-import { Select } from '@/components/ui/select';
 import { usePublicSets } from '../hooks/use-public-sets';
 import { ExploreCardActionsDropdown, ExploreContextMenuContent } from './explore-card-menu';
 import { ExploreFilters } from './explore-filters';
@@ -20,7 +19,6 @@ import {
   isFiltered,
   readExploreParams,
   SERIES_SORT,
-  SORT_OPTIONS,
   type ExploreParams,
 } from './explore-params';
 import { BooksSection, ForYouSection, type ExploreGrade } from './explore-sections';
@@ -84,30 +82,11 @@ export function ExploreSets({
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-3">
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
-          <div className="min-w-0 flex-1">
-            <SetSearchForm
-              id="explore-search"
-              value={params.q}
-              onSearch={(q) => router.push(exploreHref(paths.list, params, { q }))}
-            />
-          </div>
-          <div className="w-full shrink-0 sm:w-52">
-            <Select
-              aria-label={t('explore.sort')}
-              value={params.sort}
-              onChange={(event) =>
-                router.push(exploreHref(paths.list, params, { sort: event.target.value }))
-              }
-            >
-              {SORT_OPTIONS.map(({ value, label }) => (
-                <option key={value} value={value}>
-                  {t(label)}
-                </option>
-              ))}
-            </Select>
-          </div>
-        </div>
+        <SetSearchForm
+          id="explore-search"
+          value={params.q}
+          onSearch={(q) => router.push(exploreHref(paths.list, params, { q }))}
+        />
         <ExploreFilters list={paths.list} params={params} />
       </div>
 
@@ -162,7 +141,7 @@ function BookView({
         <Button asChild variant="ghost" className="-ml-3">
           <Link href={exploreHref(list, params, CLEARED)}>
             <ChevronLeft aria-hidden className="size-4" />
-            {t('exploreFilters.backToAll')}
+            {t('exploreFilters.allSets')}
           </Link>
         </Button>
         <h2 className="text-h2 wrap-anywhere">{params.series}</h2>

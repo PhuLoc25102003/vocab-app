@@ -112,7 +112,7 @@ describe('ExploreSets', () => {
     const select = screen.getByRole('combobox', { name: /Sắp xếp/i });
     await userEvent.selectOptions(select, '-cardCount');
 
-    expect(navigation.push).toHaveBeenCalledWith('/explore?sort=-cardCount');
+    expect(navigation.push).toHaveBeenCalledWith('/explore?sort=-cardCount', { scroll: false });
   });
 
   it('báo không có kết quả và cho xem tất cả', async () => {
@@ -145,11 +145,12 @@ describe('ExploreSets', () => {
     expect(listPublicSets).toHaveBeenCalledWith(
       expect.objectContaining({ grade: 6, topic: 'school', page: 1 }),
     );
-    expect(screen.getByRole('link', { name: 'Lớp 6' })).toHaveAttribute('aria-current', 'true');
-    expect(screen.getByRole('link', { name: 'Lớp 7' })).toHaveAttribute(
-      'href',
-      '/explore?grade=7&topic=school',
-    );
+    expect(screen.getByRole('combobox', { name: 'Lớp' })).toHaveValue('6');
+    expect(screen.getByRole('combobox', { name: 'Chủ đề' })).toHaveValue('school');
+    await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Lớp' }), '7');
+    expect(navigation.push).toHaveBeenCalledWith('/explore?grade=7&topic=school', {
+      scroll: false,
+    });
     expect(screen.getByRole('heading', { name: 'Kết quả' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Bỏ lọc' })).toHaveAttribute('href', '/explore');
     expect(listPublicSeries).not.toHaveBeenCalled();

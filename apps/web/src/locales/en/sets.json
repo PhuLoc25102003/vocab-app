@@ -428,7 +428,6 @@
     "grade": "Grade",
     "topic": "Topic",
     "category": "Type",
-    "all": "All",
     "clear": "Clear filters",
     "forYou": "For your grade {{grade}}",
     "forYouHint": "Grade {{grade}} textbook sets and topic sets at your level.",
@@ -443,10 +442,12 @@
     "lessonCount_other": "{{count}} lessons",
     "allSets": "All sets",
     "results": "Results",
-    "backToAll": "All sets",
     "bookLessons": "Lessons in textbook order.",
     "noFilterMatch": "No sets match these filters yet. Try removing a filter or picking another grade.",
-    "label": "Filter sets"
+    "label": "Filter sets",
+    "allGrades": "All grades",
+    "allTopics": "All topics",
+    "allCategories": "All types"
   },
   "formCatalog": {
     "title": "Category",

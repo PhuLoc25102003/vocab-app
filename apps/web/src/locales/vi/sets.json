@@ -428,7 +428,6 @@
     "grade": "Lớp",
     "topic": "Chủ đề",
     "category": "Loại",
-    "all": "Tất cả",
     "clear": "Bỏ lọc",
     "forYou": "Dành cho lớp {{grade}} của bạn",
     "forYouHint": "Bộ theo sách lớp {{grade}} và bộ chủ đề vừa sức.",
@@ -443,10 +442,12 @@
     "lessonCount_other": "{{count}} bài",
     "allSets": "Tất cả bộ từ",
     "results": "Kết quả",
-    "backToAll": "Tất cả bộ từ",
     "bookLessons": "Các bài theo thứ tự trong sách.",
     "noFilterMatch": "Chưa có bộ từ nào khớp bộ lọc này. Thử bỏ bớt lọc hoặc chọn lớp khác.",
-    "label": "Lọc bộ từ"
+    "label": "Lọc bộ từ",
+    "allGrades": "Tất cả lớp",
+    "allTopics": "Tất cả chủ đề",
+    "allCategories": "Tất cả loại"
   },
   "formCatalog": {
     "title": "Phân loại",
