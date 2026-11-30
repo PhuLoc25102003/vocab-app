@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import type { ReactNode } from 'react';
 import type { PublicSetSummary } from '@vocab/shared';
-import { ChevronLeft } from 'lucide-react';
+import { BackLink } from '@/components/common/back-link';
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
 import { Pagination } from '@/components/common/pagination';
@@ -133,17 +133,13 @@ function BookView({
   list: string;
   renderSets: (sets: PublicSetSummary[]) => ReactNode;
 }) {
-  const { t } = useTranslation(['sets', 'explore']);
+  const { t } = useTranslation(['sets', 'explore', 'common']);
   const bookParams = { ...params, sort: SERIES_SORT };
   return (
     <div className="flex flex-col gap-4">
+      {/* Cùng kiểu nút quay lại với trang chi tiết bộ từ. */}
+      <BackLink href={exploreHref(list, params, CLEARED)} label={t('common:pages.backToExplore')} />
       <div className="flex flex-col items-start gap-1">
-        <Button asChild variant="ghost" className="-ml-3">
-          <Link href={exploreHref(list, params, CLEARED)}>
-            <ChevronLeft aria-hidden className="size-4" />
-            {t('explore:filters.allSets')}
-          </Link>
-        </Button>
         <h2 className="text-h2 wrap-anywhere">{params.series}</h2>
         <p className="text-small text-text-muted">{t('explore:filters.bookLessons')}</p>
       </div>

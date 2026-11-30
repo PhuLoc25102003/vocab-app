@@ -212,7 +212,10 @@ describe('ExploreSets', () => {
     expect(listPublicSets).toHaveBeenCalledWith(
       expect.objectContaining({ series: 'Tiếng Anh lớp 6', ownerId: 'u1', sort: 'seriesOrder' }),
     );
-    expect(screen.getByRole('link', { name: 'Tất cả bộ từ' })).toHaveAttribute('href', '/explore');
+    expect(screen.getByRole('link', { name: 'Quay lại Khám phá' })).toHaveAttribute(
+      'href',
+      '/explore',
+    );
   });
 
   it('hỏi lớp khi học sinh chưa chọn và lưu lớp đã chọn', async () => {
