@@ -60,6 +60,7 @@
     "stop": "Stop listening",
     "start": "Tap to speak",
     "retry": "Try again",
+    "starting": "Opening the mic… wait a moment",
     "listening": "Listening… say the term out loud",
     "tapMic": "Tap the mic and say the term",
     "tapMicAgain": "Tap the mic to try again",

@@ -14,7 +14,6 @@ import { CardImage } from '@/components/common/card-image';
 import { FormError } from '@/components/common/form-message';
 import { Button } from '@/components/ui/button';
 import { isRecognitionSupported, ListenError, listenOnce } from '@/lib/speech-recognition';
-import { loadSpeechSettings } from '@/lib/speech';
 import { cn } from '@/lib/utils';
 import type { StudyModeProps } from '../views';
 import { playCorrectSound } from '@/lib/sound';
@@ -44,6 +43,8 @@ export function SpeakModeView({ question, languages, onAnswer, onChecked }: Stud
   const [runtimeUnsupported, setRuntimeUnsupported] = useState(false);
   const supported = browserSupported && !runtimeUnsupported;
   const [listening, setListening] = useState(false);
+  /** Micro đã thu âm thật; trước đó chỉ báo đang mở micro để người học chưa nói vội. */
+  const [micReady, setMicReady] = useState(false);
   const [heard, setHeard] = useState<string | null>(null);
   const [result, setResult] = useState<GradeResult | null>(null);
   const [failure, setFailure] = useState<keyof typeof FAILURE_MESSAGES | null>(null);
@@ -52,6 +53,7 @@ export function SpeakModeView({ question, languages, onAnswer, onChecked }: Stud
   const first = useRef<UserAnswer | null>(null);
   const answered = useRef(false);
   const listen = useRef<AbortController | null>(null);
+  const stop = useRef<AbortController | null>(null);
 
   useEffect(() => {
     shownAt.current = Date.now();
@@ -65,13 +67,18 @@ export function SpeakModeView({ question, languages, onAnswer, onChecked }: Stud
       return;
     }
     const controller = new AbortController();
+    const stopper = new AbortController();
     listen.current = controller;
+    stop.current = stopper;
     setListening(true);
+    setMicReady(false);
     setFailure(null);
     try {
-      const userAccent = loadSpeechSettings().accent ?? 'en-US';
-      const recognitionLang = languages.term === 'en' ? userAccent : languages.term;
-      const transcripts = await listenOnce(recognitionLang, controller.signal);
+      const transcripts = await listenOnce(languages.term, {
+        signal: controller.signal,
+        stopSignal: stopper.signal,
+        onAudioStart: () => setMicReady(true),
+      });
       // Ưu tiên phương án khớp chính xác tuyệt đối trước, sau đó tới các phương án dung sai âm học
       const expectedNorm = normalizeSpokenText(question.expected);
       const value =
@@ -100,7 +107,9 @@ export function SpeakModeView({ question, languages, onAnswer, onChecked }: Stud
       }
     } finally {
       listen.current = null;
+      stop.current = null;
       setListening(false);
+      setMicReady(false);
     }
   };
 
@@ -110,7 +119,8 @@ export function SpeakModeView({ question, languages, onAnswer, onChecked }: Stud
       return;
     }
     if (listening) {
-      listen.current?.abort();
+      // Dừng chứ không huỷ: câu vừa nói xong vẫn được chấm.
+      stop.current?.abort();
     } else {
       void speakNow();
     }
@@ -221,9 +231,11 @@ export function SpeakModeView({ question, languages, onAnswer, onChecked }: Stud
                 'flex size-16 items-center justify-center rounded-full border-2 transition-colors duration-fast ease-standard shadow-sm',
                 !supported
                   ? 'border-warning/70 bg-warning-soft text-warning hover:bg-warning hover:text-warning-fg'
-                  : listening
+                  : listening && micReady
                     ? 'mic-listening border-primary bg-primary text-primary-fg'
-                    : 'border-primary bg-primary-soft text-primary hover:bg-primary hover:text-primary-fg',
+                    : listening
+                      ? 'border-primary bg-primary-soft text-primary'
+                      : 'border-primary bg-primary-soft text-primary hover:bg-primary hover:text-primary-fg',
               )}
             >
               {!supported ? (
@@ -242,6 +254,8 @@ export function SpeakModeView({ question, languages, onAnswer, onChecked }: Stud
                 >
                   {t('speak.unsupportedBadge')}
                 </span>
+              ) : listening && !micReady ? (
+                <span className="text-text-muted">{t('speak.starting')}</span>
               ) : listening ? (
                 <span className="inline-flex items-center gap-1 text-primary">
                   <Mic aria-hidden className="size-4" />
