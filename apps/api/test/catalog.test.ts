@@ -104,13 +104,13 @@ describe('runCatalog', () => {
   it('không đè nhãn đã có và không tạo lại bộ trùng tên', async () => {
     const fake = repo([
       { title: 'Unit 1 My new school Tiếng Anh lớp 6', category: 'TOPIC' },
-      { title: 'Tết Nguyên Đán' },
+      { title: 'Lunar New Year (Tết Nguyên Đán)' },
     ]);
 
     const report = await runCatalog(fake, 'admin', true);
 
     expect(fake.tag).not.toHaveBeenCalled();
-    expect(report.skipped).toEqual(['Tết Nguyên Đán']);
+    expect(report.skipped).toEqual(['Lunar New Year (Tết Nguyên Đán)']);
     expect(fake.createPublicSet).toHaveBeenCalledTimes(27);
   });
 });

@@ -21,12 +21,13 @@ const LEVEL_HINT: Record<SetLevel, string> = {
 
 function topicSets(
   topic: SetTopic,
-  name: string,
+  /** Tên tiếng Anh, tên tiếng Việt: "Animals (Động vật) (Khó)". */
+  name: readonly [english: string, vietnamese: string],
   about: string,
   levels: Record<SetLevel, readonly CatalogCard[]>,
 ): CatalogSet[] {
   return (Object.keys(levels) as SetLevel[]).map((level) => ({
-    title: `${name} (${LEVEL_TITLE[level]})`,
+    title: `${name[0]} (${name[1]}) (${LEVEL_TITLE[level]})`,
     description: `${levels[level].length} từ về ${about}. ${LEVEL_HINT[level]}`,
     category: 'TOPIC',
     topic,
@@ -36,7 +37,7 @@ function topicSets(
 }
 
 export const TOPIC_SETS: readonly CatalogSet[] = [
-  ...topicSets('school', 'Trường học', 'đồ dùng học tập, phòng học và môn học', {
+  ...topicSets('school', ['School', 'Trường học'], 'đồ dùng học tập, phòng học và môn học', {
     EASY: [
       ['pen', 'bút mực'],
       ['pencil', 'bút chì'],
@@ -104,7 +105,7 @@ export const TOPIC_SETS: readonly CatalogSet[] = [
       ['academic', 'thuộc về học tập'],
     ],
   }),
-  ...topicSets('family', 'Gia đình', 'người thân và việc nhà', {
+  ...topicSets('family', ['Family', 'Gia đình'], 'người thân và việc nhà', {
     EASY: [
       ['mother', 'mẹ'],
       ['father', 'bố'],
@@ -172,7 +173,7 @@ export const TOPIC_SETS: readonly CatalogSet[] = [
       ['reunion', 'sự đoàn tụ'],
     ],
   }),
-  ...topicSets('food', 'Đồ ăn', 'đồ ăn, đồ uống và nấu ăn', {
+  ...topicSets('food', ['Food', 'Đồ ăn'], 'đồ ăn, đồ uống và nấu ăn', {
     EASY: [
       ['apple', 'quả táo'],
       ['banana', 'quả chuối'],
@@ -240,75 +241,80 @@ export const TOPIC_SETS: readonly CatalogSet[] = [
       ['bitter', 'đắng'],
     ],
   }),
-  ...topicSets('animals', 'Động vật', 'con vật nuôi, con vật hoang dã và đời sống của chúng', {
-    EASY: [
-      ['cat', 'con mèo'],
-      ['dog', 'con chó'],
-      ['bird', 'con chim'],
-      ['rabbit', 'con thỏ'],
-      ['duck', 'con vịt'],
-      ['hen', 'con gà mái'],
-      ['cow', 'con bò'],
-      ['pig', 'con lợn'],
-      ['horse', 'con ngựa'],
-      ['sheep', 'con cừu'],
-      ['goat', 'con dê'],
-      ['mouse', 'con chuột'],
-      ['frog', 'con ếch'],
-      ['elephant', 'con voi'],
-      ['monkey', 'con khỉ'],
-      ['lion', 'con sư tử'],
-      ['tiger', 'con hổ'],
-      ['bear', 'con gấu'],
-      ['zebra', 'con ngựa vằn'],
-      ['giraffe', 'con hươu cao cổ'],
-    ],
-    MEDIUM: [
-      ['crocodile', 'con cá sấu'],
-      ['kangaroo', 'con chuột túi'],
-      ['penguin', 'chim cánh cụt'],
-      ['dolphin', 'cá heo'],
-      ['shark', 'cá mập'],
-      ['whale', 'cá voi'],
-      ['turtle', 'con rùa'],
-      ['snake', 'con rắn'],
-      ['parrot', 'con vẹt'],
-      ['owl', 'con cú'],
-      ['bee', 'con ong'],
-      ['butterfly', 'con bướm'],
-      ['ant', 'con kiến'],
-      ['spider', 'con nhện'],
-      ['camel', 'con lạc đà'],
-      ['fox', 'con cáo'],
-      ['wolf', 'con chó sói'],
-      ['deer', 'con hươu, con nai'],
-      ['squirrel', 'con sóc'],
-      ['peacock', 'con công'],
-    ],
-    HARD: [
-      ['mammal', 'động vật có vú'],
-      ['reptile', 'loài bò sát'],
-      ['insect', 'côn trùng'],
-      ['wildlife', 'động vật hoang dã'],
-      ['habitat', 'môi trường sống'],
-      ['endangered', 'có nguy cơ tuyệt chủng'],
-      ['extinct', 'đã tuyệt chủng'],
-      ['species', 'loài'],
-      ['predator', 'động vật săn mồi'],
-      ['prey', 'con mồi'],
-      ['hibernate', 'ngủ đông'],
-      ['migrate', 'di cư'],
-      ['feather', 'lông vũ'],
-      ['fur', 'bộ lông thú'],
-      ['tail', 'cái đuôi'],
-      ['claw', 'móng vuốt'],
-      ['beak', 'mỏ chim'],
-      ['nest', 'tổ chim'],
-      ['herd', 'đàn (gia súc)'],
-      ['camouflage', 'sự nguỵ trang'],
-    ],
-  }),
-  ...topicSets('weather', 'Thời tiết', 'thời tiết, mùa và khí hậu', {
+  ...topicSets(
+    'animals',
+    ['Animals', 'Động vật'],
+    'con vật nuôi, con vật hoang dã và đời sống của chúng',
+    {
+      EASY: [
+        ['cat', 'con mèo'],
+        ['dog', 'con chó'],
+        ['bird', 'con chim'],
+        ['rabbit', 'con thỏ'],
+        ['duck', 'con vịt'],
+        ['hen', 'con gà mái'],
+        ['cow', 'con bò'],
+        ['pig', 'con lợn'],
+        ['horse', 'con ngựa'],
+        ['sheep', 'con cừu'],
+        ['goat', 'con dê'],
+        ['mouse', 'con chuột'],
+        ['frog', 'con ếch'],
+        ['elephant', 'con voi'],
+        ['monkey', 'con khỉ'],
+        ['lion', 'con sư tử'],
+        ['tiger', 'con hổ'],
+        ['bear', 'con gấu'],
+        ['zebra', 'con ngựa vằn'],
+        ['giraffe', 'con hươu cao cổ'],
+      ],
+      MEDIUM: [
+        ['crocodile', 'con cá sấu'],
+        ['kangaroo', 'con chuột túi'],
+        ['penguin', 'chim cánh cụt'],
+        ['dolphin', 'cá heo'],
+        ['shark', 'cá mập'],
+        ['whale', 'cá voi'],
+        ['turtle', 'con rùa'],
+        ['snake', 'con rắn'],
+        ['parrot', 'con vẹt'],
+        ['owl', 'con cú'],
+        ['bee', 'con ong'],
+        ['butterfly', 'con bướm'],
+        ['ant', 'con kiến'],
+        ['spider', 'con nhện'],
+        ['camel', 'con lạc đà'],
+        ['fox', 'con cáo'],
+        ['wolf', 'con chó sói'],
+        ['deer', 'con hươu, con nai'],
+        ['squirrel', 'con sóc'],
+        ['peacock', 'con công'],
+      ],
+      HARD: [
+        ['mammal', 'động vật có vú'],
+        ['reptile', 'loài bò sát'],
+        ['insect', 'côn trùng'],
+        ['wildlife', 'động vật hoang dã'],
+        ['habitat', 'môi trường sống'],
+        ['endangered', 'có nguy cơ tuyệt chủng'],
+        ['extinct', 'đã tuyệt chủng'],
+        ['species', 'loài'],
+        ['predator', 'động vật săn mồi'],
+        ['prey', 'con mồi'],
+        ['hibernate', 'ngủ đông'],
+        ['migrate', 'di cư'],
+        ['feather', 'lông vũ'],
+        ['fur', 'bộ lông thú'],
+        ['tail', 'cái đuôi'],
+        ['claw', 'móng vuốt'],
+        ['beak', 'mỏ chim'],
+        ['nest', 'tổ chim'],
+        ['herd', 'đàn (gia súc)'],
+        ['camouflage', 'sự nguỵ trang'],
+      ],
+    },
+  ),
+  ...topicSets('weather', ['Weather', 'Thời tiết'], 'thời tiết, mùa và khí hậu', {
     EASY: [
       ['sun', 'mặt trời'],
       ['rain', 'mưa'],
@@ -376,7 +382,7 @@ export const TOPIC_SETS: readonly CatalogSet[] = [
       ['weather forecast', 'bản tin thời tiết'],
     ],
   }),
-  ...topicSets('jobs', 'Nghề nghiệp', 'nghề nghiệp và nơi làm việc', {
+  ...topicSets('jobs', ['Jobs', 'Nghề nghiệp'], 'nghề nghiệp và nơi làm việc', {
     EASY: [
       ['teacher', 'giáo viên'],
       ['doctor', 'bác sĩ'],
@@ -444,7 +450,7 @@ export const TOPIC_SETS: readonly CatalogSet[] = [
       ['workplace', 'nơi làm việc'],
     ],
   }),
-  ...topicSets('environment', 'Môi trường', 'thiên nhiên và bảo vệ môi trường', {
+  ...topicSets('environment', ['Environment', 'Môi trường'], 'thiên nhiên và bảo vệ môi trường', {
     EASY: [
       ['tree', 'cái cây'],
       ['flower', 'bông hoa'],
@@ -512,7 +518,7 @@ export const TOPIC_SETS: readonly CatalogSet[] = [
       ['environmentalist', 'nhà bảo vệ môi trường'],
     ],
   }),
-  ...topicSets('technology', 'Công nghệ', 'thiết bị, máy tính và internet', {
+  ...topicSets('technology', ['Technology', 'Công nghệ'], 'thiết bị, máy tính và internet', {
     EASY: [
       ['computer', 'máy tính'],
       ['laptop', 'máy tính xách tay'],
@@ -584,7 +590,7 @@ export const TOPIC_SETS: readonly CatalogSet[] = [
 
 export const OCCASION_SETS: readonly CatalogSet[] = [
   {
-    title: 'Tết Nguyên Đán',
+    title: 'Lunar New Year (Tết Nguyên Đán)',
     description: '20 từ về ngày Tết cổ truyền: lì xì, bánh chưng, hoa đào, đêm giao thừa.',
     category: 'OCCASION',
     topic: 'holidays',
@@ -613,7 +619,7 @@ export const OCCASION_SETS: readonly CatalogSet[] = [
     ],
   },
   {
-    title: 'Tết Trung thu',
+    title: 'Mid-Autumn Festival (Tết Trung thu)',
     description: '18 từ về Tết Trung thu: đèn lồng, bánh trung thu, chị Hằng, chú Cuội.',
     category: 'OCCASION',
     topic: 'holidays',
@@ -667,7 +673,7 @@ export const OCCASION_SETS: readonly CatalogSet[] = [
     ],
   },
   {
-    title: 'Giáng sinh',
+    title: 'Christmas (Giáng sinh)',
     description: '19 từ về lễ Giáng sinh: ông già Noel, cây thông, người tuyết, quà tặng.',
     category: 'OCCASION',
     topic: 'holidays',
