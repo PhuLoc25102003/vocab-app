@@ -1,11 +1,12 @@
 import { registerMode } from '../registry';
-import type {
-  GradeResult,
-  Question,
-  StudyCard,
-  StudyModeStrategy,
-  StudyOptions,
-  UserAnswer,
+import {
+  optionalPhonetic,
+  type GradeResult,
+  type Question,
+  type StudyCard,
+  type StudyModeStrategy,
+  type StudyOptions,
+  type UserAnswer,
 } from '../types';
 
 /** Người học tự đánh giá sau khi lật thẻ, nên đáp án chỉ có hai giá trị. */
@@ -16,14 +17,17 @@ export class FlashcardMode implements StudyModeStrategy {
   readonly selfGraded = true;
 
   buildQuestions(cards: StudyCard[], { limit }: StudyOptions): Question[] {
-    return cards.slice(0, limit ?? cards.length).map(({ id, term, definition, imageUrl }) => ({
-      id,
-      cardId: id,
-      mode: this.mode,
-      prompt: term,
-      expected: definition,
-      ...(imageUrl ? { imageUrl } : {}),
-    }));
+    return cards
+      .slice(0, limit ?? cards.length)
+      .map(({ id, term, definition, phonetic, imageUrl }) => ({
+        id,
+        cardId: id,
+        mode: this.mode,
+        prompt: term,
+        expected: definition,
+        ...optionalPhonetic(phonetic),
+        ...(imageUrl ? { imageUrl } : {}),
+      }));
   }
 
   grade(question: Question, answer: UserAnswer): GradeResult {

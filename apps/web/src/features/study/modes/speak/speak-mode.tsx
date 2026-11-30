@@ -157,9 +157,16 @@ export function SpeakModeView({ question, languages, onAnswer, onChecked }: Stud
 
         <div className="flex flex-col gap-2 border-b border-border/50 pb-4">
           <div className="flex flex-wrap items-start justify-between gap-2">
-            <h1 lang={languages.term} className="min-w-0 font-card text-card-long break-words">
-              {question.prompt}
-            </h1>
+            <div className="min-w-0 flex-1">
+              <h1 lang={languages.term} className="min-w-0 font-card text-card-long break-words">
+                {question.prompt}
+              </h1>
+              {question.phonetic ? (
+                <p className="mt-1 font-phonetic text-body break-words text-text-muted">
+                  {question.phonetic}
+                </p>
+              ) : null}
+            </div>
             <AudioButton
               text={question.prompt}
               lang={languages.term}

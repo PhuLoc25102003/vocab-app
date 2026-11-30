@@ -50,4 +50,12 @@ describe('SpeakMode', () => {
     const [question] = mode.buildQuestions(withImage, {});
     expect(question?.imageUrl).toBe('https://images.example.com/apple.jpg');
   });
+
+  it('gắn phonetic khi thẻ có phiên âm', () => {
+    const [withPhonetic] = mode.buildQuestions([{ ...cards[0]!, phonetic: '/ˈæp.əl/' }], {});
+    expect(withPhonetic?.phonetic).toBe('/ˈæp.əl/');
+    expect(mode.buildQuestions([{ ...cards[0]!, phonetic: null }], {})[0]).not.toHaveProperty(
+      'phonetic',
+    );
+  });
 });

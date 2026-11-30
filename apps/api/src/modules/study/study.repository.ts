@@ -72,7 +72,14 @@ export class StudyRepository extends BaseRepository {
         cards: {
           where: dueAt ? dueCardWhere(viewer.id, dueAt) : undefined,
           orderBy: { position: 'asc' },
-          select: { id: true, term: true, definition: true, example: true, imageUrl: true },
+          select: {
+            id: true,
+            term: true,
+            definition: true,
+            phonetic: true,
+            example: true,
+            imageUrl: true,
+          },
         },
       },
     });

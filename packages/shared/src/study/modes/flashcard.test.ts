@@ -30,6 +30,17 @@ describe('FlashcardMode', () => {
     );
   });
 
+  it('carries trimmed phonetic when present and omits blank values', () => {
+    const [withPhonetic] = mode.buildQuestions([{ ...cards[0]!, phonetic: ' /ˈæp.əl/ ' }], {});
+    expect(withPhonetic).toMatchObject({ phonetic: '/ˈæp.əl/' });
+    expect(mode.buildQuestions([{ ...cards[0]!, phonetic: '   ' }], {})[0]).not.toHaveProperty(
+      'phonetic',
+    );
+    expect(mode.buildQuestions([{ ...cards[0]!, phonetic: null }], {})[0]).not.toHaveProperty(
+      'phonetic',
+    );
+  });
+
   it('respects the limit and an empty list', () => {
     expect(mode.buildQuestions(cards, { limit: 1 })).toHaveLength(1);
     expect(mode.buildQuestions([], {})).toEqual([]);

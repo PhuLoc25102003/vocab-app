@@ -1,13 +1,14 @@
 import { gradeText } from '../grading';
 import { registerMode } from '../registry';
-import type {
-  GradeResult,
-  LearnLevel,
-  Question,
-  StudyCard,
-  StudyModeStrategy,
-  StudyOptions,
-  UserAnswer,
+import {
+  optionalPhonetic,
+  type GradeResult,
+  type LearnLevel,
+  type Question,
+  type StudyCard,
+  type StudyModeStrategy,
+  type StudyOptions,
+  type UserAnswer,
 } from '../types';
 import { McqMode } from './mcq';
 
@@ -43,7 +44,7 @@ export class LearnMode implements StudyModeStrategy {
     );
 
     const recognition = fresh.map(({ id }): Question => {
-      const { prompt, expected, choices } = choiceById.get(id)!;
+      const { prompt, expected, choices, phonetic } = choiceById.get(id)!;
       return {
         id: `${id}${CHOICE_SUFFIX}`,
         cardId: id,
@@ -51,14 +52,16 @@ export class LearnMode implements StudyModeStrategy {
         prompt,
         expected,
         choices,
+        ...optionalPhonetic(phonetic),
       };
     });
-    const recall = selected.map(({ id, term, definition, imageUrl }): Question => ({
+    const recall = selected.map(({ id, term, definition, phonetic, imageUrl }): Question => ({
       id: `${id}${WRITE_SUFFIX}`,
       cardId: id,
       mode: this.mode,
       prompt: definition,
       expected: term,
+      ...optionalPhonetic(phonetic),
       ...(imageUrl ? { imageUrl } : {}),
     }));
     return [...recognition, ...recall];

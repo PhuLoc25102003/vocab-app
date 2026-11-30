@@ -60,4 +60,10 @@ describe('TestMode', () => {
     const [question] = mode.buildQuestions(withImage, { random });
     expect(question?.imageUrl).toBe('https://images.example.com/photo.jpg');
   });
+
+  it('không gắn phonetic để tránh lộ gợi ý trong bài kiểm tra', () => {
+    const withPhonetic = [{ ...cards[0]!, phonetic: '/ˈæp.əl/' }];
+    const [question] = mode.buildQuestions(withPhonetic, { random });
+    expect(question).not.toHaveProperty('phonetic');
+  });
 });

@@ -99,6 +99,26 @@ describe('study sessions', () => {
       expect(imageOf(mcq.body)).toEqual([null, null]);
     });
 
+    it('trả phonetic ở các chế độ phù hợp và ẩn ở bài kiểm tra, ghép cặp, mưa từ', async () => {
+      await prisma.card.updateMany({ where: { term: 'apple' }, data: { phonetic: '/ˈæp.əl/' } });
+      const phoneticOf = (body: { data: { questions: { phonetic?: string }[] } }) =>
+        body.data.questions.map(({ phonetic }) => phonetic ?? null);
+
+      const flashcard = await start(owner.token, { setId, mode: 'FLASHCARD' }).expect(201);
+      expect(phoneticOf(flashcard.body)).toEqual(['/ˈæp.əl/', null]);
+      const speak = await start(owner.token, { setId, mode: 'SPEAK' }).expect(201);
+      expect(phoneticOf(speak.body)).toEqual(['/ˈæp.əl/', null]);
+      const mcq = await start(owner.token, { setId, mode: 'MCQ' }).expect(201);
+      expect(phoneticOf(mcq.body)).toEqual(['/ˈæp.əl/', null]);
+      const write = await start(owner.token, { setId, mode: 'WRITE' }).expect(201);
+      expect(phoneticOf(write.body)).toEqual(['/ˈæp.əl/', null]);
+
+      const test = await start(owner.token, { setId, mode: 'TEST' }).expect(201);
+      expect(phoneticOf(test.body)).toEqual([null, null]);
+      const match = await start(owner.token, { setId, mode: 'MATCH' }).expect(201);
+      expect(phoneticOf(match.body)).toEqual([null, null]);
+    });
+
     it('trả đáp án lựa chọn cho chế độ Trắc nghiệm', async () => {
       const { body } = await start(owner.token, { setId, mode: 'MCQ' }).expect(201);
 

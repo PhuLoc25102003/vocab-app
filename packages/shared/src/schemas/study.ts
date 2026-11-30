@@ -63,6 +63,7 @@ export const questionSchema = z.object({
   choices: z.array(z.string()).optional(),
   hint: z.string().optional(),
   imageUrl: z.string().optional(),
+  phonetic: z.string().optional(),
 });
 
 /** Mã BCP-47 của từ và nghĩa, dùng để phát âm. */
