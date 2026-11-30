@@ -10,6 +10,7 @@ import { AccountMenu } from '@/features/auth/components/account-menu';
 import { NotificationBell } from '@/features/notifications/components/notification-bell';
 import { KeyboardWatcher } from '@/lib/use-keyboard-open';
 import { getT } from '@/lib/i18n/server';
+import { ViewerRoleBridge } from './viewer-role-bridge';
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const t = await getT('common');
@@ -53,7 +54,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         <Suspense fallback={<AuthGateLoading />}>
           <AuthGate>
             <RealtimeConnection />
-            {children}
+            <ViewerRoleBridge>{children}</ViewerRoleBridge>
           </AuthGate>
         </Suspense>
       </main>

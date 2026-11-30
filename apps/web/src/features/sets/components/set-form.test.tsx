@@ -4,6 +4,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Activity, type ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ViewerRoleProvider } from '@/components/common/viewer-role';
 import { HttpError } from '@/lib/http';
 import { createSet, getSet, replaceCards, updateSet } from '../api';
 import { CreateSet } from './create-set';
@@ -101,6 +102,32 @@ describe('CreateSet', () => {
       /kể cả người chưa đăng nhập/,
     );
     expect(screen.queryByRole('radio', { name: 'Lớp học' })).not.toBeInTheDocument();
+  });
+
+  it('học sinh chỉ tạo bộ riêng tư nên không thấy lựa chọn ai xem được', async () => {
+    vi.mocked(createSet).mockResolvedValue(summary);
+    renderWithQuery(
+      <ViewerRoleProvider role="STUDENT">
+        <CreateSet />
+      </ViewerRoleProvider>,
+    );
+
+    expect(screen.queryByRole('group', { name: 'Ai xem được' })).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Tên bộ từ'), 'Trái cây');
+    await userEvent.click(screen.getByRole('button', { name: 'Lưu bộ từ' }));
+
+    await waitFor(() => expect(createSet).toHaveBeenCalled());
+    expect(vi.mocked(createSet).mock.calls[0]?.[0]).toMatchObject({ visibility: 'PRIVATE' });
+  });
+
+  it('giáo viên vẫn chọn được công khai', () => {
+    renderWithQuery(
+      <ViewerRoleProvider role="TEACHER">
+        <CreateSet />
+      </ViewerRoleProvider>,
+    );
+
+    expect(screen.getByRole('radio', { name: 'Công khai' })).toBeInTheDocument();
   });
 
   it('trở về form trống khi quay lại trang đã ẩn', async () => {

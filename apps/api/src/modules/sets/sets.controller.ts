@@ -84,7 +84,7 @@ export class SetsController {
     @CurrentUser() user: CurrentUserData,
     @Body(new ZodValidationPipe(createSetSchema)) dto: CreateSetDto,
   ) {
-    return this.sets.create(user.id, dto);
+    return this.sets.create(user, dto);
   }
 
   @Post(':id/duplicate')
@@ -97,8 +97,12 @@ export class SetsController {
   @CheckOwnership('set')
   @ApiOperation({ summary: 'Sửa thông tin bộ từ' })
   @ApiZodBody(updateSetSchema)
-  update(@Param('id') id: string, @Body(new ZodValidationPipe(updateSetSchema)) dto: UpdateSetDto) {
-    return this.sets.update(id, dto);
+  update(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(updateSetSchema)) dto: UpdateSetDto,
+    @CurrentUser() user: CurrentUserData,
+  ) {
+    return this.sets.update(id, dto, user);
   }
 
   @Put(':id/cards')

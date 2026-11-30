@@ -25,26 +25,27 @@ function ExploreCardContextMenuWrapper({ set, href }: { set: PublicSetSummary; h
   const toggleVisibility = useToggleVisibility(set);
   const isGoingPrivate = toggleVisibility.nextVisibility === 'PRIVATE';
 
-  const extraItem = isOwner ? (
-    <ContextMenuItem onSelect={toggleVisibility.toggle} disabled={toggleVisibility.isPending}>
-      {isGoingPrivate ? (
-        <Lock aria-hidden className="size-4" />
-      ) : (
-        <Globe aria-hidden className="size-4" />
-      )}
-      <span>{t(isGoingPrivate ? 'actions.makePrivate' : 'actions.makePublic')}</span>
-    </ContextMenuItem>
-  ) : canModerate ? (
-    <ContextMenuItem
-      danger
-      onSelect={() => {
-        setTimeout(admin.openHideDialog);
-      }}
-    >
-      <EyeOff aria-hidden className="size-4" />
-      <span>{t('admin:hide.hide')}</span>
-    </ContextMenuItem>
-  ) : null;
+  const extraItem =
+    isOwner && toggleVisibility.available ? (
+      <ContextMenuItem onSelect={toggleVisibility.toggle} disabled={toggleVisibility.isPending}>
+        {isGoingPrivate ? (
+          <Lock aria-hidden className="size-4" />
+        ) : (
+          <Globe aria-hidden className="size-4" />
+        )}
+        <span>{t(isGoingPrivate ? 'actions.makePrivate' : 'actions.makePublic')}</span>
+      </ContextMenuItem>
+    ) : canModerate ? (
+      <ContextMenuItem
+        danger
+        onSelect={() => {
+          setTimeout(admin.openHideDialog);
+        }}
+      >
+        <EyeOff aria-hidden className="size-4" />
+        <span>{t('admin:hide.hide')}</span>
+      </ContextMenuItem>
+    ) : null;
 
   return (
     <ExploreContextMenuContent
@@ -65,26 +66,27 @@ function ExploreCardActionsDropdownWrapper({ set, href }: { set: PublicSetSummar
   const toggleVisibility = useToggleVisibility(set);
   const isGoingPrivate = toggleVisibility.nextVisibility === 'PRIVATE';
 
-  const extraItem = isOwner ? (
-    <MenuItem onSelect={toggleVisibility.toggle} disabled={toggleVisibility.isPending}>
-      {isGoingPrivate ? (
-        <Lock aria-hidden className="size-4" />
-      ) : (
-        <Globe aria-hidden className="size-4" />
-      )}
-      <span>{t(isGoingPrivate ? 'actions.makePrivate' : 'actions.makePublic')}</span>
-    </MenuItem>
-  ) : canModerate ? (
-    <MenuItem
-      danger
-      onSelect={() => {
-        setTimeout(admin.openHideDialog);
-      }}
-    >
-      <EyeOff aria-hidden className="size-4" />
-      <span>{t('admin:hide.hide')}</span>
-    </MenuItem>
-  ) : null;
+  const extraItem =
+    isOwner && toggleVisibility.available ? (
+      <MenuItem onSelect={toggleVisibility.toggle} disabled={toggleVisibility.isPending}>
+        {isGoingPrivate ? (
+          <Lock aria-hidden className="size-4" />
+        ) : (
+          <Globe aria-hidden className="size-4" />
+        )}
+        <span>{t(isGoingPrivate ? 'actions.makePrivate' : 'actions.makePublic')}</span>
+      </MenuItem>
+    ) : canModerate ? (
+      <MenuItem
+        danger
+        onSelect={() => {
+          setTimeout(admin.openHideDialog);
+        }}
+      >
+        <EyeOff aria-hidden className="size-4" />
+        <span>{t('admin:hide.hide')}</span>
+      </MenuItem>
+    ) : null;
 
   return (
     <ExploreCardActionsDropdown

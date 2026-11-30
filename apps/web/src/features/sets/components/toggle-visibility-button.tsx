@@ -1,11 +1,12 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { SetDetail, SetSummary, Visibility } from '@vocab/shared';
+import { canShareSets, type SetDetail, type SetSummary, type Visibility } from '@vocab/shared';
 import { Globe, Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
+import { useViewerRole } from '@/components/common/viewer-role';
 import { cn } from '@/lib/utils';
 import { formErrorMessage } from '@/lib/form-errors';
 import { updateSet } from '../api';
@@ -13,7 +14,10 @@ import { updateSet } from '../api';
 export function useToggleVisibility(set: Pick<SetSummary | SetDetail, 'id' | 'visibility'>) {
   const { t } = useTranslation('sets');
   const queryClient = useQueryClient();
+  const role = useViewerRole();
   const nextVisibility: Visibility = set.visibility === 'PUBLIC' ? 'PRIVATE' : 'PUBLIC';
+  // Học sinh không công khai được, chỉ còn nút đưa bộ công khai cũ về riêng tư.
+  const available = nextVisibility === 'PRIVATE' || !role || canShareSets(role);
 
   const mutation = useMutation({
     mutationFn: () => updateSet(set.id, { visibility: nextVisibility }),
@@ -25,6 +29,7 @@ export function useToggleVisibility(set: Pick<SetSummary | SetDetail, 'id' | 'vi
   });
 
   return {
+    available,
     nextVisibility,
     toggle: () => mutation.mutate(),
     isPending: mutation.isPending,
@@ -39,8 +44,9 @@ export function ToggleVisibilityButton({
   className?: string;
 }) {
   const { t } = useTranslation('sets');
-  const { nextVisibility, toggle, isPending } = useToggleVisibility(set);
+  const { available, nextVisibility, toggle, isPending } = useToggleVisibility(set);
   const isGoingPrivate = nextVisibility === 'PRIVATE';
+  if (!available) return null;
 
   return (
     <Button

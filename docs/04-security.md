@@ -47,10 +47,13 @@ Hai lớp kiểm tra, đều là guard dùng chung, không viết lại trong se
 | Xem bộ từ CLASS     | Không | Lớp được giao | Của mình, lớp được giao | Có    |
 | Tạo / import bộ từ  | Không | Có            | Có                      | Có    |
 | Sửa / xoá bộ từ     | Không | Chỉ của mình  | Chỉ của mình            | Có    |
+| Công khai bộ từ     | Không | Không         | Có                      | Có    |
 | Lưu tiến độ học     | Không | Có            | Có                      | Có    |
 | Tạo lớp, giao bài   | Không | Không         | Có                      | Có    |
 | Xem kết quả của lớp | Không | Không         | Lớp của mình            | Có    |
 | Quản lý người dùng  | Không | Không         | Không                   | Có    |
+
+Học sinh chỉ có bộ riêng tư (việc 7.55): `POST /sets` và `PATCH /sets/:id` của người gọi vai trò `STUDENT` có `visibility` khác `PRIVATE` trả 403 `SET_VISIBILITY_FORBIDDEN`, kể cả khi sửa bộ công khai cũ (đưa về `PRIVATE` thì vẫn được). Luật nằm ở `canShareSets()` trong `@vocab/shared`; web ẩn lựa chọn công khai với học sinh qua `useViewerRole()`.
 
 ADMIN khoá tài khoản qua `/admin/users/:id/lock`: tăng `tokenVersion`, xoá mọi phiên refresh, đăng nhập trả 403 `ACCOUNT_LOCKED` chỉ khi mật khẩu đúng để không lộ trạng thái khoá cho người đoán mật khẩu. ADMIN không tự khoá được mình. ADMIN ẩn bộ vi phạm qua `/admin/sets/:id/hide`: `visibleTo()` loại bộ có `hiddenAt` khỏi phần công khai, chủ bộ và ADMIN vẫn xem được. Bộ `CLASS` mở cho giáo viên và thành viên của lớp chưa lưu trữ đã được giao bộ đó (việc 3.4); rời lớp hoặc lớp bị lưu trữ thì mất quyền ngay vì điều kiện nằm trong truy vấn.
 

@@ -52,6 +52,23 @@ describe('bộ từ', () => {
   });
 
   describe('POST /sets', () => {
+    it('học sinh không tạo được bộ công khai, giáo viên thì được', async () => {
+      const response = await call('post', '', owner.token)
+        .send({ title: 'Công khai', visibility: 'PUBLIC' })
+        .expect(403);
+      expect(response.body.error).toMatchObject({
+        code: ERROR_CODES.SET_VISIBILITY_FORBIDDEN,
+        details: [expect.objectContaining({ path: 'visibility' })],
+      });
+      expect(await prisma.studySet.count()).toBe(0);
+
+      const teacher = await createUser('teacher@example.com', 'TEACHER');
+      const created = await call('post', '', teacher.token)
+        .send({ title: 'Công khai', visibility: 'PUBLIC' })
+        .expect(201);
+      expect(created.body.data.visibility).toBe('PUBLIC');
+    });
+
     it('tạo bộ từ kèm thẻ đúng thứ tự, chủ là người gọi', async () => {
       const response = await call('post', '', owner.token)
         .send({
@@ -138,9 +155,10 @@ describe('bộ từ', () => {
 
   describe('PATCH /sets/:id', () => {
     it('chủ sửa được và xoá được mô tả', async () => {
-      const { id } = await seedSet(owner.id, 'Cũ', { description: 'Mô tả' });
+      const teacher = await createUser('teacher@example.com', 'TEACHER');
+      const { id } = await seedSet(teacher.id, 'Cũ', { description: 'Mô tả' });
 
-      const response = await call('patch', `/${id}`, owner.token)
+      const response = await call('patch', `/${id}`, teacher.token)
         .send({ title: 'Mới', description: null, visibility: 'PUBLIC' })
         .expect(200);
 
@@ -180,6 +198,21 @@ describe('bộ từ', () => {
       for (const body of invalid) {
         await call('patch', `/${id}`, owner.token).send(body).expect(400);
       }
+    });
+
+    it('học sinh chỉ để bộ riêng tư, vẫn đưa bộ công khai cũ về riêng tư được', async () => {
+      const { id } = await seedSet(owner.id, 'Cũ', { visibility: 'PUBLIC' });
+
+      for (const visibility of ['PUBLIC', 'CLASS']) {
+        const response = await call('patch', `/${id}`, owner.token)
+          .send({ visibility })
+          .expect(403);
+        expect(response.body.error.code).toBe(ERROR_CODES.SET_VISIBILITY_FORBIDDEN);
+      }
+      const privateSet = await call('patch', `/${id}`, owner.token)
+        .send({ visibility: 'PRIVATE' })
+        .expect(200);
+      expect(privateSet.body.data.visibility).toBe('PRIVATE');
     });
 
     it('không đổi được chủ sở hữu', async () => {

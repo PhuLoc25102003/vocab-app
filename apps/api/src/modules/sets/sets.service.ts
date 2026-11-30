@@ -2,7 +2,10 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import {
   ERROR_CODES,
   MAX_CARDS_PER_SET,
+  canShareSets,
   type ImportCardsDto,
+  type Role,
+  type Visibility,
   type CreateSetDto,
   type PublicSeriesQuery,
   type PublicSetQuery,
@@ -22,6 +25,18 @@ function folderNotFound(): AppError {
 
 function setNotFound(): AppError {
   return new AppError(ERROR_CODES.SET_NOT_FOUND, 'Không tìm thấy bộ từ', HttpStatus.NOT_FOUND);
+}
+
+/** Học sinh chỉ được để bộ riêng tư; đưa bộ công khai cũ về riêng tư thì vẫn được. */
+function assertVisibilityAllowed(role: Role, visibility: Visibility | undefined): void {
+  if (visibility && visibility !== 'PRIVATE' && !canShareSets(role)) {
+    throw new AppError(
+      ERROR_CODES.SET_VISIBILITY_FORBIDDEN,
+      'Học sinh chỉ tạo được bộ từ riêng tư',
+      HttpStatus.FORBIDDEN,
+      [{ path: 'visibility', code: 'forbidden', message: 'Học sinh chỉ tạo được bộ từ riêng tư' }],
+    );
+  }
 }
 
 @Injectable()
@@ -68,7 +83,9 @@ export class SetsService {
     return ok(viewer?.id === set.ownerId ? set : rest);
   }
 
-  async create(ownerId: string, dto: CreateSetDto) {
+  async create(owner: SetViewer, dto: CreateSetDto) {
+    assertVisibilityAllowed(owner.role, dto.visibility);
+    const ownerId = owner.id;
     if (dto.folderId) {
       if (!(await this.sets.folderOwnedBy(dto.folderId, ownerId))) {
         throw folderNotFound();
@@ -87,7 +104,8 @@ export class SetsService {
     return ok(copy);
   }
 
-  async update(id: string, dto: UpdateSetDto) {
+  async update(id: string, dto: UpdateSetDto, editor: SetViewer) {
+    assertVisibilityAllowed(editor.role, dto.visibility);
     this.uploads.assertCoverImage(dto.coverImageUrl);
     if (dto.folderId) {
       // ADMIN sửa bộ của người khác thì thư mục vẫn phải thuộc chủ bộ từ.

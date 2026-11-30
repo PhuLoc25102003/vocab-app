@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { vm } from '../validation';
+import type { Role } from './auth';
 import {
   SERIES_MAX_LENGTH,
   SERIES_ORDER_MAX,
@@ -18,6 +19,11 @@ export const MAX_CARDS_PER_SET = 2_000;
 
 export const visibilitySchema = z.enum(['PRIVATE', 'CLASS', 'PUBLIC']);
 export type Visibility = z.infer<typeof visibilitySchema>;
+
+/** Học sinh chỉ có bộ riêng tư; giáo viên và ADMIN mới công khai hoặc mở cho lớp được. */
+export function canShareSets(role: Role): boolean {
+  return role !== 'STUDENT';
+}
 
 /** Một dòng, không có ký tự điều khiển. */
 const lineSchema = (field: string, max: number) =>

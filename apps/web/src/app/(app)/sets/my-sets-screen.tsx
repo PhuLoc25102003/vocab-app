@@ -46,14 +46,16 @@ function SetCardContextMenuWrapper({ set, folders }: ContextMenuWrapperProps) {
       onMoveToFolder={handleMove}
       movingFolder={move.isPending}
       extraMenuItems={
-        <ContextMenuItem onSelect={toggleVisibility.toggle} disabled={toggleVisibility.isPending}>
-          {isGoingPrivate ? (
-            <Lock aria-hidden className="size-4" />
-          ) : (
-            <Globe aria-hidden className="size-4" />
-          )}
-          <span>{t(isGoingPrivate ? 'actions.makePrivate' : 'actions.makePublic')}</span>
-        </ContextMenuItem>
+        toggleVisibility.available ? (
+          <ContextMenuItem onSelect={toggleVisibility.toggle} disabled={toggleVisibility.isPending}>
+            {isGoingPrivate ? (
+              <Lock aria-hidden className="size-4" />
+            ) : (
+              <Globe aria-hidden className="size-4" />
+            )}
+            <span>{t(isGoingPrivate ? 'actions.makePrivate' : 'actions.makePublic')}</span>
+          </ContextMenuItem>
+        ) : null
       }
     />
   );
@@ -79,14 +81,16 @@ function SetCardActionsDropdownWrapper({ set, folders }: ContextMenuWrapperProps
       onMoveToFolder={handleMove}
       movingFolder={move.isPending}
       extraMenuItems={
-        <MenuItem onSelect={toggleVisibility.toggle} disabled={toggleVisibility.isPending}>
-          {isGoingPrivate ? (
-            <Lock aria-hidden className="size-4" />
-          ) : (
-            <Globe aria-hidden className="size-4" />
-          )}
-          <span>{t(isGoingPrivate ? 'actions.makePrivate' : 'actions.makePublic')}</span>
-        </MenuItem>
+        toggleVisibility.available ? (
+          <MenuItem onSelect={toggleVisibility.toggle} disabled={toggleVisibility.isPending}>
+            {isGoingPrivate ? (
+              <Lock aria-hidden className="size-4" />
+            ) : (
+              <Globe aria-hidden className="size-4" />
+            )}
+            <span>{t(isGoingPrivate ? 'actions.makePrivate' : 'actions.makePublic')}</span>
+          </MenuItem>
+        ) : null
       }
     />
   );
