@@ -9,7 +9,6 @@ import { HideSetButton } from '@/features/admin/components/hide-set-button';
 import { Can } from '@/features/auth/components/can';
 import { useAuthStore } from '@/features/auth/store';
 import { SetFolderPicker } from '@/features/folders/components/set-folder-picker';
-import { OfflineToggle } from '@/features/sets/components/offline-toggle';
 import { DuplicateSetButton, SetOwnerActions } from '@/features/sets/components/set-actions';
 import { SetDetail } from '@/features/sets/components/set-detail';
 import { ToggleVisibilityButton } from '@/features/sets/components/toggle-visibility-button';
@@ -84,7 +83,6 @@ export function SetDetailScreen({ id }: { id: string }) {
             fallback={
               <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
                 <DuplicateSetButton id={set.id} />
-                <OfflineToggle set={set} />
                 {adminAction}
               </div>
             }

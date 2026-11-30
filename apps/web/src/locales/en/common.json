@@ -79,12 +79,6 @@
   "loading": {
     "slowServer": "The server is starting up, this can take about 90 seconds."
   },
-  "offline": {
-    "title": "You are offline",
-    "description": "There is no network connection, so this page cannot open yet. Check your Wi-Fi or mobile data and try again.",
-    "savedSets": "Sets saved on this device",
-    "savedMeta": "{{count}} cards, saved on {{date}}"
-  },
   "pagination": {
     "label": "Pagination",
     "prevPage": "Previous page",
@@ -187,7 +181,6 @@
     "checkNetwork": "Check your connection and try again.",
     "notFoundTitle": "Page not found",
     "notFoundDesc": "This link does not exist or has been moved.",
-    "offlineTitle": "Offline",
     "backToDashboard": "Back to Dashboard",
     "adminUsersDescription": "Find accounts, change roles, lock or unlock them.",
     "adminHiddenSets": "Public sets management",

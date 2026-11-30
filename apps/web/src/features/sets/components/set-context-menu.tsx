@@ -7,7 +7,6 @@ import type { SetSummary } from '@vocab/shared';
 import {
   Check,
   Copy,
-  Download,
   FileUp,
   Folder,
   FolderInput,
@@ -16,11 +15,10 @@ import {
   Link2,
   MoreHorizontal,
   Pencil,
-  RefreshCw,
   Trash2,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
-import { useEffect, useId, useState } from 'react';
+import { useId, useState } from 'react';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import { Button } from '@/components/ui/button';
@@ -39,13 +37,6 @@ import {
 } from '@/components/ui/context-menu';
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/components/ui/menu';
 import { formErrorMessage } from '@/lib/form-errors';
-import {
-  getOfflineSet,
-  OfflineStorageError,
-  removeOfflineSet,
-  saveOfflineSet,
-} from '@/lib/offline-store';
-import { getSet } from '../api';
 import { useDeleteSet, useDuplicateSet } from '../hooks/use-set';
 import { useTranslation } from 'react-i18next';
 
@@ -63,8 +54,6 @@ export interface SetContextMenuProps {
   extraDialogs?: ReactNode;
 }
 
-type OfflineState = 'missing' | 'saved' | 'outdated';
-
 function useSetActionsLogic(set: SetSummary) {
   const { t } = useTranslation('sets');
   const router = useRouter();
@@ -74,23 +63,6 @@ function useSetActionsLogic(set: SetSummary) {
 
   const [confirmingDelete, setConfirmingDelete] = useState(false);
   const [deleteError, setDeleteError] = useState<string | null>(null);
-
-  const [offlineState, setOfflineState] = useState<OfflineState>('missing');
-  const [offlineBusy, setOfflineBusy] = useState(false);
-
-  useEffect(() => {
-    getOfflineSet(id)
-      .then((entry) => {
-        if (!entry) {
-          setOfflineState('missing');
-        } else {
-          setOfflineState(
-            String(entry.set.updatedAt) === String(set.updatedAt) ? 'saved' : 'outdated',
-          );
-        }
-      })
-      .catch(() => setOfflineState('missing'));
-  }, [id, set.updatedAt]);
 
   const handleCopyLink = () => {
     const url = `${window.location.origin}/sets/${id}`;
@@ -108,41 +80,6 @@ function useSetActionsLogic(set: SetSummary) {
       },
       onError: (err) => toast.error(formErrorMessage(err)),
     });
-  };
-
-  const handleSaveOffline = async () => {
-    setOfflineBusy(true);
-    const toastId = toast.loading(t('actions.downloading'));
-    try {
-      const detail = await getSet(id);
-      await saveOfflineSet(detail);
-      setOfflineState('saved');
-      toast.success(t('offline.savedToast'), { id: toastId });
-    } catch (error) {
-      const reason = error instanceof OfflineStorageError ? error.reason : 'failed';
-      const msgKey =
-        reason === 'quota'
-          ? 'offline.quota'
-          : reason === 'unsupported'
-            ? 'offline.unsupported'
-            : 'offline.failed';
-      toast.error(t(msgKey), { id: toastId });
-    } finally {
-      setOfflineBusy(false);
-    }
-  };
-
-  const handleRemoveOffline = async () => {
-    setOfflineBusy(true);
-    try {
-      await removeOfflineSet(id);
-      setOfflineState('missing');
-      toast.success(t('offline.removed'));
-    } catch {
-      toast.error(t('offline.removeFailed'));
-    } finally {
-      setOfflineBusy(false);
-    }
   };
 
   const confirmDelete = () => {
@@ -166,12 +103,8 @@ function useSetActionsLogic(set: SetSummary) {
     setConfirmingDelete,
     deleteError,
     setDeleteError,
-    offlineState,
-    offlineBusy,
     handleCopyLink,
     handleDuplicate,
-    handleSaveOffline,
-    handleRemoveOffline,
     confirmDelete,
   };
 }
@@ -195,12 +128,8 @@ export function SetContextMenuContent({
     setConfirmingDelete,
     deleteError,
     setDeleteError,
-    offlineState,
-    offlineBusy,
     handleCopyLink,
     handleDuplicate,
-    handleSaveOffline,
-    handleRemoveOffline,
     confirmDelete,
   } = useSetActionsLogic(set);
 
@@ -264,24 +193,6 @@ export function SetContextMenuContent({
         </ContextMenuItem>
 
         <ContextMenuSeparator />
-
-        {/* Tải về máy / Lưu ngoại tuyến */}
-        {offlineState === 'saved' ? (
-          <ContextMenuItem onSelect={handleRemoveOffline} disabled={offlineBusy}>
-            <Trash2 aria-hidden className="size-4" />
-            <span>{t('offline.saved')}</span>
-          </ContextMenuItem>
-        ) : offlineState === 'outdated' ? (
-          <ContextMenuItem onSelect={handleSaveOffline} disabled={offlineBusy}>
-            <RefreshCw aria-hidden className="size-4" />
-            <span>{t('offline.outdated')}</span>
-          </ContextMenuItem>
-        ) : (
-          <ContextMenuItem onSelect={handleSaveOffline} disabled={offlineBusy}>
-            <Download aria-hidden className="size-4" />
-            <span>{t('offline.missing')}</span>
-          </ContextMenuItem>
-        )}
 
         {/* Sao chép liên kết */}
         <ContextMenuItem onSelect={handleCopyLink}>
@@ -349,12 +260,8 @@ export function SetCardActionsDropdown({
     setConfirmingDelete,
     deleteError,
     setDeleteError,
-    offlineState,
-    offlineBusy,
     handleCopyLink,
     handleDuplicate,
-    handleSaveOffline,
-    handleRemoveOffline,
     confirmDelete,
   } = useSetActionsLogic(set);
   const [movingFolderDialogOpen, setMovingFolderDialogOpen] = useState(false);
@@ -411,24 +318,6 @@ export function SetCardActionsDropdown({
           </MenuItem>
 
           <MenuSeparator />
-
-          {/* Tải về máy / Lưu ngoại tuyến */}
-          {offlineState === 'saved' ? (
-            <MenuItem onSelect={handleRemoveOffline} disabled={offlineBusy}>
-              <Trash2 aria-hidden className="size-4" />
-              <span>{t('offline.saved')}</span>
-            </MenuItem>
-          ) : offlineState === 'outdated' ? (
-            <MenuItem onSelect={handleSaveOffline} disabled={offlineBusy}>
-              <RefreshCw aria-hidden className="size-4" />
-              <span>{t('offline.outdated')}</span>
-            </MenuItem>
-          ) : (
-            <MenuItem onSelect={handleSaveOffline} disabled={offlineBusy}>
-              <Download aria-hidden className="size-4" />
-              <span>{t('offline.missing')}</span>
-            </MenuItem>
-          )}
 
           {/* Sao chép liên kết */}
           <MenuItem onSelect={handleCopyLink}>

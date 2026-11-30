@@ -12,7 +12,6 @@ import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/components/ui/menu';
 import { formErrorMessage } from '@/lib/form-errors';
 import { useDeleteSet, useDuplicateSet } from '../hooks/use-set';
-import { useOfflineMenu } from './offline-toggle';
 import { useTranslation } from 'react-i18next';
 
 /** Một nút chính để sửa, các thao tác còn lại gom vào menu cho header gọn. */
@@ -29,7 +28,6 @@ export function SetOwnerActions({
   const deleteSet = useDeleteSet(id);
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const offline = useOfflineMenu(set);
 
   const handleCopyLink = () => {
     const url = `${window.location.origin}/sets/${id}`;
@@ -91,7 +89,6 @@ export function SetOwnerActions({
                 {t('actions.importMore')}
               </Link>
             </MenuItem>
-            {offline.item}
             <MenuItem onSelect={handleCopyLink}>
               <Link2 aria-hidden className="size-4" />
               <span>{t('actions.copyLink')}</span>
@@ -105,7 +102,6 @@ export function SetOwnerActions({
           </MenuContent>
         </Menu>
       </div>
-      {offline.dialog}
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}

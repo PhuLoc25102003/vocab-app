@@ -105,7 +105,7 @@ Frontend cũng ẩn nút theo quyền (`<Can action="update" resource={set}>`), 
 
 `Permissions-Policy` cho `microphone=(self)` để chế độ Luyện nói dùng micro của chính trang; camera và vị trí vẫn bị chặn. Chrome gửi âm thanh nhận dạng tới dịch vụ của Google, app không lưu âm thanh, chỉ gửi câu nhận dạng được lên API.
 
-Service worker `public/sw.js` chỉ lưu tạm tài nguyên tĩnh có mã băm (`/_next/static`, icon) và trang `/offline`, không lưu request `/api/` hay trang có dữ liệu người dùng, nên đăng xuất không để lại dữ liệu riêng trong bộ nhớ tạm. Bộ từ người dùng tải về máy cùng hàng đợi phiên học offline nằm trong IndexedDB `vocab-offline` và bị xoá khi đăng xuất, kể cả phiên chưa kịp gửi lên máy chủ.
+Service worker `public/sw.js` chỉ nhận thông báo đẩy (Web Push), không lưu tạm trang, tài nguyên hay request `/api/`. Khi kích hoạt, nó xoá mọi bộ nhớ tạm và IndexedDB `vocab-offline` mà bản học offline cũ (đã bỏ ở việc 7.56) để lại trên máy.
 
 `worker-src 'self' blob:` cho phép `read-excel-file` đọc file Excel trong worker tạo từ `blob:` (ADR 0002).
 

@@ -20,7 +20,7 @@ export function SessionXp({
   newBadges?: readonly string[];
 }) {
   const { t } = useTranslation('study');
-  // Khách và phiên offline có `xpEarned = 0`, không cần gọi API.
+  // Khách có `xpEarned = 0`, không cần gọi API.
   const xp = useQuery({
     queryKey: SESSION_XP_KEY,
     queryFn: getXpSummary,

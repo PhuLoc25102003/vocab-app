@@ -49,7 +49,7 @@ interface StudyShellProps {
   assignmentId?: string;
   /** Nhãn nút thoát ở màn kết quả, mặc định "Về bộ từ". */
   exitLabel?: string;
-  /** Thoát phiên học (ví dụ học offline đóng modal quay lại danh sách). */
+  /** Thoát phiên học, ví dụ đóng modal quay lại danh sách. */
   onExit?: () => void;
   /** Gọi khi máy chủ đã lưu kết quả phiên. */
   onFinished?: () => void;

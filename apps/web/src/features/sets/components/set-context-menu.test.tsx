@@ -6,11 +6,9 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu';
 import { SetCardActionsDropdown, SetContextMenuContent } from './set-context-menu';
 import * as api from '../api';
-import * as offlineStore from '@/lib/offline-store';
 import { toast } from 'sonner';
 
 vi.mock('../api');
-vi.mock('@/lib/offline-store');
 vi.mock('sonner', () => ({
   toast: {
     success: vi.fn(),
@@ -58,7 +56,6 @@ function renderContextMenu(
 describe('SetContextMenuContent & SetCardActionsDropdown', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(offlineStore.getOfflineSet).mockResolvedValue(null);
   });
 
   it('mở menu khi chuột phải và hiện đầy đủ các chức năng', async () => {
@@ -72,7 +69,7 @@ describe('SetContextMenuContent & SetCardActionsDropdown', () => {
     expect(screen.getByRole('menuitem', { name: /Sửa bộ từ/i })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: /Chuyển vào thư mục/i })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: /Nhập thêm thẻ/i })).toBeInTheDocument();
-    expect(screen.getByRole('menuitem', { name: /Tải về học offline/i })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: /offline/i })).not.toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: /Sao chép liên kết/i })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: /Tạo bản sao/i })).toBeInTheDocument();
     expect(screen.getByRole('menuitem', { name: /Xoá bộ từ/i })).toBeInTheDocument();
@@ -159,32 +156,6 @@ describe('SetContextMenuContent & SetCardActionsDropdown', () => {
     await waitFor(() => {
       expect(api.duplicateSet).toHaveBeenCalledWith('s1');
       expect(mockPush).toHaveBeenCalledWith('/sets/s2');
-    });
-  });
-
-  it('tải về máy khi chọn Lưu ngoại tuyến', async () => {
-    const user = userEvent.setup();
-    vi.mocked(api.getSet).mockResolvedValue({
-      ...dummySet,
-      cards: [],
-      owner: { displayName: 'Lộc' },
-    });
-    vi.mocked(offlineStore.saveOfflineSet).mockResolvedValue(undefined as never);
-
-    renderContextMenu(<div />);
-    const target = screen.getByTestId('target-card');
-    await user.pointer([{ target, keys: '[MouseRight]' }]);
-
-    const dlBtn = await screen.findByRole('menuitem', { name: /Tải về học offline/i });
-    await user.click(dlBtn);
-
-    await waitFor(() => {
-      expect(api.getSet).toHaveBeenCalledWith('s1');
-      expect(offlineStore.saveOfflineSet).toHaveBeenCalled();
-      expect(toast.success).toHaveBeenCalledWith(
-        expect.stringContaining('Đã tải về máy'),
-        expect.anything(),
-      );
     });
   });
 });

@@ -79,12 +79,6 @@
   "loading": {
     "slowServer": "Máy chủ đang khởi động, có thể mất khoảng 90 giây."
   },
-  "offline": {
-    "title": "Bạn đang offline",
-    "description": "Không kết nối được mạng nên chưa mở được trang này. Hãy kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại.",
-    "savedSets": "Bộ từ đã tải về máy",
-    "savedMeta": "{{count}} thẻ, tải ngày {{date}}"
-  },
   "pagination": {
     "label": "Phân trang",
     "prevPage": "Trang trước",
@@ -187,7 +181,6 @@
     "checkNetwork": "Kiểm tra kết nối mạng rồi thử lại.",
     "notFoundTitle": "Không tìm thấy trang",
     "notFoundDesc": "Đường dẫn này không tồn tại hoặc đã được đổi.",
-    "offlineTitle": "Mất kết nối",
     "backToDashboard": "Quay lại Tổng quan",
     "adminUsersDescription": "Tìm, đổi vai trò, khoá hoặc mở khoá tài khoản.",
     "adminHiddenSets": "Quản lý bộ từ công khai",
