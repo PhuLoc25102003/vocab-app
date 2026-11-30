@@ -14,29 +14,46 @@ const question: Question = {
 };
 
 const aborted = { count: 0 };
+const stopped = { count: 0 };
 
-/** Bộ nhận dạng giả: lần lượt trả các kết quả trong hàng đợi. */
-function installRecognizer(outcomes: (string[] | string)[]) {
+type Outcome = string[] | string | { interim: string[] };
+
+/**
+ * Bộ nhận dạng giả: lần lượt trả các kết quả trong hàng đợi. Chuỗi là mã lỗi, mảng là kết quả cuối.
+ * `hang`: micro mở mãi tới khi bị dừng hay huỷ. `{ interim }`: chỉ nghe được câu tạm rồi treo.
+ */
+function installRecognizer(outcomes: Outcome[]) {
   class FakeRecognition {
     lang = '';
     maxAlternatives = 1;
     interimResults = false;
-    onresult: ((event: { results: { transcript: string }[][] }) => void) | null = null;
+    onresult:
+      ((event: { results: ({ transcript: string }[] & { isFinal?: boolean })[] }) => void) | null =
+      null;
     onerror: ((event: { error: string }) => void) | null = null;
     onend: (() => void) | null = null;
+    onaudiostart: (() => void) | null = null;
     start() {
       const outcome = outcomes.shift() ?? 'no-speech';
-      // `hang`: micro mở mãi cho tới khi bị huỷ, để test trạng thái đang nghe.
-      if (outcome === 'hang') {
-        return;
-      }
       queueMicrotask(() => {
+        this.onaudiostart?.();
+        if (outcome === 'hang') return;
         if (typeof outcome === 'string') {
           this.onerror?.({ error: outcome });
-        } else {
+        } else if (Array.isArray(outcome)) {
           this.onresult?.({ results: [outcome.map((transcript) => ({ transcript }))] });
+        } else {
+          const result = Object.assign(
+            outcome.interim.map((transcript) => ({ transcript })),
+            { isFinal: false },
+          );
+          this.onresult?.({ results: [result] });
         }
       });
+    }
+    stop() {
+      stopped.count += 1;
+      queueMicrotask(() => this.onend?.());
     }
     abort() {
       aborted.count += 1;
@@ -81,14 +98,14 @@ describe('SpeakModeView', () => {
   });
 
   it('đang nghe thì hiện micro và chữ báo, bấm Dừng quay về chờ nói không báo lỗi', async () => {
-    aborted.count = 0;
+    stopped.count = 0;
     installRecognizer(['hang']);
     const { onChecked } = setup();
 
     const mic = screen.getByRole('button', { name: 'Bấm để nói' });
     await userEvent.click(mic);
 
-    expect(screen.getByText('Đang nghe… hãy đọc to từ')).toBeInTheDocument();
+    expect(await screen.findByText('Đang nghe… hãy đọc to từ')).toBeInTheDocument();
     // Vẫn là nút đó, chỉ đổi tên, nên focus bàn phím không bị mất.
     expect(screen.getByRole('button', { name: 'Dừng nghe' })).toBe(mic);
     expect(mic).toHaveFocus();
@@ -98,8 +115,21 @@ describe('SpeakModeView', () => {
     expect(await screen.findByRole('button', { name: 'Bấm để nói' })).toBe(mic);
     expect(screen.queryByText('Đang nghe… hãy đọc to từ')).not.toBeInTheDocument();
     expect(screen.queryByRole('alert')).not.toBeInTheDocument();
-    expect(aborted.count).toBe(1);
+    expect(stopped.count).toBe(1);
     expect(onChecked).not.toHaveBeenCalled();
+  });
+
+  it('nói xong rồi bấm Dừng thì vẫn chấm câu đã nghe được', async () => {
+    installRecognizer([{ interim: ['apple'] }]);
+    const { onChecked } = setup();
+
+    const mic = screen.getByRole('button', { name: 'Bấm để nói' });
+    await userEvent.click(mic);
+    await screen.findByText('Đang nghe… hãy đọc to từ');
+    await userEvent.click(mic);
+
+    expect(await screen.findByText(/Chính xác/)).toHaveTextContent('Bạn nói: apple');
+    expect(onChecked).toHaveBeenCalledWith(expect.objectContaining({ value: 'apple' }));
   });
 
   it('rời câu khi micro đang mở thì tắt micro', async () => {

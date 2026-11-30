@@ -3,8 +3,13 @@ interface RecognitionAlternative {
   transcript: string;
 }
 
+interface RecognitionResult extends ArrayLike<RecognitionAlternative> {
+  /** Thiếu ở vài trình duyệt cũ: coi như kết quả cuối. */
+  isFinal?: boolean;
+}
+
 interface RecognitionEvent {
-  results: ArrayLike<ArrayLike<RecognitionAlternative>>;
+  results: ArrayLike<RecognitionResult>;
 }
 
 interface Recognition {
@@ -14,7 +19,10 @@ interface Recognition {
   onresult: ((event: RecognitionEvent) => void) | null;
   onerror: ((event: { error: string }) => void) | null;
   onend: (() => void) | null;
+  onstart?: (() => void) | null;
+  onaudiostart?: (() => void) | null;
   start(): void;
+  stop(): void;
   abort(): void;
 }
 
@@ -52,12 +60,33 @@ export function isRecognitionSupported(): boolean {
 }
 
 const MAX_ALTERNATIVES = 10;
+/** Sau khi bấm Dừng, chờ trình duyệt trả câu cuối tối đa chừng này rồi tự đóng. */
+const STOP_GRACE_MS = 1500;
+
+/**
+ * Tiếng Anh luôn nhận bằng bộ `en-US`, kể cả khi giọng đọc mẫu chọn Anh-Anh: bộ này nhận giọng
+ * người Việt tốt hơn `en-GB`. Ngôn ngữ khác giữ nguyên mã của bộ từ.
+ */
+export function recognitionLang(lang: string): string {
+  return lang.toLowerCase().startsWith('en') ? 'en-US' : lang;
+}
+
+export interface ListenOptions {
+  /** Huỷ lần nghe, bỏ mọi câu đã nghe, promise bị từ chối với `aborted`. */
+  signal?: AbortSignal;
+  /** Người học bấm Dừng: ngưng thu nhưng vẫn trả câu đã nghe được, chưa nghe gì thì `aborted`. */
+  stopSignal?: AbortSignal;
+  /** Micro đã thật sự thu âm. Chỉ từ lúc này mới nên báo "Đang nghe", nói sớm hơn sẽ mất âm đầu. */
+  onAudioStart?: () => void;
+}
 
 /**
  * Nghe một lần và trả các câu nhận dạng được, câu chắc chắn nhất đứng đầu.
- * Trình duyệt tự xin quyền micro ở lần đầu. `signal` huỷ lần nghe, promise bị từ chối với `aborted`.
+ * Trình duyệt tự xin quyền micro ở lần đầu. Bật kết quả tạm để khi phiên nghe tắt mà không có
+ * kết quả cuối (hay gặp trên Safari iOS và vài máy Android) vẫn còn câu tạm cuối cùng để chấm.
  */
-export function listenOnce(lang: string, signal?: AbortSignal): Promise<string[]> {
+export function listenOnce(lang: string, options: ListenOptions = {}): Promise<string[]> {
+  const { signal, stopSignal, onAudioStart } = options;
   const Constructor = recognitionConstructor();
   if (!Constructor) {
     return Promise.reject(new ListenError('unsupported'));
@@ -68,44 +97,88 @@ export function listenOnce(lang: string, signal?: AbortSignal): Promise<string[]
   return new Promise((resolve, reject) => {
     const recognition = new Constructor();
     let settled = false;
+    let stopRequested = false;
+    let interim: string[] = [];
+    let stopTimer: ReturnType<typeof setTimeout> | undefined;
     const finish = (action: () => void) => {
       if (!settled) {
         settled = true;
+        clearTimeout(stopTimer);
         action();
       }
     };
-    // Web Speech API yêu cầu mã ngôn ngữ chuẩn có vùng (ví dụ 'en-US' thay vì 'en') để tải đúng acoustic model
-    recognition.lang = lang === 'en' ? 'en-US' : lang;
-    recognition.maxAlternatives = MAX_ALTERNATIVES;
-    recognition.interimResults = false;
-    recognition.onresult = (event) => {
-      const first = event.results[0];
-      const transcripts = first
-        ? Array.from(first, ({ transcript }) => transcript.trim()).filter(Boolean)
-        : [];
+    /** Hết phiên mà không có kết quả cuối: dùng câu tạm nếu có. */
+    const finishWithInterim = (fallback: ListenFailure) =>
       finish(() =>
-        transcripts.length ? resolve(transcripts) : reject(new ListenError('no-speech')),
+        interim.length
+          ? resolve(interim)
+          : reject(new ListenError(stopRequested ? 'aborted' : fallback)),
       );
+
+    recognition.lang = recognitionLang(lang);
+    recognition.maxAlternatives = MAX_ALTERNATIVES;
+    recognition.interimResults = true;
+
+    let audioStarted = false;
+    const markAudioStart = () => {
+      if (!audioStarted) {
+        audioStarted = true;
+        onAudioStart?.();
+      }
+    };
+    recognition.onaudiostart = markAudioStart;
+    recognition.onstart = markAudioStart;
+
+    recognition.onresult = (event) => {
+      const result = event.results[0];
+      if (!result) return;
+      const transcripts = Array.from(result, ({ transcript }) => transcript.trim()).filter(Boolean);
+      if (result.isFinal === false) {
+        if (transcripts.length) interim = transcripts;
+        return;
+      }
+      if (transcripts.length) {
+        finish(() => resolve(transcripts));
+      } else {
+        finishWithInterim('no-speech');
+      }
     };
     recognition.onerror = ({ error }) => {
-      const reason: ListenFailure =
-        error === 'not-allowed'
-          ? 'denied'
-          : error === 'service-not-allowed' ||
-              error === 'audio-capture' ||
-              error === 'language-not-supported'
-            ? 'unsupported'
-            : error === 'no-speech'
-              ? 'no-speech'
-              : 'failed';
-      finish(() => reject(new ListenError(reason)));
+      if (error === 'not-allowed') {
+        finish(() => reject(new ListenError('denied')));
+        return;
+      }
+      if (
+        error === 'service-not-allowed' ||
+        error === 'audio-capture' ||
+        error === 'language-not-supported'
+      ) {
+        finish(() => reject(new ListenError('unsupported')));
+        return;
+      }
+      finishWithInterim(error === 'no-speech' ? 'no-speech' : 'failed');
     };
-    recognition.onend = () => finish(() => reject(new ListenError('no-speech')));
+    recognition.onend = () => finishWithInterim('no-speech');
+
     signal?.addEventListener(
       'abort',
       () => {
         finish(() => reject(new ListenError('aborted')));
         recognition.abort();
+      },
+      { once: true },
+    );
+    stopSignal?.addEventListener(
+      'abort',
+      () => {
+        if (settled) return;
+        stopRequested = true;
+        recognition.stop();
+        // Vài trình duyệt không gọi `onend` sau `stop()`: tự đóng để nút micro không treo.
+        stopTimer = setTimeout(() => {
+          finishWithInterim('no-speech');
+          recognition.abort();
+        }, STOP_GRACE_MS);
       },
       { once: true },
     );

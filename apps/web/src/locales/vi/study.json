@@ -60,6 +60,7 @@
     "stop": "Dừng nghe",
     "start": "Bấm để nói",
     "retry": "Thử lại",
+    "starting": "Đang mở micro… chờ chút rồi đọc",
     "listening": "Đang nghe… hãy đọc to từ",
     "tapMic": "Bấm micro rồi đọc to từ",
     "tapMicAgain": "Bấm micro để thử lại",

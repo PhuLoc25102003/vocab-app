@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { loadSpeechSettings } from '@/lib/speech';
 import { listenOnce, ListenError, type ListenFailure } from '@/lib/speech-recognition';
 
 /**
@@ -34,9 +33,7 @@ export function useSpeechInput({
       while (!stopped) {
         setListening(true);
         try {
-          // Giống Luyện nói: tiếng Anh nghe theo giọng đã chọn trong cài đặt, ngôn ngữ khác theo bộ từ.
-          const recognitionLang = lang === 'en' ? (loadSpeechSettings().accent ?? 'en-US') : lang;
-          const transcripts = await listenOnce(recognitionLang, controller.signal);
+          const transcripts = await listenOnce(lang, { signal: controller.signal });
           setHeard(transcripts[0] ?? '');
           handler.current(transcripts);
         } catch (caught) {
