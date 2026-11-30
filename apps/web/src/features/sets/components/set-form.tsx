@@ -73,9 +73,10 @@ interface SetDetailsFieldsProps {
 function SetDetailsFields({ initialValues, register, control, errors }: SetDetailsFieldsProps) {
   const { t } = useTranslation('sets');
   const role = useViewerRole();
+  const isStudent = Boolean(role && !canShareSets(role));
   // Học sinh chỉ có bộ riêng tư; bộ công khai cũ vẫn hiện lựa chọn để đưa về riêng tư.
   const visibilityOptions = withCurrent(
-    role && !canShareSets(role) ? STUDENT_VISIBILITY : SELECTABLE_VISIBILITY,
+    isStudent ? STUDENT_VISIBILITY : SELECTABLE_VISIBILITY,
     initialValues.visibility,
   );
   return (
@@ -96,18 +97,21 @@ function SetDetailsFields({ initialValues, register, control, errors }: SetDetai
           {...register('visibility')}
         />
       ) : null}
-      <SetCatalogFields
-        register={register}
-        errors={errors}
-        defaultOpen={[
-          initialValues.category,
-          initialValues.topic,
-          initialValues.level,
-          initialValues.grade,
-          initialValues.gradeMax,
-          initialValues.series,
-        ].some((value) => value !== null && value !== undefined)}
-      />
+      {/* Phân loại chỉ dùng để lọc ở Khám phá, bộ riêng tư của học sinh không cần. */}
+      {isStudent ? null : (
+        <SetCatalogFields
+          register={register}
+          errors={errors}
+          defaultOpen={[
+            initialValues.category,
+            initialValues.topic,
+            initialValues.level,
+            initialValues.grade,
+            initialValues.gradeMax,
+            initialValues.series,
+          ].some((value) => value !== null && value !== undefined)}
+        />
+      )}
     </div>
   );
 }

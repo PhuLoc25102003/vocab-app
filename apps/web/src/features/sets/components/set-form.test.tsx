@@ -113,6 +113,7 @@ describe('CreateSet', () => {
     );
 
     expect(screen.queryByRole('group', { name: 'Ai xem được' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Phân loại')).not.toBeInTheDocument();
     await userEvent.type(screen.getByLabelText('Tên bộ từ'), 'Trái cây');
     await userEvent.click(screen.getByRole('button', { name: 'Lưu bộ từ' }));
 
@@ -128,6 +129,7 @@ describe('CreateSet', () => {
     );
 
     expect(screen.getByRole('radio', { name: 'Công khai' })).toBeInTheDocument();
+    expect(screen.getByText('Phân loại')).toBeInTheDocument();
   });
 
   it('trở về form trống khi quay lại trang đã ẩn', async () => {
