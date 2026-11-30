@@ -98,6 +98,12 @@ test.describe.serial('luồng chính', () => {
 
     await expect(page.getByRole('heading', { name: setTitle })).toBeVisible();
     setPath = new URL(page.url()).pathname;
+    // Phần còn lại kiểm tra Tổng quan của người học, đưa tài khoản về học sinh.
+    const demoted = spawnSync('node', ['e2e/run-sql.mjs'], {
+      input: `UPDATE "User" SET role = 'STUDENT' WHERE email = '${account.email}';`,
+      encoding: 'utf8',
+    });
+    expect(demoted.status, demoted.stderr).toBe(0);
 
     // Đã lưu thì nút quay lại của trình duyệt không mở lại form.
     await page.goBack();
