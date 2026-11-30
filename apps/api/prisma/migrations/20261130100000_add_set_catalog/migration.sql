@@ -1,5 +1,5 @@
 -- CreateEnum
-CREATE TYPE "SetCategory" AS ENUM ('TEXTBOOK', 'TOPIC', 'EXAM', 'OCCASION');
+CREATE TYPE "SetCategory" AS ENUM ('CENTER', 'TEXTBOOK', 'TOPIC', 'OCCASION');
 
 -- CreateEnum
 CREATE TYPE "SetLevel" AS ENUM ('EASY', 'MEDIUM', 'HARD');
@@ -7,6 +7,7 @@ CREATE TYPE "SetLevel" AS ENUM ('EASY', 'MEDIUM', 'HARD');
 -- AlterTable
 ALTER TABLE "StudySet" ADD COLUMN     "category" "SetCategory",
 ADD COLUMN     "grade" INTEGER,
+ADD COLUMN     "gradeMax" INTEGER,
 ADD COLUMN     "level" "SetLevel",
 ADD COLUMN     "series" TEXT,
 ADD COLUMN     "seriesOrder" INTEGER,

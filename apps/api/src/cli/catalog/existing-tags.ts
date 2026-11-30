@@ -5,6 +5,7 @@ export interface CatalogTags {
   topic: SetTopic | null;
   level: SetLevel | null;
   grade: number | null;
+  gradeMax: number | null;
   series: string | null;
   seriesOrder: number | null;
 }
@@ -99,6 +100,12 @@ const STARTERS_TOPICS: Record<string, SetTopic> = {
 };
 const STARTERS_ORDER = Object.keys(STARTERS_TOPICS);
 
+/** Khoảng lớp mặc định của giáo trình trung tâm. */
+const CENTER_GRADES = {
+  'Family and Friends 1': { grade: 1, gradeMax: 3 },
+  'Fun for Starters': { grade: 2, gradeMax: 4 },
+} as const;
+
 const TEXTBOOK = /^Unit (\d+) (.+) Tiếng Anh lớp (\d+)$/;
 const FAMILY_AND_FRIENDS = /^(?:Starter|Unit (\d+)) (.+) Family and Friends 1$/;
 const STARTERS = /^(.+) FUN FOR STARTERS$/;
@@ -118,6 +125,7 @@ export function tagsForTitle(title: string): CatalogTags | null {
       topic: UNIT_TOPICS[name] ?? null,
       level: null,
       grade: Number(grade),
+      gradeMax: null,
       series: `Tiếng Anh lớp ${grade}`,
       seriesOrder: Number(unit),
     };
@@ -126,11 +134,11 @@ export function tagsForTitle(title: string): CatalogTags | null {
   if (friends) {
     const [, unit, name] = friends as unknown as [string, string | undefined, string];
     return {
-      category: 'TEXTBOOK',
+      category: 'CENTER',
       topic: UNIT_TOPICS[name] ?? null,
-      // Sách cho lớp nhỏ, không gắn một lớp cụ thể.
       level: 'EASY',
-      grade: null,
+      // Giáo trình trung tâm không theo lớp ở trường; sửa khoảng lớp trong form khi cần.
+      ...CENTER_GRADES['Family and Friends 1'],
       series: 'Family and Friends 1',
       // Bài Starter đứng đầu sách.
       seriesOrder: unit ? Number(unit) + 1 : 1,
@@ -141,11 +149,11 @@ export function tagsForTitle(title: string): CatalogTags | null {
     const name = starters[1] as string;
     const order = STARTERS_ORDER.indexOf(name);
     return {
-      category: 'EXAM',
+      category: 'CENTER',
       topic: STARTERS_TOPICS[name] ?? null,
       level: 'EASY',
-      grade: null,
-      series: 'Cambridge Starters',
+      ...CENTER_GRADES['Fun for Starters'],
+      series: 'Fun for Starters',
       seriesOrder: order >= 0 ? order + 1 : null,
     };
   }
@@ -156,6 +164,7 @@ export function tagsForTitle(title: string): CatalogTags | null {
       topic: 'basics',
       level: null,
       grade: Number(foundation[2]),
+      gradeMax: null,
       series: `Nền tảng lớp ${foundation[2]}`,
       seriesOrder: null,
     };
@@ -167,6 +176,7 @@ export function tagsForTitle(title: string): CatalogTags | null {
       topic: null,
       level: null,
       grade: Number(extra[2]),
+      gradeMax: null,
       series: null,
       seriesOrder: null,
     };

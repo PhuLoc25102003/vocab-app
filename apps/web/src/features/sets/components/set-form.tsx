@@ -39,6 +39,7 @@ const FIELDS = [
   'topic',
   'level',
   'grade',
+  'gradeMax',
   'series',
   'seriesOrder',
 ] as const;
@@ -92,6 +93,7 @@ function SetDetailsFields({ initialValues, register, control, errors }: SetDetai
           initialValues.topic,
           initialValues.level,
           initialValues.grade,
+          initialValues.gradeMax,
           initialValues.series,
         ].some((value) => value !== null && value !== undefined)}
       />

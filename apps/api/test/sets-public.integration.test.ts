@@ -119,6 +119,25 @@ describe('xem bộ từ', () => {
       expect(titles(response.body)).toEqual(['Động vật vừa', 'Unit 1 lớp 6']);
     });
 
+    it('giáo trình trung tâm có khoảng lớp hiện ở mọi lớp trong khoảng', async () => {
+      await seedSet('Fun for Starters 1', {
+        visibility: 'PUBLIC',
+        category: 'CENTER',
+        grade: 2,
+        gradeMax: 4,
+        series: 'Fun for Starters',
+      });
+
+      expect(titles((await get('/public?grade=4').expect(200)).body)).toEqual([
+        'Fun for Starters 1',
+      ]);
+      expect(titles((await get('/public?grade=5').expect(200)).body)).toEqual([]);
+      const books = (await get('/public/series?grade=3').expect(200)).body.data;
+      expect(books).toMatchObject([
+        { name: 'Fun for Starters', grade: 2, gradeMax: 4, category: 'CENTER' },
+      ]);
+    });
+
     it('mở một sách: các bài cùng chủ, xếp theo số bài', async () => {
       const book = { visibility: 'PUBLIC', series: 'Tiếng Anh lớp 6', grade: 6 } as const;
       await seedSet('Unit 2', { ...book, seriesOrder: 2 });
@@ -171,6 +190,8 @@ describe('xem bộ từ', () => {
             name: 'Tiếng Anh lớp 6',
             setCount: 2,
             grade: 6,
+            gradeMax: 6,
+            category: null,
             coverImageUrl: 'https://example.com/1.webp',
           },
           {
@@ -179,6 +200,8 @@ describe('xem bộ từ', () => {
             name: 'Cambridge Starters',
             setCount: 1,
             grade: null,
+            gradeMax: null,
+            category: null,
             coverImageUrl: null,
           },
         ],

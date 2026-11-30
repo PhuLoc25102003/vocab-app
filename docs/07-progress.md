@@ -569,7 +569,7 @@ Thiết kế ở mục "5a. Danh sách lớn" của `docs/use-cases/06-vai-tro-v
 - [x] **7.51** Kho ảnh chuyển từ Cloudflare R2 (cần thẻ thanh toán, chưa từng bật) sang Cloudinary gói Free (ADR 0006): API ký tham số, trình duyệt gửi ảnh thẳng lên Cloudinary, ảnh lưu WebP tối đa 1280 px; web thu nhỏ ảnh trước khi gửi nên nhận ảnh gốc tới 15 MB; bỏ hẳn mã R2 và SigV4.
 - [x] **7.52** Thẻ bộ từ có ảnh bìa dùng ảnh làm nền phủ cả thẻ, lớp phủ tối `scrim` và chữ `on-scrim` (token mới) giữ chữ đọc được (tên bộ ≥ 4,9:1 kể cả trên ảnh trắng), nút "⋯" có nền tối; thẻ giữ nguyên chiều cao, ảnh phóng nhẹ khi rê chuột (tắt khi giảm chuyển động).
 - [x] **7.53** Ảnh đại diện: đăng nhập Google lưu ảnh hồ sơ Google, trang Tài khoản cho tải ảnh riêng lên Cloudinary hoặc gỡ để quay về ảnh Google; menu tài khoản và thẻ hồ sơ hiện ảnh, ảnh lỗi thì về chữ cái đầu.
-- [ ] **7.54** Trang Khám phá dễ tìm bộ hợp với mình: nhãn lớp, chủ đề, mức độ, loại và sách cho bộ từ (form có mục Phân loại); chip lọc theo lớp, chủ đề, loại; mục "Dành cho lớp của bạn" (học sinh chọn lớp một lần, lưu vào tài khoản) và "Học theo sách" mở các bài theo thứ tự; lệnh `catalog:apply` gắn nhãn bộ ADMIN và thêm 24 bộ chủ đề (8 chủ đề × 3 mức) cùng 4 bộ dịp lễ có ảnh đã duyệt.
+- [ ] **7.54** Trang Khám phá dễ tìm bộ hợp với mình: nhãn lớp, chủ đề, mức độ, loại và sách cho bộ từ (form có mục Phân loại); ô chọn Sách, Lớp, Chủ đề, Loại trên một hàng; giáo trình trung tâm (Family and Friends, Fun for Starters) tách khỏi sách giáo khoa và có khoảng lớp; mục "Dành cho lớp của bạn" (học sinh chọn lớp một lần, lưu vào tài khoản) và "Học theo sách" mở các bài theo thứ tự; lệnh `catalog:apply` gắn nhãn bộ ADMIN và thêm 24 bộ chủ đề (8 chủ đề × 3 mức) cùng 4 bộ dịp lễ có ảnh đã duyệt.
 
 ### 7F. Chế độ Mưa từ
 

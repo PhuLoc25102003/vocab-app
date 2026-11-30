@@ -6,6 +6,7 @@ import auth from '@/locales/vi/auth.json';
 import classes from '@/locales/vi/classes.json';
 import study from '@/locales/vi/study.json';
 import sets from '@/locales/vi/sets.json';
+import explore from '@/locales/vi/explore.json';
 import errors from '@/locales/vi/errors.json';
 import validation from '@/locales/vi/validation.json';
 
@@ -19,6 +20,7 @@ export const vi = {
   classes,
   study,
   sets,
+  explore,
   errors,
   validation,
 } as const;

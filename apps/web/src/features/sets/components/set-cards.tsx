@@ -38,11 +38,24 @@ export interface SetCardGridProps<T extends SetCardData> {
 
 const memberSetHref = (id: string) => `/sets/${id}` as Route;
 
-/** "Lớp 6" hoặc mức độ "Vừa" để học sinh biết bộ hợp với mình. Chủ đề đã có trong tên bộ. */
+/** "Lớp 6", "Lớp 2–4" hoặc mức độ "Vừa" để học sinh biết bộ hợp với mình. Chủ đề đã có trong tên. */
 export function useCatalogLabel() {
-  const { t } = useTranslation('sets');
-  return ({ grade, level }: Pick<SetSummary, 'grade' | 'level'>) =>
-    grade ? t('catalog.grade', { grade }) : level ? t(`catalog.level.${level}`) : null;
+  const { t } = useTranslation('explore');
+  return ({
+    grade,
+    gradeMax,
+    level,
+  }: {
+    grade?: number | null;
+    gradeMax?: number | null;
+    level?: SetSummary['level'];
+  }) => {
+    if (grade && gradeMax && gradeMax > grade) {
+      return t('catalog.gradeRange', { from: grade, to: gradeMax });
+    }
+    if (grade) return t('catalog.grade', { grade });
+    return level ? t(`catalog.level.${level}`) : null;
+  };
 }
 
 function OwnerLine({ name }: { name: string }) {

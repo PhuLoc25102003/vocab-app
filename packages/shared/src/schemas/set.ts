@@ -53,10 +53,19 @@ const catalogFields = {
   topic: setTopicSchema.nullable().optional(),
   level: setLevelSchema.nullable().optional(),
   grade: gradeSchema.nullable().optional(),
+  /** Lớp cao nhất khi bộ dùng cho nhiều lớp, ví dụ sách trung tâm cho lớp 2 đến lớp 3. */
+  gradeMax: gradeSchema.nullable().optional(),
   /** Tên sách hoặc bộ sưu tập, ví dụ "Tiếng Anh lớp 6". Bộ cùng chủ và cùng tên gom thành một nhóm. */
   series: lineSchema('series', SERIES_MAX_LENGTH).nullable().optional(),
   /** Số bài trong sách, dùng để xếp thứ tự trong nhóm. */
   seriesOrder: z.number().int().min(1).max(SERIES_ORDER_MAX).nullable().optional(),
+};
+
+/** Đến lớp không được nhỏ hơn từ lớp. Chỉ kiểm tra khi gửi cả hai. */
+const gradeRange = {
+  check: ({ grade, gradeMax }: { grade?: number | null; gradeMax?: number | null }) =>
+    grade == null || gradeMax == null || gradeMax >= grade,
+  params: { path: ['gradeMax'], message: vm('gradeRange') },
 };
 
 export const cardInputSchema = z.object({
@@ -71,21 +80,23 @@ export const cardInputSchema = z.object({
 });
 export type CardInput = z.infer<typeof cardInputSchema>;
 
-export const createSetSchema = z.object({
-  title: titleSchema,
-  description: descriptionSchema.optional(),
-  /** Ảnh bìa của bộ, cùng nguồn với ảnh thẻ. */
-  coverImageUrl: imageUrlSchema.nullable().optional(),
-  termLang: languageSchema.default('en'),
-  defLang: languageSchema.default('vi'),
-  visibility: visibilitySchema.default('PRIVATE'),
-  folderId: z.string().min(1).max(64).nullable().optional(),
-  ...catalogFields,
-  cards: z
-    .array(cardInputSchema)
-    .max(MAX_CARDS_PER_SET, vm('tooManyCards', { max: MAX_CARDS_PER_SET }))
-    .default([]),
-});
+export const createSetSchema = z
+  .object({
+    title: titleSchema,
+    description: descriptionSchema.optional(),
+    /** Ảnh bìa của bộ, cùng nguồn với ảnh thẻ. */
+    coverImageUrl: imageUrlSchema.nullable().optional(),
+    termLang: languageSchema.default('en'),
+    defLang: languageSchema.default('vi'),
+    visibility: visibilitySchema.default('PRIVATE'),
+    folderId: z.string().min(1).max(64).nullable().optional(),
+    ...catalogFields,
+    cards: z
+      .array(cardInputSchema)
+      .max(MAX_CARDS_PER_SET, vm('tooManyCards', { max: MAX_CARDS_PER_SET }))
+      .default([]),
+  })
+  .refine(gradeRange.check, gradeRange.params);
 
 /** Dữ liệu sau khi parse (đã áp default). */
 export type CreateSetDto = z.infer<typeof createSetSchema>;
@@ -108,6 +119,7 @@ export const setSummarySchema = z.object({
   topic: z.string().nullable().optional(),
   level: setLevelSchema.nullable().optional(),
   grade: z.number().nullable().optional(),
+  gradeMax: z.number().nullable().optional(),
   series: z.string().nullable().optional(),
   seriesOrder: z.number().nullable().optional(),
   cardCount: z.number(),
@@ -188,8 +200,11 @@ export const publicSeriesSchema = z.object({
   ownerName: z.string(),
   name: z.string(),
   setCount: z.number(),
-  /** Lớp nhỏ nhất trong các bài, `null` khi không bài nào gắn lớp. */
+  /** Lớp nhỏ nhất và lớn nhất của các bài, `null` khi không bài nào gắn lớp. */
   grade: z.number().nullable(),
+  gradeMax: z.number().nullable(),
+  /** Loại xuất hiện nhiều nhất trong sách, ví dụ `CENTER` cho giáo trình trung tâm. */
+  category: z.string().nullable(),
   coverImageUrl: z.string().nullable(),
 });
 export type PublicSeries = z.infer<typeof publicSeriesSchema>;
@@ -224,7 +239,8 @@ export const updateSetSchema = z
   })
   .refine((value) => Object.values(value).some((field) => field !== undefined), {
     message: vm('noChanges'),
-  });
+  })
+  .refine(gradeRange.check, gradeRange.params);
 export type UpdateSetDto = z.infer<typeof updateSetSchema>;
 
 /**
@@ -267,20 +283,22 @@ const cardDraftSchema = z
   });
 
 /** Dữ liệu của form bộ từ. Mô tả để trống nghĩa là không có mô tả. */
-export const setFormSchema = z.object({
-  title: titleSchema,
-  description: descriptionSchema,
-  /** `null` là bộ không có ảnh bìa. */
-  coverImageUrl: imageUrlSchema.nullable().optional(),
-  termLang: languageSchema,
-  defLang: languageSchema,
-  visibility: visibilitySchema,
-  ...catalogFields,
-  cards: z
-    .array(cardDraftSchema)
-    .transform((cards) => cards.filter((card) => card !== null))
-    .pipe(replaceCardsSchema.shape.cards),
-});
+export const setFormSchema = z
+  .object({
+    title: titleSchema,
+    description: descriptionSchema,
+    /** `null` là bộ không có ảnh bìa. */
+    coverImageUrl: imageUrlSchema.nullable().optional(),
+    termLang: languageSchema,
+    defLang: languageSchema,
+    visibility: visibilitySchema,
+    ...catalogFields,
+    cards: z
+      .array(cardDraftSchema)
+      .transform((cards) => cards.filter((card) => card !== null))
+      .pipe(replaceCardsSchema.shape.cards),
+  })
+  .refine(gradeRange.check, gradeRange.params);
 export type SetFormInput = z.input<typeof setFormSchema>;
 export type SetFormValues = z.output<typeof setFormSchema>;
 export type CardDraft = SetFormInput['cards'][number];

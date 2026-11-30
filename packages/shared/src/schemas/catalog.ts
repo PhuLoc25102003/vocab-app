@@ -1,7 +1,8 @@
 import { z } from 'zod';
 
 /** Nhãn phân loại bộ từ để học sinh lọc trên trang Khám phá. */
-export const SET_CATEGORIES = ['TEXTBOOK', 'TOPIC', 'EXAM', 'OCCASION'] as const;
+/** `TEXTBOOK` là sách giáo khoa ở trường, `CENTER` là giáo trình của trung tâm. */
+export const SET_CATEGORIES = ['CENTER', 'TEXTBOOK', 'TOPIC', 'OCCASION'] as const;
 export const setCategorySchema = z.enum(SET_CATEGORIES);
 export type SetCategory = z.infer<typeof setCategorySchema>;
 

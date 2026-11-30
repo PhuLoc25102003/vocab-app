@@ -67,6 +67,7 @@ describe('CreateSet', () => {
       topic: null,
       level: null,
       grade: null,
+      gradeMax: null,
       series: null,
       seriesOrder: null,
       cards: [],
@@ -225,6 +226,7 @@ describe('EditSet', () => {
       topic: null,
       level: null,
       grade: null,
+      gradeMax: null,
       series: null,
       seriesOrder: null,
     });

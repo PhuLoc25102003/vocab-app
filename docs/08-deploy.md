@@ -96,7 +96,7 @@ DATABASE_URL="postgresql://..." npm run catalog:apply -w @vocab/api -- admin@exa
 DATABASE_URL="postgresql://..." npm run catalog:apply -w @vocab/api -- admin@example.com --write
 ```
 
-Chạy lại an toàn: bộ đã có nhãn (kể cả nhãn sửa tay) và bộ trùng tên đều được bỏ qua. Nội dung nằm trong `apps/api/src/cli/catalog/`, ảnh đã duyệt từng tấm và lưu trên Cloudinary.
+Chạy lại an toàn: bộ đã có nhãn (kể cả nhãn sửa tay) và bộ trùng tên đều được bỏ qua. Khi đổi luật gắn nhãn trong `existing-tags.ts`, thêm `--retag` để ghi đè nhãn của các bộ khớp luật. Giáo trình trung tâm mặc định: Family and Friends 1 lớp 1–3, Fun for Starters lớp 2–4, sửa từng bộ trong mục Phân loại của form. Nội dung nằm trong `apps/api/src/cli/catalog/`, ảnh đã duyệt từng tấm và lưu trên Cloudinary.
 
 ## Phát hành từ `develop` vào `main` (việc 1.35)
 

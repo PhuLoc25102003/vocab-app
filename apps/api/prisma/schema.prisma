@@ -16,9 +16,10 @@ enum Role {
 
 /// Loại bộ từ trên trang Khám phá.
 enum SetCategory {
+  /// Giáo trình của trung tâm, ví dụ Family and Friends, Fun for Starters.
+  CENTER
   TEXTBOOK
   TOPIC
-  EXAM
   OCCASION
 }
 
@@ -172,6 +173,8 @@ model StudySet {
   topic         String?
   level         SetLevel?
   grade         Int?
+  /// Lớp cao nhất khi bộ dùng cho nhiều lớp, null khi chỉ một lớp.
+  gradeMax      Int?
   /// Tên sách hoặc bộ sưu tập. Bộ cùng chủ và cùng tên gom thành một nhóm.
   series        String?
   seriesOrder   Int?

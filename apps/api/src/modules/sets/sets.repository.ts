@@ -39,6 +39,7 @@ const SET_SUMMARY_SELECT = {
   topic: true,
   level: true,
   grade: true,
+  gradeMax: true,
   series: true,
   seriesOrder: true,
   cardCount: true,
@@ -173,8 +174,16 @@ export class SetsRepository extends BaseRepository {
       ...(level ? { level } : {}),
       ...(series ? { series } : {}),
       ...(ownerId ? { ownerId } : {}),
-      // Bộ gắn đúng lớp, cộng bộ không gắn lớp có mức độ hợp với lớp đó.
-      ...(grade ? { OR: [{ grade }, { grade: null, level: levelForGrade(grade) }] } : {}),
+      // Bộ có khoảng lớp chứa lớp đó, cộng bộ không gắn lớp có mức độ hợp với lớp đó.
+      ...(grade
+        ? {
+            OR: [
+              { grade, gradeMax: null },
+              { grade: { lte: grade }, gradeMax: { gte: grade } },
+              { grade: null, level: levelForGrade(grade) },
+            ],
+          }
+        : {}),
     };
     return Promise.all([
       this.prisma.studySet.findMany({
@@ -196,11 +205,17 @@ export class SetsRepository extends BaseRepository {
     const { skip, take } = toSkipTake(query);
     const where = Prisma.sql`s."visibility" = 'PUBLIC' AND s."deletedAt" IS NULL AND s."hiddenAt" IS NULL
       AND u."deletedAt" IS NULL AND s."series" IS NOT NULL
-      ${grade ? Prisma.sql`AND s."grade" = ${grade}` : Prisma.empty}`;
+      ${
+        grade
+          ? Prisma.sql`AND s."grade" <= ${grade} AND COALESCE(s."gradeMax", s."grade") >= ${grade}`
+          : Prisma.empty
+      }`;
     const [rows, counts] = await Promise.all([
       this.prisma.$queryRaw<PublicSeries[]>`
         SELECT s."ownerId", u."displayName" AS "ownerName", s."series" AS "name",
           COUNT(*)::int AS "setCount", MIN(s."grade") AS "grade",
+          MAX(COALESCE(s."gradeMax", s."grade")) AS "gradeMax",
+          (MODE() WITHIN GROUP (ORDER BY s."category"))::text AS "category",
           (ARRAY_AGG(s."coverImageUrl" ORDER BY s."seriesOrder" NULLS LAST, s."id")
             FILTER (WHERE s."coverImageUrl" IS NOT NULL))[1] AS "coverImageUrl"
         FROM "StudySet" s JOIN "User" u ON u."id" = s."ownerId"
@@ -265,6 +280,7 @@ export class SetsRepository extends BaseRepository {
             topic: true,
             level: true,
             grade: true,
+            gradeMax: true,
             cards: {
               select: {
                 position: true,

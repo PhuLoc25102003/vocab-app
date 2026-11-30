@@ -1,6 +1,6 @@
 'use client';
 
-import { GRADES, type PublicSetSummary } from '@vocab/shared';
+import { GRADES, type PublicSeries, type PublicSetSummary } from '@vocab/shared';
 import { BookOpen, ChevronRight } from 'lucide-react';
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
@@ -11,10 +11,11 @@ import { SetCardList, SetCardShell } from '@/components/common/set-card-shell';
 import { Button } from '@/components/ui/button';
 import { usePublicSeries, usePublicSets } from '../hooks/use-public-sets';
 import { exploreHref, SERIES_SORT, type ExploreParams } from './explore-params';
-import { SetCardsLoading } from './set-cards';
+import { SetCardsLoading, useCatalogLabel } from './set-cards';
 
 const FOR_YOU_LIMIT = 4;
-const BOOKS_LIMIT = 12;
+/** Cùng giới hạn với ô chọn Sách trong `explore-filters`. */
+const BOOKS_LIMIT = 100;
 
 function Section({
   id,
@@ -55,9 +56,9 @@ export interface ExploreGrade {
 
 /** Hỏi lớp một lần, lưu vào tài khoản. */
 function GradePicker({ grade, onDone }: { grade: ExploreGrade; onDone?: () => void }) {
-  const { t } = useTranslation('sets');
+  const { t } = useTranslation(['explore', 'sets']);
   return (
-    <ul aria-label={t('exploreFilters.pickGrade')} className="flex flex-wrap gap-2">
+    <ul aria-label={t('filters.pickGrade')} className="flex flex-wrap gap-2">
       {GRADES.map((option) => (
         <li key={option}>
           <Button
@@ -66,10 +67,10 @@ function GradePicker({ grade, onDone }: { grade: ExploreGrade; onDone?: () => vo
             onClick={() =>
               grade.change(option).then(
                 () => {
-                  toast.success(t('exploreFilters.gradeSaved', { grade: option }));
+                  toast.success(t('filters.gradeSaved', { grade: option }));
                   onDone?.();
                 },
-                () => toast.error(t('exploreFilters.gradeFailed')),
+                () => toast.error(t('filters.gradeFailed')),
               )
             }
           >
@@ -90,7 +91,7 @@ interface ForYouProps {
 
 /** Bộ hợp với lớp của học sinh. Chưa chọn lớp thì hỏi lớp. */
 export function ForYouSection({ grade: gradeState, list, params, renderSets }: ForYouProps) {
-  const { t } = useTranslation('sets');
+  const { t } = useTranslation(['explore', 'sets']);
   const [changing, setChanging] = useState(false);
   const grade = gradeState.value;
 
@@ -101,8 +102,8 @@ export function ForYouSection({ grade: gradeState, list, params, renderSets }: F
     return (
       <Section
         id="explore-pick-grade"
-        title={t('exploreFilters.pickGrade')}
-        hint={t('exploreFilters.pickGradeHint')}
+        title={t('filters.pickGrade')}
+        hint={t('filters.pickGradeHint')}
       >
         <GradePicker grade={gradeState} onDone={() => setChanging(false)} />
       </Section>
@@ -112,16 +113,16 @@ export function ForYouSection({ grade: gradeState, list, params, renderSets }: F
   return (
     <Section
       id="explore-for-you"
-      title={t('exploreFilters.forYou', { grade })}
-      hint={t('exploreFilters.forYouHint', { grade })}
+      title={t('filters.forYou', { grade })}
+      hint={t('filters.forYouHint', { grade })}
       action={
         <div className="flex items-center gap-1">
           <Button variant="ghost" onClick={() => setChanging(true)}>
-            {t('exploreFilters.changeGrade')}
+            {t('filters.changeGrade')}
           </Button>
           <Button asChild variant="ghost">
             <Link href={exploreHref(list, params, { grade })}>
-              {t('exploreFilters.seeAll')}
+              {t('filters.seeAll')}
               <ChevronRight aria-hidden className="size-4" />
             </Link>
           </Button>
@@ -140,76 +141,101 @@ function ForYouSets({
   grade: number;
   renderSets: ForYouProps['renderSets'];
 }) {
-  const { t } = useTranslation('sets');
+  const { t } = useTranslation(['explore', 'sets']);
   // Xếp theo số bài để các bài đầu sách của lớp đứng trước bộ chủ đề chung.
   const sets = usePublicSets({ page: 1, limit: FOR_YOU_LIMIT, q: '', sort: SERIES_SORT, grade });
   if (sets.isPending) return <SetCardsLoading count={FOR_YOU_LIMIT} />;
   if (sets.isError) {
     return (
       <ErrorState
-        title={t('loadFailed')}
-        description={t('checkNetwork')}
+        title={t('sets:loadFailed')}
+        description={t('sets:checkNetwork')}
         onRetry={() => void sets.refetch()}
       />
     );
   }
   if (sets.data.data.length === 0) {
-    return <p className="text-small text-text-muted">{t('exploreFilters.noFilterMatch')}</p>;
+    return <p className="text-small text-text-muted">{t('filters.noFilterMatch')}</p>;
   }
   return renderSets(sets.data.data);
 }
 
-/** Các sách: bấm vào để xem các bài theo đúng thứ tự. Chưa có sách nào thì ẩn mục. */
-export function BooksSection({ list, params }: { list: string; params: ExploreParams }) {
-  const { t } = useTranslation('sets');
-  const series = usePublicSeries({ page: 1, limit: BOOKS_LIMIT });
-
-  if (series.isPending) {
-    return (
-      <Section id="explore-books" title={t('exploreFilters.books')}>
-        <SetCardsLoading count={3} />
-      </Section>
-    );
-  }
-  if (series.isError) {
-    return (
-      <Section id="explore-books" title={t('exploreFilters.books')}>
-        <ErrorState
-          title={t('loadFailed')}
-          description={t('checkNetwork')}
-          onRetry={() => void series.refetch()}
-        />
-      </Section>
-    );
-  }
-  if (series.data.data.length === 0) return null;
-
+function BookCards({
+  books,
+  list,
+  params,
+}: {
+  books: PublicSeries[];
+  list: string;
+  params: ExploreParams;
+}) {
+  const { t } = useTranslation('explore');
+  const catalogLabel = useCatalogLabel();
   return (
-    <Section id="explore-books" title={t('exploreFilters.books')}>
-      <SetCardList>
-        {series.data.data.map((book) => (
+    <SetCardList>
+      {books.map((book) => {
+        const label = catalogLabel(book);
+        return (
           <SetCardShell
             key={`${book.ownerId}:${book.name}`}
             href={exploreHref(list, params, { series: book.name, owner: book.ownerId })}
             title={book.name}
             coverUrl={book.coverImageUrl}
             badge={
-              book.grade ? (
+              label ? (
                 <span className="rounded-sm bg-primary px-2 text-tiny font-medium text-primary-fg">
-                  {t('catalog.grade', { grade: book.grade })}
+                  {label}
                 </span>
               ) : undefined
             }
             count={
               <>
                 <BookOpen aria-hidden className="size-4" />
-                {t('exploreFilters.lessonCount', { count: book.setCount })}
+                {t('filters.lessonCount', { count: book.setCount })}
               </>
             }
             footer={<span className="truncate">{book.ownerName}</span>}
           />
-        ))}
-      </SetCardList>
-    </Section>
+        );
+      })}
+    </SetCardList>
+  );
+}
+
+/**
+ * Các sách, tách giáo trình trung tâm khỏi chương trình ở trường. Bấm vào để xem các bài
+ * theo đúng thứ tự. Nhóm chưa có sách nào thì ẩn.
+ */
+export function BooksSection({ list, params }: { list: string; params: ExploreParams }) {
+  const { t } = useTranslation(['explore', 'sets']);
+  // Cùng tham số với ô chọn Sách để dùng chung một lần tải.
+  const series = usePublicSeries({ page: 1, limit: BOOKS_LIMIT });
+
+  if (series.isPending) return <SetCardsLoading count={3} />;
+  if (series.isError) {
+    return (
+      <ErrorState
+        title={t('sets:loadFailed')}
+        description={t('sets:checkNetwork')}
+        onRetry={() => void series.refetch()}
+      />
+    );
+  }
+
+  const center = series.data.data.filter((book) => book.category === 'CENTER');
+  const school = series.data.data.filter((book) => book.category !== 'CENTER');
+  return (
+    <>
+      {center.length ? (
+        <Section id="explore-center-books" title={t('filters.centerBooks')}>
+          <BookCards books={center} list={list} params={params} />
+        </Section>
+      ) : null}
+      {school.length ? (
+        <Section id="explore-school-books" title={t('filters.schoolBooks')}>
+          <BookCards books={school} list={list} params={params} />
+        </Section>
+      ) : null}
+    </>
   );
 }

@@ -170,7 +170,14 @@ describe('bộ từ', () => {
         .expect(200);
       expect(cleared.body.data).toMatchObject({ topic: null, series: null, grade: 6 });
 
-      for (const body of [{ topic: 'spaceships' }, { grade: 0 }, { seriesOrder: 1000 }]) {
+      const invalid = [
+        { topic: 'spaceships' },
+        { grade: 0 },
+        { seriesOrder: 1000 },
+        { category: 'EXAM' },
+        { grade: 4, gradeMax: 2 },
+      ];
+      for (const body of invalid) {
         await call('patch', `/${id}`, owner.token).send(body).expect(400);
       }
     });

@@ -11,15 +11,17 @@ describe('tagsForTitle', () => {
       topic: 'environment',
       level: null,
       grade: 6,
+      gradeMax: null,
       series: 'Tiếng Anh lớp 6',
       seriesOrder: 11,
     });
   });
 
-  it('bài Starter đứng đầu Family and Friends 1, sách cho lớp nhỏ', () => {
+  it('giáo trình trung tâm có khoảng lớp, bài Starter đứng đầu Family and Friends 1', () => {
     expect(tagsForTitle('Starter Hello! Family and Friends 1')).toMatchObject({
-      level: 'EASY',
-      grade: null,
+      category: 'CENTER',
+      grade: 1,
+      gradeMax: 3,
       series: 'Family and Friends 1',
       seriesOrder: 1,
     });
@@ -29,11 +31,13 @@ describe('tagsForTitle', () => {
     });
   });
 
-  it('gắn bộ ôn thi Starters và bộ nền tảng', () => {
+  it('gắn Fun for Starters cho lớp 2 đến lớp 4 và bộ nền tảng', () => {
     expect(tagsForTitle('Animal FUN FOR STARTERS')).toMatchObject({
-      category: 'EXAM',
+      category: 'CENTER',
       topic: 'animals',
-      series: 'Cambridge Starters',
+      grade: 2,
+      gradeMax: 4,
+      series: 'Fun for Starters',
     });
     expect(tagsForTitle('Irregular Verbs nền tảng lớp 8')).toMatchObject({
       topic: 'basics',
@@ -80,7 +84,7 @@ describe('runCatalog', () => {
           series: null,
         })),
       ),
-      tagIfUntagged: vi.fn().mockResolvedValue(true),
+      tag: vi.fn().mockResolvedValue(true),
       createPublicSet: vi.fn().mockResolvedValue({ id: 'new' }),
     };
     return fake as typeof fake & CatalogRepository;
@@ -93,7 +97,7 @@ describe('runCatalog', () => {
 
     expect(report.tagged).toEqual(['Unit 1 My new school Tiếng Anh lớp 6']);
     expect(report.created).toHaveLength(28);
-    expect(fake.tagIfUntagged).not.toHaveBeenCalled();
+    expect(fake.tag).not.toHaveBeenCalled();
     expect(fake.createPublicSet).not.toHaveBeenCalled();
   });
 
@@ -105,9 +109,37 @@ describe('runCatalog', () => {
 
     const report = await runCatalog(fake, 'admin', true);
 
-    expect(fake.tagIfUntagged).not.toHaveBeenCalled();
+    expect(fake.tag).not.toHaveBeenCalled();
     expect(report.skipped).toEqual(['Tết Nguyên Đán']);
     expect(fake.createPublicSet).toHaveBeenCalledTimes(27);
+  });
+});
+
+describe('runCatalog --retag', () => {
+  it('ghi đè nhãn cũ của bộ khớp luật', async () => {
+    const fake = {
+      findOwnedSets: vi.fn().mockResolvedValue([
+        {
+          id: 's1',
+          title: 'Animal FUN FOR STARTERS',
+          category: 'TOPIC',
+          topic: null,
+          level: null,
+          grade: null,
+          series: null,
+        },
+      ]),
+      tag: vi.fn().mockResolvedValue(true),
+      createPublicSet: vi.fn(),
+    };
+
+    await runCatalog(fake as typeof fake & CatalogRepository, 'admin', true, true);
+
+    expect(fake.tag).toHaveBeenCalledWith(
+      's1',
+      expect.objectContaining({ category: 'CENTER' }),
+      true,
+    );
   });
 });
 
@@ -117,6 +149,7 @@ describe('parseCatalogArgs', () => {
       ok: true,
       email: 'admin@example.com',
       write: true,
+      retag: false,
     });
     expect(parseCatalogArgs([]).ok).toBe(false);
     expect(parseCatalogArgs(['khong-phai-email']).ok).toBe(false);

@@ -41,7 +41,8 @@
     "importTooManyCards": "You can import at most {{max}} cards at a time",
     "aiTextRequired": "Type at least one word or phrase.",
     "aiTextTooLong": "Up to {{max}} characters at a time.",
-    "duplicateCard": "This card appears twice in the list"
+    "duplicateCard": "This card appears twice in the list",
+    "gradeRange": "The last grade must not be below the first grade"
   },
   "fields": {
     "setTitle": "the set name",

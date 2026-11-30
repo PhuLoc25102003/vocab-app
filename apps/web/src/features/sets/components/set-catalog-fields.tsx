@@ -26,14 +26,14 @@ interface SetCatalogFieldsProps {
 
 /** Nhãn để học sinh lọc bộ từ trên trang Khám phá. Mọi trường đều tuỳ chọn. */
 export function SetCatalogFields({ register, errors, defaultOpen }: SetCatalogFieldsProps) {
-  const { t } = useTranslation('sets');
-  const none = <option value="">{t('formCatalog.none')}</option>;
+  const { t } = useTranslation('explore');
+  const none = <option value="">{t('form.none')}</option>;
   return (
     <details open={defaultOpen} className="group border-t border-border pt-2">
       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 rounded-md [&::-webkit-details-marker]:hidden">
         <span className="flex flex-col">
-          <span className="text-small font-medium">{t('formCatalog.title')}</span>
-          <span className="text-small text-text-muted">{t('formCatalog.hint')}</span>
+          <span className="text-small font-medium">{t('form.title')}</span>
+          <span className="text-small text-text-muted">{t('form.hint')}</span>
         </span>
         <ChevronDown
           aria-hidden
@@ -42,7 +42,7 @@ export function SetCatalogFields({ register, errors, defaultOpen }: SetCatalogFi
       </summary>
       <div className="mt-3 grid gap-4 sm:grid-cols-2">
         <SelectField
-          label={t('formCatalog.category')}
+          label={t('form.category')}
           error={errors.category?.message}
           {...register('category', { setValueAs: toNullable })}
         >
@@ -54,7 +54,7 @@ export function SetCatalogFields({ register, errors, defaultOpen }: SetCatalogFi
           ))}
         </SelectField>
         <SelectField
-          label={t('formCatalog.topic')}
+          label={t('form.topic')}
           error={errors.topic?.message}
           {...register('topic', { setValueAs: toNullable })}
         >
@@ -66,7 +66,7 @@ export function SetCatalogFields({ register, errors, defaultOpen }: SetCatalogFi
           ))}
         </SelectField>
         <SelectField
-          label={t('formCatalog.grade')}
+          label={t('form.grade')}
           error={errors.grade?.message}
           {...register('grade', { setValueAs: toNumber })}
         >
@@ -78,7 +78,20 @@ export function SetCatalogFields({ register, errors, defaultOpen }: SetCatalogFi
           ))}
         </SelectField>
         <SelectField
-          label={t('formCatalog.level')}
+          label={t('form.gradeMax')}
+          hint={t('form.gradeMaxHint')}
+          error={errors.gradeMax?.message}
+          {...register('gradeMax', { setValueAs: toNumber })}
+        >
+          {none}
+          {GRADES.map((grade) => (
+            <option key={grade} value={grade}>
+              {t('catalog.grade', { grade })}
+            </option>
+          ))}
+        </SelectField>
+        <SelectField
+          label={t('form.level')}
           error={errors.level?.message}
           {...register('level', { setValueAs: toNullable })}
         >
@@ -91,13 +104,13 @@ export function SetCatalogFields({ register, errors, defaultOpen }: SetCatalogFi
         </SelectField>
         <div className="sm:col-span-2 grid gap-4 sm:grid-cols-[minmax(0,1fr)_8rem]">
           <FormField
-            label={t('formCatalog.series')}
-            hint={t('formCatalog.seriesHint')}
+            label={t('form.series')}
+            hint={t('form.seriesHint')}
             error={errors.series?.message}
             {...register('series', { setValueAs: toNullable })}
           />
           <FormField
-            label={t('formCatalog.seriesOrder')}
+            label={t('form.seriesOrder')}
             type="number"
             inputMode="numeric"
             min={1}

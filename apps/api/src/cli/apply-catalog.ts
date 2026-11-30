@@ -10,18 +10,20 @@ import { tagsForTitle } from './catalog/existing-tags';
 import { imageFor } from './catalog/images';
 import { CATALOG_SETS, type CatalogSet } from './catalog/topic-sets';
 
-const USAGE = 'Cách dùng: npm run catalog:apply -w @vocab/api -- <email ADMIN> [--write]';
+const USAGE = 'Cách dùng: npm run catalog:apply -w @vocab/api -- <email ADMIN> [--write] [--retag]';
+const FLAGS = new Set(['--write', '--retag']);
 
 export type CatalogArgs =
-  { ok: true; email: string; write: boolean } | { ok: false; message: string };
+  { ok: true; email: string; write: boolean; retag: boolean } | { ok: false; message: string };
 
 export function parseCatalogArgs(argv: readonly string[]): CatalogArgs {
   const write = argv.includes('--write');
-  const rest = argv.filter((arg) => arg !== '--write');
+  const retag = argv.includes('--retag');
+  const rest = argv.filter((arg) => !FLAGS.has(arg));
   if (rest.length !== 1) return { ok: false, message: USAGE };
   const email = emailSchema.safeParse(rest[0]);
   if (!email.success) return { ok: false, message: `Email không hợp lệ: ${rest[0]}` };
-  return { ok: true, email: email.data, write };
+  return { ok: true, email: email.data, write, retag };
 }
 
 /** Thẻ kèm ảnh đã duyệt. Từ trừu tượng không có ảnh. */
@@ -34,6 +36,7 @@ export function toCatalogInput({ cards, ...set }: CatalogSet) {
   return {
     ...set,
     grade: null,
+    gradeMax: null,
     series: null,
     seriesOrder: null,
     coverImageUrl: withImages.find((card) => card.imageUrl)?.imageUrl ?? null,
@@ -56,19 +59,23 @@ export async function runCatalog(
   repo: CatalogRepository,
   ownerId: string,
   write: boolean,
+  /** Ghi đè nhãn của bộ khớp luật, dùng khi luật gắn nhãn thay đổi. */
+  retag = false,
 ): Promise<CatalogReport> {
   const report: CatalogReport = { tagged: [], untouched: [], created: [], skipped: [] };
   const owned = await repo.findOwnedSets(ownerId);
-  for (const set of owned) {
+  const catalogTitles = new Set(CATALOG_SETS.map(({ title }) => title));
+  // Bộ mẫu đã có nhãn từ lúc tạo, không cần báo lại.
+  for (const set of owned.filter(({ title }) => !catalogTitles.has(title))) {
     const tags = tagsForTitle(set.title);
     const hasTags = [set.category, set.topic, set.level, set.grade, set.series].some(
       (value) => value !== null,
     );
-    if (!tags || hasTags) {
+    if (!tags || (hasTags && !retag)) {
       report.untouched.push(set.title);
       continue;
     }
-    if (!write || (await repo.tagIfUntagged(set.id, tags))) report.tagged.push(set.title);
+    if (!write || (await repo.tag(set.id, tags, retag))) report.tagged.push(set.title);
   }
   const titles = new Set(owned.map(({ title }) => title));
   for (const set of CATALOG_SETS) {
@@ -110,7 +117,7 @@ async function main(): Promise<void> {
       process.exitCode = 1;
       return;
     }
-    const report = await runCatalog(repo, owner.id, args.write);
+    const report = await runCatalog(repo, owner.id, args.write, args.retag);
     console.log(args.write ? 'Đã ghi:' : 'Chạy thử, thêm --write để ghi:');
     console.log(`- Gắn nhãn ${report.tagged.length} bộ, giữ nguyên ${report.untouched.length} bộ.`);
     console.log(`- Tạo ${report.created.length} bộ mới, bỏ qua ${report.skipped.length} bộ đã có.`);

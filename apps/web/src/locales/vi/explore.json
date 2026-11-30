@@ -1,0 +1,81 @@
+{
+  "catalog": {
+    "category": {
+      "CENTER": "Giáo trình trung tâm",
+      "TEXTBOOK": "Theo sách",
+      "TOPIC": "Theo chủ đề",
+      "OCCASION": "Dịp lễ"
+    },
+    "level": {
+      "EASY": "Dễ",
+      "MEDIUM": "Vừa",
+      "HARD": "Khó"
+    },
+    "topic": {
+      "school": "Trường học",
+      "family": "Gia đình",
+      "food": "Đồ ăn",
+      "animals": "Động vật",
+      "body": "Cơ thể",
+      "clothes": "Quần áo",
+      "home": "Nhà cửa",
+      "weather": "Thời tiết",
+      "nature": "Thiên nhiên",
+      "jobs": "Nghề nghiệp",
+      "environment": "Môi trường",
+      "technology": "Công nghệ",
+      "transport": "Giao thông",
+      "places": "Địa điểm",
+      "sports": "Thể thao",
+      "hobbies": "Sở thích",
+      "health": "Sức khoẻ",
+      "holidays": "Lễ hội",
+      "culture": "Văn hoá",
+      "basics": "Từ cơ bản"
+    },
+    "grade": "Lớp {{grade}}",
+    "gradeRange": "Lớp {{from}}–{{to}}"
+  },
+  "filters": {
+    "grade": "Lớp",
+    "topic": "Chủ đề",
+    "category": "Loại",
+    "clear": "Bỏ lọc",
+    "forYou": "Dành cho lớp {{grade}} của bạn",
+    "forYouHint": "Bộ theo sách lớp {{grade}} và bộ chủ đề vừa sức.",
+    "seeAll": "Xem tất cả",
+    "changeGrade": "Đổi lớp",
+    "pickGrade": "Bạn đang học lớp mấy?",
+    "pickGradeHint": "Chọn một lần, trang Khám phá sẽ gợi ý bộ từ hợp với lớp của bạn.",
+    "gradeSaved": "Đã lưu lớp {{grade}}",
+    "gradeFailed": "Chưa lưu được lớp. Kiểm tra mạng rồi thử lại.",
+    "lessonCount_one": "{{count}} bài",
+    "lessonCount_other": "{{count}} bài",
+    "allSets": "Tất cả bộ từ",
+    "results": "Kết quả",
+    "bookLessons": "Các bài theo thứ tự trong sách.",
+    "noFilterMatch": "Chưa có bộ từ nào khớp bộ lọc này. Thử bỏ bớt lọc hoặc chọn lớp khác.",
+    "label": "Lọc bộ từ",
+    "allGrades": "Tất cả lớp",
+    "allTopics": "Tất cả chủ đề",
+    "allCategories": "Tất cả loại",
+    "book": "Sách",
+    "allBooks": "Tất cả sách",
+    "centerBooks": "Giáo trình trung tâm",
+    "schoolBooks": "Chương trình ở trường"
+  },
+  "form": {
+    "title": "Phân loại",
+    "hint": "Giúp học sinh tìm thấy bộ này trên trang Khám phá.",
+    "category": "Loại",
+    "topic": "Chủ đề",
+    "level": "Mức độ",
+    "grade": "Từ lớp",
+    "series": "Sách hoặc bộ sưu tập",
+    "seriesHint": "Ví dụ: Tiếng Anh lớp 6. Bộ cùng tên được gom thành một sách.",
+    "seriesOrder": "Bài số",
+    "none": "Không chọn",
+    "gradeMax": "Đến lớp",
+    "gradeMaxHint": "Bỏ trống nếu bộ chỉ dành cho một lớp."
+  }
+}

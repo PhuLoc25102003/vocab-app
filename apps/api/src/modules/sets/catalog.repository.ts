@@ -8,6 +8,7 @@ export interface CatalogTagsInput {
   topic: string | null;
   level: SetLevel | null;
   grade: number | null;
+  gradeMax: number | null;
   series: string | null;
   seriesOrder: number | null;
 }
@@ -49,10 +50,11 @@ export class CatalogRepository extends BaseRepository {
     });
   }
 
-  /** Chỉ ghi khi bộ chưa có nhãn nào, để không đè nhãn đã sửa tay. */
-  async tagIfUntagged(id: string, tags: CatalogTagsInput): Promise<boolean> {
+  /** Mặc định chỉ ghi khi bộ chưa có nhãn nào, để không đè nhãn đã sửa tay. */
+  async tag(id: string, tags: CatalogTagsInput, overwrite = false): Promise<boolean> {
+    const untagged = { category: null, topic: null, level: null, grade: null, series: null };
     const { count } = await this.prisma.studySet.updateMany({
-      where: { id, category: null, topic: null, level: null, grade: null, series: null },
+      where: { id, ...(overwrite ? {} : untagged) },
       data: tags,
     });
     return count > 0;

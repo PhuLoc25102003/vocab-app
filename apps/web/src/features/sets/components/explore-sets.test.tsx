@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { PublicSetList } from '@vocab/shared';
-import { render, screen } from '@testing-library/react';
+import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { listPublicSeries, listPublicSets } from '../api';
@@ -49,7 +49,7 @@ describe('ExploreSets', () => {
     navigation.params = new URLSearchParams();
     vi.mocked(listPublicSeries).mockResolvedValue({
       data: [],
-      meta: { page: 1, limit: 12, total: 0 },
+      meta: { page: 1, limit: 100, total: 0 },
     });
   });
 
@@ -153,31 +153,54 @@ describe('ExploreSets', () => {
     });
     expect(screen.getByRole('heading', { name: 'Kết quả' })).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Bỏ lọc' })).toHaveAttribute('href', '/explore');
-    expect(listPublicSeries).not.toHaveBeenCalled();
+    expect(screen.queryByRole('region', { name: 'Chương trình ở trường' })).not.toBeInTheDocument();
   });
 
-  it('hiện sách và mở sách thì xếp bài theo thứ tự trong sách', async () => {
+  it('tách giáo trình trung tâm khỏi sách ở trường, chọn sách thì mở sách đó', async () => {
     vi.mocked(listPublicSets).mockResolvedValue(result);
     vi.mocked(listPublicSeries).mockResolvedValue({
       data: [
         {
           ownerId: 'u1',
           ownerName: 'Lan',
+          name: 'Fun for Starters',
+          setCount: 18,
+          grade: 2,
+          gradeMax: 4,
+          category: 'CENTER',
+          coverImageUrl: null,
+        },
+        {
+          ownerId: 'u1',
+          ownerName: 'Lan',
           name: 'Tiếng Anh lớp 6',
           setCount: 12,
           grade: 6,
+          gradeMax: 6,
+          category: 'TEXTBOOK',
           coverImageUrl: null,
         },
       ],
-      meta: { page: 1, limit: 12, total: 1 },
+      meta: { page: 1, limit: 100, total: 2 },
     });
     renderExplore();
 
-    expect(await screen.findByRole('link', { name: 'Tiếng Anh lớp 6' })).toHaveAttribute(
+    const center = await screen.findByRole('region', { name: 'Giáo trình trung tâm' });
+    expect(within(center).getByRole('link', { name: 'Fun for Starters' })).toHaveAttribute(
       'href',
-      '/explore?series=Ti%E1%BA%BFng+Anh+l%E1%BB%9Bp+6&owner=u1',
+      '/explore?series=Fun+for+Starters&owner=u1',
     );
-    expect(screen.getByText('12 bài')).toBeInTheDocument();
+    expect(within(center).getByText('Lớp 2–4')).toBeInTheDocument();
+    const school = screen.getByRole('region', { name: 'Chương trình ở trường' });
+    expect(within(school).getByText('12 bài')).toBeInTheDocument();
+
+    await userEvent.selectOptions(
+      screen.getByRole('combobox', { name: 'Sách' }),
+      'Fun for Starters',
+    );
+    expect(navigation.push).toHaveBeenCalledWith('/explore?series=Fun+for+Starters&owner=u1', {
+      scroll: false,
+    });
   });
 
   it('trang một sách gọi API theo tên sách, chủ và số bài', async () => {

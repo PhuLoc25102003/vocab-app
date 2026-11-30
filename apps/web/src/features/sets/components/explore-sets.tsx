@@ -49,7 +49,7 @@ export function ExploreSets({
   renderContextMenu,
   grade,
 }: ExploreSetsProps) {
-  const { t } = useTranslation('sets');
+  const { t } = useTranslation(['sets', 'explore']);
   const paths = AUDIENCE_PATHS[audience];
   const router = useRouter();
   const params = readExploreParams(useSearchParams());
@@ -107,12 +107,12 @@ export function ExploreSets({
       <section aria-labelledby="explore-results" className="flex flex-col gap-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 id="explore-results" className="text-h3">
-            {filtered ? t('exploreFilters.results') : t('exploreFilters.allSets')}
+            {filtered ? t('explore:filters.results') : t('explore:filters.allSets')}
           </h2>
           {filtered ? (
             <Button asChild variant="ghost">
               <Link href={exploreHref(paths.list, params, CLEARED)}>
-                {t('exploreFilters.clear')}
+                {t('explore:filters.clear')}
               </Link>
             </Button>
           ) : null}
@@ -133,7 +133,7 @@ function BookView({
   list: string;
   renderSets: (sets: PublicSetSummary[]) => ReactNode;
 }) {
-  const { t } = useTranslation('sets');
+  const { t } = useTranslation(['sets', 'explore']);
   const bookParams = { ...params, sort: SERIES_SORT };
   return (
     <div className="flex flex-col gap-4">
@@ -141,11 +141,11 @@ function BookView({
         <Button asChild variant="ghost" className="-ml-3">
           <Link href={exploreHref(list, params, CLEARED)}>
             <ChevronLeft aria-hidden className="size-4" />
-            {t('exploreFilters.allSets')}
+            {t('explore:filters.allSets')}
           </Link>
         </Button>
         <h2 className="text-h2 wrap-anywhere">{params.series}</h2>
-        <p className="text-small text-text-muted">{t('exploreFilters.bookLessons')}</p>
+        <p className="text-small text-text-muted">{t('explore:filters.bookLessons')}</p>
       </div>
       <ExploreResults params={bookParams} list={list} renderSets={renderSets} />
     </div>
@@ -161,7 +161,7 @@ function ExploreResults({
   list: string;
   renderSets: (sets: PublicSetSummary[]) => ReactNode;
 }) {
-  const { t } = useTranslation('sets');
+  const { t } = useTranslation(['sets', 'explore']);
   const { q, sort, page, grade, topic, category, series, owner } = params;
   const sets = usePublicSets({
     page,
@@ -207,10 +207,10 @@ function ExploreResults({
       return (
         <EmptyState
           title={t('noMatch')}
-          description={t('exploreFilters.noFilterMatch')}
+          description={t('explore:filters.noFilterMatch')}
           action={
             <Button asChild variant="secondary">
-              <Link href={exploreHref(list, params, CLEARED)}>{t('exploreFilters.clear')}</Link>
+              <Link href={exploreHref(list, params, CLEARED)}>{t('explore:filters.clear')}</Link>
             </Button>
           }
         />
