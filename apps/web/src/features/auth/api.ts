@@ -68,6 +68,11 @@ export async function changeDisplayName(displayName: string): Promise<{ user: Au
   return { user };
 }
 
+/** Lớp đang học để gợi ý bộ từ, `null` là bỏ chọn. */
+export async function changeGrade(grade: number | null): Promise<void> {
+  await updateAccount({ grade });
+}
+
 /** `null` gỡ ảnh tự tải, quay về ảnh Google nếu có. */
 export async function changeAvatar(avatarUrl: string | null): Promise<{ user: AuthUser }> {
   const { user } = await updateAccount({ avatarUrl });

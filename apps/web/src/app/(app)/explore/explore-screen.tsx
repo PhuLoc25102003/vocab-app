@@ -2,111 +2,48 @@
 
 import type { Route } from 'next';
 import type { PublicSetSummary } from '@vocab/shared';
-import { EyeOff, Globe, Lock } from 'lucide-react';
-import { useTranslation } from 'react-i18next';
-import { ContextMenuItem } from '@/components/ui/context-menu';
-import { MenuItem } from '@/components/ui/menu';
-import { useAdminHideSet } from '@/features/admin/hooks/use-admin-hide-set';
-import { useAuthStore } from '@/features/auth/store';
-import {
-  ExploreCardActionsDropdown,
-  ExploreContextMenuContent,
-} from '@/features/sets/components/explore-card-menu';
+import { useAccount, useChangeGrade } from '@/features/auth/hooks/use-account';
 import { ExploreSets } from '@/features/sets/components/explore-sets';
-import { useToggleVisibility } from '@/features/sets/components/toggle-visibility-button';
+import { SetCardMenu } from '@/features/sets/components/set-menu';
+import { useSetModeration } from '../use-set-moderation';
 
-function ExploreCardContextMenuWrapper({ set, href }: { set: PublicSetSummary; href: Route }) {
-  const { t } = useTranslation(['sets', 'admin']);
-  const user = useAuthStore((state) => state.user);
-  const isOwner = user?.id === set.ownerId;
-  const canModerate = user?.role === 'ADMIN' && !isOwner;
-  const admin = useAdminHideSet(set.id);
-  const toggleVisibility = useToggleVisibility(set);
-  const isGoingPrivate = toggleVisibility.nextVisibility === 'PRIVATE';
+const hrefFor = (id: string) => `/sets/${id}?from=explore` as Route;
 
-  const extraItem = isOwner ? (
-    <ContextMenuItem onSelect={toggleVisibility.toggle} disabled={toggleVisibility.isPending}>
-      {isGoingPrivate ? (
-        <Lock aria-hidden className="size-4" />
-      ) : (
-        <Globe aria-hidden className="size-4" />
-      )}
-      <span>{t(isGoingPrivate ? 'actions.makePrivate' : 'actions.makePublic')}</span>
-    </ContextMenuItem>
-  ) : canModerate ? (
-    <ContextMenuItem
-      danger
-      onSelect={() => {
-        setTimeout(admin.openHideDialog);
-      }}
-    >
-      <EyeOff aria-hidden className="size-4" />
-      <span>{t('admin:hide.hide')}</span>
-    </ContextMenuItem>
-  ) : null;
-
+/** Bộ của mình ở Khám phá có cùng menu với ở Bộ từ; ADMIN có thêm mục Ẩn bộ từ. */
+function ExploreCardMenu({
+  set,
+  variant,
+}: {
+  set: PublicSetSummary;
+  variant: 'dropdown' | 'context';
+}) {
+  const moderation = useSetModeration(set);
   return (
-    <ExploreContextMenuContent
+    <SetCardMenu
+      variant={variant}
       set={set}
-      href={href}
-      extraMenuItems={extraItem}
-      extraDialogs={canModerate ? admin.hideDialog : null}
-    />
-  );
-}
-
-function ExploreCardActionsDropdownWrapper({ set, href }: { set: PublicSetSummary; href: Route }) {
-  const { t } = useTranslation(['sets', 'admin']);
-  const user = useAuthStore((state) => state.user);
-  const isOwner = user?.id === set.ownerId;
-  const canModerate = user?.role === 'ADMIN' && !isOwner;
-  const admin = useAdminHideSet(set.id);
-  const toggleVisibility = useToggleVisibility(set);
-  const isGoingPrivate = toggleVisibility.nextVisibility === 'PRIVATE';
-
-  const extraItem = isOwner ? (
-    <MenuItem onSelect={toggleVisibility.toggle} disabled={toggleVisibility.isPending}>
-      {isGoingPrivate ? (
-        <Lock aria-hidden className="size-4" />
-      ) : (
-        <Globe aria-hidden className="size-4" />
-      )}
-      <span>{t(isGoingPrivate ? 'actions.makePrivate' : 'actions.makePublic')}</span>
-    </MenuItem>
-  ) : canModerate ? (
-    <MenuItem
-      danger
-      onSelect={() => {
-        setTimeout(admin.openHideDialog);
-      }}
-    >
-      <EyeOff aria-hidden className="size-4" />
-      <span>{t('admin:hide.hide')}</span>
-    </MenuItem>
-  ) : null;
-
-  return (
-    <ExploreCardActionsDropdown
-      set={set}
-      href={href}
-      extraMenuItems={extraItem}
-      extraDialogs={canModerate ? admin.hideDialog : null}
+      href={hrefFor(set.id)}
+      owner={moderation.owner}
+      extraItems={moderation.extraItems}
+      extraDialogs={moderation.extraDialogs}
     />
   );
 }
 
 export function ExploreScreen() {
-  const hrefFor = (id: string) => `/sets/${id}?from=explore` as Route;
+  const account = useAccount();
+  const changeGrade = useChangeGrade();
 
   return (
     <ExploreSets
       audience="member"
-      renderActions={(set) => (
-        <ExploreCardActionsDropdownWrapper set={set} href={hrefFor(set.id)} />
-      )}
-      renderContextMenu={(set) => (
-        <ExploreCardContextMenuWrapper set={set} href={hrefFor(set.id)} />
-      )}
+      grade={{
+        value: account.isSuccess ? (account.data.grade ?? null) : undefined,
+        change: (grade) => changeGrade.mutateAsync(grade),
+        pending: changeGrade.isPending,
+      }}
+      renderActions={(set) => <ExploreCardMenu set={set} variant="dropdown" />}
+      renderContextMenu={(set) => <ExploreCardMenu set={set} variant="context" />}
     />
   );
 }

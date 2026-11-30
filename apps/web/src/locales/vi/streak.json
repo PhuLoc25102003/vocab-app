@@ -1,0 +1,17 @@
+{
+  "title": "Chuỗi ngày học",
+  "days_one": "{{count}} ngày liên tiếp",
+  "days_other": "{{count}} ngày liên tiếp",
+  "todayDone": "Hôm nay bạn đã học, chuỗi đã được tính.",
+  "todayPending": "Hôm nay bạn chưa học. Học một phiên trước 24:00 để giữ chuỗi.",
+  "start": "Học một phiên hôm nay để bắt đầu chuỗi.",
+  "freezes": "Thẻ giữ chuỗi: {{count}}/{{max}}",
+  "freezeHas": "Còn thẻ",
+  "freezeEmpty": "Đã dùng",
+  "how": "Cách tính",
+  "ruleDay": "Mỗi ngày học ít nhất một câu được tính 1 ngày, theo giờ Việt Nam.",
+  "ruleGrant": "Mỗi thứ Hai bạn được thêm 1 thẻ giữ chuỗi, giữ tối đa {{max}} thẻ.",
+  "ruleUse": "Bỏ lỡ 1 ngày, app tự dùng 1 thẻ để chuỗi không đứt. Bỏ lỡ 2 ngày liền thì chuỗi về 0.",
+  "studyNow": "Học ngay",
+  "failed": "Không tải được chuỗi ngày học"
+}

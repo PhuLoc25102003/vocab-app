@@ -51,6 +51,7 @@ model User {
   displayName  String
   avatarUrl    String?   // ảnh tự tải lên Cloudinary, ưu tiên hơn ảnh Google
   googleAvatarUrl String? // ảnh hồ sơ Google, cập nhật mỗi lần đăng nhập Google
+  grade        Int?      // lớp người học tự chọn để gợi ý bộ từ
   displayNameSearch String @default("")
   role         Role      @default(STUDENT)
   tokenVersion Int       @default(0)
@@ -139,6 +140,13 @@ model StudySet {
   hiddenAt     DateTime?
   hiddenReason String?
   hiddenById   String?
+  category     SetCategory? // CENTER (giáo trình trung tâm), TEXTBOOK, TOPIC, OCCASION
+  topic        String?      // khoá trong SET_TOPICS của @vocab/shared
+  level        SetLevel?    // EASY, MEDIUM, HARD
+  grade        Int?         // lớp 1 đến 12
+  gradeMax     Int?         // lớp cao nhất khi bộ dùng cho nhiều lớp
+  series       String?      // tên sách hoặc bộ sưu tập
+  seriesOrder  Int?         // số bài trong sách
 
   owner         User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   folder        Folder?        @relation(fields: [folderId], references: [id])
@@ -342,13 +350,14 @@ model AssignmentSubmission {
 
 - `cardCount` lưu sẵn để trang danh sách không phải đếm; cập nhật trong cùng transaction khi thêm/xoá thẻ.
 - `User.lockedAt`, `lockReason`, `lockedById` lưu việc ADMIN khoá tài khoản (việc 2.11). `lockedById` là id ADMIN, không đặt khoá ngoại để giữ lịch sử khi tài khoản ADMIN bị xoá. Tài khoản có `lockedAt` không đăng nhập, không refresh được và bị `AuthGuard` từ chối.
+- `StudySet.category`, `topic`, `level`, `grade`, `gradeMax`, `series`, `seriesOrder` là nhãn để lọc trên trang Khám phá, đều tuỳ chọn. `topic` lưu chuỗi và được kiểm tra bằng `SET_TOPICS` ở shared, thêm chủ đề không cần migration. Bộ cùng `ownerId` và `series` gom thành một sách, xếp theo `seriesOrder`. Index `[visibility, grade]` cho lọc theo lớp, `[ownerId, series, seriesOrder]` cho mở một sách. `User.grade` là lớp người học chọn để gợi ý bộ từ.
 - `StudySet.hiddenAt`, `hiddenReason`, `hiddenById` lưu việc ADMIN ẩn bộ vi phạm (việc 2.12). Bộ bị ẩn không còn trong Khám phá và với người khác (`visibleTo()` chỉ cho xem bộ `PUBLIC` có `hiddenAt` null), chủ bộ và ADMIN vẫn thấy.
 - Xoá bộ từ là soft delete (`deletedAt`). `SetsPurgeService` xoá hẳn bộ có `deletedAt` quá 30 ngày, kèm thẻ, phiên học, câu trả lời và tiến độ theo cascade. Job chạy khoảng 1 phút sau khi API khởi động và mỗi 24 giờ (Render gói Free ngủ khi rảnh nên không dùng giờ cố định), xoá theo lô 200 bộ, giữ `pg_try_advisory_xact_lock` để nhiều instance không chạy trùng, ghi log số bộ đã xoá. MVP không có thùng rác, bộ đã xoá không khôi phục được.
 - Import lớn dùng `createMany` trong một transaction, tối đa 2.000 thẻ một lần.
 - `Class`, `ClassMember`, `Assignment` (việc 3.1) là nền cho lớp học, chưa có API. `Class.joinCode` duy nhất toàn hệ thống, giáo viên đổi mã bằng cách ghi mã mới. Lớp lưu trữ có `archivedAt`, không xoá. `ClassMember` có khoá chính `(classId, userId)` nên một học sinh không vào một lớp hai lần. `Assignment.dueAt` lưu UTC, `null` là không có hạn. Xoá giáo viên hoặc lớp thì xoá theo thành viên và bài giao; xoá học sinh chỉ xoá tư cách thành viên; bộ từ bị xoá hẳn (sau 30 ngày soft delete) thì bài giao của bộ đó bị xoá theo.
 - Việc 5.10: `Assignment.modes` là danh sách chế độ phải làm theo thứ tự, thay cho `mode` (cột `mode` giữ đến lần deploy sau rồi mới xoá; bài cũ được backfill `[mode]`, bài mới ghi cả hai). `StudySession.assignmentId` (null được) gắn phiên học với bài giao, xoá bài giao thì `SET NULL`. `AssignmentSubmission` khoá chính `(assignmentId, userId)` nên mỗi học sinh nộp một lần; `score` là phần trăm chốt lúc nộp (null khi chỉ có Flashcard), `late` khi nộp sau `dueAt`; xoá bài giao hoặc người dùng thì xoá theo bài nộp. Migration backfill bài nộp từ phiên đã xong cùng bộ, cùng chế độ sau lúc giao của thành viên lớp: thời điểm là lần xong đầu, điểm là phiên tốt nhất.
 
-- `XpEvent` và `User.dailyGoalXp` (việc 7.1): mỗi lô đáp án được cộng XP tạo một dòng trong cùng transaction với `Attempt` và `CardProgress`. Quy tắc tính nằm ở `packages/shared/src/study/xp.ts`. Không lưu tổng XP trên `User`: tổng, XP hôm nay và XP tuần (bảng xếp hạng) đều cộng từ bảng này theo index `userId, createdAt` và `createdAt`. Phiên offline gửi lên muộn được tính vào lúc gửi lên. Lệnh `npm run xp:recompute -w @vocab/api -- [--apply]` (việc 7.32) chấm lại XP từ `Attempt` theo luật hiện tại và thay các dòng có `sessionId` của từng người; dòng của phiên đã xoá không còn đáp án nên giữ nguyên. Migration `daily_goal_levels` (việc 7.29) đổi mức mục tiêu từ 10/20/50 sang 50/100/200/300 và chuyển người dùng cũ theo bậc (10 → 50, 20 → 100, 50 → 200); API cũ còn chạy trong lúc deploy vẫn đọc được giá trị mới, chỉ chưa chọn được mức mới.
+- `XpEvent` và `User.dailyGoalXp` (việc 7.1): mỗi lô đáp án được cộng XP tạo một dòng trong cùng transaction với `Attempt` và `CardProgress`. Quy tắc tính nằm ở `packages/shared/src/study/xp.ts`. Không lưu tổng XP trên `User`: tổng, XP hôm nay và XP tuần (bảng xếp hạng) đều cộng từ bảng này theo index `userId, createdAt` và `createdAt`. Lệnh `npm run xp:recompute -w @vocab/api -- [--apply]` (việc 7.32) chấm lại XP từ `Attempt` theo luật hiện tại và thay các dòng có `sessionId` của từng người; dòng của phiên đã xoá không còn đáp án nên giữ nguyên. Migration `daily_goal_levels` (việc 7.29) đổi mức mục tiêu từ 10/20/50 sang 50/100/200/300 và chuyển người dùng cũ theo bậc (10 → 50, 20 → 100, 50 → 200); API cũ còn chạy trong lúc deploy vẫn đọc được giá trị mới, chỉ chưa chọn được mức mới.
 
 - `User.streakFreezes`, `User.streakFreezeWeek` và `StreakFreezeDay` (việc 7.3): không có job hẹn giờ vì Render gói Free ngủ khi rảnh. `StreakService` cấp thẻ và dùng thẻ mỗi khi người học mở Tổng quan hoặc gửi đáp án. Cấp thẻ ghi bằng `updateMany` có điều kiện `streakFreezeWeek` cũ để hai request cùng lúc không cấp hai lần. Dùng thẻ là một transaction tạo `StreakFreezeDay` (khoá chính `userId, day`) rồi trừ `streakFreezes` khi còn lớn hơn 0.
 

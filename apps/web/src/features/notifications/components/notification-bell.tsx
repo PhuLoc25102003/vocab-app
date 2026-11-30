@@ -85,7 +85,10 @@ function useNotificationText() {
         return t('notifications.types.BADGE_EARNED', { badge });
       }
       case 'STREAK_FROZEN':
-        return t('notifications.types.STREAK_FROZEN', { day: value('day') });
+        // Ngày dạng YYYY-MM-DD, hiện ngày/tháng cho dễ đọc.
+        return t('notifications.types.STREAK_FROZEN', {
+          day: value('day').split('-').slice(1).reverse().join('/'),
+        });
     }
   };
   const ago = (iso: string) => {

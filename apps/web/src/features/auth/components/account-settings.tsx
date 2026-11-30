@@ -30,10 +30,10 @@ import { cn } from '@/lib/utils';
 import { changeDisplayName, changePassword, deleteAccount, getAccount, logoutAll } from '../api';
 import { leaveSession, startSession } from '../session';
 import { AvatarEditor } from './avatar-editor';
+import { GradeSelect } from './grade-select';
 import { useAuthStore } from '../store';
 import { useTranslation } from 'react-i18next';
-
-const ACCOUNT_KEY = ['account'] as const;
+import { ACCOUNT_KEY } from '../hooks/use-account';
 
 const isWrongPassword = (error: unknown) =>
   error instanceof HttpError && error.code === ERROR_CODES.WRONG_PASSWORD;
@@ -418,6 +418,11 @@ export function AccountSettings({
             }
           />
           <SettingRow label="Email" value={email} />
+          <SettingRow
+            label={t('grade.label')}
+            value={t('grade.hint')}
+            action={<GradeSelect value={account.data.grade ?? null} />}
+          />
         </Section>
         <Section id="security-heading" title={t('security')}>
           <SettingRow

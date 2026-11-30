@@ -41,10 +41,12 @@
     "importTooManyCards": "You can import at most {{max}} cards at a time",
     "aiTextRequired": "Type at least one word or phrase.",
     "aiTextTooLong": "Up to {{max}} characters at a time.",
-    "duplicateCard": "This card appears twice in the list"
+    "duplicateCard": "This card appears twice in the list",
+    "gradeRange": "The last grade must not be below the first grade"
   },
   "fields": {
     "setTitle": "the set name",
+    "series": "the book or collection name",
     "description": "a description",
     "term": "a term",
     "definition": "a definition",
@@ -61,6 +63,7 @@
   },
   "fieldTitles": {
     "setTitle": "The set name",
+    "series": "Textbook or collection",
     "description": "The description",
     "term": "The term",
     "definition": "The definition",

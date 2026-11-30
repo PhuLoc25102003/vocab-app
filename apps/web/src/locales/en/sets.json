@@ -150,20 +150,6 @@
   },
   "empty": "No sets yet",
   "emptyHint": "Create your first set to start studying.",
-  "offline": {
-    "unsupported": "This browser cannot save sets for offline use.",
-    "quota": "This device is out of space. Remove some saved sets and try again.",
-    "failed": "Could not save the set to this device. Try again.",
-    "missing": "Save for offline",
-    "tooltip": "Save to this device to study offline without network",
-    "outdated": "Update offline copy",
-    "saved": "Remove offline copy",
-    "savedToast": "Saved to this device, available without a connection",
-    "removed": "Offline copy removed",
-    "removeFailed": "Could not remove the offline copy. Try again.",
-    "removeTitle": "Remove the offline copy?",
-    "removeDescription": "The set stays in your account, it just will not be available offline until you save it again."
-  },
   "public": {
     "back": "Back to Explore",
     "loginToCopy": "Sign in to copy",
@@ -197,7 +183,6 @@
     "copyLink": "Copy link",
     "linkCopied": "Set link copied",
     "duplicate": "Make a copy",
-    "downloading": "Downloading to device...",
     "hide": "Hide set",
     "unhide": "Unhide set",
     "makePublic": "Make public",

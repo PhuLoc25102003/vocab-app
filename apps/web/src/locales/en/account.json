@@ -55,5 +55,13 @@
     "removed": "Profile photo removed",
     "fromGoogle": "Using your Google photo",
     "failed": "Couldn't upload the photo. Try again."
+  },
+  "grade": {
+    "label": "Your grade",
+    "hint": "Explore suggests sets that fit this grade.",
+    "none": "Not set",
+    "option": "Grade {{grade}}",
+    "saved": "Saved your grade",
+    "failed": "Couldn't save your grade. Check your connection and try again."
   }
 }

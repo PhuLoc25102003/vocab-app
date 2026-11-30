@@ -15,6 +15,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   createSetSchema,
   importCardsSchema,
+  publicSeriesQuerySchema,
   publicSetQuerySchema,
   replaceCardsSchema,
   updateSetSchema,
@@ -24,6 +25,7 @@ import {
 import type {
   CreateSetDto,
   ImportCardsDto,
+  PublicSeriesQuery,
   PublicSetQuery,
   ReplaceCardsDto,
   UpdateSetDto,
@@ -59,6 +61,15 @@ export class SetsController {
     return this.sets.listPublic(query);
   }
 
+  @Public()
+  @Get('public/series')
+  @ApiOperation({ summary: 'Danh sách sách và bộ sưu tập công khai' })
+  listPublicSeries(
+    @Query(new ZodValidationPipe(publicSeriesQuerySchema)) query: PublicSeriesQuery,
+  ) {
+    return this.sets.listPublicSeries(query);
+  }
+
   @OptionalAuth()
   @Get(':id')
   @ApiOperation({ summary: 'Xem bộ từ kèm thẻ' })
@@ -73,7 +84,7 @@ export class SetsController {
     @CurrentUser() user: CurrentUserData,
     @Body(new ZodValidationPipe(createSetSchema)) dto: CreateSetDto,
   ) {
-    return this.sets.create(user.id, dto);
+    return this.sets.create(user, dto);
   }
 
   @Post(':id/duplicate')
@@ -86,8 +97,12 @@ export class SetsController {
   @CheckOwnership('set')
   @ApiOperation({ summary: 'Sửa thông tin bộ từ' })
   @ApiZodBody(updateSetSchema)
-  update(@Param('id') id: string, @Body(new ZodValidationPipe(updateSetSchema)) dto: UpdateSetDto) {
-    return this.sets.update(id, dto);
+  update(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(updateSetSchema)) dto: UpdateSetDto,
+    @CurrentUser() user: CurrentUserData,
+  ) {
+    return this.sets.update(id, dto, user);
   }
 
   @Put(':id/cards')

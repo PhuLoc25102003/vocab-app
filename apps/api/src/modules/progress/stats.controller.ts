@@ -28,6 +28,12 @@ export class StatsController {
     return this.stats.overview(user);
   }
 
+  @Get('streak')
+  @ApiOperation({ summary: 'Chuỗi ngày học, đã học hôm nay chưa và số thẻ giữ chuỗi' })
+  streak(@CurrentUser() user: CurrentUserData) {
+    return this.stats.streakSummary(user);
+  }
+
   @Get('xp')
   @ApiOperation({ summary: 'Tổng XP, cấp độ, XP hôm nay và mục tiêu ngày' })
   xp(@CurrentUser() user: CurrentUserData) {

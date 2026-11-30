@@ -298,10 +298,9 @@ Dùng `ContextMenu` trong `components/ui/context-menu.tsx` (Radix Context Menu) 
   2. _Sửa bộ từ:_ Mở trang chỉnh sửa (`/sets/:id/edit`).
   3. _Chuyển vào thư mục:_ Menu con (submenu) liệt kê danh sách thư mục cá nhân kèm lựa chọn "Chưa xếp thư mục" để chuyển nhanh ngay tại chỗ.
   4. _Nhập thêm thẻ:_ Dẫn tới trang import thẻ cho bộ này (`/sets/import?setId=:id`).
-  5. _Lưu ngoại tuyến (Tải về máy / Cập nhật / Xoá bản offline):_ Lưu hoặc cập nhật dữ liệu bộ từ vào IndexedDB (`vocab-offline`) của trình duyệt để học ngoại tuyến khi mất mạng (hỗ trợ Flashcard và 8 chế độ học khác qua hộp thoại Chọn chế độ).
-  6. _Sao chép liên kết:_ Lưu URL bộ từ vào clipboard kèm toast thông báo.
-  7. _Tạo bản sao:_ Nhân bản bộ từ vào tài khoản cá nhân.
-  8. _Xoá bộ từ:_ Mục cảnh báo màu đỏ (`danger`), bấm sẽ mở hộp thoại xác nhận xoá an toàn `ConfirmDialog`.
+  5. _Sao chép liên kết:_ Lưu URL bộ từ vào clipboard kèm toast thông báo.
+  6. _Tạo bản sao:_ Nhân bản bộ từ vào tài khoản cá nhân.
+  7. _Xoá bộ từ:_ Mục cảnh báo màu đỏ (`danger`), bấm sẽ mở hộp thoại xác nhận xoá an toàn `ConfirmDialog`.
 - **Thẻ tại trang Khám phá (`/explore`):** Cả chuột phải và nút ⋯ cung cấp: Bắt đầu học (Học thử nếu là khách), Sao chép về thư viện, Sao chép liên kết.
 
 ## Thư mục trên trang Bộ từ
@@ -342,7 +341,7 @@ Header của trang chỉ có tối đa hai nút: một nút chính của trang v
 
 ## Hộp thoại xác nhận
 
-Mọi thao tác xoá hoặc không hoàn tác được (xoá bộ từ, thư mục, bản offline, thẻ đã có nội dung, đăng xuất mọi thiết bị, xoá tài khoản) hỏi lại bằng `ConfirmDialog` trong `components/common/confirm-dialog.tsx`. Không thay nội dung tại chỗ bằng câu hỏi vì làm xô lệch bố cục.
+Mọi thao tác xoá hoặc không hoàn tác được (xoá bộ từ, thư mục, thẻ đã có nội dung, đăng xuất mọi thiết bị, xoá tài khoản) hỏi lại bằng `ConfirmDialog` trong `components/common/confirm-dialog.tsx`. Không thay nội dung tại chỗ bằng câu hỏi vì làm xô lệch bố cục.
 
 - Dùng thẻ `dialog` gốc với `showModal()`: khoá focus trong hộp thoại, Esc và bấm nền `overlay` thì huỷ, đóng xong focus trở về nút đã mở. Render qua portal ra `body` để form của hộp thoại không lồng trong form của trang.
 - Tiêu đề nói rõ xoá gì (`Xoá bộ từ "Hương 1"?`), mô tả nói hậu quả. Nút huỷ nhận focus đầu tiên. Nút xác nhận dùng biến thể `danger` của `Button` (viền `danger-mark`, nền `danger-soft`, chữ `danger`, đạt AA ở cả hai theme) và hiện vòng quay khi đang xoá; lúc đó không đóng được hộp thoại.

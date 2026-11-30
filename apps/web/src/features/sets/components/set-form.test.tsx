@@ -4,6 +4,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Activity, type ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ViewerRoleProvider } from '@/components/common/viewer-role';
 import { HttpError } from '@/lib/http';
 import { createSet, getSet, replaceCards, updateSet } from '../api';
 import { CreateSet } from './create-set';
@@ -63,6 +64,13 @@ describe('CreateSet', () => {
       termLang: 'en',
       defLang: 'vi',
       visibility: 'PUBLIC',
+      category: null,
+      topic: null,
+      level: null,
+      grade: null,
+      gradeMax: null,
+      series: null,
+      seriesOrder: null,
       cards: [],
     });
   });
@@ -94,6 +102,34 @@ describe('CreateSet', () => {
       /kể cả người chưa đăng nhập/,
     );
     expect(screen.queryByRole('radio', { name: 'Lớp học' })).not.toBeInTheDocument();
+  });
+
+  it('học sinh chỉ tạo bộ riêng tư nên không thấy lựa chọn ai xem được', async () => {
+    vi.mocked(createSet).mockResolvedValue(summary);
+    renderWithQuery(
+      <ViewerRoleProvider role="STUDENT">
+        <CreateSet />
+      </ViewerRoleProvider>,
+    );
+
+    expect(screen.queryByRole('group', { name: 'Ai xem được' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Phân loại')).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Tên bộ từ'), 'Trái cây');
+    await userEvent.click(screen.getByRole('button', { name: 'Lưu bộ từ' }));
+
+    await waitFor(() => expect(createSet).toHaveBeenCalled());
+    expect(vi.mocked(createSet).mock.calls[0]?.[0]).toMatchObject({ visibility: 'PRIVATE' });
+  });
+
+  it('giáo viên vẫn chọn được công khai', () => {
+    renderWithQuery(
+      <ViewerRoleProvider role="TEACHER">
+        <CreateSet />
+      </ViewerRoleProvider>,
+    );
+
+    expect(screen.getByRole('radio', { name: 'Công khai' })).toBeInTheDocument();
+    expect(screen.getByText('Phân loại')).toBeInTheDocument();
   });
 
   it('trở về form trống khi quay lại trang đã ẩn', async () => {
@@ -215,6 +251,13 @@ describe('EditSet', () => {
       termLang: 'en',
       defLang: 'vi',
       visibility: 'CLASS',
+      category: null,
+      topic: null,
+      level: null,
+      grade: null,
+      gradeMax: null,
+      series: null,
+      seriesOrder: null,
     });
     expect(replaceCards).toHaveBeenCalledWith('s1', { cards: [] });
   });

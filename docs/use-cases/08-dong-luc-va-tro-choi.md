@@ -23,7 +23,6 @@ Góp ý ngày 2026-11-27: học sinh thấy ôn từ nhàm chán, cần lý do q
 - **Luồng chính:** học xong phiên, màn kết quả hiện "+N XP", thanh cấp độ chạy tới mức mới; Tổng quan hiện vòng tròn mục tiêu ngày, đủ thì hiện "Hoàn thành hôm nay".
 - **Ngoại lệ:**
   - Khách học thử không có XP, màn kết quả mời đăng ký để lưu XP.
-  - Phiên offline gửi lên muộn được tính vào lúc gửi lên, vì hàng đợi offline không gửi kèm thời điểm trả lời.
   - Từ đã có XP trong ngày không được cộng lại, kể cả trả lời sai rồi đúng; vượt trần 500 XP một ngày thì vẫn lưu tiến độ học nhưng XP bằng 0, màn kết quả nói rõ lý do.
   - Gửi lại cùng lô đáp án (thử lại do mạng) không cộng trùng: đáp án trùng đã bị bỏ qua trước khi tính XP.
 - **Test:** unit cho quy tắc XP và bảng cấp độ; integration kết thúc phiên cộng đúng XP, gửi lại không cộng trùng, trần ngày; component vòng tròn mục tiêu bốn trạng thái; thủ công giảm chuyển động.
@@ -34,7 +33,8 @@ Góp ý ngày 2026-11-27: học sinh thấy ôn từ nhàm chán, cần lý do q
 - **Phải có:** mỗi thứ Hai nhận 1 thẻ, giữ tối đa 2; bỏ lỡ đúng 1 ngày thì tự dùng 1 thẻ; ngày dùng thẻ hiện ❄️ trên lịch 7 ngày.
 - **Luồng chính:** học sinh quên học thứ Ba, thứ Tư mở app thấy "Đã dùng thẻ giữ chuỗi hôm qua, chuỗi vẫn là 9 ngày, còn 1 thẻ".
 - **Ngoại lệ:** bỏ lỡ 2 ngày liên tiếp mà chỉ còn 1 thẻ thì chuỗi về 0, không dùng thẻ phí; tài khoản mới nhận thẻ đầu tiên ngay khi tạo.
-- **Test:** unit tính chuỗi với 0, 1, 2 thẻ và các khoảng trống; integration `GET /stats/overview`.
+- **Test:** unit tính chuỗi với 0, 1, 2 thẻ và các khoảng trống; integration `GET /stats/overview` và `GET /stats/streak`.
+- **Nơi hiện:** dòng ngọn lửa kèm số ngày ở cuối thẻ XP trên Tổng quan, mọi vai trò đều thấy, sáng khi hôm nay đã học. Không đặt trên thanh trên cùng vì thanh đó đã chật. Bấm vào mở bảng có chuỗi hiện tại, hôm nay đã học chưa, số thẻ giữ chuỗi (biểu tượng bông tuyết) và 3 dòng cách tính; chưa học thì có lối "Học ngay". Thông báo khi dùng thẻ nói rõ ngày bỏ lỡ và chỉ tới Tổng quan.
 
 ## UC-G3. Huy hiệu
 
@@ -103,7 +103,6 @@ Góp ý ngày 2026-11-27: học sinh thấy ôn từ nhàm chán, cần lý do q
   - Bộ dưới 4 thẻ thì thẻ chế độ bị khoá kèm lý do.
   - Rời tab hoặc bấm `Esc` thì tạm dừng.
   - Tải lại trang giữa chừng thì phiên học được giữ như các chế độ khác, ván chơi bắt đầu lại.
-  - Mất mạng khi kết thúc thì kết quả vào hàng đợi offline như Flashcard.
   - Từ có dấu cách hoặc dấu gạch nối vẫn gõ được.
   - Kiểu Nói: trình duyệt không hỗ trợ nhận dạng giọng nói (Firefox, một số WebView như Zalo) thì ẩn lựa chọn Nói và mở modal hướng dẫn trình duyệt có sẵn; chỉ xin quyền micro khi người học chọn Nói; bị chặn micro hoặc mất nhận dạng giữa ván thì tạm dừng và cho đổi sang kiểu Gõ mà không mất điểm đang có; tiếng ồn ra chữ không khớp mục tiêu nào thì bỏ qua, không trừ combo.
 - **Test:** unit cho lõi trò chơi (khoá mục tiêu, va chạm, đợt, combo, điểm, khớp kết quả nhận dạng với mục tiêu) chạy bằng đồng hồ giả; component kiểu Nói với bộ nhận dạng giả; integration lưu điểm cao chỉ khi cao hơn; component màn bắt đầu và kết quả; E2E chơi một đợt bằng bàn phím; thủ công 360 px, dark, giảm chuyển động, đo fps.

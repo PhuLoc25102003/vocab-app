@@ -13,7 +13,8 @@
     "prisma:deploy": "prisma migrate deploy",
     "test": "prisma generate && vitest run",
     "user:set-role": "npm run build && node dist/cli/set-role.js",
-    "xp:recompute": "npm run build && node dist/cli/recompute-xp.js"
+    "xp:recompute": "npm run build && node dist/cli/recompute-xp.js",
+    "catalog:apply": "npm run build && node dist/cli/apply-catalog.js"
   },
   "dependencies": {
     "@fastify/cookie": "^11.1.5",

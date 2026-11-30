@@ -19,6 +19,7 @@
     "FORBIDDEN": "Bạn không có quyền làm việc này.",
     "NOT_FOUND": "Không tìm thấy nội dung.",
     "SET_NOT_FOUND": "Không tìm thấy bộ từ.",
+    "SET_VISIBILITY_FORBIDDEN": "Học sinh chỉ tạo được bộ từ riêng tư.",
     "CARD_NOT_IN_SET": "Thẻ không thuộc bộ từ này.",
     "SET_HAS_NO_CARDS": "Bộ từ chưa có thẻ nào.",
     "NO_CARDS_DUE": "Chưa có thẻ nào đến hạn ôn.",

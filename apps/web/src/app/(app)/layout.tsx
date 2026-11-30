@@ -5,12 +5,12 @@ import { LanguageToggle } from '@/components/common/language-switcher';
 import { ThemeToggle } from '@/components/common/theme-toggle';
 import { AuthGate, AuthGateLoading } from '@/features/auth/components/auth-gate';
 import { SignedIn } from '@/features/auth/components/signed-in';
-import { OfflineSync } from '@/features/study/components/offline-sync';
 import { RealtimeConnection } from '@/components/common/realtime-connection';
 import { AccountMenu } from '@/features/auth/components/account-menu';
 import { NotificationBell } from '@/features/notifications/components/notification-bell';
 import { KeyboardWatcher } from '@/lib/use-keyboard-open';
 import { getT } from '@/lib/i18n/server';
+import { ViewerRoleBridge } from './viewer-role-bridge';
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const t = await getT('common');
@@ -24,7 +24,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       </a>
       <div className="sticky top-3 z-20 mx-auto w-full max-w-[1120px] px-2 sm:px-4 md:px-6 lg:px-8">
         <header className="glass-overlay flex min-h-14 w-full items-center gap-1.5 rounded-full border border-border px-2 sm:gap-3 sm:px-4 lg:gap-4 lg:px-5">
-          <Logo href="/dashboard" />
+          <Logo href="/dashboard" compact />
           <div className="hidden shrink-0 md:flex">
             <Suspense fallback={<AppNavFallback />}>
               <AppNav />
@@ -53,9 +53,8 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       >
         <Suspense fallback={<AuthGateLoading />}>
           <AuthGate>
-            <OfflineSync />
             <RealtimeConnection />
-            {children}
+            <ViewerRoleBridge>{children}</ViewerRoleBridge>
           </AuthGate>
         </Suspense>
       </main>

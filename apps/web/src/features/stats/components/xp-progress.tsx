@@ -9,6 +9,7 @@ import { LoadingState } from '@/components/common/loading-state';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { getXpSummary, XP_SUMMARY_KEY } from '../api';
+import { StreakSummary } from './streak-summary';
 
 /** Chu vi vòng tròn bán kính 15.915 bằng 100, nên phần trăm dùng thẳng cho `stroke-dasharray`. */
 const RING_RADIUS = 15.915;
@@ -93,54 +94,57 @@ export function XpProgress() {
   return (
     <section
       aria-labelledby="xp-heading"
-      className="glass-surface flex items-center gap-4 rounded-xl border border-border p-4 sm:gap-6 sm:p-5"
+      className="glass-surface flex flex-col gap-3 rounded-xl border border-border p-4 sm:p-5"
     >
-      <GoalRing today={todayXp} goal={dailyGoalXp} />
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <h2 id="xp-heading" className="flex items-center gap-2 text-h3">
-            <Sparkles aria-hidden className="size-5 text-primary" />
-            {t('xp.level', { level })}
-          </h2>
-          <span className="text-small font-medium text-text-muted tabular-nums">
-            {t('xp.total', { xp: format.format(totalXp) })}
-          </span>
-        </div>
-        <div
-          role="progressbar"
-          aria-label={t('xp.levelBar', { level: level + 1 })}
-          aria-valuemin={0}
-          aria-valuemax={xpForNextLevel}
-          aria-valuenow={xpIntoLevel}
-          className="h-2 w-full overflow-hidden rounded-full bg-primary-soft"
-        >
+      <div className="flex items-center gap-4 sm:gap-6">
+        <GoalRing today={todayXp} goal={dailyGoalXp} />
+        <div className="flex min-w-0 flex-1 flex-col gap-2">
+          <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <h2 id="xp-heading" className="flex items-center gap-2 text-h3">
+              <Sparkles aria-hidden className="size-5 text-primary" />
+              {t('xp.level', { level })}
+            </h2>
+            <span className="text-small font-medium text-text-muted tabular-nums">
+              {t('xp.total', { xp: format.format(totalXp) })}
+            </span>
+          </div>
           <div
-            className="h-full rounded-full bg-primary transition-[width] duration-base ease-standard"
-            style={{ width: `${levelPercent}%` }}
-          />
-        </div>
-        <p className="text-small text-text-muted">
-          {t('xp.toNextLevel', {
-            xp: format.format(xpForNextLevel - xpIntoLevel),
-            level: level + 1,
-          })}
-        </p>
-        <div className="flex flex-wrap items-center justify-between gap-x-3">
-          <p className={cn('font-medium', done ? 'text-success' : 'text-text')}>
-            {totalXp === 0
-              ? t('xp.firstXp')
-              : done
-                ? t('xp.goalDone')
-                : t('xp.goalLeft', { xp: dailyGoalXp - todayXp })}
-          </p>
-          <Link
-            href="/account#daily-goal-title"
-            className="inline-flex min-h-11 items-center text-small font-medium text-primary underline-offset-4 hover:underline"
+            role="progressbar"
+            aria-label={t('xp.levelBar', { level: level + 1 })}
+            aria-valuemin={0}
+            aria-valuemax={xpForNextLevel}
+            aria-valuenow={xpIntoLevel}
+            className="h-2 w-full overflow-hidden rounded-full bg-primary-soft"
           >
-            {t('xp.changeGoal')}
-          </Link>
+            <div
+              className="h-full rounded-full bg-primary transition-[width] duration-base ease-standard"
+              style={{ width: `${levelPercent}%` }}
+            />
+          </div>
+          <p className="text-small text-text-muted">
+            {t('xp.toNextLevel', {
+              xp: format.format(xpForNextLevel - xpIntoLevel),
+              level: level + 1,
+            })}
+          </p>
+          <div className="flex flex-wrap items-center justify-between gap-x-3">
+            <p className={cn('font-medium', done ? 'text-success' : 'text-text')}>
+              {totalXp === 0
+                ? t('xp.firstXp')
+                : done
+                  ? t('xp.goalDone')
+                  : t('xp.goalLeft', { xp: dailyGoalXp - todayXp })}
+            </p>
+            <Link
+              href="/account#daily-goal-title"
+              className="inline-flex min-h-11 items-center text-small font-medium text-primary underline-offset-4 hover:underline"
+            >
+              {t('xp.changeGoal')}
+            </Link>
+          </div>
         </div>
       </div>
+      <StreakSummary />
     </section>
   );
 }

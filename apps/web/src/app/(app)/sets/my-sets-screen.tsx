@@ -2,35 +2,28 @@
 
 import { useDraggable } from '@dnd-kit/core';
 import type { SetSummary } from '@vocab/shared';
-import { Globe, Lock } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { SetCardShell, type SetCardShellProps } from '@/components/common/set-card-shell';
-import { ContextMenuItem } from '@/components/ui/context-menu';
-import { MenuItem } from '@/components/ui/menu';
 import { FolderDndArea } from '@/features/folders/components/folder-dnd';
 import { FolderHeader } from '@/features/folders/components/folder-header';
 import { FolderPanel } from '@/features/folders/components/folder-panel';
 import { useFolders, useMoveSet } from '@/features/folders/hooks';
 import { MySets } from '@/features/sets/components/my-sets';
-import {
-  SetCardActionsDropdown,
-  SetContextMenuContent,
-} from '@/features/sets/components/set-context-menu';
-import { useToggleVisibility } from '@/features/sets/components/toggle-visibility-button';
+import type { SetFolderOption } from '@/features/sets/components/move-to-folder-dialog';
+import { SetCardMenu } from '@/features/sets/components/set-menu';
 import { formErrorMessage } from '@/lib/form-errors';
 import { cn } from '@/lib/utils';
 
-interface ContextMenuWrapperProps {
+interface MySetCardMenuProps {
   set: SetSummary;
-  folders: Array<{ id: string; name: string }>;
+  folders: SetFolderOption[];
+  variant: 'dropdown' | 'context';
 }
 
-function SetCardContextMenuWrapper({ set, folders }: ContextMenuWrapperProps) {
+function MySetCardMenu({ set, folders, variant }: MySetCardMenuProps) {
   const { t } = useTranslation('sets');
   const move = useMoveSet(set.id);
-  const toggleVisibility = useToggleVisibility(set);
-  const isGoingPrivate = toggleVisibility.nextVisibility === 'PRIVATE';
 
   const handleMove = (folderId: string | null) => {
     move.mutateAsync(folderId).then(
@@ -40,54 +33,13 @@ function SetCardContextMenuWrapper({ set, folders }: ContextMenuWrapperProps) {
   };
 
   return (
-    <SetContextMenuContent
+    <SetCardMenu
+      variant={variant}
       set={set}
+      owner
       folders={folders}
       onMoveToFolder={handleMove}
       movingFolder={move.isPending}
-      extraMenuItems={
-        <ContextMenuItem onSelect={toggleVisibility.toggle} disabled={toggleVisibility.isPending}>
-          {isGoingPrivate ? (
-            <Lock aria-hidden className="size-4" />
-          ) : (
-            <Globe aria-hidden className="size-4" />
-          )}
-          <span>{t(isGoingPrivate ? 'actions.makePrivate' : 'actions.makePublic')}</span>
-        </ContextMenuItem>
-      }
-    />
-  );
-}
-
-function SetCardActionsDropdownWrapper({ set, folders }: ContextMenuWrapperProps) {
-  const { t } = useTranslation('sets');
-  const move = useMoveSet(set.id);
-  const toggleVisibility = useToggleVisibility(set);
-  const isGoingPrivate = toggleVisibility.nextVisibility === 'PRIVATE';
-
-  const handleMove = (folderId: string | null) => {
-    move.mutateAsync(folderId).then(
-      () => toast.success(t(folderId ? 'folders.movedShort' : 'folders.unfiled')),
-      (error: unknown) => toast.error(formErrorMessage(error)),
-    );
-  };
-
-  return (
-    <SetCardActionsDropdown
-      set={set}
-      folders={folders}
-      onMoveToFolder={handleMove}
-      movingFolder={move.isPending}
-      extraMenuItems={
-        <MenuItem onSelect={toggleVisibility.toggle} disabled={toggleVisibility.isPending}>
-          {isGoingPrivate ? (
-            <Lock aria-hidden className="size-4" />
-          ) : (
-            <Globe aria-hidden className="size-4" />
-          )}
-          <span>{t(isGoingPrivate ? 'actions.makePrivate' : 'actions.makePublic')}</span>
-        </MenuItem>
-      }
     />
   );
 }
@@ -124,10 +76,10 @@ export function MySetsScreen() {
           <FolderHeader />
           <MySets
             renderCardActions={(set) => (
-              <SetCardActionsDropdownWrapper set={set} folders={foldersList} />
+              <MySetCardMenu set={set} folders={foldersList} variant="dropdown" />
             )}
             renderContextMenu={(set) => (
-              <SetCardContextMenuWrapper set={set} folders={foldersList} />
+              <MySetCardMenu set={set} folders={foldersList} variant="context" />
             )}
             renderCard={(set, props) => <DraggableMySetCard key={set.id} set={set} {...props} />}
           />

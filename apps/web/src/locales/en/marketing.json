@@ -150,8 +150,8 @@
       "description": "Teachers assign a set with modes and see who finished and how well."
     },
     "reminders": {
-      "title": "Reminders and offline",
-      "description": "Notifications and emails remind you to review; download sets to study offline."
+      "title": "Daily reminders",
+      "description": "Phone notifications and emails remind you to review right before you forget."
     }
   },
   "scheduleSection": {

@@ -5,17 +5,29 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { BackLink } from '@/components/common/back-link';
 import { Button } from '@/components/ui/button';
-import { HideSetButton } from '@/features/admin/components/hide-set-button';
 import { Can } from '@/features/auth/components/can';
 import { useAuthStore } from '@/features/auth/store';
 import { SetFolderPicker } from '@/features/folders/components/set-folder-picker';
-import { OfflineToggle } from '@/features/sets/components/offline-toggle';
-import { DuplicateSetButton, SetOwnerActions } from '@/features/sets/components/set-actions';
 import { SetDetail } from '@/features/sets/components/set-detail';
-import { ToggleVisibilityButton } from '@/features/sets/components/toggle-visibility-button';
+import { SetDetailActions } from '@/features/sets/components/set-menu';
 import { CardMasteryBadge } from '@/features/stats/components/card-mastery';
 import { SetProgressSummary } from '@/features/stats/components/set-progress';
+import type { SetDetail as SetDetailData } from '@vocab/shared';
 import { useTranslation } from 'react-i18next';
+import { useSetModeration } from '../../use-set-moderation';
+
+/** Cùng danh sách thao tác với thẻ bộ từ: chủ bộ quản lý, người khác sao chép và chia sẻ. */
+function DetailActions({ set }: { set: SetDetailData }) {
+  const moderation = useSetModeration(set);
+  return (
+    <SetDetailActions
+      set={set}
+      owner={moderation.owner}
+      extraItems={moderation.extraItems}
+      extraDialogs={moderation.extraDialogs}
+    />
+  );
+}
 
 /** Feature không import lẫn nhau, nên quyền và nút bộ từ được ghép ở tầng trang. */
 export function SetDetailScreen({ id }: { id: string }) {
@@ -46,13 +58,13 @@ export function SetDetailScreen({ id }: { id: string }) {
           </Can>
         );
       }}
-      renderEmptyAction={(set) => (
-        <Can action="update" resource={set} fallback={null}>
+      renderEmptyAction={(set) =>
+        user?.id === set.ownerId ? (
           <Button asChild>
             <Link href={`/sets/${set.id}/edit` as Route}>{t('pages.addCards')}</Link>
           </Button>
-        </Can>
-      )}
+        ) : null
+      }
       renderMeta={(set) =>
         // API chỉ trả `folderId` cho chủ bộ từ.
         set.folderId !== undefined ? (
@@ -63,36 +75,7 @@ export function SetDetailScreen({ id }: { id: string }) {
       }
       renderProgress={(set) => <SetProgressSummary setId={set.id} />}
       renderCardExtra={(cardId) => <CardMasteryBadge setId={id} cardId={cardId} />}
-      renderActions={(set) => {
-        const isOwner = user?.id === set.ownerId;
-        const isOtherAdmin = user?.role === 'ADMIN' && !isOwner;
-
-        // Chỉ Admin kiểm duyệt bộ từ của người khác mới có nút Ẩn bộ từ
-        const adminAction = isOtherAdmin ? (
-          <Can action="moderate-content">
-            <HideSetButton setId={set.id} hidden={Boolean(set.hiddenAt)} />
-          </Can>
-        ) : null;
-
-        // Bộ từ của chính mình thì có nút chuyển đổi Public <-> Private
-        const ownerExtraAction = isOwner ? <ToggleVisibilityButton set={set} /> : adminAction;
-
-        return (
-          <Can
-            action="update"
-            resource={set}
-            fallback={
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
-                <DuplicateSetButton id={set.id} />
-                <OfflineToggle set={set} />
-                {adminAction}
-              </div>
-            }
-          >
-            <SetOwnerActions set={set} extraActions={ownerExtraAction} />
-          </Can>
-        );
-      }}
+      renderActions={(set) => <DetailActions set={set} />}
     />
   );
 }

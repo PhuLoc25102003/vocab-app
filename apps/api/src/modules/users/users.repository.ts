@@ -15,6 +15,7 @@ const ACCOUNT_SELECT = {
   googleAvatarUrl: true,
   tokenVersion: true,
   lockedAt: true,
+  grade: true,
 } as const;
 
 type NewUser = Pick<RegisterInput, 'email' | 'displayName'> & { passwordHash: string };
@@ -28,11 +29,12 @@ export interface AvatarColumns {
   googleAvatarUrl: string | null;
 }
 export type Account = Omit<AuthUser, 'avatarUrl'> &
-  AvatarColumns & { tokenVersion: number; lockedAt: Date | null };
+  AvatarColumns & { tokenVersion: number; lockedAt: Date | null; grade: number | null };
 export type UserCredentials = Account & { passwordHash: string | null };
 export interface ProfileChange {
   displayName?: string;
   avatarUrl?: string | null;
+  grade?: number | null;
 }
 
 /** Ảnh tự tải được ưu tiên, không có thì dùng ảnh Google. */

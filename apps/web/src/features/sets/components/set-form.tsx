@@ -3,6 +3,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import {
   MAX_CARDS_PER_SET,
+  canShareSets,
   setFormSchema,
   type AiFilledCard,
   type SetFormInput,
@@ -17,12 +18,14 @@ import { useForm, type Control, type FieldErrors, type UseFormRegister } from 'r
 import { FormError } from '@/components/common/form-message';
 import { FormField, TextareaField } from '@/components/common/form-field';
 import { VisibilityField } from '@/components/common/visibility-field';
+import { useViewerRole } from '@/components/common/viewer-role';
 import { Button } from '@/components/ui/button';
 import { applyFormError } from '@/lib/form-errors';
 import { useUnsavedGuard } from '@/components/common/use-unsaved-guard';
 import { AiFillPanel } from './ai-fill-panel';
 import { CardFields, EMPTY_CARD } from './card-fields';
 import { CoverImageField } from './cover-image-field';
+import { SetCatalogFields } from './set-catalog-fields';
 import { translateValidation } from '@/lib/validation-message';
 import { useTranslation } from 'react-i18next';
 import { withErrorReveal } from '@/lib/reveal-error';
@@ -34,8 +37,16 @@ const FIELDS = [
   'termLang',
   'defLang',
   'visibility',
+  'category',
+  'topic',
+  'level',
+  'grade',
+  'gradeMax',
+  'series',
+  'seriesOrder',
 ] as const;
 const SELECTABLE_VISIBILITY: readonly Visibility[] = ['PRIVATE', 'PUBLIC'];
+const STUDENT_VISIBILITY: readonly Visibility[] = ['PRIVATE'];
 
 export const EMPTY_SET_FORM: SetFormInput = {
   title: '',
@@ -61,6 +72,13 @@ interface SetDetailsFieldsProps {
 
 function SetDetailsFields({ initialValues, register, control, errors }: SetDetailsFieldsProps) {
   const { t } = useTranslation('sets');
+  const role = useViewerRole();
+  const isStudent = Boolean(role && !canShareSets(role));
+  // Học sinh chỉ có bộ riêng tư; bộ công khai cũ vẫn hiện lựa chọn để đưa về riêng tư.
+  const visibilityOptions = withCurrent(
+    isStudent ? STUDENT_VISIBILITY : SELECTABLE_VISIBILITY,
+    initialValues.visibility,
+  );
   return (
     <div className="glass-surface flex flex-col gap-4 rounded-xl border border-border p-5">
       <FormField label={t('form.title')} error={errors.title?.message} {...register('title')} />
@@ -72,11 +90,28 @@ function SetDetailsFields({ initialValues, register, control, errors }: SetDetai
         {...register('description')}
       />
       <CoverImageField control={control} error={errors.coverImageUrl?.message} />
-      <VisibilityField
-        options={withCurrent(SELECTABLE_VISIBILITY, initialValues.visibility)}
-        error={errors.visibility?.message}
-        {...register('visibility')}
-      />
+      {visibilityOptions.length > 1 ? (
+        <VisibilityField
+          options={visibilityOptions}
+          error={errors.visibility?.message}
+          {...register('visibility')}
+        />
+      ) : null}
+      {/* Phân loại chỉ dùng để lọc ở Khám phá, bộ riêng tư của học sinh không cần. */}
+      {isStudent ? null : (
+        <SetCatalogFields
+          register={register}
+          errors={errors}
+          defaultOpen={[
+            initialValues.category,
+            initialValues.topic,
+            initialValues.level,
+            initialValues.grade,
+            initialValues.gradeMax,
+            initialValues.series,
+          ].some((value) => value !== null && value !== undefined)}
+        />
+      )}
     </div>
   );
 }

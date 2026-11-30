@@ -38,6 +38,26 @@ export interface SetCardGridProps<T extends SetCardData> {
 
 const memberSetHref = (id: string) => `/sets/${id}` as Route;
 
+/** "Lớp 6", "Lớp 2–4" hoặc mức độ "Vừa" để học sinh biết bộ hợp với mình. Chủ đề đã có trong tên. */
+export function useCatalogLabel() {
+  const { t } = useTranslation('explore');
+  return ({
+    grade,
+    gradeMax,
+    level,
+  }: {
+    grade?: number | null;
+    gradeMax?: number | null;
+    level?: SetSummary['level'];
+  }) => {
+    if (grade && gradeMax && gradeMax > grade) {
+      return t('catalog.gradeRange', { from: grade, to: gradeMax });
+    }
+    if (grade) return t('catalog.grade', { grade });
+    return level ? t(`catalog.level.${level}`) : null;
+  };
+}
+
 function OwnerLine({ name }: { name: string }) {
   const initial = name.trim().charAt(0).toLocaleUpperCase('vi') || '?';
   return (
@@ -66,11 +86,13 @@ export function SetCardGrid<T extends SetCardData>({
   itemProps,
 }: SetCardGridProps<T>) {
   const { t, i18n } = useTranslation(['sets', 'common']);
+  const catalogLabel = useCatalogLabel();
   return (
     <SetCardList>
       {sets.map((set) => {
         const { id, title, description, coverImageUrl, cardCount, visibility, updatedAt, owner } =
           set;
+        const catalog = variant === 'community' ? catalogLabel(set) : null;
         const cardProps: SetCardShellProps = {
           href: hrefFor(id),
           title,
@@ -81,6 +103,10 @@ export function SetCardGrid<T extends SetCardData>({
             variant === 'library' ? (
               <span className="rounded-sm bg-primary-soft px-2 text-tiny text-primary">
                 {t(`common:visibility.${visibility}`)}
+              </span>
+            ) : catalog ? (
+              <span className="rounded-sm bg-primary px-2 text-tiny font-medium text-primary-fg">
+                {catalog}
               </span>
             ) : undefined,
           count: (

@@ -150,20 +150,6 @@
   },
   "empty": "Chưa có bộ từ nào",
   "emptyHint": "Tạo bộ đầu tiên để bắt đầu học.",
-  "offline": {
-    "unsupported": "Trình duyệt này không lưu được bộ từ để dùng offline.",
-    "quota": "Máy đã hết dung lượng. Hãy xoá bớt bộ đã tải rồi thử lại.",
-    "failed": "Không tải được bộ từ về máy. Hãy thử lại.",
-    "missing": "Tải về học offline",
-    "tooltip": "Tải về máy để học offline khi không có mạng",
-    "outdated": "Cập nhật bản offline",
-    "saved": "Xoá bản offline",
-    "savedToast": "Đã tải về máy, xem được cả khi mất mạng",
-    "removed": "Đã xoá bản offline",
-    "removeFailed": "Không xoá được bản offline. Hãy thử lại.",
-    "removeTitle": "Xoá bản offline?",
-    "removeDescription": "Bộ từ vẫn còn trên tài khoản, chỉ không xem được khi mất mạng cho tới khi bạn tải lại."
-  },
   "public": {
     "back": "Quay lại Khám phá",
     "loginToCopy": "Đăng nhập để sao chép",
@@ -197,7 +183,6 @@
     "copyLink": "Sao chép liên kết",
     "linkCopied": "Đã sao chép liên kết bộ từ",
     "duplicate": "Tạo bản sao",
-    "downloading": "Đang tải về máy...",
     "hide": "Ẩn bộ từ",
     "unhide": "Bỏ ẩn bộ từ",
     "makePublic": "Chuyển thành Công khai",

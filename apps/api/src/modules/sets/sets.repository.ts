@@ -6,20 +6,23 @@ import {
   SET_TITLE_MAX_LENGTH,
   type CardInput,
   type CreateSetDto,
+  type PublicSeries,
+  type PublicSeriesQuery,
   type PublicSetQuery,
   type ReplaceCardsDto,
   type Role,
   type UpdateSetDto,
   type MySetQuery,
+  levelForGrade,
   normalizeSearch,
 } from '@vocab/shared';
 import { BaseRepository } from '../../common/base/base.repository';
 import { toSkipTake } from '../../common/base/pagination';
 import { AppError } from '../../common/errors/app-error';
-import type { Prisma } from '../../generated/prisma/client';
+import { Prisma } from '../../generated/prisma/client';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
-const SORTABLE_FIELDS = ['updatedAt', 'createdAt', 'title', 'cardCount'] as const;
+const SORTABLE_FIELDS = ['updatedAt', 'createdAt', 'title', 'cardCount', 'seriesOrder'] as const;
 type SortableField = (typeof SORTABLE_FIELDS)[number];
 
 const SET_SUMMARY_SELECT = {
@@ -32,6 +35,13 @@ const SET_SUMMARY_SELECT = {
   defLang: true,
   visibility: true,
   folderId: true,
+  category: true,
+  topic: true,
+  level: true,
+  grade: true,
+  gradeMax: true,
+  series: true,
+  seriesOrder: true,
   cardCount: true,
   createdAt: true,
   updatedAt: true,
@@ -152,13 +162,28 @@ export class SetsRepository extends BaseRepository {
     ]);
   }
 
-  findPublic({ q, ...query }: PublicSetQuery) {
+  findPublic({ q, grade, topic, category, level, series, ownerId, ...query }: PublicSetQuery) {
     const where: Prisma.StudySetWhereInput = {
       visibility: 'PUBLIC',
       deletedAt: null,
       hiddenAt: null,
       owner: { deletedAt: null },
       ...(q ? { titleSearch: { contains: normalizeSearch(q) } } : {}),
+      ...(topic ? { topic } : {}),
+      ...(category ? { category } : {}),
+      ...(level ? { level } : {}),
+      ...(series ? { series } : {}),
+      ...(ownerId ? { ownerId } : {}),
+      // Bộ có khoảng lớp chứa lớp đó, cộng bộ không gắn lớp có mức độ hợp với lớp đó.
+      ...(grade
+        ? {
+            OR: [
+              { grade, gradeMax: null },
+              { grade: { lte: grade }, gradeMax: { gte: grade } },
+              { grade: null, level: levelForGrade(grade) },
+            ],
+          }
+        : {}),
     };
     return Promise.all([
       this.prisma.studySet.findMany({
@@ -170,6 +195,41 @@ export class SetsRepository extends BaseRepository {
       }),
       this.prisma.studySet.count({ where }),
     ]);
+  }
+
+  /** Gom bộ công khai theo chủ và `series`, xếp theo lớp, sách giáo khoa trước, rồi theo tên. */
+  async findPublicSeries({
+    grade,
+    ...query
+  }: PublicSeriesQuery): Promise<[PublicSeries[], number]> {
+    const { skip, take } = toSkipTake(query);
+    const where = Prisma.sql`s."visibility" = 'PUBLIC' AND s."deletedAt" IS NULL AND s."hiddenAt" IS NULL
+      AND u."deletedAt" IS NULL AND s."series" IS NOT NULL
+      ${
+        grade
+          ? Prisma.sql`AND s."grade" <= ${grade} AND COALESCE(s."gradeMax", s."grade") >= ${grade}`
+          : Prisma.empty
+      }`;
+    const [rows, counts] = await Promise.all([
+      this.prisma.$queryRaw<PublicSeries[]>`
+        SELECT s."ownerId", u."displayName" AS "ownerName", s."series" AS "name",
+          COUNT(*)::int AS "setCount", MIN(s."grade") AS "grade",
+          MAX(COALESCE(s."gradeMax", s."grade")) AS "gradeMax",
+          (MODE() WITHIN GROUP (ORDER BY s."category"))::text AS "category",
+          (ARRAY_AGG(s."coverImageUrl" ORDER BY s."seriesOrder" NULLS LAST, s."id")
+            FILTER (WHERE s."coverImageUrl" IS NOT NULL))[1] AS "coverImageUrl"
+        FROM "StudySet" s JOIN "User" u ON u."id" = s."ownerId"
+        WHERE ${where}
+        GROUP BY s."ownerId", u."displayName", s."series"
+        ORDER BY MIN(s."grade") NULLS LAST,
+          BOOL_OR(s."category" = 'TEXTBOOK') DESC, s."series", s."ownerId"
+        OFFSET ${skip} LIMIT ${take}`,
+      this.prisma.$queryRaw<{ total: number }[]>`
+        SELECT COUNT(DISTINCT (s."ownerId", s."series"))::int AS "total"
+        FROM "StudySet" s JOIN "User" u ON u."id" = s."ownerId"
+        WHERE ${where}`,
+    ]);
+    return [rows, counts[0]?.total ?? 0];
   }
 
   findVisibleById(id: string, viewer: SetViewer | null) {
@@ -215,6 +275,12 @@ export class SetsRepository extends BaseRepository {
             coverImageUrl: true,
             termLang: true,
             defLang: true,
+            // Giữ nhãn để bản sao vẫn lọc được, bỏ `series` vì bản sao không thuộc sách của chủ cũ.
+            category: true,
+            topic: true,
+            level: true,
+            grade: true,
+            gradeMax: true,
             cards: {
               select: {
                 position: true,

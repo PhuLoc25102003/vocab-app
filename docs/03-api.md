@@ -2,7 +2,7 @@
 
 Nguồn: tách từ `spec-source.md`, đã đối chiếu với code. REST, tiền tố `/api/v1`, cổng local 4000.
 
-**Đã có:** `GET /health`, `POST /auth/register`, `POST /auth/login`, `POST /auth/google`, `POST /auth/google/redirect`, `POST /auth/refresh`, `POST /auth/logout`, `POST /auth/logout-all`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `GET`, `PATCH`, `DELETE /users/me`, các endpoint `/sets`, `/study/sessions`, `GET /review/due`, `GET /review/hard`, `GET /ai/config`, `POST /ai/cards`, `GET /stats/overview`, `GET /stats/xp`, `PUT /stats/xp/goal`, `GET /stats/weekly`, `GET /stats/badges`, `GET /leaderboard`, `GET /leaderboard/classes/:id`, `PUT /leaderboard/visibility`, `GET /notifications`, `GET /notifications/unread-count`, `PATCH /notifications/:id/read`, `POST /notifications/read-all`, `POST /internal/jobs/daily-reminders`, `GET /push/config`, `POST /push/subscriptions`, `POST /push/subscriptions/remove`, `POST /notifications/unsubscribe`, `GET /notifications/prefs`, `PUT /notifications/prefs`, `POST /push/test`, `GET /sets/:id/word-rain/high-score`, `POST /study/sessions/:id/word-rain/score`. Các endpoint còn lại là hợp đồng cần làm theo.
+**Đã có:** `GET /health`, `POST /auth/register`, `POST /auth/login`, `POST /auth/google`, `POST /auth/google/redirect`, `POST /auth/refresh`, `POST /auth/logout`, `POST /auth/logout-all`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `GET`, `PATCH`, `DELETE /users/me`, các endpoint `/sets`, `/study/sessions`, `GET /review/due`, `GET /review/hard`, `GET /ai/config`, `POST /ai/cards`, `GET /stats/overview`, `GET /stats/streak`, `GET /stats/xp`, `PUT /stats/xp/goal`, `GET /stats/weekly`, `GET /stats/badges`, `GET /leaderboard`, `GET /leaderboard/classes/:id`, `PUT /leaderboard/visibility`, `GET /notifications`, `GET /notifications/unread-count`, `PATCH /notifications/:id/read`, `POST /notifications/read-all`, `POST /internal/jobs/daily-reminders`, `GET /push/config`, `POST /push/subscriptions`, `POST /push/subscriptions/remove`, `POST /notifications/unsubscribe`, `GET /notifications/prefs`, `PUT /notifications/prefs`, `POST /push/test`, `GET /sets/:id/word-rain/high-score`, `POST /study/sessions/:id/word-rain/score`. Các endpoint còn lại là hợp đồng cần làm theo.
 
 ## Danh sách endpoint
 
@@ -22,6 +22,7 @@ Nguồn: tách từ `spec-source.md`, đã đối chiếu với code. REST, ti�
 | DELETE | /users/me                                      | Đã đăng nhập                | Xoá hẳn tài khoản và dữ liệu                               |
 | GET    | /sets                                          | Đã đăng nhập                | Bộ từ của tôi, phân trang                                  |
 | GET    | /sets/public                                   | Công khai                   | Tìm bộ từ công khai                                        |
+| GET    | /sets/public/series                            | Công khai                   | Sách và bộ sưu tập công khai, phân trang                   |
 | POST   | /sets                                          | STUDENT+                    | Tạo bộ từ kèm danh sách thẻ                                |
 | GET    | /sets/:id                                      | Chủ, ADMIN hoặc bộ PUBLIC   | Chi tiết + thẻ                                             |
 | PATCH  | /sets/:id                                      | Chủ, ADMIN                  | Sửa thông tin                                              |
@@ -72,6 +73,7 @@ Nguồn: tách từ `spec-source.md`, đã đối chiếu với code. REST, ti�
 | GET    | /review/hard                                   | Đã đăng nhập                | Từ hay sai ở mọi bộ, gom theo bộ                           |
 | GET    | /stats/sets/:id                                | Người xem được bộ từ        | Tiến độ của tôi trong bộ từ                                |
 | GET    | /stats/overview                                | Đã đăng nhập                | Streak, số từ đã thuộc, từ hay sai                         |
+| GET    | /stats/streak                                  | Đã đăng nhập                | Chuỗi ngày học, đã học hôm nay chưa, số thẻ giữ chuỗi      |
 | GET    | /stats/xp                                      | Đã đăng nhập                | Tổng XP, cấp độ, XP hôm nay, mục tiêu ngày                 |
 | PUT    | /stats/xp/goal                                 | Đã đăng nhập                | Đổi mục tiêu XP mỗi ngày                                   |
 | GET    | /stats/weekly                                  | Đã đăng nhập                | Báo cáo học của một tuần, so với tuần trước                |
@@ -136,16 +138,19 @@ Lỗi (do `AllExceptionsFilter` trả về):
 
 ## Tài khoản
 
-- `GET /users/me` trả `{ "data": { "user": { id, email, displayName, role, avatarUrl, hasPassword, hasCustomAvatar } } }`.
+- `GET /users/me` trả `{ "data": { "user": { id, email, displayName, role, avatarUrl, hasPassword, hasCustomAvatar, grade } } }`. `grade` là lớp người học chọn, `null` khi chưa chọn.
 - `avatarUrl` của người dùng (cả trong `login`, `google`, `refresh`) là ảnh tự tải, không có thì ảnh Google, không có cả hai là `null`. Ảnh Google lấy từ `picture` của ID token mỗi lần đăng nhập Google, chỉ nhận địa chỉ `https://`.
-- `PATCH /users/me` nhận `displayName`, `avatarUrl` (`null` gỡ ảnh tự tải), hoặc `currentPassword` cùng `newPassword`. `avatarUrl` phải bắt đầu bằng `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/cards/<id người dùng>/`, sai trả 400 `CARD_IMAGE_INVALID`. Khi đổi mật khẩu, mọi phiên cũ kết thúc, response có thêm `accessToken` và cookie refresh mới cho thiết bị đang dùng. Sai mật khẩu hiện tại trả 422 `WRONG_PASSWORD`.
+- `PATCH /users/me` nhận `displayName`, `avatarUrl` (`null` gỡ ảnh tự tải), `grade` (1 đến 12, `null` bỏ chọn), hoặc `currentPassword` cùng `newPassword`. `avatarUrl` phải bắt đầu bằng `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/cards/<id người dùng>/`, sai trả 400 `CARD_IMAGE_INVALID`. Khi đổi mật khẩu, mọi phiên cũ kết thúc, response có thêm `accessToken` và cookie refresh mới cho thiết bị đang dùng. Sai mật khẩu hiện tại trả 422 `WRONG_PASSWORD`.
 - `DELETE /users/me` nhận `{ password }`, trả 204 và xoá cookie. Tài khoản không có mật khẩu không cần gửi `password`.
 - Xoá tài khoản xoá luôn bộ từ của người đó, kèm tiến độ và phiên học của người khác trên các bộ từ này.
 - `PATCH` và `DELETE` giới hạn 5 lần/phút cho mỗi tài khoản.
 
 ## Bộ từ
 
-- `GET /sets` và `GET /sets/public` sắp xếp theo `updatedAt`, `createdAt`, `title`, thêm `-` để giảm dần. Cả hai nhận thêm `q` để tìm theo tên.
+- `GET /sets` và `GET /sets/public` sắp xếp theo `updatedAt`, `createdAt`, `title`, `cardCount`, `seriesOrder`, thêm `-` để giảm dần. Cả hai nhận thêm `q` để tìm theo tên.
+- `GET /sets/public` lọc thêm theo `topic` (khoá trong `SET_TOPICS`), `category`, `level`, `series` và `ownerId`. `grade` trả bộ có khoảng lớp `grade` đến `gradeMax` (thiếu `gradeMax` thì chỉ lớp `grade`) chứa lớp đó, cộng bộ không gắn lớp có `level` hợp lớp (`levelForGrade`: lớp 1 đến 4 dễ, 5 đến 7 vừa, từ 8 khó). Giá trị sai trả 400.
+- Bộ từ trả thêm `category` (`CENTER` là giáo trình trung tâm, `TEXTBOOK` là sách giáo khoa, `TOPIC`, `OCCASION`), `topic`, `level`, `grade`, `gradeMax`, `series`, `seriesOrder`. `gradeMax` nhỏ hơn `grade` trả 400. `POST /sets` và `PATCH /sets/:id` nhận các trường này, `null` để gỡ nhãn. Học sinh gửi `visibility` khác `PRIVATE` trả 403 `SET_VISIBILITY_FORBIDDEN` (việc 7.55). Sao chép giữ nhãn trừ `series` và `seriesOrder`.
+- `GET /sets/public/series` nhận `page`, `limit`, `grade`, trả `{ data: [{ ownerId, ownerName, name, setCount, grade, gradeMax, category, coverImageUrl }], meta }`. Mỗi dòng là các bộ công khai cùng chủ và cùng `series`. `grade`, `gradeMax` là lớp nhỏ nhất và lớn nhất của các bài, `category` là loại nhiều nhất trong sách, lọc `grade` lấy sách có bài hợp lớp đó, `coverImageUrl` là ảnh bìa của bài đầu tiên có ảnh. Xếp theo lớp rồi theo tên.
 - Mọi tham số `q` tìm theo tên (bộ từ, lớp, người dùng) không phân biệt dấu và hoa thường từ việc 7.42: "lop 6" ra "Lớp 6". Tìm theo email vẫn so khớp không phân biệt hoa thường như cũ.
 - `POST /sets` nhận `{ title, description?, termLang?, defLang?, visibility?, cards? }`, trả 201. Mỗi thẻ gồm `term`, `definition`, `phonetic?`, `example?`. Body tối đa 5 MB.
 - `GET /sets/:id` trả bộ từ kèm `owner.displayName` và `cards`. Khách và người dùng khác xem được bộ `PUBLIC`. Bộ không được xem trả 404 như bộ không tồn tại. Bộ `CLASS` xem và học được bởi chủ, ADMIN, giáo viên và thành viên của lớp chưa lưu trữ đã được giao bộ đó; người khác nhận 404. Bộ `CLASS` không có trong Khám phá.
@@ -222,6 +227,7 @@ Lỗi (do `AllExceptionsFilter` trả về):
 
 - `GET /stats/sets/:id` trả `{ data: { total, mastered, learning, notStarted, due } }`, trả 404 nếu không xem được bộ từ.
 - `GET /stats/sets/:id/cards` trả `{ data: [{ cardId, level, dueAt }] }` theo thứ tự thẻ cho người gọi: `level` là `new` (chưa học), `learning` hoặc `mastered` (khoảng ôn từ `MASTERED_INTERVAL_DAYS` ngày), `dueAt` là lần ôn tiếp theo hoặc `null`. Không xem được bộ từ trả 404.
+- `GET /stats/streak` trả `{ data: { streakDays, studiedToday, streakFreezes, maxStreakFreezes } }` cho dòng chuỗi trong thẻ XP ở Tổng quan. Endpoint cấp và dùng thẻ giữ chuỗi giống `GET /stats/overview`.
 - `GET /stats/xp` trả `{ data: { totalXp, level, xpIntoLevel, xpForNextLevel, todayXp, dailyGoalXp } }`. Cấp 1 cần 100 XP để lên cấp 2, mỗi cấp sau cần thêm 50 XP. `todayXp` tính theo ngày học giờ Việt Nam.
 - `GET /leaderboard?week=current|previous` trả `{ data: { week, entries, me, hidden, enabled } }`. Tuần bắt đầu 00:00 thứ Hai giờ Việt Nam. `entries` là top 50 `{ rank, displayName, xp, isMe }` xếp theo XP tuần, bằng XP thì ai đạt sớm hơn đứng trên; `me` là dòng của người gọi kể cả khi ngoài top, `null` khi tuần đó chưa có XP. Chỉ trả tên hiển thị, không có email hay id. Tài khoản bị khoá không hiện. Người đã ẩn (`hideFromLeaderboard`) không hiện với người khác nhưng vẫn thấy hạng của mình (`hidden: true`).
 - `GET /leaderboard/classes/:id` cùng dạng, chỉ gồm học sinh của lớp, kể cả người đã ẩn khỏi bảng chung. Người không dạy và không học lớp đó nhận 404 `CLASS_NOT_FOUND`. Giáo viên tắt bảng (`PATCH /classes/:id` với `leaderboardEnabled: false`) thì học sinh nhận 403 `LEADERBOARD_DISABLED`, giáo viên và ADMIN vẫn xem được với `enabled: false`.

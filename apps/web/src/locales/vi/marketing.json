@@ -150,8 +150,8 @@
       "description": "Giáo viên giao bộ từ kèm chế độ, xem ai đã làm và đúng bao nhiêu."
     },
     "reminders": {
-      "title": "Nhắc học, học offline",
-      "description": "Thông báo và mail nhắc ôn; tải bộ từ về để học khi mất mạng."
+      "title": "Nhắc học mỗi ngày",
+      "description": "Thông báo trên điện thoại và mail nhắc ôn đúng lúc sắp quên."
     }
   },
   "scheduleSection": {

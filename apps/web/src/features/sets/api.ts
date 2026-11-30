@@ -3,12 +3,16 @@ import {
   aiFillCardsResponseSchema,
   type AiConfig,
   type AiFillCardsInput,
+  publicSeriesListSchema,
   publicSetListSchema,
   setDetailResponseSchema,
   setListSchema,
   setResponseSchema,
   type CreateSetInput,
+  type PublicSeriesList,
   type PublicSetList,
+  type SetCategory,
+  type SetTopic,
   type ReplaceCardsDto,
   type SetDetail,
   type SetList,
@@ -27,8 +31,31 @@ export interface SetListParams {
   visibility?: string;
 }
 
-export interface PublicSetListParams extends SetListParams {
+/** Bộ lọc của trang Khám phá. `series` kèm `ownerId` là mở một sách. */
+export interface ExploreFilters {
+  grade?: number;
+  topic?: SetTopic;
+  category?: SetCategory;
+  series?: string;
+  ownerId?: string;
+}
+
+export interface PublicSetListParams extends SetListParams, ExploreFilters {
   q: string;
+}
+
+export interface PublicSeriesParams {
+  page: number;
+  limit: number;
+  grade?: number;
+}
+
+function toSearch(params: object): URLSearchParams {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== '') query.set(key, String(value));
+  }
+  return query;
 }
 
 export async function listMySets({
@@ -55,20 +82,14 @@ export async function listMySets({
   return setListSchema.parse(await http(`/sets?${query}`));
 }
 
-export async function listPublicSets({
-  page,
-  limit,
-  q,
-  sort,
-}: PublicSetListParams): Promise<PublicSetList> {
-  const query = new URLSearchParams({ page: String(page), limit: String(limit) });
-  if (q) {
-    query.set('q', q);
-  }
-  if (sort) {
-    query.set('sort', sort);
-  }
-  return publicSetListSchema.parse(await http(`/sets/public?${query}`, { skipAuth: true }));
+export async function listPublicSets(params: PublicSetListParams): Promise<PublicSetList> {
+  const body = await http(`/sets/public?${toSearch(params)}`, { skipAuth: true });
+  return publicSetListSchema.parse(body);
+}
+
+export async function listPublicSeries(params: PublicSeriesParams): Promise<PublicSeriesList> {
+  const body = await http(`/sets/public/series?${toSearch(params)}`, { skipAuth: true });
+  return publicSeriesListSchema.parse(body);
 }
 
 export async function getSet(id: string, options?: HttpOptions): Promise<SetDetail> {

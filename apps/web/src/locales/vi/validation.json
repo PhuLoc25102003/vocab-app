@@ -41,10 +41,12 @@
     "importTooManyCards": "Mỗi lần nhập tối đa {{max}} thẻ",
     "aiTextRequired": "Hãy gõ ít nhất một từ hoặc cụm từ.",
     "aiTextTooLong": "Tối đa {{max}} ký tự mỗi lần.",
-    "duplicateCard": "Thẻ bị trùng trong danh sách"
+    "duplicateCard": "Thẻ bị trùng trong danh sách",
+    "gradeRange": "Lớp kết thúc phải từ lớp bắt đầu trở lên"
   },
   "fields": {
     "setTitle": "tên bộ từ",
+    "series": "tên sách hoặc bộ sưu tập",
     "description": "mô tả",
     "term": "thuật ngữ",
     "definition": "định nghĩa",
@@ -61,6 +63,7 @@
   },
   "fieldTitles": {
     "setTitle": "tên bộ từ",
+    "series": "tên sách hoặc bộ sưu tập",
     "description": "mô tả",
     "term": "thuật ngữ",
     "definition": "định nghĩa",

@@ -47,10 +47,13 @@ Hai lớp kiểm tra, đều là guard dùng chung, không viết lại trong se
 | Xem bộ từ CLASS     | Không | Lớp được giao | Của mình, lớp được giao | Có    |
 | Tạo / import bộ từ  | Không | Có            | Có                      | Có    |
 | Sửa / xoá bộ từ     | Không | Chỉ của mình  | Chỉ của mình            | Có    |
+| Công khai bộ từ     | Không | Không         | Có                      | Có    |
 | Lưu tiến độ học     | Không | Có            | Có                      | Có    |
 | Tạo lớp, giao bài   | Không | Không         | Có                      | Có    |
 | Xem kết quả của lớp | Không | Không         | Lớp của mình            | Có    |
 | Quản lý người dùng  | Không | Không         | Không                   | Có    |
+
+Học sinh chỉ có bộ riêng tư (việc 7.55): `POST /sets` và `PATCH /sets/:id` của người gọi vai trò `STUDENT` có `visibility` khác `PRIVATE` trả 403 `SET_VISIBILITY_FORBIDDEN`, kể cả khi sửa bộ công khai cũ (đưa về `PRIVATE` thì vẫn được). Luật nằm ở `canShareSets()` trong `@vocab/shared`; web ẩn lựa chọn công khai với học sinh qua `useViewerRole()`.
 
 ADMIN khoá tài khoản qua `/admin/users/:id/lock`: tăng `tokenVersion`, xoá mọi phiên refresh, đăng nhập trả 403 `ACCOUNT_LOCKED` chỉ khi mật khẩu đúng để không lộ trạng thái khoá cho người đoán mật khẩu. ADMIN không tự khoá được mình. ADMIN ẩn bộ vi phạm qua `/admin/sets/:id/hide`: `visibleTo()` loại bộ có `hiddenAt` khỏi phần công khai, chủ bộ và ADMIN vẫn xem được. Bộ `CLASS` mở cho giáo viên và thành viên của lớp chưa lưu trữ đã được giao bộ đó (việc 3.4); rời lớp hoặc lớp bị lưu trữ thì mất quyền ngay vì điều kiện nằm trong truy vấn.
 
@@ -105,7 +108,7 @@ Frontend cũng ẩn nút theo quyền (`<Can action="update" resource={set}>`), 
 
 `Permissions-Policy` cho `microphone=(self)` để chế độ Luyện nói dùng micro của chính trang; camera và vị trí vẫn bị chặn. Chrome gửi âm thanh nhận dạng tới dịch vụ của Google, app không lưu âm thanh, chỉ gửi câu nhận dạng được lên API.
 
-Service worker `public/sw.js` chỉ lưu tạm tài nguyên tĩnh có mã băm (`/_next/static`, icon) và trang `/offline`, không lưu request `/api/` hay trang có dữ liệu người dùng, nên đăng xuất không để lại dữ liệu riêng trong bộ nhớ tạm. Bộ từ người dùng tải về máy cùng hàng đợi phiên học offline nằm trong IndexedDB `vocab-offline` và bị xoá khi đăng xuất, kể cả phiên chưa kịp gửi lên máy chủ.
+Service worker `public/sw.js` chỉ nhận thông báo đẩy (Web Push), không lưu tạm trang, tài nguyên hay request `/api/`. Khi kích hoạt, nó xoá mọi bộ nhớ tạm và IndexedDB `vocab-offline` mà bản học offline cũ (đã bỏ ở việc 7.56) để lại trên máy.
 
 `worker-src 'self' blob:` cho phép `read-excel-file` đọc file Excel trong worker tạo từ `blob:` (ADR 0002).
 

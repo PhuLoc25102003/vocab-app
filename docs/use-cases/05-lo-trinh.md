@@ -76,7 +76,7 @@ Mỗi chế độ dùng `StudyModeStrategy`, chạy được cho tài khoản v�
 ### UC-X7. Sắp xếp và học gọn hơn (góp ý ngày 2026-11-20)
 
 - **Việc:** 2.28 đến 2.36. **Người dùng:** học sinh, chủ bộ từ. **Trạng thái:** Đủ. Đã có 2.28 đến 2.36.
-- **2.28, Header trang bộ từ:** chủ bộ chỉ thấy "Sửa bộ từ" và nút menu "Thao tác khác" (nhập thêm thẻ, tải, cập nhật hoặc xoá bản offline, xoá bộ từ có xác nhận). Thư mục là chip trên dòng thông tin, bấm để chuyển hoặc gỡ thư mục. Người xem khác thấy "Sao chép bộ từ" và nút tải về máy.
+- **2.28, Header trang bộ từ:** chủ bộ chỉ thấy "Sửa bộ từ" và nút menu "Thao tác khác" (nhập thêm thẻ, sao chép liên kết, xoá bộ từ có xác nhận). Thư mục là chip trên dòng thông tin, bấm để chuyển hoặc gỡ thư mục. Người xem khác thấy "Sao chép bộ từ".
 - **2.29, Thẻ bộ từ dùng chung:** Bộ từ, Khám phá và "Bộ từ gần đây" ở Tổng quan dùng cùng một thẻ: tên, mô tả hai dòng, số thẻ, phạm vi, ngày cập nhật hoặc tác giả. Lưới 1 cột ở 360 px, 2 cột ở 768 px, 3 cột từ 1024 px.
 - **2.30, Thư mục kiểu trình quản lý file:** trang Bộ từ có cột thư mục bên trái (Tất cả, Chưa xếp thư mục, từng thư mục kèm số bộ), cột cuộn riêng và có ô lọc khi nhiều thư mục. Bấm một thư mục để mở, có đường dẫn "Bộ từ / Lớp 6" và nút đóng về Tất cả. Mỗi thẻ có menu "Chuyển vào thư mục" và "Gỡ khỏi thư mục" cho bàn phím và màn hình cảm ứng. Tạo, đổi tên, xoá thư mục ngay trên cột thư mục. Ở 360 px cột thư mục thành hàng chip cuộn ngang.
 - **2.34, Kéo thả:** kéo thẻ bộ từ thả vào một thư mục trên cột thư mục để chuyển, thả vào "Chưa xếp thư mục" để gỡ. Thư mục đang được kéo qua sáng lên; thả thất bại thì thẻ về chỗ cũ và báo lỗi. Cảm ứng phải giữ một chút mới kéo để không cản cuộn trang. Kéo bằng tay nắm trên thẻ, không kéo cả thẻ để bấm mở bộ từ vẫn dễ.
@@ -167,7 +167,7 @@ Mỗi chế độ dùng `StudyModeStrategy`, chạy được cho tài khoản v�
 - **Ngoại lệ:** học sinh đã rời lớp; lớp đông phải phân trang; giáo viên khác không xem được.
 - **Cách test:** integration số liệu và quyền; kiểm tra truy vấn với dữ liệu lớn.
 
-## Giai đoạn 4: Luyện nói và offline
+## Giai đoạn 4: Luyện nói và cài đặt ứng dụng
 
 ### UC-O1. Luyện nói
 
@@ -176,12 +176,11 @@ Mỗi chế độ dùng `StudyModeStrategy`, chạy được cho tài khoản v�
 - **Ngoại lệ:** từ chối micro; trình duyệt không hỗ trợ; môi trường ồn. `Permissions-Policy` và CSP phải được nới đúng phạm vi.
 - **Cách test:** unit so khớp; E2E với bộ nhận dạng giả; thủ công trên điện thoại.
 
-### UC-O2. Cài đặt và học offline
+### UC-O2. Cài đặt ứng dụng
 
-- **Việc:** 4.2, 4.3, 4.5, 4.6. **Người dùng:** người học. **Trạng thái:** Đã có 4.2: `manifest.webmanifest` (mở vào Tổng quan, `standalone`), icon PNG 192 và 512 từ `/pwa-icon/[size]`, `public/sw.js` lưu tạm `/_next/static` và icon, điều hướng khi mất mạng trả `/offline`, không lưu request `/api/`. Test `manifest.test`, E2E `pwa.spec`. Đã có 4.3: `lib/offline-store.ts` lưu bộ từ trong IndexedDB, nút Tải về máy, Cập nhật bản offline, Xoá bản offline ở trang bộ từ, báo khi hết dung lượng; trang `/offline` liệt kê bộ đã tải và xem thẻ; đăng xuất xoá cơ sở dữ liệu offline. Đã có 4.5: trang `/offline` hỗ trợ nút "Học offline" (vào nhanh Flashcard) và nút "Chọn chế độ" (hộp thoại chọn 9 chế độ: Flashcard, Học kỹ, Luyện viết, Nghe viết, Trắc nghiệm, Điền từ, Ghép cặp, Kiểm tra, Luyện nói), xử lý `onExit` mượt mà khi thoát hoặc hoàn thành để quay lại danh sách ngoại tuyến không bị đơ; phiên xong lưu vào kho `pending` trong IndexedDB; service worker lưu sẵn cả mã của trang offline; E2E tắt mạng học hết bộ và có một phiên trong hàng đợi. Đã có 4.6: `syncPendingSessions()` chạy khi vào app đã đăng nhập và khi có mạng lại, tạo phiên với đúng thẻ đã học, gửi đáp án theo lô 200, kết thúc, xoá khỏi hàng đợi; bộ đã xoá hoặc không còn quyền thì bỏ, lỗi mạng thì giữ lại; E2E tải về, học offline, có mạng lại thấy thông báo đã gửi. Đăng xuất trước khi đồng bộ sẽ xoá các phiên chưa gửi.
-- **Phải có:** manifest, cài lên thiết bị, chọn bộ để tải về, học khi mất mạng, hàng đợi đáp án đồng bộ khi có mạng.
-- **Ngoại lệ:** bộ đã đổi khi offline; học trên hai thiết bị; hết dung lượng; đăng xuất phải xoá dữ liệu offline.
-- **Cách test:** E2E chế độ offline của Playwright; integration gửi trùng đáp án; thủ công trên Android và iOS.
+- **Việc:** 4.2. **Người dùng:** người học. **Trạng thái:** `manifest.webmanifest` (mở vào Tổng quan, `standalone`), icon PNG 192 và 512 từ `/pwa-icon/[size]`, `public/sw.js` chỉ nhận thông báo đẩy. Học offline (4.3, 4.5, 4.6: tải bộ về IndexedDB, trang `/offline`, hàng đợi phiên) đã bỏ ở việc 7.56 vì học sinh không học khi mất mạng; service worker mới xoá dữ liệu offline cũ trên máy.
+- **Phải có:** manifest, cài lên thiết bị.
+- **Cách test:** `manifest.test`, E2E `pwa.spec` (không còn bộ nhớ tạm, `/offline` trả 404).
 
 ## Ý tưởng chưa xếp lịch
 

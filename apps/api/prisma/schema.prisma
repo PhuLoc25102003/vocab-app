@@ -14,6 +14,21 @@ enum Role {
   ADMIN
 }
 
+/// Loại bộ từ trên trang Khám phá.
+enum SetCategory {
+  /// Giáo trình của trung tâm, ví dụ Family and Friends, Fun for Starters.
+  CENTER
+  TEXTBOOK
+  TOPIC
+  OCCASION
+}
+
+enum SetLevel {
+  EASY
+  MEDIUM
+  HARD
+}
+
 enum Visibility {
   PRIVATE
   CLASS
@@ -68,6 +83,8 @@ model User {
   notificationPrefs   Json      @default("{}")
   /// Lần cuối còn mở web (kết nối WebSocket presence mở hoặc đóng), null khi chưa từng.
   lastSeenAt          DateTime?
+  /// Lớp người học tự chọn để gợi ý bộ từ, null khi chưa chọn.
+  grade               Int?
 
   refreshSessions     RefreshSession[]
   passwordResetTokens PasswordResetToken[]
@@ -150,6 +167,17 @@ model StudySet {
   hiddenAt      DateTime?
   hiddenReason  String?
   hiddenById    String?
+  /// Nhãn để lọc trên trang Khám phá, xem `catalog.ts` trong `@vocab/shared`.
+  category      SetCategory?
+  /// Khoá chủ đề trong `SET_TOPICS`, lưu chuỗi để thêm chủ đề không cần migration.
+  topic         String?
+  level         SetLevel?
+  grade         Int?
+  /// Lớp cao nhất khi bộ dùng cho nhiều lớp, null khi chỉ một lớp.
+  gradeMax      Int?
+  /// Tên sách hoặc bộ sưu tập. Bộ cùng chủ và cùng tên gom thành một nhóm.
+  series        String?
+  seriesOrder   Int?
 
   owner         User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   folder        Folder?        @relation(fields: [folderId], references: [id])
@@ -161,6 +189,8 @@ model StudySet {
 
   @@index([ownerId, updatedAt])
   @@index([visibility])
+  @@index([visibility, grade])
+  @@index([ownerId, series, seriesOrder])
 }
 
 model Card {

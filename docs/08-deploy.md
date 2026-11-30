@@ -87,6 +87,17 @@ DATABASE_URL="postgresql://..." npm run user:set-role -w @vocab/api -- ban@examp
 
 API đọc vai trò từ database ở mỗi request nên quyền mới có hiệu lực ngay, chỉ cần tải lại trang web.
 
+## Gắn nhãn bộ từ và thêm bộ chủ đề (việc 7.54)
+
+Sau khi deploy migration `add_set_catalog`, chạy lệnh sau một lần để gắn lớp, chủ đề, sách cho bộ của ADMIN (suy từ tên bộ) và tạo 24 bộ chủ đề, 4 bộ dịp lễ công khai. Mặc định chỉ chạy thử và in số bộ sẽ đổi, thêm `--write` để ghi:
+
+```bash
+DATABASE_URL="postgresql://..." npm run catalog:apply -w @vocab/api -- admin@example.com
+DATABASE_URL="postgresql://..." npm run catalog:apply -w @vocab/api -- admin@example.com --write
+```
+
+Chạy lại an toàn: bộ đã có nhãn (kể cả nhãn sửa tay) và bộ trùng tên đều được bỏ qua. Khi đổi luật gắn nhãn trong `existing-tags.ts`, thêm `--retag` để ghi đè nhãn của các bộ khớp luật. Giáo trình trung tâm mặc định: Family and Friends 1 lớp 1–3, Fun for Starters lớp 2–4, sửa từng bộ trong mục Phân loại của form. Nội dung nằm trong `apps/api/src/cli/catalog/`, ảnh đã duyệt từng tấm và lưu trên Cloudinary.
+
 ## Phát hành từ `develop` vào `main` (việc 1.35)
 
 Hiện Vercel (Production Branch) và Render (Branch) đều deploy từ `develop`, nên `develop` đang là production. Quy trình đích: `main` là production, `develop` là staging (việc 2.3).

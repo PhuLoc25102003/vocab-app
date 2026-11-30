@@ -5,6 +5,7 @@ import { buildXlsx } from '../src/lib/xlsx';
 import { AUDIT_VIEWS, auditFocus, auditPage, applyAuditView } from './audit';
 
 const stamp = Date.now();
+const ownerEmail = `e2e-owner-${stamp}@example.com`;
 const password = 'mat-khau-e2e-123';
 const cards = [
   { term: 'cat', definition: 'con mèo' },
@@ -95,7 +96,13 @@ test.describe.serial('quản lý bộ từ và các chế độ học', () => {
         webkitSpeechRecognition: FakeRecognition,
       });
     });
-    await signUp(page, 'Chủ bộ từ', `e2e-owner-${stamp}@example.com`);
+    await signUp(page, 'Chủ bộ từ', ownerEmail);
+    // Học sinh chỉ có bộ riêng tư, chủ bộ công khai phải là giáo viên.
+    const promoted = spawnSync('node', ['e2e/run-sql.mjs'], {
+      input: `UPDATE "User" SET role = 'TEACHER' WHERE email = '${ownerEmail}';`,
+      encoding: 'utf8',
+    });
+    expect(promoted.status, promoted.stderr).toBe(0);
   });
 
   test.afterAll(async () => {
@@ -257,34 +264,6 @@ test.describe.serial('quản lý bộ từ và các chế độ học', () => {
       await page.getByRole('button', { name: 'Câu tiếp theo' }).click();
     }
     await expectScore(page, cards.length);
-  });
-
-  test('tải bộ về máy, học khi mất mạng, có mạng lại thì gửi lên máy chủ', async () => {
-    await page.goto(setPath);
-    await page.evaluate(() => navigator.serviceWorker.ready.then(() => undefined));
-    await page.reload();
-    await expect
-      .poll(() => page.evaluate(() => Boolean(navigator.serviceWorker.controller)))
-      .toBe(true);
-    await page.getByRole('button', { name: 'Thao tác khác' }).click();
-    await page.getByRole('menuitem', { name: /Tải về/ }).click();
-    await page.getByRole('button', { name: 'Thao tác khác' }).click();
-    await expect(page.getByRole('menuitem', { name: 'Xoá bản offline' })).toBeVisible();
-    await page.keyboard.press('Escape');
-
-    await page.context().setOffline(true);
-    await page.goto('/offline').catch(() => undefined);
-    await page.getByText(title).click();
-    await page.getByRole('button', { name: 'Học offline' }).click();
-    for (let done = 0; done < cards.length; done += 1) {
-      await page.getByRole('button', { name: /^Xem nghĩa/ }).click();
-      await page.getByRole('button', { name: /^Đã nhớ/ }).click();
-    }
-    await expect(page.getByText('Kết quả đã lưu trên máy')).toBeVisible();
-
-    await page.context().setOffline(false);
-    await page.goto('/dashboard');
-    await expect(page.getByText('Đã gửi 1 phiên học offline lên máy chủ')).toBeVisible();
   });
 
   test('ghép cặp từ với nghĩa', async () => {
@@ -562,7 +541,7 @@ test.describe.serial('quản lý bộ từ và các chế độ học', () => {
     await other.getByRole('searchbox').fill(title);
     await other.getByRole('searchbox').press('Enter');
     await other.getByRole('link', { name: title }).click();
-    await other.getByRole('button', { name: 'Sao chép bộ từ' }).click();
+    await other.getByRole('button', { name: 'Sao chép về thư viện' }).click();
     const copyTitle = `${title} (bản sao)`;
     await expect(other.getByRole('heading', { name: copyTitle })).toBeVisible();
 
@@ -641,7 +620,8 @@ test('ADMIN tìm, khoá rồi mở khoá tài khoản; tài khoản bị khoá k
   });
   expect(inserted.status, inserted.stderr).toBe(0);
   await admin.goto(`/sets/${setId}`);
-  await admin.getByRole('button', { name: 'Ẩn bộ từ' }).click();
+  await admin.getByRole('button', { name: 'Thao tác khác' }).click();
+  await admin.getByRole('menuitem', { name: 'Ẩn bộ từ' }).click();
   await admin.getByLabel('Lý do ẩn').fill('Nội dung vi phạm');
   await admin.getByRole('button', { name: 'Ẩn khỏi người khác' }).click();
   await expect(admin.getByText('Lý do: Nội dung vi phạm', { exact: false })).toBeVisible();

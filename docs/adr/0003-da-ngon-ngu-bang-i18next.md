@@ -23,7 +23,7 @@ Giao diện web hiện viết cứng tiếng Việt trong khoảng 150 file `.ts
 
 - i18next phổ biến, có `useTranslation`, số nhiều, nội suy và kiểu cho khoá; dùng được ở cả server và client của Next App Router khi tạo instance theo request.
 - Cookie thay cho tiền tố URL vì phần lớn trang cần đăng nhập, không cần SEO theo ngôn ngữ; đổi cấu trúc route sẽ đụng mọi link, middleware và E2E.
-- Import tĩnh hai ngôn ngữ nhỏ (vài chục KB) đơn giản hơn tải lazy và chạy được offline (PWA).
+- Import tĩnh hai ngôn ngữ nhỏ (vài chục KB) đơn giản hơn tải lazy.
 
 ## Hệ quả
 

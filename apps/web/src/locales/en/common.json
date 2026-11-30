@@ -79,12 +79,6 @@
   "loading": {
     "slowServer": "The server is starting up, this can take about 90 seconds."
   },
-  "offline": {
-    "title": "You are offline",
-    "description": "There is no network connection, so this page cannot open yet. Check your Wi-Fi or mobile data and try again.",
-    "savedSets": "Sets saved on this device",
-    "savedMeta": "{{count}} cards, saved on {{date}}"
-  },
   "pagination": {
     "label": "Pagination",
     "prevPage": "Previous page",
@@ -187,7 +181,6 @@
     "checkNetwork": "Check your connection and try again.",
     "notFoundTitle": "Page not found",
     "notFoundDesc": "This link does not exist or has been moved.",
-    "offlineTitle": "Offline",
     "backToDashboard": "Back to Dashboard",
     "adminUsersDescription": "Find accounts, change roles, lock or unlock them.",
     "adminHiddenSets": "Public sets management",
@@ -246,7 +239,7 @@
       "ASSIGNMENT_DUE": "Due soon: {{setTitle}}, due {{dueAt}}",
       "REVIEW_DUE": "Time to review: {{count}} cards are waiting",
       "BADGE_EARNED": "You earned the {{badge}} badge",
-      "STREAK_FROZEN": "A streak freeze covered {{day}}, your streak is safe",
+      "STREAK_FROZEN": "You missed {{day}}, so a streak freeze was used automatically. Your streak is safe; see freezes left on the dashboard",
       "REVIEW_DUE_streak": "Your {{streakDays}}-day streak is about to end! {{count}} cards to review",
       "REVIEW_DUE_streakOnly": "Your {{streakDays}}-day streak is about to end! Study one session to keep it"
     }
