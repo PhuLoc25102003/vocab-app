@@ -25,8 +25,8 @@ Tỉ lệ tính theo số đầu việc, không phản ánh khối lượng củ
 | 4. Luyện nói và offline | Luyện phát âm, học khi mất mạng            |       6 |       6 | Xong       |
 | 5. Vai trò và lớp học   | Tổng quan theo vai trò, giao và nộp bài    |      39 |      39 | Xong       |
 | 6. Đa ngôn ngữ          | Toàn bộ giao diện tiếng Việt và tiếng Anh  |      22 |      22 | Xong       |
-| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      56 |      56 | Xong       |
-| **Toàn dự án**          |                                            | **243** | **247** | **98%**    |
+| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      61 |      61 | Xong       |
+| **Toàn dự án**          |                                            | **248** | **252** | **98%**    |
 
 ## Cách cập nhật
 
@@ -569,11 +569,11 @@ Thiết kế ở mục "5a. Danh sách lớn" của `docs/use-cases/06-vai-tro-v
 - [x] **7.51** Kho ảnh chuyển từ Cloudflare R2 (cần thẻ thanh toán, chưa từng bật) sang Cloudinary gói Free (ADR 0006): API ký tham số, trình duyệt gửi ảnh thẳng lên Cloudinary, ảnh lưu WebP tối đa 1280 px; web thu nhỏ ảnh trước khi gửi nên nhận ảnh gốc tới 15 MB; bỏ hẳn mã R2 và SigV4.
 - [x] **7.52** Thẻ bộ từ có ảnh bìa dùng ảnh làm nền phủ cả thẻ, lớp phủ tối `scrim` và chữ `on-scrim` (token mới) giữ chữ đọc được (tên bộ ≥ 4,9:1 kể cả trên ảnh trắng), nút "⋯" có nền tối; thẻ giữ nguyên chiều cao, ảnh phóng nhẹ khi rê chuột (tắt khi giảm chuyển động).
 - [x] **7.53** Ảnh đại diện: đăng nhập Google lưu ảnh hồ sơ Google, trang Tài khoản cho tải ảnh riêng lên Cloudinary hoặc gỡ để quay về ảnh Google; menu tài khoản và thẻ hồ sơ hiện ảnh, ảnh lỗi thì về chữ cái đầu.
-- [ ] **7.54** Trang Khám phá dễ tìm bộ hợp với mình: nhãn lớp, chủ đề, mức độ, loại và sách cho bộ từ (form có mục Phân loại); ô chọn Sách, Lớp, Chủ đề, Loại trên một hàng; giáo trình trung tâm (Family and Friends, Fun for Starters) tách khỏi sách giáo khoa và có khoảng lớp; mục "Dành cho lớp của bạn" (học sinh chọn lớp một lần, lưu vào tài khoản) và "Học theo sách" mở các bài theo thứ tự; lệnh `catalog:apply` gắn nhãn bộ ADMIN và thêm 24 bộ chủ đề (8 chủ đề × 3 mức) cùng 4 bộ dịp lễ có ảnh đã duyệt.
-- [ ] **7.55** Học sinh chỉ tạo được bộ từ riêng tư: API từ chối `PUBLIC` khi vai trò là `STUDENT` (tạo, sửa, đổi phạm vi); form và menu của học sinh không còn lựa chọn công khai.
-- [ ] **7.56** Bỏ học offline: xoá nút tải bộ về máy, trang `/offline`, kho IndexedDB, hàng đợi và đồng bộ phiên offline; service worker chỉ còn nhận thông báo đẩy và dọn dữ liệu offline cũ trên máy.
-- [ ] **7.57** Menu thao tác bộ từ thống nhất: thẻ ở Bộ từ, thẻ ở Khám phá, menu chuột phải và trang chi tiết dùng một danh sách theo chủ bộ hoặc người xem; ADMIN xem bộ người khác chỉ có thêm Ẩn bộ từ; học sinh không thấy phần Phân loại trong form.
-- [ ] **7.58** Chuỗi ngày học luôn thấy: dòng ngọn lửa trong thẻ XP ở Tổng quan cho mọi vai trò, bảng giải thích thẻ giữ chuỗi và cách tính, `GET /stats/streak`, thông báo dùng thẻ rõ hơn; thanh trên cùng không tràn ngang ở 360 px.
+- [x] **7.54** Trang Khám phá dễ tìm bộ hợp với mình: nhãn lớp, chủ đề, mức độ, loại và sách cho bộ từ (form có mục Phân loại); ô chọn Sách, Lớp, Chủ đề, Loại trên một hàng; giáo trình trung tâm (Family and Friends, Fun for Starters) tách khỏi sách giáo khoa và có khoảng lớp; mục "Dành cho lớp của bạn" (học sinh chọn lớp một lần, lưu vào tài khoản) và "Học theo sách" mở các bài theo thứ tự; lệnh `catalog:apply` gắn nhãn bộ ADMIN và thêm 24 bộ chủ đề (8 chủ đề × 3 mức) cùng 4 bộ dịp lễ có ảnh đã duyệt (#469).
+- [x] **7.55** Học sinh chỉ tạo được bộ từ riêng tư: API từ chối `PUBLIC` khi vai trò là `STUDENT` (tạo, sửa, đổi phạm vi); form và menu của học sinh không còn lựa chọn công khai (#469).
+- [x] **7.56** Bỏ học offline: xoá nút tải bộ về máy, trang `/offline`, kho IndexedDB, hàng đợi và đồng bộ phiên offline; service worker chỉ còn nhận thông báo đẩy và dọn dữ liệu offline cũ trên máy (#469).
+- [x] **7.57** Menu thao tác bộ từ thống nhất: thẻ ở Bộ từ, thẻ ở Khám phá, menu chuột phải và trang chi tiết dùng một danh sách theo chủ bộ hoặc người xem; ADMIN xem bộ người khác chỉ có thêm Ẩn bộ từ; học sinh không thấy phần Phân loại trong form (#469).
+- [x] **7.58** Chuỗi ngày học luôn thấy: dòng ngọn lửa trong thẻ XP ở Tổng quan cho mọi vai trò, bảng giải thích thẻ giữ chuỗi và cách tính, `GET /stats/streak`, thông báo dùng thẻ rõ hơn; thanh trên cùng không tràn ngang ở 360 px (#469).
 
 ### 7F. Chế độ Mưa từ
 
