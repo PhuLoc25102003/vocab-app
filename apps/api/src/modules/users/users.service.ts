@@ -26,19 +26,20 @@ export class UsersService {
         ...toAuthUser(account),
         hasPassword: account.passwordHash !== null,
         hasCustomAvatar: account.avatarUrl !== null,
+        grade: account.grade,
       },
     });
   }
 
   async updateMe(
     userId: string,
-    { displayName, avatarUrl, currentPassword, newPassword }: UpdateAccountInput,
+    { displayName, avatarUrl, grade, currentPassword, newPassword }: UpdateAccountInput,
     client: SessionClient,
   ) {
     this.uploads.assertAvatar(userId, avatarUrl);
-    const change = { displayName, avatarUrl };
+    const change = { displayName, avatarUrl, grade };
     if (!newPassword) {
-      // Schema bảo đảm có `displayName` hoặc `avatarUrl` khi không đổi mật khẩu.
+      // Schema bảo đảm có `displayName`, `avatarUrl` hoặc `grade` khi không đổi mật khẩu.
       const account = await this.users.updateProfile(userId, change);
       // Bộ từ công khai trong cache còn giữ tên cũ.
       if (displayName) await this.setCache.invalidateOwner(userId);

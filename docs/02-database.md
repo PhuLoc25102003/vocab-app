@@ -51,6 +51,7 @@ model User {
   displayName  String
   avatarUrl    String?   // ảnh tự tải lên Cloudinary, ưu tiên hơn ảnh Google
   googleAvatarUrl String? // ảnh hồ sơ Google, cập nhật mỗi lần đăng nhập Google
+  grade        Int?      // lớp người học tự chọn để gợi ý bộ từ
   displayNameSearch String @default("")
   role         Role      @default(STUDENT)
   tokenVersion Int       @default(0)
@@ -139,6 +140,12 @@ model StudySet {
   hiddenAt     DateTime?
   hiddenReason String?
   hiddenById   String?
+  category     SetCategory? // TEXTBOOK, TOPIC, EXAM, OCCASION
+  topic        String?      // khoá trong SET_TOPICS của @vocab/shared
+  level        SetLevel?    // EASY, MEDIUM, HARD
+  grade        Int?         // lớp 1 đến 12
+  series       String?      // tên sách hoặc bộ sưu tập
+  seriesOrder  Int?         // số bài trong sách
 
   owner         User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   folder        Folder?        @relation(fields: [folderId], references: [id])
@@ -342,6 +349,7 @@ model AssignmentSubmission {
 
 - `cardCount` lưu sẵn để trang danh sách không phải đếm; cập nhật trong cùng transaction khi thêm/xoá thẻ.
 - `User.lockedAt`, `lockReason`, `lockedById` lưu việc ADMIN khoá tài khoản (việc 2.11). `lockedById` là id ADMIN, không đặt khoá ngoại để giữ lịch sử khi tài khoản ADMIN bị xoá. Tài khoản có `lockedAt` không đăng nhập, không refresh được và bị `AuthGuard` từ chối.
+- `StudySet.category`, `topic`, `level`, `grade`, `series`, `seriesOrder` là nhãn để lọc trên trang Khám phá, đều tuỳ chọn. `topic` lưu chuỗi và được kiểm tra bằng `SET_TOPICS` ở shared, thêm chủ đề không cần migration. Bộ cùng `ownerId` và `series` gom thành một sách, xếp theo `seriesOrder`. Index `[visibility, grade]` cho lọc theo lớp, `[ownerId, series, seriesOrder]` cho mở một sách. `User.grade` là lớp người học chọn để gợi ý bộ từ.
 - `StudySet.hiddenAt`, `hiddenReason`, `hiddenById` lưu việc ADMIN ẩn bộ vi phạm (việc 2.12). Bộ bị ẩn không còn trong Khám phá và với người khác (`visibleTo()` chỉ cho xem bộ `PUBLIC` có `hiddenAt` null), chủ bộ và ADMIN vẫn thấy.
 - Xoá bộ từ là soft delete (`deletedAt`). `SetsPurgeService` xoá hẳn bộ có `deletedAt` quá 30 ngày, kèm thẻ, phiên học, câu trả lời và tiến độ theo cascade. Job chạy khoảng 1 phút sau khi API khởi động và mỗi 24 giờ (Render gói Free ngủ khi rảnh nên không dùng giờ cố định), xoá theo lô 200 bộ, giữ `pg_try_advisory_xact_lock` để nhiều instance không chạy trùng, ghi log số bộ đã xoá. MVP không có thùng rác, bộ đã xoá không khôi phục được.
 - Import lớn dùng `createMany` trong một transaction, tối đa 2.000 thẻ một lần.

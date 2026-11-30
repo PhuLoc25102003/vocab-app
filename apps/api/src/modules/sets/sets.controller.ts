@@ -15,6 +15,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   createSetSchema,
   importCardsSchema,
+  publicSeriesQuerySchema,
   publicSetQuerySchema,
   replaceCardsSchema,
   updateSetSchema,
@@ -24,6 +25,7 @@ import {
 import type {
   CreateSetDto,
   ImportCardsDto,
+  PublicSeriesQuery,
   PublicSetQuery,
   ReplaceCardsDto,
   UpdateSetDto,
@@ -57,6 +59,15 @@ export class SetsController {
   @ApiOperation({ summary: 'Tìm bộ từ công khai' })
   listPublic(@Query(new ZodValidationPipe(publicSetQuerySchema)) query: PublicSetQuery) {
     return this.sets.listPublic(query);
+  }
+
+  @Public()
+  @Get('public/series')
+  @ApiOperation({ summary: 'Danh sách sách và bộ sưu tập công khai' })
+  listPublicSeries(
+    @Query(new ZodValidationPipe(publicSeriesQuerySchema)) query: PublicSeriesQuery,
+  ) {
+    return this.sets.listPublicSeries(query);
   }
 
   @OptionalAuth()

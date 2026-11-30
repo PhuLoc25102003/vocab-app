@@ -78,6 +78,7 @@ describe('tài khoản', () => {
           avatarUrl: null,
           hasPassword: true,
           hasCustomAvatar: false,
+          grade: null,
         },
       },
     });
@@ -132,6 +133,16 @@ describe('tài khoản', () => {
       await refresh(refreshCookie(response.headers)).expect(200);
       await auth('login').send({ email: account.email, password: account.password }).expect(401);
       await login(newPassword);
+    });
+
+    it('chọn và bỏ chọn lớp đang học', async () => {
+      await me('patch').send({ grade: 6 }).expect(200);
+      expect((await me('get').expect(200)).body.data.user.grade).toBe(6);
+
+      await me('patch').send({ grade: null }).expect(200);
+      expect((await me('get').expect(200)).body.data.user.grade).toBeNull();
+
+      await me('patch').send({ grade: 13 }).expect(400);
     });
 
     it('đặt và gỡ ảnh đại diện tự tải, phiên làm mới cũng trả ảnh', async () => {

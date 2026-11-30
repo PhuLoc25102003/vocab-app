@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { vm } from '../validation';
+import { gradeSchema } from './catalog';
 
 export const PASSWORD_MIN_LENGTH = 8;
 /** Chặn mật khẩu quá dài để không tốn tài nguyên khi hash. */
@@ -74,14 +75,16 @@ export const GOOGLE_NONCE_COOKIE_PATH = '/api/v1/auth/google/redirect';
 export const updateAccountSchema = z
   .object({
     displayName: displayNameSchema.optional(),
+    /** Lớp đang học, dùng để gợi ý bộ từ. `null` là bỏ chọn. */
+    grade: gradeSchema.nullable().optional(),
     /** `null` gỡ ảnh tự tải, quay về ảnh Google nếu có. */
     avatarUrl: avatarUrlSchema.nullable().optional(),
     currentPassword: existingPasswordSchema.optional(),
     newPassword: newPasswordSchema.optional(),
   })
   .refine(
-    ({ displayName, avatarUrl, newPassword }) =>
-      displayName !== undefined || avatarUrl !== undefined || newPassword,
+    ({ displayName, avatarUrl, grade, newPassword }) =>
+      displayName !== undefined || avatarUrl !== undefined || grade !== undefined || newPassword,
     {
       message: vm('noChanges'),
     },
@@ -129,6 +132,7 @@ export const accountSchema = authUserSchema.extend({
   hasPassword: z.boolean(),
   /** Có ảnh tự tải (gỡ được), khác với chỉ có ảnh Google. */
   hasCustomAvatar: z.boolean().optional(),
+  grade: z.number().nullable().optional(),
 });
 export type Account = z.infer<typeof accountSchema>;
 

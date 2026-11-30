@@ -91,6 +91,109 @@ describe('xem bộ từ', () => {
       await get(`/public?q=${'a'.repeat(101)}`).expect(400);
       await get('/public?sort=ownerId').expect(400);
     });
+
+    it('lọc theo chủ đề và loại, trả kèm nhãn', async () => {
+      await seedSet('Đồ ăn dễ', {
+        visibility: 'PUBLIC',
+        category: 'TOPIC',
+        topic: 'food',
+        level: 'EASY',
+      });
+      await seedSet('Tết', { visibility: 'PUBLIC', category: 'OCCASION', topic: 'holidays' });
+
+      const food = await get('/public?topic=food').expect(200);
+      expect(titles(food.body)).toEqual(['Đồ ăn dễ']);
+      expect(food.body.data[0]).toMatchObject({ category: 'TOPIC', topic: 'food', level: 'EASY' });
+
+      expect(titles((await get('/public?category=OCCASION').expect(200)).body)).toEqual(['Tết']);
+    });
+
+    it('lọc theo lớp lấy bộ đúng lớp và bộ chung có mức độ hợp lớp', async () => {
+      await seedSet('Unit 1 lớp 6', { visibility: 'PUBLIC', grade: 6 });
+      await seedSet('Unit 1 lớp 8', { visibility: 'PUBLIC', grade: 8 });
+      await seedSet('Động vật vừa', { visibility: 'PUBLIC', level: 'MEDIUM' });
+      await seedSet('Động vật khó', { visibility: 'PUBLIC', level: 'HARD' });
+
+      const response = await get('/public?grade=6&sort=title').expect(200);
+
+      expect(titles(response.body)).toEqual(['Động vật vừa', 'Unit 1 lớp 6']);
+    });
+
+    it('mở một sách: các bài cùng chủ, xếp theo số bài', async () => {
+      const book = { visibility: 'PUBLIC', series: 'Tiếng Anh lớp 6', grade: 6 } as const;
+      await seedSet('Unit 2', { ...book, seriesOrder: 2 });
+      await seedSet('Unit 1', { ...book, seriesOrder: 1 });
+      await prisma.studySet.create({
+        data: { ownerId: other.id, title: 'Sách khác', ...book, seriesOrder: 1 },
+      });
+
+      const response = await get(
+        `/public?series=${encodeURIComponent(book.series)}&ownerId=${owner.id}&sort=seriesOrder`,
+      ).expect(200);
+
+      expect(titles(response.body)).toEqual(['Unit 1', 'Unit 2']);
+    });
+
+    it('từ chối lớp, chủ đề, loại không hợp lệ', async () => {
+      await get('/public?grade=13').expect(400);
+      await get('/public?topic=spaceships').expect(400);
+      await get('/public?category=BOOK').expect(400);
+    });
+  });
+
+  describe('GET /sets/public/series', () => {
+    it('gom bộ công khai theo chủ và tên sách, bỏ bộ riêng tư và bộ đã ẩn', async () => {
+      const book = { series: 'Tiếng Anh lớp 6', grade: 6 } as const;
+      await seedSet('Unit 1', {
+        ...book,
+        visibility: 'PUBLIC',
+        seriesOrder: 1,
+        coverImageUrl: 'https://example.com/1.webp',
+      });
+      await seedSet('Unit 2', { ...book, visibility: 'PUBLIC', seriesOrder: 2 });
+      await seedSet('Nháp', { ...book, seriesOrder: 3 });
+      await seedSet('Bị ẩn', {
+        ...book,
+        visibility: 'PUBLIC',
+        seriesOrder: 4,
+        hiddenAt: new Date(),
+      });
+      await seedSet('Starters', { visibility: 'PUBLIC', series: 'Cambridge Starters' });
+      await seedSet('Lẻ', { visibility: 'PUBLIC' });
+
+      const response = await get('/public/series').expect(200);
+
+      expect(response.body).toEqual({
+        data: [
+          {
+            ownerId: owner.id,
+            ownerName: 'owner@example.com',
+            name: 'Tiếng Anh lớp 6',
+            setCount: 2,
+            grade: 6,
+            coverImageUrl: 'https://example.com/1.webp',
+          },
+          {
+            ownerId: owner.id,
+            ownerName: 'owner@example.com',
+            name: 'Cambridge Starters',
+            setCount: 1,
+            grade: null,
+            coverImageUrl: null,
+          },
+        ],
+        meta: { page: 1, limit: 20, total: 2 },
+      });
+      expect(
+        (await get('/public/series?grade=6').expect(200)).body.data.map(
+          ({ name }: { name: string }) => name,
+        ),
+      ).toEqual(['Tiếng Anh lớp 6']);
+    });
+
+    it('từ chối lớp không hợp lệ', async () => {
+      await get('/public/series?grade=0').expect(400);
+    });
   });
 
   describe('GET /sets/:id', () => {

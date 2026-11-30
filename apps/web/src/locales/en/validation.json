@@ -45,6 +45,7 @@
   },
   "fields": {
     "setTitle": "the set name",
+    "series": "the book or collection name",
     "description": "a description",
     "term": "a term",
     "definition": "a definition",

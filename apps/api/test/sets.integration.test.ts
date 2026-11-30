@@ -151,6 +151,30 @@ describe('bộ từ', () => {
       });
     });
 
+    it('gắn và gỡ nhãn phân loại, từ chối nhãn sai', async () => {
+      const { id } = await seedSet(owner.id);
+      const tags = {
+        category: 'TEXTBOOK',
+        topic: 'school',
+        level: 'MEDIUM',
+        grade: 6,
+        series: 'Tiếng Anh lớp 6',
+        seriesOrder: 1,
+      };
+
+      const tagged = await call('patch', `/${id}`, owner.token).send(tags).expect(200);
+      expect(tagged.body.data).toMatchObject(tags);
+
+      const cleared = await call('patch', `/${id}`, owner.token)
+        .send({ topic: null, series: null, seriesOrder: null })
+        .expect(200);
+      expect(cleared.body.data).toMatchObject({ topic: null, series: null, grade: 6 });
+
+      for (const body of [{ topic: 'spaceships' }, { grade: 0 }, { seriesOrder: 1000 }]) {
+        await call('patch', `/${id}`, owner.token).send(body).expect(400);
+      }
+    });
+
     it('không đổi được chủ sở hữu', async () => {
       const { id } = await seedSet(owner.id);
 

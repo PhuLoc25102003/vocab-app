@@ -22,6 +22,7 @@ Nguồn: tách từ `spec-source.md`, đã đối chiếu với code. REST, ti�
 | DELETE | /users/me                                      | Đã đăng nhập                | Xoá hẳn tài khoản và dữ liệu                               |
 | GET    | /sets                                          | Đã đăng nhập                | Bộ từ của tôi, phân trang                                  |
 | GET    | /sets/public                                   | Công khai                   | Tìm bộ từ công khai                                        |
+| GET    | /sets/public/series                            | Công khai                   | Sách và bộ sưu tập công khai, phân trang                   |
 | POST   | /sets                                          | STUDENT+                    | Tạo bộ từ kèm danh sách thẻ                                |
 | GET    | /sets/:id                                      | Chủ, ADMIN hoặc bộ PUBLIC   | Chi tiết + thẻ                                             |
 | PATCH  | /sets/:id                                      | Chủ, ADMIN                  | Sửa thông tin                                              |
@@ -136,16 +137,19 @@ Lỗi (do `AllExceptionsFilter` trả về):
 
 ## Tài khoản
 
-- `GET /users/me` trả `{ "data": { "user": { id, email, displayName, role, avatarUrl, hasPassword, hasCustomAvatar } } }`.
+- `GET /users/me` trả `{ "data": { "user": { id, email, displayName, role, avatarUrl, hasPassword, hasCustomAvatar, grade } } }`. `grade` là lớp người học chọn, `null` khi chưa chọn.
 - `avatarUrl` của người dùng (cả trong `login`, `google`, `refresh`) là ảnh tự tải, không có thì ảnh Google, không có cả hai là `null`. Ảnh Google lấy từ `picture` của ID token mỗi lần đăng nhập Google, chỉ nhận địa chỉ `https://`.
-- `PATCH /users/me` nhận `displayName`, `avatarUrl` (`null` gỡ ảnh tự tải), hoặc `currentPassword` cùng `newPassword`. `avatarUrl` phải bắt đầu bằng `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/cards/<id người dùng>/`, sai trả 400 `CARD_IMAGE_INVALID`. Khi đổi mật khẩu, mọi phiên cũ kết thúc, response có thêm `accessToken` và cookie refresh mới cho thiết bị đang dùng. Sai mật khẩu hiện tại trả 422 `WRONG_PASSWORD`.
+- `PATCH /users/me` nhận `displayName`, `avatarUrl` (`null` gỡ ảnh tự tải), `grade` (1 đến 12, `null` bỏ chọn), hoặc `currentPassword` cùng `newPassword`. `avatarUrl` phải bắt đầu bằng `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/cards/<id người dùng>/`, sai trả 400 `CARD_IMAGE_INVALID`. Khi đổi mật khẩu, mọi phiên cũ kết thúc, response có thêm `accessToken` và cookie refresh mới cho thiết bị đang dùng. Sai mật khẩu hiện tại trả 422 `WRONG_PASSWORD`.
 - `DELETE /users/me` nhận `{ password }`, trả 204 và xoá cookie. Tài khoản không có mật khẩu không cần gửi `password`.
 - Xoá tài khoản xoá luôn bộ từ của người đó, kèm tiến độ và phiên học của người khác trên các bộ từ này.
 - `PATCH` và `DELETE` giới hạn 5 lần/phút cho mỗi tài khoản.
 
 ## Bộ từ
 
-- `GET /sets` và `GET /sets/public` sắp xếp theo `updatedAt`, `createdAt`, `title`, thêm `-` để giảm dần. Cả hai nhận thêm `q` để tìm theo tên.
+- `GET /sets` và `GET /sets/public` sắp xếp theo `updatedAt`, `createdAt`, `title`, `cardCount`, `seriesOrder`, thêm `-` để giảm dần. Cả hai nhận thêm `q` để tìm theo tên.
+- `GET /sets/public` lọc thêm theo `topic` (khoá trong `SET_TOPICS`), `category`, `level`, `series` và `ownerId`. `grade` trả bộ gắn đúng lớp đó cộng bộ không gắn lớp có `level` hợp lớp (`levelForGrade`: lớp 1 đến 4 dễ, 5 đến 7 vừa, từ 8 khó). Giá trị sai trả 400.
+- Bộ từ trả thêm `category`, `topic`, `level`, `grade`, `series`, `seriesOrder`. `POST /sets` và `PATCH /sets/:id` nhận các trường này, `null` để gỡ nhãn. Sao chép giữ nhãn trừ `series` và `seriesOrder`.
+- `GET /sets/public/series` nhận `page`, `limit`, `grade`, trả `{ data: [{ ownerId, ownerName, name, setCount, grade, coverImageUrl }], meta }`. Mỗi dòng là các bộ công khai cùng chủ và cùng `series`. `grade` là lớp nhỏ nhất trong sách, `coverImageUrl` là ảnh bìa của bài đầu tiên có ảnh. Xếp theo lớp rồi theo tên.
 - Mọi tham số `q` tìm theo tên (bộ từ, lớp, người dùng) không phân biệt dấu và hoa thường từ việc 7.42: "lop 6" ra "Lớp 6". Tìm theo email vẫn so khớp không phân biệt hoa thường như cũ.
 - `POST /sets` nhận `{ title, description?, termLang?, defLang?, visibility?, cards? }`, trả 201. Mỗi thẻ gồm `term`, `definition`, `phonetic?`, `example?`. Body tối đa 5 MB.
 - `GET /sets/:id` trả bộ từ kèm `owner.displayName` và `cards`. Khách và người dùng khác xem được bộ `PUBLIC`. Bộ không được xem trả 404 như bộ không tồn tại. Bộ `CLASS` xem và học được bởi chủ, ADMIN, giáo viên và thành viên của lớp chưa lưu trữ đã được giao bộ đó; người khác nhận 404. Bộ `CLASS` không có trong Khám phá.

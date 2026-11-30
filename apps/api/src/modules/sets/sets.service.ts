@@ -4,6 +4,7 @@ import {
   MAX_CARDS_PER_SET,
   type ImportCardsDto,
   type CreateSetDto,
+  type PublicSeriesQuery,
   type PublicSetQuery,
   type ReplaceCardsDto,
   type UpdateSetDto,
@@ -38,6 +39,11 @@ export class SetsService {
 
   async listPublic(query: PublicSetQuery) {
     const [items, total] = await this.sets.findPublic(query);
+    return paginated(items, total, query);
+  }
+
+  async listPublicSeries(query: PublicSeriesQuery) {
+    const [items, total] = await this.sets.findPublicSeries(query);
     return paginated(items, total, query);
   }
 
