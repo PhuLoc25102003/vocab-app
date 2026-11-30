@@ -1,6 +1,6 @@
 'use client';
 
-import { SET_TOPICS, type PublicSetSummary, type SetSummary, type SetTopic } from '@vocab/shared';
+import type { PublicSetSummary, SetSummary } from '@vocab/shared';
 import { Layers } from 'lucide-react';
 import type { Route } from 'next';
 import { Fragment, type ReactNode } from 'react';
@@ -38,17 +38,11 @@ export interface SetCardGridProps<T extends SetCardData> {
 
 const memberSetHref = (id: string) => `/sets/${id}` as Route;
 
-/** "Lớp 6 · Trường học" hoặc "Vừa · Động vật" để học sinh biết bộ hợp với mình. */
+/** "Lớp 6" hoặc mức độ "Vừa" để học sinh biết bộ hợp với mình. Chủ đề đã có trong tên bộ. */
 export function useCatalogLabel() {
   const { t } = useTranslation('sets');
-  return ({ grade, level, topic }: Pick<SetSummary, 'grade' | 'level' | 'topic'>) => {
-    const known = (SET_TOPICS as readonly string[]).includes(topic ?? '');
-    const parts = [
-      grade ? t('catalog.grade', { grade }) : level ? t(`catalog.level.${level}`) : null,
-      known ? t(`catalog.topic.${topic as SetTopic}`) : null,
-    ].filter(Boolean);
-    return parts.length ? parts.join(' · ') : null;
-  };
+  return ({ grade, level }: Pick<SetSummary, 'grade' | 'level'>) =>
+    grade ? t('catalog.grade', { grade }) : level ? t(`catalog.level.${level}`) : null;
 }
 
 function OwnerLine({ name }: { name: string }) {
@@ -98,7 +92,7 @@ export function SetCardGrid<T extends SetCardData>({
                 {t(`common:visibility.${visibility}`)}
               </span>
             ) : catalog ? (
-              <span className="rounded-sm bg-primary-soft px-2 text-tiny text-primary">
+              <span className="rounded-sm bg-primary px-2 text-tiny font-medium text-primary-fg">
                 {catalog}
               </span>
             ) : undefined,

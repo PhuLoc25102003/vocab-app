@@ -10,7 +10,7 @@ import { ErrorState } from '@/components/common/error-state';
 import { SetCardList, SetCardShell } from '@/components/common/set-card-shell';
 import { Button } from '@/components/ui/button';
 import { usePublicSeries, usePublicSets } from '../hooks/use-public-sets';
-import { DEFAULT_SORT, exploreHref, type ExploreParams } from './explore-params';
+import { exploreHref, SERIES_SORT, type ExploreParams } from './explore-params';
 import { SetCardsLoading } from './set-cards';
 
 const FOR_YOU_LIMIT = 4;
@@ -141,7 +141,8 @@ function ForYouSets({
   renderSets: ForYouProps['renderSets'];
 }) {
   const { t } = useTranslation('sets');
-  const sets = usePublicSets({ page: 1, limit: FOR_YOU_LIMIT, q: '', sort: DEFAULT_SORT, grade });
+  // Xếp theo số bài để các bài đầu sách của lớp đứng trước bộ chủ đề chung.
+  const sets = usePublicSets({ page: 1, limit: FOR_YOU_LIMIT, q: '', sort: SERIES_SORT, grade });
   if (sets.isPending) return <SetCardsLoading count={FOR_YOU_LIMIT} />;
   if (sets.isError) {
     return (
@@ -194,7 +195,7 @@ export function BooksSection({ list, params }: { list: string; params: ExplorePa
             coverUrl={book.coverImageUrl}
             badge={
               book.grade ? (
-                <span className="rounded-sm bg-primary-soft px-2 text-tiny text-primary">
+                <span className="rounded-sm bg-primary px-2 text-tiny font-medium text-primary-fg">
                   {t('catalog.grade', { grade: book.grade })}
                 </span>
               ) : undefined

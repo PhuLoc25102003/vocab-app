@@ -141,7 +141,7 @@ describe('ExploreSets', () => {
     });
     renderExplore();
 
-    expect(await screen.findByText('Lớp 6 · Trường học')).toBeInTheDocument();
+    expect(await screen.findByText('Lớp 6', { selector: 'span' })).toBeInTheDocument();
     expect(listPublicSets).toHaveBeenCalledWith(
       expect.objectContaining({ grade: 6, topic: 'school', page: 1 }),
     );
@@ -218,7 +218,9 @@ describe('ExploreSets', () => {
     expect(
       await screen.findByRole('heading', { name: 'Dành cho lớp 6 của bạn' }),
     ).toBeInTheDocument();
-    expect(listPublicSets).toHaveBeenCalledWith(expect.objectContaining({ grade: 6, limit: 4 }));
+    expect(listPublicSets).toHaveBeenCalledWith(
+      expect.objectContaining({ grade: 6, limit: 4, sort: 'seriesOrder' }),
+    );
     expect(screen.getByRole('link', { name: /Xem tất cả/ })).toHaveAttribute(
       'href',
       '/explore?grade=6',

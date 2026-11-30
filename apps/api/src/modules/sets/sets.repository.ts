@@ -188,7 +188,7 @@ export class SetsRepository extends BaseRepository {
     ]);
   }
 
-  /** Gom bộ công khai theo chủ và `series`, xếp theo lớp rồi theo tên. */
+  /** Gom bộ công khai theo chủ và `series`, xếp theo lớp, sách giáo khoa trước, rồi theo tên. */
   async findPublicSeries({
     grade,
     ...query
@@ -206,7 +206,8 @@ export class SetsRepository extends BaseRepository {
         FROM "StudySet" s JOIN "User" u ON u."id" = s."ownerId"
         WHERE ${where}
         GROUP BY s."ownerId", u."displayName", s."series"
-        ORDER BY MIN(s."grade") NULLS LAST, s."series", s."ownerId"
+        ORDER BY MIN(s."grade") NULLS LAST,
+          BOOL_OR(s."category" = 'TEXTBOOK') DESC, s."series", s."ownerId"
         OFFSET ${skip} LIMIT ${take}`,
       this.prisma.$queryRaw<{ total: number }[]>`
         SELECT COUNT(DISTINCT (s."ownerId", s."series"))::int AS "total"
