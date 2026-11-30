@@ -420,7 +420,7 @@
       "health": "Health",
       "holidays": "Festivals",
       "culture": "Culture",
-      "grammar": "Word classes"
+      "basics": "Basics"
     },
     "grade": "Grade {{grade}}"
   },

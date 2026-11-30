@@ -30,7 +30,7 @@ export const SET_TOPICS = [
   'health',
   'holidays',
   'culture',
-  'grammar',
+  'basics',
 ] as const;
 export const setTopicSchema = z.enum(SET_TOPICS);
 export type SetTopic = z.infer<typeof setTopicSchema>;
