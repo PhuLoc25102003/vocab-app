@@ -240,7 +240,42 @@ export function extractSpokenCandidates(expected: string): string[] {
     }
   }
 
+  // Bỏ chỗ trống `sb`, `sth` ("give up sth" nói "give up") và `to` của động từ ("to swim" nói "swim").
+  for (const cand of Array.from(candidates)) {
+    const loose = dropSpokenFillers(cand);
+    if (loose) candidates.add(loose);
+  }
+  if (/^\s*to\s+\S/i.test(expected)) {
+    const bare = normalizeSpokenText(expected.replace(/^\s*to\s+/i, ''));
+    if (bare) candidates.add(bare);
+  }
+
   return Array.from(candidates);
+}
+
+/** Chỗ trống trong cụm từ điển, người học không đọc ra. */
+const SPOKEN_PLACEHOLDERS = new Set([
+  'sb',
+  'sth',
+  'smb',
+  'smth',
+  'sbd',
+  'st',
+  'someone',
+  'somebody',
+  'something',
+]);
+
+/** Bỏ chỗ trống (kể cả sở hữu `sb's`) khỏi cụm nhiều từ. Từ đơn như "something" giữ nguyên. */
+function dropSpokenFillers(candidate: string): string {
+  const tokens = candidate.split(' ');
+  if (tokens.length < 2) return '';
+  const kept = tokens.filter(
+    (token, index) =>
+      !SPOKEN_PLACEHOLDERS.has(token) &&
+      !(token === 's' && SPOKEN_PLACEHOLDERS.has(tokens[index - 1] ?? '')),
+  );
+  return kept.length > 0 && kept.length < tokens.length ? kept.join(' ') : '';
 }
 
 /**

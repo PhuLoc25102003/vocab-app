@@ -80,6 +80,17 @@ describe('gradeSpokenText', () => {
     expect(gradeSpokenText('(to) swim', 'to swim').isCorrect).toBe(true);
   });
 
+  it('không bắt đọc chỗ trống sb, sth hay chữ to của động từ', () => {
+    expect(gradeSpokenText('give up sth', 'give up').isCorrect).toBe(true);
+    expect(gradeSpokenText('look after sb', 'look after').isCorrect).toBe(true);
+    expect(gradeSpokenText("take sb's place", 'take place').isCorrect).toBe(true);
+    expect(gradeSpokenText('give up sth', 'give up something').isCorrect).toBe(true);
+    expect(gradeSpokenText('to swim', 'swim').isCorrect).toBe(true);
+    expect(gradeSpokenText('to swim', 'to swim').isCorrect).toBe(true);
+    expect(gradeSpokenText('something', 'some').isCorrect).toBe(false);
+    expect(gradeSpokenText('give up sth', 'give').isCorrect).toBe(false);
+  });
+
   it('chấp nhận các từ có gạch nối hoặc gạch chéo', () => {
     expect(gradeSpokenText('ice-cream', 'ice cream').isCorrect).toBe(true);
     expect(gradeSpokenText('cinema / movie theater', 'cinema').isCorrect).toBe(true);
