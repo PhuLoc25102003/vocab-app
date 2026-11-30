@@ -11,7 +11,7 @@ import { ErrorState } from '@/components/common/error-state';
 import { Pagination } from '@/components/common/pagination';
 import { Button } from '@/components/ui/button';
 import { usePublicSets } from '../hooks/use-public-sets';
-import { ExploreCardActionsDropdown, ExploreContextMenuContent } from './explore-card-menu';
+import { SetCardMenu } from './set-menu';
 import { ExploreFilters } from './explore-filters';
 import {
   CLEARED,
@@ -63,13 +63,25 @@ export function ExploreSets({
       renderActions={
         renderActions ??
         ((set) => (
-          <ExploreCardActionsDropdown set={set} href={paths.set(set.id)} audience={audience} />
+          <SetCardMenu
+            variant="dropdown"
+            set={set}
+            owner={false}
+            href={paths.set(set.id)}
+            audience={audience}
+          />
         ))
       }
       renderContextMenu={
         renderContextMenu ??
         ((set) => (
-          <ExploreContextMenuContent set={set} href={paths.set(set.id)} audience={audience} />
+          <SetCardMenu
+            variant="context"
+            set={set}
+            owner={false}
+            href={paths.set(set.id)}
+            audience={audience}
+          />
         ))
       }
     />

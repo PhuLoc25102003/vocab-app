@@ -534,7 +534,7 @@ test.describe.serial('quản lý bộ từ và các chế độ học', () => {
     await other.getByRole('searchbox').fill(title);
     await other.getByRole('searchbox').press('Enter');
     await other.getByRole('link', { name: title }).click();
-    await other.getByRole('button', { name: 'Sao chép bộ từ' }).click();
+    await other.getByRole('button', { name: 'Sao chép về thư viện' }).click();
     const copyTitle = `${title} (bản sao)`;
     await expect(other.getByRole('heading', { name: copyTitle })).toBeVisible();
 
@@ -613,7 +613,8 @@ test('ADMIN tìm, khoá rồi mở khoá tài khoản; tài khoản bị khoá k
   });
   expect(inserted.status, inserted.stderr).toBe(0);
   await admin.goto(`/sets/${setId}`);
-  await admin.getByRole('button', { name: 'Ẩn bộ từ' }).click();
+  await admin.getByRole('button', { name: 'Thao tác khác' }).click();
+  await admin.getByRole('menuitem', { name: 'Ẩn bộ từ' }).click();
   await admin.getByLabel('Lý do ẩn').fill('Nội dung vi phạm');
   await admin.getByRole('button', { name: 'Ẩn khỏi người khác' }).click();
   await expect(admin.getByText('Lý do: Nội dung vi phạm', { exact: false })).toBeVisible();

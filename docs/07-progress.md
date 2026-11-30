@@ -572,6 +572,7 @@ Thiết kế ở mục "5a. Danh sách lớn" của `docs/use-cases/06-vai-tro-v
 - [ ] **7.54** Trang Khám phá dễ tìm bộ hợp với mình: nhãn lớp, chủ đề, mức độ, loại và sách cho bộ từ (form có mục Phân loại); ô chọn Sách, Lớp, Chủ đề, Loại trên một hàng; giáo trình trung tâm (Family and Friends, Fun for Starters) tách khỏi sách giáo khoa và có khoảng lớp; mục "Dành cho lớp của bạn" (học sinh chọn lớp một lần, lưu vào tài khoản) và "Học theo sách" mở các bài theo thứ tự; lệnh `catalog:apply` gắn nhãn bộ ADMIN và thêm 24 bộ chủ đề (8 chủ đề × 3 mức) cùng 4 bộ dịp lễ có ảnh đã duyệt.
 - [ ] **7.55** Học sinh chỉ tạo được bộ từ riêng tư: API từ chối `PUBLIC` khi vai trò là `STUDENT` (tạo, sửa, đổi phạm vi); form và menu của học sinh không còn lựa chọn công khai.
 - [ ] **7.56** Bỏ học offline: xoá nút tải bộ về máy, trang `/offline`, kho IndexedDB, hàng đợi và đồng bộ phiên offline; service worker chỉ còn nhận thông báo đẩy và dọn dữ liệu offline cũ trên máy.
+- [ ] **7.57** Menu thao tác bộ từ thống nhất: thẻ ở Bộ từ, thẻ ở Khám phá, menu chuột phải và trang chi tiết dùng một danh sách theo chủ bộ hoặc người xem; ADMIN xem bộ người khác chỉ có thêm Ẩn bộ từ; học sinh không thấy phần Phân loại trong form.
 
 ### 7F. Chế độ Mưa từ
 

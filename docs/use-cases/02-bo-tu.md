@@ -5,11 +5,11 @@ Giới hạn chung: tên bộ 200 ký tự, mô tả 2.000, từ 200, nghĩa 1.0
 ## UC-S1. Xem danh sách bộ từ của tôi
 
 - **Việc:** 1.7, 1.10, 1.43. **Người dùng:** người đã đăng nhập. **Trạng thái:** Đủ.
-- **Phải có:** danh sách dạng thẻ với tên, số thẻ, phạm vi, ngày cập nhật; phân trang trên URL; nút tạo bộ; ô tìm theo tên; chọn cách sắp xếp; thao tác chuột phải (desktop) và nút ba chấm ⋯ (mobile) tích hợp đầy đủ: Bắt đầu học, Sửa, Chuyển thư mục, Nhập thêm thẻ, Sao chép liên kết, Tạo bản sao, Xoá, và Ẩn bộ từ (dành cho Admin).
+- **Phải có:** danh sách dạng thẻ với tên, số thẻ, phạm vi, ngày cập nhật; phân trang trên URL; nút tạo bộ; ô tìm theo tên; chọn cách sắp xếp; thao tác chuột phải (desktop) và nút ba chấm ⋯ (mobile) theo danh sách thao tác chung ở mục "Menu thao tác bộ từ" bên dưới.
 - **Kéo thả và thao tác nhanh:** Toàn bộ thẻ bộ từ có thể kéo thả trực tiếp (`@dnd-kit/core`) vào các thư mục ở cột bên trái; cơ chế dùng GPU hardware acceleration và `DragOverlay` mount qua React Portal nên hoàn toàn không gây re-render các thẻ khác trong danh sách; chuột click bình thường (< 8px) mở bộ từ, giữ và rê (>= 8px) kích hoạt kéo. Bỏ icon chuyển thư mục rời rạc trên thẻ để tránh lặp với menu.
 - **Luồng chính:** mở `/sets`, thấy bộ mới sửa ở đầu, tìm hoặc sắp xếp, mở một bộ, quay lại vẫn đúng trang và từ khoá.
 - **Ngoại lệ:** chưa có bộ nào; không có kết quả tìm kiếm; số trang vượt quá; lỗi mạng có nút thử lại.
-- **Test đã có:** `sets.integration`, `my-sets.test`, `set-context-menu.test`.
+- **Test đã có:** `sets.integration`, `my-sets.test`, `set-menu.test`.
 - **Test cần thêm:** E2E tìm rồi mở rồi quay lại.
 
 ## UC-S2. Tạo bộ từ
@@ -49,9 +49,9 @@ Giới hạn chung: tên bộ 200 ký tự, mô tả 2.000, từ 200, nghĩa 1.0
 - **Việc:** 1.7, 1.12, 1.44, 1.46. **Người dùng:** chủ bộ, người xem bộ công khai, ADMIN. **Trạng thái:** Đủ.
 - **Phải có:**
   - Tên, mô tả, thông tin bộ, danh sách thẻ có phát âm, 4 nút học, nút quay lại. Người xem từ Khám phá (`?from=explore`) có nút "Quay lại Khám phá" và menu chính giữ active tab "Khám phá"; từ Bộ từ có "Quay lại Bộ từ". Khi bắt đầu học lẻ hoặc học lộ trình, cờ `?from=explore` được giữ nguyên để màn hình kết quả và nút thoát hiển thị "Trở về" (`exitLabel = t('result.return')`) quay lại đúng bộ từ ở Khám phá.
-  - Chủ bộ: sửa, xoá, sao chép liên kết (trong menu ba chấm ⋯), chuyển đổi nhanh trạng thái giữa Công khai và Riêng tư (`actions.makePublic` / `actions.makePrivate`). Bộ của chính mình không bao giờ hiện nút "Ẩn bộ từ".
+  - Đầu trang có một nút chính và nút ba chấm ⋯ với cùng danh sách như trên thẻ (mục "Menu thao tác bộ từ"). Chủ bộ: nút chính là "Sửa bộ từ". Người khác: nút chính là "Sao chép về thư viện". Menu bỏ "Bắt đầu học" và "Chuyển vào thư mục" vì trang đã có nút học và ô chọn thư mục.
   - Người khác: sao chép về tài khoản.
-  - Quản trị viên (ADMIN): khi xem bộ của người khác có nút "Ẩn bộ từ" / "Bỏ ẩn bộ từ" (icon EyeOff/Eye). Thứ tự sắp xếp nút luôn đảm bảo nút ba chấm `[...]` ở cuối cùng bên phải (`[Sửa bộ từ]` -> `[Chuyển thành Riêng tư/Ẩn bộ từ]` -> `[...]`), không bị kẹp menu ở giữa các nút hành động chính.
+  - Quản trị viên (ADMIN) xem bộ của người khác như một người xem, menu có thêm "Ẩn bộ từ" hoặc "Bỏ ẩn" ở cuối. ADMIN không sửa hay xoá bộ của người khác trên giao diện.
   - Tiến độ của bộ: số thẻ đã thuộc, đang học, đến hạn.
 - **Luồng chính:** mở bộ, xem tiến độ, chọn chế độ học hoặc ôn thẻ đến hạn.
 - **Ngoại lệ:** bộ không tồn tại hoặc không có quyền; bộ chưa có thẻ thì ẩn nút học và mời thêm thẻ; lỗi mạng có nút thử lại.
@@ -88,11 +88,11 @@ Giới hạn chung: tên bộ 200 ký tự, mô tả 2.000, từ 200, nghĩa 1.0
 ## UC-S9. Khám phá bộ từ công khai
 
 - **Việc:** 1.7, 1.36, 1.42. **Người dùng:** khách, người đã đăng nhập. **Trạng thái:** Đủ.
-- **Phải có:** tìm theo tên, sắp xếp (mới cập nhật, mới tạo, tên, nhiều thẻ nhất), phân trang, từ khoá và cách xếp trên URL, mở trang chi tiết phù hợp với phiên, thao tác nhanh chuột phải và nút ⋯ (Bắt đầu học, Sao chép về thư viện, Sao chép liên kết), lối vào từ trang giới thiệu.
+- **Phải có:** tìm theo tên, sắp xếp (mới cập nhật, mới tạo, tên, nhiều thẻ nhất), phân trang, từ khoá và cách xếp trên URL, mở trang chi tiết phù hợp với phiên, thao tác nhanh chuột phải và nút ⋯ theo mục "Menu thao tác bộ từ" (bộ của mình có menu của chủ bộ), lối vào từ trang giới thiệu.
 - **Luồng chính:** khách từ trang chủ mở Khám phá, tìm, sắp xếp, mở bộ, học thử hoặc sao chép về thư viện.
 - **Ngoại lệ:** không có kết quả có nút xem tất cả; từ khoá quá 100 ký tự; số trang vượt quá; lỗi mạng có nút thử lại.
 - **Điều hướng:** khách vào `/explore` được chuyển tới `/public/explore`, người đã đăng nhập ở lại `/explore` với menu đầy đủ.
-- **Test đã có:** `sets-public.integration`, `explore-sets.test`, `explore-card-menu.test`, E2E khách tìm và học thử.
+- **Test đã có:** `sets-public.integration`, `explore-sets.test`, `set-menu.test`, E2E khách tìm và học thử.
 - **Test cần thêm:** E2E người đã đăng nhập tìm rồi sao chép.
 
 ## UC-S11. Điền bằng AI
@@ -126,3 +126,15 @@ Giới hạn chung: tên bộ 200 ký tự, mô tả 2.000, từ 200, nghĩa 1.0
 - **Test đã có:** `parse.test`, `template.test` (shared), `import-preview.integration`, `sets-import.integration`, `read-file.test` (gồm XLSX hợp lệ, hỏng, rỗng, ô công thức, dấu tiếng Việt và IPA, file `.xls`), `import-source.test` (gồm nhận diện tiêu đề mẫu khi chọn file và khi dán), `template-file.test`, `import-preview.test`, `import-wizard.test` (gồm cột phiên âm, ví dụ, cột trùng, lưu thẻ có phiên âm và ví dụ), E2E tải CSV có BOM, sửa dòng lỗi, lưu bộ mới rồi tải file `.xlsx` có cột phiên âm để nhập thêm vào bộ có sẵn, tải file mẫu `.xlsx` rồi chọn lại để kiểm tra tự chọn cột (7 thẻ), audit accessibility trang nhập.
 - **Test cần thêm:** mở file mẫu `.xlsx` bằng LibreOffice và Google Sheets (thủ công). Đã mở bằng Excel trên Windows ngày 2026-11-20.
 - **Đã đổi:** trang chia ba bước, đổi tên "Ký tự phân cách" (việc 2.37); file mẫu `.xlsx` có định dạng và sheet hướng dẫn, bỏ mẫu `.csv` vì Excel tiếng Việt dùng dấu `;` nên mở ra dồn hết vào cột A (việc 2.38). Xem UC-X8.
+
+## Menu thao tác bộ từ
+
+Mọi nơi hiện bộ từ (thẻ ở Bộ từ, thẻ ở Khám phá, menu chuột phải, trang chi tiết) dùng một danh sách từ `useSetMenu` trong `features/sets/components/set-menu.tsx`. Danh sách chọn theo việc người xem có phải chủ bộ hay không, không theo trang. Các nhóm cách nhau bằng đường kẻ.
+
+| Người xem  | Học và quản lý                                                      | Chia sẻ                                                   | Cuối                     |
+| ---------- | ------------------------------------------------------------------- | --------------------------------------------------------- | ------------------------ |
+| Chủ bộ     | Bắt đầu học, Sửa bộ từ, Nhập thêm thẻ, Chuyển vào thư mục (ở Bộ từ) | Sao chép liên kết, Tạo bản sao, Chuyển Riêng tư/Công khai | Xoá bộ từ                |
+| Người khác | Bắt đầu học, Sao chép về thư viện                                   | Sao chép liên kết                                         | Ẩn bộ từ / Bỏ ẩn (ADMIN) |
+| Khách      | Đăng nhập để học, Sao chép về thư viện (chuyển tới đăng nhập)       | Sao chép liên kết                                         |                          |
+
+Học sinh không thấy "Chuyển thành Công khai", chỉ thấy "Chuyển thành Riêng tư" với bộ công khai cũ.
