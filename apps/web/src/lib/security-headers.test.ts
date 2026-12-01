@@ -44,6 +44,16 @@ describe('buildContentSecurityPolicy', () => {
     );
   });
 
+  it('cho phát audio TTS từ origin của API hoặc same-origin', () => {
+    const externalApi = buildContentSecurityPolicy({ apiUrl, isDev: false });
+    const proxiedApi = buildContentSecurityPolicy({ apiUrl: '/api/v1', isDev: false });
+
+    expect(directive(externalApi, 'media-src')).toBe(
+      "media-src 'self' blob: https://api.example.com",
+    );
+    expect(directive(proxiedApi, 'media-src')).toBe("media-src 'self' blob:");
+  });
+
   it('dùng API local khi chưa cấu hình', () => {
     const policy = buildContentSecurityPolicy({ apiUrl: '', isDev: false });
 

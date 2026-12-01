@@ -56,6 +56,12 @@
     "failed": "Không sao chép được. Hãy mở trang công khai rồi sao chép từ thanh địa chỉ.",
     "label": "Sao chép đường dẫn"
   },
+  "inAppBrowser": {
+    "hint": "Bạn đang mở trong Zalo. Để dùng micro hoặc trải nghiệm mượt hơn, bấm ⋮ ở góc trên → Mở bằng trình duyệt.",
+    "copyLink": "Sao chép link",
+    "copied": "Đã sao chép link, hãy dán vào Chrome hoặc Safari.",
+    "dismiss": "Đóng thông báo"
+  },
   "dateTime": {
     "noDue": "Không có hạn",
     "endOfToday": "Hết hôm nay",

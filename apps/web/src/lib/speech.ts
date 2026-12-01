@@ -1,5 +1,8 @@
+import { TTS_MAX_TEXT_LENGTH, type TtsRate } from '@vocab/shared';
+import { BROWSER_API_URL } from './http';
+
 export type Accent = 'en-US' | 'en-GB';
-export type SpeechRate = 'normal' | 'slow';
+export type SpeechRate = TtsRate;
 
 export interface SpeechSettings {
   accent: Accent;
@@ -9,6 +12,15 @@ export interface SpeechSettings {
 export const DEFAULT_SPEECH_SETTINGS: SpeechSettings = { accent: 'en-GB', rate: 'normal' };
 const RATES: Record<SpeechRate, number> = { normal: 1, slow: 0.7 };
 const STORAGE_KEY = 'vocab.speech';
+const IN_APP_UA_PATTERN = /Zalo|FBAN|FBAV|Messenger|Instagram|Line\//i;
+
+export function isZaloBrowser(): boolean {
+  return typeof navigator !== 'undefined' && /Zalo/i.test(navigator.userAgent);
+}
+
+export function isInAppBrowser(): boolean {
+  return typeof navigator !== 'undefined' && IN_APP_UA_PATTERN.test(navigator.userAgent);
+}
 
 export function isNativeSpeechSupported(): boolean {
   return (
@@ -18,7 +30,7 @@ export function isNativeSpeechSupported(): boolean {
 
 export function isSpeechSupported(): boolean {
   return (
-    typeof window !== 'undefined' && ('speechSynthesis' in window || typeof Audio !== 'undefined')
+    typeof window !== 'undefined' && (typeof Audio !== 'undefined' || 'speechSynthesis' in window)
   );
 }
 
@@ -50,7 +62,7 @@ export function saveSpeechSettings(settings: SpeechSettings): void {
   }
 }
 
-/** Đổi nhanh tốc độ đọc giữa bình thường (1.0x) và chậm (0.8x) trực tiếp trên chế độ học */
+/** Đổi nhanh tốc độ đọc giữa bình thường (1.0x) và chậm (0.7x) trực tiếp trên chế độ học */
 export function toggleSpeechRate(): SpeechRate {
   const current = loadSpeechSettings();
   const nextRate: SpeechRate = current.rate === 'normal' ? 'slow' : 'normal';
@@ -80,15 +92,12 @@ function scoreVoice(
     return -1;
   }
 
-  // Ưu tiên giọng đọc Natural / Neural / Online chất lượng cao (Edge Azure TTS)
   if (name.includes('natural') || name.includes('neural') || name.includes('online')) {
     score += 40;
   } else if (name.includes('google')) {
-    // Giọng Google chất lượng cao (Chrome TTS)
     score += 30;
   }
 
-  // Giọng nữ hoặc tên giọng Anh bản xứ phổ biến rõ ràng
   if (
     name.includes('female') ||
     name.includes('sonia') ||
@@ -131,7 +140,22 @@ export function hasExactVoice(lang: string): boolean {
   return voice?.lang.toLowerCase().replace('_', '-') === lang.toLowerCase();
 }
 
-let currentAudio: HTMLAudioElement | null = null;
+export function buildTtsUrl(text: string, lang: string, rate: SpeechRate): string {
+  const trimmed = text.trim().slice(0, TTS_MAX_TEXT_LENGTH);
+  const params = new URLSearchParams({ text: trimmed, lang, rate });
+  const base = BROWSER_API_URL.replace(/\/+$/, '');
+  return `${base}/tts?${params.toString()}`;
+}
+
+let sharedAudio: HTMLAudioElement | null = null;
+
+function getSharedAudio(): HTMLAudioElement | null {
+  if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;
+  if (!sharedAudio || !(sharedAudio instanceof Audio)) {
+    sharedAudio = new Audio();
+  }
+  return sharedAudio;
+}
 
 export function stopSpeaking(): void {
   if (typeof window === 'undefined') return;
@@ -142,104 +166,80 @@ export function stopSpeaking(): void {
       // Bỏ qua lỗi trình duyệt cũ
     }
   }
-  if (currentAudio) {
+  if (sharedAudio) {
     try {
-      currentAudio.pause();
-      currentAudio.currentTime = 0;
+      sharedAudio.onerror = null;
+      sharedAudio.pause();
+      sharedAudio.currentTime = 0;
     } catch {
       // Bỏ qua lỗi audio
     }
-    currentAudio = null;
   }
 }
 
-/** Phát âm qua HTML5 Audio fallback cho các thiết bị không có Web Speech API (như Vivo Browser, Zalo webview,...) */
-export function playAudioFallback(
-  text: string,
-  targetLang: string,
-  options: { slow?: boolean } = {},
-): void {
-  if (typeof window === 'undefined' || typeof Audio === 'undefined') return;
+function speakWithBrowserSynth(text: string, lang: string, rate: SpeechRate): boolean {
+  if (!isNativeSpeechSupported() || typeof SpeechSynthesisUtterance === 'undefined') {
+    return false;
+  }
   try {
-    if (currentAudio) {
-      currentAudio.pause();
-      currentAudio.currentTime = 0;
-      currentAudio = null;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.lang = lang;
+    const voice = findVoice(lang);
+    if (voice) utterance.voice = voice;
+    utterance.rate = RATES[rate];
+    if (window.speechSynthesis.paused) {
+      window.speechSynthesis.resume();
     }
-    const cleanText = text.trim();
-    if (!cleanText) return;
-    const encoded = encodeURIComponent(cleanText);
-    const url = `https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=${targetLang}&q=${encoded}`;
-    const audio = new Audio(url);
-    const isSlow = options.slow !== undefined ? options.slow : loadSpeechSettings().rate === 'slow';
-    if (isSlow) {
-      audio.playbackRate = 0.75;
-    }
-    currentAudio = audio;
-    audio.play().catch((err) => {
-      console.warn('Audio fallback playback failed:', err);
-    });
-  } catch (err) {
-    console.warn('Audio fallback error:', err);
+    window.speechSynthesis.speak(utterance);
+    return true;
+  } catch {
+    return false;
   }
 }
 
-export function speak(text: string, lang = 'en-GB', options: { slow?: boolean } = {}) {
-  if (!isSpeechSupported()) {
-    return;
-  }
+/**
+ * Phát âm thống nhất qua Edge TTS từ API (`/tts`) để mọi thiết bị và Zalo WebView
+ * đều nghe đúng giọng chuẩn. Chỉ dùng `speechSynthesis` làm dự phòng khi API lỗi.
+ */
+export function speak(text: string, lang = 'en-GB', options: { slow?: boolean } = {}): void {
+  if (!isSpeechSupported()) return;
+  const cleanText = text.trim();
+  if (!cleanText) return;
+
   stopSpeaking();
 
   const settings = loadSpeechSettings();
   const target = targetLang(lang, settings.accent);
+  const isSlow = options.slow !== undefined ? options.slow : settings.rate === 'slow';
+  const rate: SpeechRate = isSlow ? 'slow' : 'normal';
 
-  if (isNativeSpeechSupported()) {
-    try {
-      const utterance = new SpeechSynthesisUtterance(text);
-      utterance.lang = target;
-      const voice = findVoice(target);
-      if (voice) {
-        utterance.voice = voice;
-      }
-      const isSlow = options.slow !== undefined ? options.slow : settings.rate === 'slow';
-      utterance.rate = isSlow ? RATES.slow : RATES.normal;
-
-      let started = false;
-      utterance.onstart = () => {
-        started = true;
-      };
-
-      utterance.onerror = () => {
-        if (!started) {
-          playAudioFallback(text, target, options);
-        }
-      };
-
-      // Fix lỗi Chrome / WebView trên Android bị treo trạng thái paused
-      if (window.speechSynthesis.paused) {
-        window.speechSynthesis.resume();
-      }
-
-      window.speechSynthesis.speak(utterance);
-
-      // Watchdog: Nếu sau 1.2s trình duyệt không thể phát âm (do không có TTS engine cài trên máy) -> tự động chuyển sang Audio fallback
-      setTimeout(() => {
-        if (!started && (!window.speechSynthesis.speaking || window.speechSynthesis.paused)) {
-          try {
-            window.speechSynthesis.cancel();
-          } catch {
-            // ignore
-          }
-          playAudioFallback(text, target, options);
-        }
-      }, 1200);
-
-      return;
-    } catch {
-      // Chuyển sang fallback nếu lỗi khởi tạo utterance
-    }
+  const audio = getSharedAudio();
+  if (!audio) {
+    speakWithBrowserSynth(cleanText, target, rate);
+    return;
   }
 
-  // Dự phòng khi trình duyệt không hỗ trợ Web Speech API (như Vivo Browser, Zalo webview, etc.)
-  playAudioFallback(text, target, options);
+  let fallbackTriggered = false;
+  const fallbackToBrowser = () => {
+    if (fallbackTriggered || isInAppBrowser()) return;
+    fallbackTriggered = true;
+    speakWithBrowserSynth(cleanText, target, rate);
+  };
+
+  audio.src = buildTtsUrl(cleanText, target, rate);
+  audio.playbackRate = 1;
+  audio.onerror = fallbackToBrowser;
+
+  try {
+    // Gọi play() đồng bộ trong luồng click để không bị iOS/Zalo WebView chặn Autoplay.
+    const playResult = audio.play();
+    if (playResult && typeof playResult.catch === 'function') {
+      playResult.catch((err: unknown) => {
+        if (err instanceof Error && err.name === 'AbortError') return;
+        fallbackToBrowser();
+      });
+    }
+  } catch {
+    fallbackToBrowser();
+  }
 }
