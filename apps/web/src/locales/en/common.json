@@ -57,9 +57,12 @@
     "label": "Copy link"
   },
   "inAppBrowser": {
-    "hint": "You are inside Zalo's browser. For microphone access and the best experience, tap ⋮ → Open in browser.",
+    "title": "Open in Chrome or Safari",
+    "description": "You are inside Zalo's built-in browser, which may block your microphone (Speak mode) and feel less smooth.",
+    "guide": "Tap ⋮ (or ⋯) in the top corner → choose Open in browser (Chrome / Safari).",
     "copyLink": "Copy link",
     "copied": "Link copied — paste it into Chrome or Safari.",
+    "continueHere": "Continue here",
     "dismiss": "Dismiss notice"
   },
   "dateTime": {
