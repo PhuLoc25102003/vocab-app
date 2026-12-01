@@ -67,6 +67,24 @@ test.describe.serial('quản lý bộ từ và các chế độ học', () => {
     await page.addInitScript(() => {
       const spoken: string[] = [];
       Object.assign(window, { spokenWords: spoken });
+      class FakeAudio {
+        src = '';
+        playbackRate = 1;
+        currentTime = 0;
+        onerror: (() => void) | null = null;
+        pause() {}
+        play() {
+          try {
+            const url = new URL(this.src, window.location.origin);
+            const text = url.searchParams.get('text');
+            if (text) spoken.push(text);
+          } catch {
+            // Bỏ qua URL không hợp lệ trong test.
+          }
+          return Promise.resolve();
+        }
+      }
+      Object.assign(window, { Audio: FakeAudio });
       Object.defineProperty(window, 'speechSynthesis', {
         configurable: true,
         value: {
