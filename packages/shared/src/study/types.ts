@@ -15,6 +15,20 @@ export const studyModeSchema = z.enum([
 ]);
 export type StudyMode = z.infer<typeof studyModeSchema>;
 
+/** Thứ tự lộ trình chuẩn từ dễ đến khó (trái qua phải, trên xuống dưới). */
+export const STUDY_MODE_ORDER: readonly StudyMode[] = [
+  'FLASHCARD',
+  'MCQ',
+  'MATCH',
+  'LEARN',
+  'WRITE',
+  'DICTATION',
+  'CLOZE',
+  'SPEAK',
+  'TEST',
+  'WORD_RAIN',
+];
+
 /** Tên chế độ hiện cho người dùng, ví dụ khi giáo viên giao bài. */
 export const STUDY_MODE_LABELS: Record<StudyMode, string> = {
   FLASHCARD: 'Flashcard',
