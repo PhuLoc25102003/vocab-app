@@ -1,19 +1,9 @@
-import type { StudyMode } from '@vocab/shared';
+import { STUDY_MODE_ORDER, type StudyMode } from '@vocab/shared';
 import type { Route } from 'next';
 import { parseStudyMode } from './modes/parse-mode';
 
-/** Chế độ ôn được ở trang Ôn hôm nay, theo thứ tự gợi ý. */
-export const REVIEW_MODES: readonly StudyMode[] = [
-  'FLASHCARD',
-  'LEARN',
-  'WRITE',
-  'DICTATION',
-  'MCQ',
-  'CLOZE',
-  'MATCH',
-  'TEST',
-  'SPEAK',
-];
+/** Chế độ ôn được ở trang Ôn hôm nay, đồng bộ theo thứ tự lộ trình chuẩn. */
+export const REVIEW_MODES: readonly StudyMode[] = STUDY_MODE_ORDER;
 
 const MODES_KEY = 'vocab.review-modes';
 const cardsKey = (setId: string) => `vocab.review-cards:${setId}`;

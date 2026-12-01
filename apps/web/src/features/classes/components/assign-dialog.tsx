@@ -3,7 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   createAssignmentSchema,
-  studyModeSchema,
+  STUDY_MODE_ORDER,
   WORD_RAIN_MIN_CARDS,
   type StudyMode,
 } from '@vocab/shared';
@@ -125,7 +125,7 @@ export function AssignDialog({
     });
   };
 
-  const others = studyModeSchema.options.filter((mode) => !modes.includes(mode));
+  const others = STUDY_MODE_ORDER.filter((mode) => !modes.includes(mode));
   const tooFewCards = (mode: StudyMode) => {
     const cardCount = selected?.cardCount ?? WORD_RAIN_MIN_CARDS;
     return (

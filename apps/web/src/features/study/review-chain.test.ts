@@ -20,11 +20,12 @@ describe('review-chain', () => {
   });
 
   it('đọc danh sách chế độ, bỏ giá trị lạ và trùng', () => {
-    expect(parseModeList('mcq,abc,MCQ,write,invalid_mode,test,speak')).toEqual([
+    expect(parseModeList('mcq,abc,MCQ,write,invalid_mode,test,speak,word_rain')).toEqual([
       'MCQ',
       'WRITE',
       'TEST',
       'SPEAK',
+      'WORD_RAIN',
     ]);
     expect(parseModeList(undefined)).toEqual([]);
   });
