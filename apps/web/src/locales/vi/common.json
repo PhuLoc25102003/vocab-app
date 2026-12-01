@@ -57,9 +57,12 @@
     "label": "Sao chép đường dẫn"
   },
   "inAppBrowser": {
-    "hint": "Bạn đang mở trong Zalo. Để dùng micro hoặc trải nghiệm mượt hơn, bấm ⋮ ở góc trên → Mở bằng trình duyệt.",
+    "title": "Mở bằng Chrome hoặc Safari",
+    "description": "Bạn đang dùng trình duyệt bên trong Zalo nên micro (Luyện nói) có thể bị chặn và thao tác kém mượt hơn.",
+    "guide": "Bấm nút ⋮ (hoặc ⋯) ở góc trên màn hình → chọn Mở bằng trình duyệt (Chrome / Safari).",
     "copyLink": "Sao chép link",
     "copied": "Đã sao chép link, hãy dán vào Chrome hoặc Safari.",
+    "continueHere": "Tiếp tục dùng ở đây",
     "dismiss": "Đóng thông báo"
   },
   "dateTime": {
