@@ -42,6 +42,8 @@ export function SpeechSettings() {
   }, []);
 
   useEffect(() => {
+    // Khi trình duyệt hỗ trợ HTML5 Audio, app phát giọng Edge TTS từ API nên không cần giọng cài sẵn trên máy.
+    if (typeof Audio !== 'undefined') return;
     if (!isNativeSpeechSupported() || typeof window.speechSynthesis === 'undefined') return;
     // Danh sách giọng của trình duyệt có thể tải sau.
     const check = () => setExact(hasExactVoice(settings.accent));

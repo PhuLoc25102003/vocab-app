@@ -29,6 +29,8 @@ export function buildContentSecurityPolicy({
     `style-src 'self' 'unsafe-inline' ${GOOGLE_IDENTITY_URL}/style`,
     // Ảnh của thẻ nằm ở Cloudinary (`res.cloudinary.com`) hoặc các nguồn ảnh trực tuyến (Unsplash, Pixabay).
     `img-src 'self' data: blob: ${CLOUDINARY_IMAGE_ORIGIN} https://images.unsplash.com https://pixabay.com https://cdn.pixabay.com https://lh3.googleusercontent.com`,
+    // Âm thanh phát âm tải từ endpoint `/tts` của API (hoặc `blob:`).
+    ['media-src', "'self'", 'blob:', apiOrigin].filter(Boolean).join(' '),
     "font-src 'self'",
     [
       'connect-src',

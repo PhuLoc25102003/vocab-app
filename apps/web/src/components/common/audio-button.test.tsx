@@ -16,8 +16,36 @@ describe('AudioButton', () => {
     Reflect.deleteProperty(window, 'speechSynthesis');
   });
 
-  it('đọc đúng nội dung và ngôn ngữ', async () => {
+  it('đọc đúng nội dung và ngôn ngữ qua API Audio', async () => {
+    const play = vi.fn().mockResolvedValue(undefined);
+    let lastSrc = '';
+    vi.stubGlobal(
+      'Audio',
+      class {
+        set src(value: string) {
+          lastSrc = value;
+        }
+        get src() {
+          return lastSrc;
+        }
+        playbackRate = 1;
+        currentTime = 0;
+        onerror: (() => void) | null = null;
+        pause = vi.fn();
+        play = play;
+      },
+    );
+    renderButton();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Nghe apple' }));
+
+    expect(play).toHaveBeenCalledTimes(1);
+    expect(lastSrc).toContain('/tts?text=apple&lang=en-GB&rate=normal');
+  });
+
+  it('dùng speechSynthesis khi không có HTML5 Audio', async () => {
     const speak = vi.fn();
+    vi.stubGlobal('Audio', undefined);
     Object.defineProperty(window, 'speechSynthesis', {
       configurable: true,
       value: { speak, cancel: vi.fn() },

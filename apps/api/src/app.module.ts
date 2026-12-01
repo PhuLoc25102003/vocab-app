@@ -14,6 +14,7 @@ import { validateEnv } from './config/env';
 import { MailModule } from './infrastructure/mail/mail.module';
 import { PushModule } from './infrastructure/push/push.module';
 import { StorageModule } from './infrastructure/storage/storage.module';
+import { TtsInfraModule } from './infrastructure/tts/tts.module';
 import { RedisModule } from './infrastructure/redis/redis.module';
 import { PrismaModule } from './infrastructure/prisma/prisma.module';
 import { AuthModule } from './modules/auth/auth.module';
@@ -29,6 +30,7 @@ import { NotificationsModule } from './modules/notifications/notifications.modul
 import { ProgressModule } from './modules/progress/progress.module';
 import { SetsModule } from './modules/sets/sets.module';
 import { StudyModule } from './modules/study/study.module';
+import { TtsModule } from './modules/tts/tts.module';
 import { UploadsModule } from './modules/uploads/uploads.module';
 import { UsersModule } from './modules/users/users.module';
 import { PresenceModule } from './modules/presence/presence.module';
@@ -41,6 +43,7 @@ import { PresenceModule } from './modules/presence/presence.module';
     PushModule,
     RedisModule,
     StorageModule,
+    TtsInfraModule,
     AuthCoreModule,
     AuthModule,
     UsersModule,
@@ -57,6 +60,7 @@ import { PresenceModule } from './modules/presence/presence.module';
     NotificationsModule,
     JobsModule,
     HealthModule,
+    TtsModule,
     UploadsModule,
     AiInfraModule,
     AiModule,

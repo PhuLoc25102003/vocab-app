@@ -56,6 +56,12 @@
     "failed": "Could not copy. Open the public page and copy it from the address bar.",
     "label": "Copy link"
   },
+  "inAppBrowser": {
+    "hint": "You are inside Zalo's browser. For microphone access and the best experience, tap ⋮ → Open in browser.",
+    "copyLink": "Copy link",
+    "copied": "Link copied — paste it into Chrome or Safari.",
+    "dismiss": "Dismiss notice"
+  },
   "dateTime": {
     "noDue": "No due date",
     "endOfToday": "End of today",

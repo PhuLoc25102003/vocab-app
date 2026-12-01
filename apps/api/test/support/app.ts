@@ -13,6 +13,14 @@ import {
   OBJECT_STORAGE,
   type ObjectStorage,
 } from '../../src/infrastructure/storage/object-storage';
+import {
+  TTS_SYNTHESIZER,
+  type ITtsSynthesizer,
+} from '../../src/infrastructure/tts/tts-synthesizer';
+
+const defaultFakeTts: ITtsSynthesizer = {
+  synthesize: () => Promise.resolve(Buffer.from('ID3fake')),
+};
 
 /**
  * Dựng AppModule thật, kèm guard, filter và database test.
@@ -27,11 +35,13 @@ export async function createTestApp(
     storage = null,
     push = new InMemoryPushSender(),
     ai = null,
+    tts = defaultFakeTts,
   }: {
     redis?: RedisClient | null;
     storage?: ObjectStorage | null;
     push?: PushSender;
     ai?: CardWriter | null;
+    tts?: ITtsSynthesizer;
   } = {},
 ): Promise<NestFastifyApplication> {
   const moduleRef = await Test.createTestingModule({
@@ -46,6 +56,8 @@ export async function createTestApp(
     .useValue(push)
     .overrideProvider(CARD_WRITER)
     .useValue(ai)
+    .overrideProvider(TTS_SYNTHESIZER)
+    .useValue(tts)
     .compile();
 
   const adapter = new FastifyAdapter({
