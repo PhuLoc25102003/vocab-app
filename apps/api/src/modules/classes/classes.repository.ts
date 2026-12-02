@@ -74,6 +74,15 @@ export class ClassesRepository extends BaseRepository {
     return { items: rows.map(toClass), total };
   }
 
+  /** Toàn bộ lớp đang hoạt động của giáo viên (gọn, không phân trang) để chọn khi giao bài. */
+  findOptionsByTeacher(teacherId: string) {
+    return this.prisma.class.findMany({
+      where: { teacherId, archivedAt: null },
+      select: { id: true, name: true },
+      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+    });
+  }
+
   /** Bài giao, học sinh và bài nộp đúng hạn từ `since` để tính số liệu nhanh của các lớp. */
   async findListStatsInput(classIds: string[], since: Date, now: Date) {
     if (classIds.length === 0) return { assignments: [], members: [], onTime: [] };

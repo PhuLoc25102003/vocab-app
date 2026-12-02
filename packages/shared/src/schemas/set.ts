@@ -332,3 +332,13 @@ export type SetDetail = z.infer<typeof setDetailSchema>;
 
 export const setResponseSchema = z.object({ data: setSummarySchema });
 export const setDetailResponseSchema = z.object({ data: setDetailSchema });
+
+/** Tóm tắt gọn để chọn bộ từ trong ô tìm kiếm / dropdown (không phân trang). */
+export const setOptionSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  visibility: visibilitySchema,
+  cardCount: z.number(),
+});
+export type SetOption = z.infer<typeof setOptionSchema>;
+export const setOptionListResponseSchema = z.object({ data: z.array(setOptionSchema) });

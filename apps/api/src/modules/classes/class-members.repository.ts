@@ -66,6 +66,16 @@ export class ClassMembersRepository extends BaseRepository {
     return { items: rows.map(toJoinedClass), total };
   }
 
+  /** Toàn bộ lớp đang hoạt động đã tham gia (gọn, không phân trang) để chọn trong bộ lọc / xếp hạng. */
+  async findJoinedOptions(userId: string) {
+    const rows = await this.prisma.classMember.findMany({
+      where: { userId, class: { archivedAt: null } },
+      select: { class: { select: { id: true, name: true } } },
+      orderBy: [{ joinedAt: 'desc' }, { classId: 'asc' }],
+    });
+    return rows.map((row) => row.class);
+  }
+
   /** Một học sinh trong lớp, tài khoản đã xoá coi như không còn trong lớp. */
   async findMember(classId: string, userId: string) {
     const row = await this.prisma.classMember.findFirst({

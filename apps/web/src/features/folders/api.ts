@@ -1,9 +1,11 @@
 import {
   folderListSchema,
+  folderOptionListResponseSchema,
   folderResponseSchema,
   setResponseSchema,
   type Folder,
   type FolderList,
+  type FolderOption,
 } from '@vocab/shared';
 import { http } from '@/lib/http';
 
@@ -12,6 +14,11 @@ export const FOLDER_PAGE_LIMIT = 100;
 
 export async function listFolders(): Promise<FolderList> {
   return folderListSchema.parse(await http(`/folders?page=1&limit=${FOLDER_PAGE_LIMIT}`));
+}
+
+/** Toàn bộ thư mục (gọn, không phân trang) để chọn khi chuyển bộ từ. */
+export async function listFolderOptions(): Promise<FolderOption[]> {
+  return folderOptionListResponseSchema.parse(await http('/folders/options')).data;
 }
 
 export async function createFolder(name: string): Promise<Folder> {

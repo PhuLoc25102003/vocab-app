@@ -1,8 +1,8 @@
 import {
-  joinedClassListSchema,
+  classOptionListResponseSchema,
   leaderboardResponseSchema,
   leaderboardVisibilityResponseSchema,
-  type JoinedClassList,
+  type ClassOption,
   type Leaderboard,
   type LeaderboardQuery,
 } from '@vocab/shared';
@@ -16,13 +16,13 @@ export const leaderboardKeys = {
 };
 
 /**
- * Mọi lớp đã tham gia để làm tab. Cùng khoá và cùng dữ liệu với `allJoinedClassesQuery` của trang
- * Lớp học (feature không import lẫn nhau), nên hai trang dùng chung một request.
+ * Mọi lớp đã tham gia (gọn, không phân trang) để làm tab. Cùng khoá và cùng dữ liệu với
+ * `joinedClassOptionsQuery` của trang Lớp học (feature không import lẫn nhau).
  */
 export const joinedClassesQuery = {
-  queryKey: ['classes', 'joined', 1, '', 100] as const,
-  queryFn: async (): Promise<JoinedClassList> =>
-    joinedClassListSchema.parse(await http('/classes/joined?page=1&limit=100')),
+  queryKey: ['classes', 'joined', 'options'] as const,
+  queryFn: async (): Promise<ClassOption[]> =>
+    classOptionListResponseSchema.parse(await http('/classes/joined/options')).data,
 };
 
 /** `scope` là `global` hoặc id của lớp. */

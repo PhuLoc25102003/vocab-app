@@ -21,6 +21,7 @@ Nguồn: tách từ `spec-source.md`, đã đối chiếu với code. REST, ti�
 | PATCH  | /users/me                                      | Đã đăng nhập                | Sửa tên, ảnh đại diện, mật khẩu                            |
 | DELETE | /users/me                                      | Đã đăng nhập                | Xoá hẳn tài khoản và dữ liệu                               |
 | GET    | /sets                                          | Đã đăng nhập                | Bộ từ của tôi, phân trang                                  |
+| GET    | /sets/options                                  | Đã đăng nhập                | Danh sách gọn bộ từ của tôi để chọn (không phân trang)     |
 | GET    | /sets/public                                   | Công khai                   | Tìm bộ từ công khai                                        |
 | GET    | /sets/public/series                            | Công khai                   | Sách và bộ sưu tập công khai, phân trang                   |
 | POST   | /sets                                          | STUDENT+                    | Tạo bộ từ kèm danh sách thẻ                                |
@@ -30,16 +31,19 @@ Nguồn: tách từ `spec-source.md`, đã đối chiếu với code. REST, ti�
 | POST   | /sets/:id/duplicate                            | Đã đăng nhập                | Sao chép bộ từ xem được về tài khoản                       |
 | PUT    | /sets/:id/cards                                | Chủ, ADMIN                  | Lưu toàn bộ thẻ (thêm, sửa, xoá, đổi thứ tự)               |
 | GET    | /folders                                       | Đã đăng nhập                | Thư mục của tôi kèm số bộ từ                               |
+| GET    | /folders/options                               | Đã đăng nhập                | Danh sách gọn thư mục của tôi để chọn (không phân trang)   |
 | POST   | /folders                                       | Đã đăng nhập                | Tạo thư mục                                                |
 | PATCH  | /folders/:id                                   | Chủ                         | Đổi tên thư mục                                            |
 | DELETE | /folders/:id                                   | Chủ                         | Xoá thư mục, giữ bộ từ                                     |
 | GET    | /classes                                       | TEACHER, ADMIN              | Lớp tôi dạy kèm số thành viên, tìm và sắp xếp              |
+| GET    | /classes/options                               | TEACHER, ADMIN              | Danh sách gọn lớp đang dạy để chọn (không phân trang)      |
 | POST   | /classes                                       | TEACHER, ADMIN              | Tạo lớp, server sinh mã tham gia                           |
 | GET    | /classes/:id                                   | Giáo viên của lớp, ADMIN    | Chi tiết lớp                                               |
 | PATCH  | /classes/:id                                   | Giáo viên của lớp, ADMIN    | Sửa tên, mô tả, lưu trữ hoặc mở lại lớp                    |
 | POST   | /classes/:id/join-code                         | Giáo viên của lớp, ADMIN    | Đổi mã tham gia                                            |
 | POST   | /classes/join                                  | Đã đăng nhập                | Tham gia lớp bằng mã                                       |
 | GET    | /classes/joined                                | Đã đăng nhập                | Lớp tôi đã tham gia                                        |
+| GET    | /classes/joined/options                        | Đã đăng nhập                | Danh sách gọn lớp đã tham gia để chọn (không phân trang)   |
 | GET    | /classes/assignments                           | Đã đăng nhập                | Bài cần làm ở các lớp đã tham gia, kèm trạng thái          |
 | DELETE | /classes/:id/members/me                        | Thành viên                  | Rời lớp                                                    |
 | GET    | /classes/:id/members                           | Giáo viên của lớp, ADMIN    | Thành viên của lớp                                         |

@@ -84,6 +84,10 @@ export class ClassesService {
     return paginated(withStats, total, query);
   }
 
+  async listTaughtOptions(teacherId: string) {
+    return ok(await this.classes.findOptionsByTeacher(teacherId));
+  }
+
   async get(id: string) {
     const found = await this.classes.findById(id);
     if (!found) {

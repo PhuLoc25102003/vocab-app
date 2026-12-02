@@ -54,6 +54,13 @@ export class SetsController {
   }
 
   // Phải khai báo trước `:id`.
+  @Get('options')
+  @ApiOperation({ summary: 'Danh sách gọn bộ từ của tôi để chọn (không phân trang)' })
+  listMyOptions(@CurrentUser() user: CurrentUserData) {
+    return this.sets.listMyOptions(user.id);
+  }
+
+  // Phải khai báo trước `:id`.
   @Public()
   @Get('public')
   @ApiOperation({ summary: 'Tìm bộ từ công khai' })

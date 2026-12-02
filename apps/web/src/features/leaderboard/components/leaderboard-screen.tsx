@@ -32,7 +32,7 @@ export function LeaderboardScreen() {
   const { t } = useTranslation('common');
   const searchParams = useSearchParams();
   // Dùng chung cache lớp đã tham gia với trang Lớp học.
-  const classes = useQuery({ ...joinedClassesQuery, select: (list) => list.data });
+  const classes = useQuery(joinedClassesQuery);
   const requested = searchParams.get('scope') ?? 'global';
   // Lớp không còn trong danh sách (đã rời lớp) thì quay về bảng chung.
   const scope =
