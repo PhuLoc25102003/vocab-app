@@ -3,7 +3,7 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { toast } from 'sonner';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { listFolders, moveSetToFolder } from '../api';
+import { listFolderOptions, moveSetToFolder } from '../api';
 import { SetFolderPicker } from './set-folder-picker';
 
 vi.mock('../api');
@@ -22,13 +22,10 @@ describe('SetFolderPicker', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(moveSetToFolder).mockResolvedValue();
-    vi.mocked(listFolders).mockResolvedValue({
-      data: [
-        { id: 'f1', name: 'Lớp 6', setCount: 1 },
-        { id: 'f2', name: 'Ôn thi', setCount: 0 },
-      ],
-      meta: { page: 1, limit: 100, total: 2 },
-    });
+    vi.mocked(listFolderOptions).mockResolvedValue([
+      { id: 'f1', name: 'Lớp 6' },
+      { id: 'f2', name: 'Ôn thi' },
+    ]);
   });
 
   it('hiện thư mục hiện tại, chọn thư mục khác thì chuyển bộ từ', async () => {
@@ -83,10 +80,10 @@ describe('SetFolderPicker', () => {
   });
 
   it('không hiện khi chưa có thư mục nào', async () => {
-    vi.mocked(listFolders).mockResolvedValue({ data: [], meta: { page: 1, limit: 100, total: 0 } });
+    vi.mocked(listFolderOptions).mockResolvedValue([]);
     renderPicker(null);
 
-    await waitFor(() => expect(listFolders).toHaveBeenCalled());
+    await waitFor(() => expect(listFolderOptions).toHaveBeenCalled());
     expect(screen.queryByRole('button')).not.toBeInTheDocument();
   });
 });

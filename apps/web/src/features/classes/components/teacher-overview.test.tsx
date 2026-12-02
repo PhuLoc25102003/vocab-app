@@ -3,14 +3,14 @@ import type { TeacherOverview as Overview } from '@vocab/shared';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getTeacherOverview, listClasses, listMySetsForAssigning } from '../api';
+import { getTeacherOverview, listClassOptions, listMySetsForAssigning } from '../api';
 import { TeacherOverview } from './teacher-overview';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('../api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../api')>()),
   getTeacherOverview: vi.fn(),
-  listClasses: vi.fn(),
+  listClassOptions: vi.fn(),
   listMySetsForAssigning: vi.fn(),
 }));
 
@@ -64,23 +64,7 @@ function renderOverview() {
 describe('TeacherOverview', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(listClasses).mockResolvedValue({
-      data: [
-        {
-          id: 'c1',
-          name: 'Fa1',
-          description: null,
-          joinCode: 'ABC234',
-          archivedAt: null,
-          createdAt: '2026-11-01T00:00:00.000Z',
-          memberCount: 32,
-          leaderboardEnabled: true,
-          openAssignmentCount: 2,
-          onTimeRate: 78,
-        },
-      ],
-      meta: { page: 1, limit: 20, total: 1 },
-    });
+    vi.mocked(listClassOptions).mockResolvedValue([{ id: 'c1', name: 'Fa1' }]);
     vi.mocked(listMySetsForAssigning).mockResolvedValue([]);
   });
 

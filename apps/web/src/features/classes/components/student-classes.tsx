@@ -47,9 +47,8 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { formErrorMessage } from '@/lib/form-errors';
 import { HttpError } from '@/lib/http';
 import {
-  allJoinedClassesQuery,
+  joinedClassOptionsQuery,
   classKeys,
-  firstJoinedPage,
   JOINED_PAGE_SIZE,
   joinClass,
   leaveClass,
@@ -187,8 +186,7 @@ function MyAssignments({ view }: { view: ClassesView }) {
     queryKey: classKeys.myAssignmentsQuery(view.bpage, filter),
     queryFn: () => listMyAssignments(view.bpage, filter),
   });
-  // Ô lọc lớp lấy tối đa 100 lớp đã tham gia, đủ cho một học sinh.
-  const classes = useQuery(allJoinedClassesQuery);
+  const classes = useQuery(joinedClassOptionsQuery);
   const filtered = Boolean(view.classId || view.q);
   const counts = assignments.data?.counts;
 
@@ -252,7 +250,7 @@ function MyAssignments({ view }: { view: ClassesView }) {
                   onChange={(event) => go({ classId: event.target.value })}
                 >
                   <option value="">{t('student.allClasses')}</option>
-                  {classes.data?.data.map((klass) => (
+                  {classes.data?.map((klass) => (
                     <option key={klass.id} value={klass.id}>
                       {klass.name}
                     </option>
@@ -355,16 +353,10 @@ function JoinedRow({ item }: { item: JoinedClass }) {
 function JoinedClasses({ view }: { view: ClassesView }) {
   const { t } = useTranslation('classes');
   const router = useRouter();
-  // Trang đầu không tìm kiếm cắt từ danh sách đầy đủ mà ô lọc lớp đã tải, không gọi API thêm.
-  const firstPage = view.cpage === 1 && !view.cq;
-  const joined = useQuery(
-    firstPage
-      ? { ...allJoinedClassesQuery, select: firstJoinedPage }
-      : {
-          queryKey: classKeys.joinedQuery(view.cpage, view.cq, JOINED_PAGE_SIZE),
-          queryFn: () => listJoinedClasses(view.cpage, { q: view.cq || undefined }),
-        },
-  );
+  const joined = useQuery({
+    queryKey: classKeys.joinedQuery(view.cpage, view.cq, JOINED_PAGE_SIZE),
+    queryFn: () => listJoinedClasses(view.cpage, { q: view.cq || undefined }),
+  });
 
   let body;
   if (joined.isPending) {

@@ -31,3 +31,11 @@ export const folderListSchema = z.object({
 export type FolderList = z.infer<typeof folderListSchema>;
 
 export const folderResponseSchema = z.object({ data: folderSchema });
+
+/** Thư mục gọn để chọn trong menu / hộp thoại chuyển thư mục. */
+export const folderOptionSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+});
+export type FolderOption = z.infer<typeof folderOptionSchema>;
+export const folderOptionListResponseSchema = z.object({ data: z.array(folderOptionSchema) });

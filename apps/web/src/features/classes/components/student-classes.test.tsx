@@ -4,7 +4,13 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HttpError } from '@/lib/http';
-import { joinClass, leaveClass, listJoinedClasses, listMyAssignments } from '../api';
+import {
+  joinClass,
+  leaveClass,
+  listJoinedClasses,
+  listJoinedClassOptions,
+  listMyAssignments,
+} from '../api';
 import { StudentClasses } from './student-classes';
 
 const navigation = vi.hoisted(() => ({ params: new URLSearchParams(), push: vi.fn() }));
@@ -14,16 +20,17 @@ vi.mock('next/navigation', () => ({
 }));
 vi.mock('../api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../api')>();
-  const listJoinedClasses = vi.fn();
+  const listJoinedClassOptions = vi.fn();
   return {
     ...actual,
     joinClass: vi.fn(),
     leaveClass: vi.fn(),
-    listJoinedClasses,
+    listJoinedClasses: vi.fn(),
+    listJoinedClassOptions,
     listMyAssignments: vi.fn(),
-    allJoinedClassesQuery: {
-      ...actual.allJoinedClassesQuery,
-      queryFn: () => listJoinedClasses(1, { limit: actual.ALL_JOINED_LIMIT }),
+    joinedClassOptionsQuery: {
+      ...actual.joinedClassOptionsQuery,
+      queryFn: () => listJoinedClassOptions(),
     },
   };
 });
@@ -70,6 +77,7 @@ describe('StudentClasses', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(listJoinedClasses).mockResolvedValue(page([joined]));
+    vi.mocked(listJoinedClassOptions).mockResolvedValue([{ id: joined.id, name: joined.name }]);
     vi.mocked(listMyAssignments).mockResolvedValue(
       page([
         assignment({ id: 'a3', setTitle: 'Trễ', progressStatus: 'missed', setId: 's3' }),

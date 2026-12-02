@@ -162,6 +162,15 @@ export class SetsRepository extends BaseRepository {
     ]);
   }
 
+  /** Toàn bộ bộ từ của chủ (gọn, không phân trang) để chọn khi giao bài. */
+  findOptionsByOwner(ownerId: string) {
+    return this.prisma.studySet.findMany({
+      where: { ownerId, deletedAt: null },
+      select: { id: true, title: true, visibility: true, cardCount: true },
+      orderBy: [{ updatedAt: 'desc' }, { id: 'asc' }],
+    });
+  }
+
   findPublic({ q, grade, topic, category, level, series, ownerId, ...query }: PublicSetQuery) {
     const where: Prisma.StudySetWhereInput = {
       visibility: 'PUBLIC',

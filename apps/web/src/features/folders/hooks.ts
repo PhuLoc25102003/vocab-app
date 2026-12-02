@@ -1,12 +1,26 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { createFolder, deleteFolder, listFolders, moveSetToFolder, renameFolder } from './api';
+import {
+  createFolder,
+  deleteFolder,
+  listFolderOptions,
+  listFolders,
+  moveSetToFolder,
+  renameFolder,
+} from './api';
 
-export const folderKeys = { all: ['folders'] as const };
+export const folderKeys = {
+  all: ['folders'] as const,
+  options: ['folders', 'options'] as const,
+};
 // Danh sách bộ từ dùng khoá bắt đầu bằng 'sets'.
 const SETS_KEY = ['sets'] as const;
 
 export function useFolders() {
   return useQuery({ queryKey: folderKeys.all, queryFn: listFolders });
+}
+
+export function useFolderOptions() {
+  return useQuery({ queryKey: folderKeys.options, queryFn: listFolderOptions });
 }
 
 /** Mọi thay đổi thư mục đều làm đổi số bộ và danh sách bộ từ. */

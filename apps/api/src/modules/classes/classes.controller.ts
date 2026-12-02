@@ -61,6 +61,13 @@ export class ClassesController {
     return this.classes.listTaught(user.id, query);
   }
 
+  // Phải khai báo trước `:id`.
+  @Get('options')
+  @ApiOperation({ summary: 'Danh sách gọn lớp đang dạy để chọn (không phân trang)' })
+  listOptions(@CurrentUser() user: CurrentUserData) {
+    return this.classes.listTaughtOptions(user.id);
+  }
+
   @Post()
   @ApiOperation({ summary: 'Tạo lớp, server sinh mã tham gia' })
   @ApiZodBody(createClassSchema)

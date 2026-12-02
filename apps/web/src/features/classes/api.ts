@@ -6,6 +6,7 @@ import {
   classListSchema,
   classMemberListSchema,
   classMemberResponseSchema,
+  classOptionListResponseSchema,
   memberResultListSchema,
   classResponseSchema,
   joinedClassListSchema,
@@ -16,7 +17,7 @@ import {
   myAssignmentListSchema,
   submissionResponseSchema,
   teacherOverviewResponseSchema,
-  setListSchema,
+  setOptionListResponseSchema,
   type Assignment,
   type AssignmentGroup,
   type AssignmentListQuery,
@@ -26,6 +27,7 @@ import {
   type AssignmentSummary,
   type Class,
   type ClassList,
+  type ClassOption,
   type ClassSort,
   type ClassMember,
   type ClassMemberList,
@@ -41,7 +43,7 @@ import {
   type MyAssignmentList,
   type Submission,
   type TeacherOverview,
-  type SetSummary,
+  type SetOption,
   type UpdateClassInput,
 } from '@vocab/shared';
 import { http } from '@/lib/http';
@@ -53,6 +55,7 @@ export const classKeys = {
   all: ['classes'] as const,
   list: (archived: boolean, page: number, q = '', sort: ClassSort = '-createdAt') =>
     ['classes', 'list', archived, page, q, sort] as const,
+  options: ['classes', 'options'] as const,
   detail: (id: string) => ['classes', 'detail', id] as const,
   members: (id: string, page: number) => ['classes', 'members', id, page] as const,
   membersQuery: (id: string, page: number, q: string, sort: string) =>
@@ -65,6 +68,7 @@ export const classKeys = {
   joinedPage: (page: number) => ['classes', 'joined', page] as const,
   joinedQuery: (page: number, q: string, limit: number) =>
     ['classes', 'joined', page, q, limit] as const,
+  joinedOptions: ['classes', 'joined', 'options'] as const,
   member: (id: string, userId: string) => ['classes', 'member', id, userId] as const,
   memberResults: (id: string, userId: string) => ['classes', 'member-results', id, userId] as const,
   myAssignments: ['classes', 'my-assignments'] as const,
@@ -169,10 +173,14 @@ export async function removeAssignment(id: string, assignmentId: string): Promis
   });
 }
 
-/** Bộ từ của giáo viên để chọn khi giao bài, mới sửa trước. */
-export async function listMySetsForAssigning(): Promise<SetSummary[]> {
-  const params = new URLSearchParams({ page: '1', limit: '100', sort: '-updatedAt' });
-  return setListSchema.parse(await http(`/sets?${params.toString()}`)).data;
+/** Toàn bộ lớp đang dạy (gọn, không phân trang) để chọn khi giao bài. */
+export async function listClassOptions(): Promise<ClassOption[]> {
+  return classOptionListResponseSchema.parse(await http('/classes/options')).data;
+}
+
+/** Toàn bộ bộ từ của giáo viên (gọn, không phân trang) để chọn khi giao bài. */
+export async function listMySetsForAssigning(): Promise<SetOption[]> {
+  return setOptionListResponseSchema.parse(await http('/sets/options')).data;
 }
 
 export const RESULTS_PAGE_SIZE = 50;
@@ -226,25 +234,18 @@ export async function listJoinedClasses(
   return joinedClassListSchema.parse(await http(`/classes/joined?${params.toString()}`));
 }
 
-/** Tối đa số lớp một trang cho phép, đủ cho một học sinh. */
-export const ALL_JOINED_LIMIT = 100;
+export async function listJoinedClassOptions(): Promise<ClassOption[]> {
+  return classOptionListResponseSchema.parse(await http('/classes/joined/options')).data;
+}
 
 /**
- * Mọi lớp đã tham gia trong một request. Ô lọc lớp và trang đầu danh sách lớp dùng chung, tab của
- * Xếp hạng (`joinedClassesQuery`) cũng dùng đúng khoá này, nên chỉ gọi API một lần.
+ * Mọi lớp đã tham gia (gọn, không phân trang) để làm ô lọc lớp và tab Xếp hạng (`joinedClassesQuery`
+ * dùng đúng khoá này nên chỉ gọi API một lần).
  */
-export const allJoinedClassesQuery = {
-  queryKey: classKeys.joinedQuery(1, '', ALL_JOINED_LIMIT),
-  queryFn: () => listJoinedClasses(1, { limit: ALL_JOINED_LIMIT }),
+export const joinedClassOptionsQuery = {
+  queryKey: classKeys.joinedOptions,
+  queryFn: listJoinedClassOptions,
 };
-
-/** Trang 1 của danh sách lớp lấy từ danh sách đầy đủ, cùng thứ tự với API. */
-export function firstJoinedPage(list: JoinedClassList): JoinedClassList {
-  return {
-    data: list.data.slice(0, JOINED_PAGE_SIZE),
-    meta: { ...list.meta, limit: JOINED_PAGE_SIZE },
-  };
-}
 
 export const MY_ASSIGNMENTS_PAGE_SIZE = 20;
 

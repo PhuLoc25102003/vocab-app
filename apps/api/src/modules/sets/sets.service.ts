@@ -52,6 +52,10 @@ export class SetsService {
     return paginated(items, total, query);
   }
 
+  async listMyOptions(ownerId: string) {
+    return ok(await this.sets.findOptionsByOwner(ownerId));
+  }
+
   async listPublic(query: PublicSetQuery) {
     const [items, total] = await this.sets.findPublic(query);
     return paginated(items, total, query);

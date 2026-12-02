@@ -21,7 +21,7 @@ import { PageHeader } from '@/components/common/page-header';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
-import { classKeys, getTeacherOverview, listClasses } from '../api';
+import { classKeys, getTeacherOverview, listClassOptions } from '../api';
 import { dueText } from './class-work';
 import { formatDateTime } from '../format';
 import { AssignDialog } from './assign-dialog';
@@ -186,8 +186,8 @@ export function TeacherOverview() {
   const [dialog, setDialog] = useState<'assign' | 'create' | null>(null);
   const overview = useQuery({ queryKey: classKeys.teacherOverview, queryFn: getTeacherOverview });
   const classes = useQuery({
-    queryKey: classKeys.list(false, 1),
-    queryFn: () => listClasses(false, 1),
+    queryKey: classKeys.options,
+    queryFn: listClassOptions,
     enabled: overview.isSuccess && overview.data.classCount > 0,
   });
 
@@ -219,7 +219,7 @@ export function TeacherOverview() {
         onOpenChange={(open) => setDialog(open ? 'create' : null)}
       />
       <AssignDialog
-        classes={classes.data?.data ?? []}
+        classes={classes.data ?? []}
         open={dialog === 'assign'}
         onOpenChange={(open) => setDialog(open ? 'assign' : null)}
       />

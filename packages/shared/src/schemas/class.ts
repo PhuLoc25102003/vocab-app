@@ -452,3 +452,11 @@ export const teacherOverviewSchema = z.object({
 });
 export type TeacherOverview = z.infer<typeof teacherOverviewSchema>;
 export const teacherOverviewResponseSchema = z.object({ data: teacherOverviewSchema });
+
+/** Lớp gọn để chọn trong bộ lọc / hộp thoại giao bài (không phân trang). */
+export const classOptionSchema = z.object({
+  id: z.string(),
+  name: z.string(),
+});
+export type ClassOption = z.infer<typeof classOptionSchema>;
+export const classOptionListResponseSchema = z.object({ data: z.array(classOptionSchema) });
