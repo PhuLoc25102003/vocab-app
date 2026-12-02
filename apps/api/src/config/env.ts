@@ -79,6 +79,12 @@ const envSchema = z.object({
    * một bản cũ (tài khoản mới không dùng được `gemini-2.5-flash` nữa).
    */
   GEMINI_MODEL: z.string().trim().min(1).default('gemini-flash-lite-latest'),
+  /** URL gốc của Gemini API; điền URL Cloudflare Worker nếu IP server bị chặn vùng. */
+  GEMINI_BASE_URL: z
+    .string()
+    .trim()
+    .pipe(z.union([z.literal(''), z.url()]))
+    .default(''),
   /** Số lượt "Điền bằng AI" mỗi ngày của một người, để gói miễn phí đủ cho mọi người. */
   AI_DAILY_LIMIT_PER_USER: z.coerce.number().int().min(1).default(20),
   /** Khoá API Pixabay để tìm ảnh trực tuyến cho thẻ. */
