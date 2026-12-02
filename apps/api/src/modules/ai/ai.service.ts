@@ -27,7 +27,8 @@ export function buildFillPrompt({ text, termLang, defLang }: AiFillCardsInput) {
       'Bạn soạn thẻ từ vựng cho học sinh Việt Nam.',
       `Người học dán một danh sách tự do các từ hoặc cụm từ bằng ngôn ngữ có mã "${termLang}": mỗi dòng, hoặc mỗi mục cách nhau bằng dấu phẩy hay chấm phẩy, là một mục; đôi khi có kèm nghĩa họ đã biết (sau dấu gạch, dấu hai chấm, dấu bằng hoặc dấu cách).`,
       'Với mỗi mục, trả về một thẻ:',
-      '- term: từ hoặc cụm từ cần học, giữ cách viết của người học, chỉ sửa lỗi chính tả rõ ràng; không viết hoa chữ đầu trừ danh từ riêng.',
+      `- term: từ hoặc cụm từ cần học viết đúng chính tả theo ngôn ngữ "${termLang}" (nếu người học gõ sai chính tả, thiếu hoặc thừa chữ, hãy đoán từ đúng mà người học muốn viết và sửa lại ` +
+        'cho chuẩn; không viết hoa chữ đầu trừ danh từ riêng).',
       `- definition: nghĩa bằng ngôn ngữ có mã "${defLang}", ngắn gọn, là nghĩa phổ biến nhất ở trình độ phổ thông. Nếu người học đã ghi nghĩa thì dùng nghĩa đó, chỉ sửa chính tả. Với một từ đơn, thêm từ loại viết tắt trong ngoặc ở đầu, ví dụ "(n) quả táo", "(v) chạy".`,
       '- phonetic: phiên âm của term; tiếng Anh dùng IPA dạng /ˈæp.əl/, tiếng Trung dùng pinyin, không có thì để chuỗi rỗng.',
       `- example: một câu ví dụ ngắn, dễ hiểu bằng ngôn ngữ có mã "${termLang}", có chứa đúng term.`,
