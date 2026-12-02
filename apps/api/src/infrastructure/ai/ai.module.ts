@@ -13,7 +13,8 @@ import { CARD_WRITER, GeminiCardWriter } from './card-writer';
       useFactory: (config: ConfigService<Env, true>) => {
         const apiKey = config.get('GEMINI_API_KEY', { infer: true });
         const model = config.get('GEMINI_MODEL', { infer: true });
-        return apiKey ? new GeminiCardWriter(apiKey, model) : null;
+        const baseUrl = config.get('GEMINI_BASE_URL', { infer: true });
+        return apiKey ? new GeminiCardWriter(apiKey, model, baseUrl || undefined) : null;
       },
     },
   ],

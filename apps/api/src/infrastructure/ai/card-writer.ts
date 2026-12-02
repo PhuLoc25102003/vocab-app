@@ -39,18 +39,25 @@ const RESPONSE_SCHEMA = {
   required: ['cards'],
 };
 
+export const DEFAULT_GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com';
+
 /** Gemini API gói miễn phí (Google AI Studio). */
 export class GeminiCardWriter implements CardWriter {
+  private readonly baseUrl: string;
+
   constructor(
     private readonly apiKey: string,
     private readonly model: string,
-  ) {}
+    baseUrl = DEFAULT_GEMINI_BASE_URL,
+  ) {
+    this.baseUrl = baseUrl.replace(/\/+$/, '');
+  }
 
   async writeCards({ system, user }: { system: string; user: string }): Promise<unknown> {
     let response: Response;
     try {
       response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(this.model)}:generateContent`,
+        `${this.baseUrl}/v1beta/models/${encodeURIComponent(this.model)}:generateContent`,
         {
           method: 'POST',
           headers: { 'content-type': 'application/json', 'x-goog-api-key': this.apiKey },
