@@ -72,7 +72,11 @@ export class GeminiCardWriter implements CardWriter {
       throw new CardWriterError(`Không gọi được Gemini: ${String(error)}`);
     }
     if (!response.ok) {
-      throw new CardWriterError(`Gemini trả ${response.status}`, response.status === 429);
+      const detail = await response.text().catch(() => '');
+      throw new CardWriterError(
+        `Gemini trả ${response.status}${detail ? `: ${detail.slice(0, 500)}` : ''}`,
+        response.status === 429,
+      );
     }
     const body = (await response.json()) as {
       candidates?: { content?: { parts?: { text?: string }[] } }[];
