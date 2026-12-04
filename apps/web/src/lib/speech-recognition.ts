@@ -1,6 +1,8 @@
 /** Phần nhỏ của Web Speech API mà app dùng, vì TypeScript chưa có sẵn kiểu này. */
 interface RecognitionAlternative {
   transcript: string;
+  /** 0 đến 1. Vài trình duyệt không trả hoặc luôn trả 0. */
+  confidence?: number;
 }
 
 interface RecognitionResult extends ArrayLike<RecognitionAlternative> {
@@ -60,6 +62,8 @@ export function isRecognitionSupported(): boolean {
 }
 
 const MAX_ALTERNATIVES = 10;
+/** Dưới mức này máy gần như đoán mò, hay gặp khi nói nhỏ hoặc ồn. */
+const LOW_CONFIDENCE = 0.5;
 /** Sau khi bấm Dừng, chờ trình duyệt trả câu cuối tối đa chừng này rồi tự đóng. */
 const STOP_GRACE_MS = 1500;
 
@@ -78,6 +82,8 @@ export interface ListenOptions {
   stopSignal?: AbortSignal;
   /** Micro đã thật sự thu âm. Chỉ từ lúc này mới nên báo "Đang nghe", nói sớm hơn sẽ mất âm đầu. */
   onAudioStart?: () => void;
+  /** Kết quả sắp trả không đáng tin: chỉ là câu tạm, hoặc máy báo độ chắc thấp. */
+  onUnsure?: () => void;
 }
 
 /**
@@ -86,7 +92,7 @@ export interface ListenOptions {
  * kết quả cuối (hay gặp trên Safari iOS và vài máy Android) vẫn còn câu tạm cuối cùng để chấm.
  */
 export function listenOnce(lang: string, options: ListenOptions = {}): Promise<string[]> {
-  const { signal, stopSignal, onAudioStart } = options;
+  const { signal, stopSignal, onAudioStart, onUnsure } = options;
   const Constructor = recognitionConstructor();
   if (!Constructor) {
     return Promise.reject(new ListenError('unsupported'));
@@ -109,11 +115,14 @@ export function listenOnce(lang: string, options: ListenOptions = {}): Promise<s
     };
     /** Hết phiên mà không có kết quả cuối: dùng câu tạm nếu có. */
     const finishWithInterim = (fallback: ListenFailure) =>
-      finish(() =>
-        interim.length
-          ? resolve(interim)
-          : reject(new ListenError(stopRequested ? 'aborted' : fallback)),
-      );
+      finish(() => {
+        if (interim.length) {
+          onUnsure?.();
+          resolve(interim);
+        } else {
+          reject(new ListenError(stopRequested ? 'aborted' : fallback));
+        }
+      });
 
     recognition.lang = recognitionLang(lang);
     recognition.maxAlternatives = MAX_ALTERNATIVES;
@@ -138,7 +147,12 @@ export function listenOnce(lang: string, options: ListenOptions = {}): Promise<s
         return;
       }
       if (transcripts.length) {
-        finish(() => resolve(transcripts));
+        const confidence = result[0]?.confidence ?? 0;
+        finish(() => {
+          // 0 nghĩa là trình duyệt không đo, không coi là thấp.
+          if (confidence > 0 && confidence < LOW_CONFIDENCE) onUnsure?.();
+          resolve(transcripts);
+        });
       } else {
         finishWithInterim('no-speech');
       }

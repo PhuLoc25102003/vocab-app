@@ -22,6 +22,9 @@ const FAILURE_MESSAGES = {
   failed: 'speak.failed',
 } as const;
 
+/** Số lần được nói lại không tính điểm khi máy nghe chưa rõ. */
+const MAX_UNSURE_RETRIES = 2;
+
 const emptySubscribe = () => () => undefined;
 
 /**
@@ -49,6 +52,9 @@ export function SpeakModeView({ question, languages, onAnswer, onChecked }: Stud
       : null;
   const [failure, setFailure] = useState<keyof typeof FAILURE_MESSAGES | null>(null);
   const [unsupportedModalOpen, setUnsupportedModalOpen] = useState(false);
+  /** Câu máy nghe chưa rõ nên chưa chấm. */
+  const [unsure, setUnsure] = useState<string | null>(null);
+  const unsureCount = useRef(0);
   const shownAt = useRef(0);
   const first = useRef<UserAnswer | null>(null);
   const answered = useRef(false);
@@ -73,18 +79,41 @@ export function SpeakModeView({ question, languages, onAnswer, onChecked }: Stud
     setListening(true);
     setMicReady(false);
     setFailure(null);
+    setUnsure(null);
+    let shaky = false;
     try {
       const transcripts = await listenOnce(languages.term, {
         signal: controller.signal,
         stopSignal: stopper.signal,
         onAudioStart: () => setMicReady(true),
+        onUnsure: () => {
+          shaky = true;
+        },
       });
-      // Chấm theo câu máy tin nhất. Không dò các phương án dự phòng: đọc "mout" thì trong đó
-      // gần như luôn có "mouth", dò vào là chấm sai thành đúng.
+      // Chấm theo câu máy tin nhất. Không lấy phương án dự phòng để cho đúng: đọc "mout" thì
+      // trong đó gần như luôn có "mouth".
       const value = transcripts[0] ?? '';
       const answer = { questionId: question.id, value, timeMs: Date.now() - shownAt.current };
+      const mode = getMode(question.mode);
+      const graded = mode.grade(question, answer);
+      // Nhưng cũng chưa vội chấm sai khi máy còn phân vân (từ đang học nằm ở phương án sau)
+      // hoặc nghe không rõ: cho nói lại, lần này không tính.
+      if (
+        !graded.isCorrect &&
+        !first.current &&
+        unsureCount.current < MAX_UNSURE_RETRIES &&
+        (shaky ||
+          transcripts
+            .slice(1)
+            .some((other) => mode.grade(question, { ...answer, value: other }).isCorrect))
+      ) {
+        unsureCount.current += 1;
+        setHeard(null);
+        setResult(null);
+        setUnsure(value);
+        return;
+      }
       setHeard(value);
-      const graded = getMode(question.mode).grade(question, answer);
       if (graded.isCorrect) playCorrectSound();
       setResult(graded);
       if (!first.current) {
@@ -204,6 +233,11 @@ export function SpeakModeView({ question, languages, onAnswer, onChecked }: Stud
             </div>
             {feedback ? <SpokenFeedbackPanel feedback={feedback} lang={languages.term} /> : null}
           </div>
+        ) : null}
+        {unsure !== null ? (
+          <p role="status" className="rounded-lg bg-warning-soft p-4 text-center text-warning">
+            {t('speak.unsure', { heard: unsure })}
+          </p>
         ) : null}
         {failure ? (
           <div className="flex flex-col items-center gap-1.5">
