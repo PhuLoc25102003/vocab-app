@@ -8,7 +8,7 @@ import { MarketingShell } from '@/features/marketing/components/marketing-shell'
  */
 export default function AuthLayout({ children }: { children: ReactNode }) {
   return (
-    <MarketingShell night bare>
+    <MarketingShell bare>
       <main className="landing-grid flex flex-1">
         <div className="mx-auto grid w-full max-w-[1120px] items-center gap-12 px-4 py-10 md:px-6 lg:grid-cols-[1fr_460px] lg:gap-16 lg:px-8 lg:py-16">
           <AuthShowcase />

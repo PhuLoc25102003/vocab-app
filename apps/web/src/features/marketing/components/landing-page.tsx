@@ -507,7 +507,7 @@ export function LandingPage() {
   const motion = useScrollMotion();
   useSmoothScroll(motion);
   return (
-    <MarketingShell night>
+    <MarketingShell>
       <main className="flex flex-1 flex-col">
         <Hero />
         {motion ? (

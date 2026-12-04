@@ -28,6 +28,8 @@
   --highlight: #fde047;
   --highlight-fg: #0f172a;
   --focus: #2563eb;
+  /* Thẻ nổi trên trang giới thiệu, đăng nhập: trắng ở light, than chì sáng hơn nền ở dark. */
+  --stage-card: #ffffff;
   /* Mưa từ: khung chơi luôn là bầu trời đêm ở cả hai giao diện để thẻ và tia laser nổi bật. */
   --game-sky-top: #0b1533;
   --game-sky-bottom: #1d3a7a;
@@ -118,6 +120,7 @@
   --success-mark: #34d399;
   --success-soft: rgb(52 211 153 / 0.16);
   --focus: #60a5fa;
+  --stage-card: #161a23;
   --overlay: rgb(2 6 23 / 0.45);
   --game-sky-top: #04070f;
   --game-sky-bottom: #0f1f42;
@@ -689,7 +692,7 @@
 
   /* Thẻ phát sáng trên sân khấu tối: mặt sáng hơn nền một chút, viền sáng, quầng màu chính. */
   .landing-card {
-    background-color: color-mix(in oklab, var(--bg), var(--text) 7%);
+    background-color: var(--stage-card);
     box-shadow:
       inset 0 1px 0 0 color-mix(in oklab, var(--text) 14%, transparent),
       0 0 0 1px var(--border-strong),

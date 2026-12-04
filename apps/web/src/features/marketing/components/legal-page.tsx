@@ -22,7 +22,7 @@ const wrap = 'mx-auto w-full max-w-[1120px] px-4 md:px-6 lg:px-8';
 export function LegalPage({ title, updatedAt, intro, sections }: LegalPageProps) {
   const { t } = useTranslation('marketing');
   return (
-    <MarketingShell night>
+    <MarketingShell>
       <main className="flex flex-1 flex-col">
         <header className="landing-grid border-b border-border">
           <div className={`${wrap} flex flex-col gap-5 py-14 lg:py-20`}>
