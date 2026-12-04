@@ -62,12 +62,12 @@ function installRecognizer(outcomes: Outcome[]) {
   vi.stubGlobal('webkitSpeechRecognition', FakeRecognition);
 }
 
-function setup() {
+function setup(overrides: Partial<Question> = {}) {
   const onAnswer = vi.fn();
   const onChecked = vi.fn();
   render(
     <SpeakModeView
-      question={question}
+      question={{ ...question, ...overrides }}
       languages={{ term: 'en', definition: 'vi' }}
       onAnswer={onAnswer}
       onChecked={onChecked}
@@ -195,6 +195,29 @@ describe('SpeakModeView', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Bấm để nói' }));
     expect(await screen.findByText(/Chưa đúng/)).toHaveTextContent('Chưa đúng. Bạn nói: ample');
     expect(onChecked).toHaveBeenCalledWith(expect.objectContaining({ value: 'ample' }));
+  });
+
+  it('đọc sai thì chỉ ra chỗ sai, tô âm cuối bị thiếu và gợi ý cách đọc', async () => {
+    installRecognizer([['mout']]);
+    setup({ prompt: 'mouth', expected: 'mouth', phonetic: '/maʊθ/' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Bấm để nói' }));
+    const panel = await screen.findByRole('region', { name: 'Chỗ cần sửa' });
+    expect(panel).toHaveTextContent('Thiếu âm cuối “th”');
+    expect(panel).toHaveTextContent('/θ/: đặt đầu lưỡi giữa hai hàm răng');
+    expect(panel.querySelector('mark')).toHaveTextContent('th');
+  });
+
+  it('đọc đúng mà máy ghi từ đồng âm thì hiện từ đang học và giải thích', async () => {
+    installRecognizer([['to']]);
+    setup({ prompt: 'two', expected: 'two' });
+
+    await userEvent.click(screen.getByRole('button', { name: 'Bấm để nói' }));
+    expect(await screen.findByText(/Chính xác/)).toHaveTextContent('Chính xác. Bạn nói: two');
+    expect(
+      screen.getByText('Máy ghi là “to”, đọc giống “two” nên vẫn tính đúng.'),
+    ).toBeInTheDocument();
+    expect(screen.queryByRole('region', { name: 'Chỗ cần sửa' })).not.toBeInTheDocument();
   });
 
   it('hiện phiên âm dưới từ khi thẻ có phiên âm', () => {

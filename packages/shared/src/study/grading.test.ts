@@ -127,6 +127,59 @@ describe('gradeSpokenText', () => {
     expect(gradeSpokenText('dog', 'cat').isCorrect).toBe(false);
   });
 
+  it.each([
+    ['mouth', 'mount'],
+    ['mouth', 'mouse'],
+    ['nine', 'night'],
+    ['bag', 'back'],
+    ['bag', 'bat'],
+    ['cup', 'cut'],
+    ['rice', 'rise'],
+    ['hand', 'han'],
+    ['friend', 'fren'],
+    ['desk', 'des'],
+    ['milk', 'mill'],
+    ['cold', 'coal'],
+    ['wash', 'watch'],
+    ['world', 'word'],
+    ['beautiful', 'beautifu'],
+    ['chocolate', 'chocolat'],
+    ['different', 'differen'],
+    ['elephant', 'elephan'],
+  ])('sai âm cuối: %s đọc thành %s là sai', (expected, heard) => {
+    expect(gradeSpokenText(expected, heard).isCorrect).toBe(false);
+  });
+
+  it.each([
+    ['think', 'sink'],
+    ['three', 'tree'],
+    ['very', 'berry'],
+    ['light', 'right'],
+    ['fan', 'van'],
+    ['ship', 'sheep'],
+    ['book', 'books'],
+    ['road', 'roads'],
+    ['vegetable', 'vegetables'],
+  ])('sai âm đầu, nguyên âm hay thêm số nhiều: %s đọc thành %s là sai', (expected, heard) => {
+    expect(gradeSpokenText(expected, heard).isCorrect).toBe(false);
+  });
+
+  it.each([
+    ['two', 'to'],
+    ['two', 'too'],
+    ['four', 'for'],
+    ['eight', 'ate'],
+    ['hour', 'our'],
+    ['centre', 'center'],
+    ['analyse', 'analyze'],
+    ['catalogue', 'catalog'],
+    ['ice-cream', 'ice cream'],
+    ['twenty one', '21'],
+    ['apple', 'An apple.'],
+  ])('đọc giống nhau dù máy ghi khác: %s và %s là đúng', (expected, heard) => {
+    expect(gradeSpokenText(expected, heard).isCorrect).toBe(true);
+  });
+
   it('vẫn nhận biến thể chính tả và cách viết từ ghép mà cách đọc như nhau', () => {
     expect(gradeSpokenText('organise', 'organize').isCorrect).toBe(true);
     expect(gradeSpokenText('travelled', 'traveled').isCorrect).toBe(true);
