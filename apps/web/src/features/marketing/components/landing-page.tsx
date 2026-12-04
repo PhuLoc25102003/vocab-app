@@ -141,6 +141,13 @@ function StartLink() {
   );
 }
 
+const ORBIT = [
+  { key: 'first', className: 'top-[6%] -left-[30%]' },
+  { key: 'second', className: 'top-[2%] -right-[28%] [animation-delay:-2s]' },
+  { key: 'fourth', className: 'top-[48%] -left-[36%] [animation-delay:-4s]' },
+  { key: 'fifth', className: 'top-[42%] -right-[34%] [animation-delay:-1s]' },
+] as const;
+
 function Hero() {
   const { t } = useTranslation('marketing');
   return (
@@ -148,23 +155,26 @@ function Hero() {
       <div
         className={cn(
           wrap,
-          'grid items-center gap-12 py-12 sm:py-16 lg:min-h-[calc(100svh-4rem)] lg:grid-cols-[1.15fr_1fr] lg:gap-16 lg:py-20',
+          'flex flex-col items-center gap-16 pt-14 pb-20 text-center sm:pt-20 lg:gap-20 lg:pt-24 lg:pb-28',
         )}
       >
-        <div className="landing-enter flex flex-col gap-6">
-          <h1 id="hero-heading" className="font-card text-display tracking-tight text-balance">
-            {t('hero.title')}
+        <div className="landing-enter flex flex-col items-center gap-7">
+          <h1
+            id="hero-heading"
+            className="max-w-[15ch] font-card text-hero tracking-tight text-balance"
+          >
+            {t('hero.titleLead')} <span className="landing-mark">{t('hero.titleMark')}</span>
           </h1>
-          <p className="max-w-[52ch] text-text-muted">
+          <p className="max-w-[56ch] text-text-muted">
             {t('hero.description', { brand: BRAND_NAME })}
           </p>
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap justify-center gap-3">
             <StartLink />
             <Button asChild variant="secondary">
               <Link href="/explore">{t('hero.explore')}</Link>
             </Button>
           </div>
-          <ul className="grid grid-cols-2 gap-x-6 gap-y-2 text-small sm:flex sm:flex-wrap">
+          <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-small">
             {HIGHLIGHTS.map((item) => (
               <li key={item} className="flex items-center gap-2">
                 <Check aria-hidden className="size-4 shrink-0 text-success-mark" />
@@ -173,7 +183,20 @@ function Hero() {
             ))}
           </ul>
         </div>
-        <div className="landing-enter pb-4 [animation-delay:120ms]">
+        <div className="landing-enter relative w-full max-w-md text-left [animation-delay:150ms]">
+          <div aria-hidden className="landing-glow absolute -inset-32" />
+          {ORBIT.map(({ key, className }) => (
+            <span
+              key={key}
+              aria-hidden
+              className={cn(
+                'landing-float absolute hidden rounded-full border border-game-glow/30 bg-game-panel px-3 py-1 text-small whitespace-nowrap text-game-ink lg:block',
+                className,
+              )}
+            >
+              {t(`gameSection.drops.${key}`)}
+            </span>
+          ))}
           <HeroCardDemo />
         </div>
       </div>
@@ -436,18 +459,18 @@ function StartSection({ motion }: { motion: boolean }) {
   }, [motion]);
 
   return (
-    <section aria-labelledby="start-heading" className="bg-board text-board-fg">
-      <div className={cn(wrap, band, 'grid items-center gap-12 lg:grid-cols-[1.3fr_1fr]')}>
+    <section aria-labelledby="start-heading" className={cn(wrap, 'pb-16 lg:pb-24')}>
+      <div className="grid items-center gap-12 overflow-hidden rounded-sheet bg-highlight p-8 text-highlight-fg sm:p-12 lg:grid-cols-[1.3fr_1fr] lg:p-16">
         <div className="flex flex-col items-start gap-6">
           <h2 id="start-heading" className="max-w-[16ch] font-card text-display text-balance">
             {t('cta.title')}
           </h2>
-          <p className="max-w-[52ch] text-board-muted">{t('cta.description')}</p>
+          <p className="max-w-[52ch] text-highlight-fg/75">{t('cta.description')}</p>
           <StartLink />
         </div>
         <div
           aria-hidden
-          className="relative mx-auto flex aspect-5/4 w-full max-w-xs flex-col items-center justify-center gap-2 rounded-3xl bg-bg text-text shadow-raised"
+          className="landing-card relative mx-auto flex aspect-5/4 w-full max-w-xs flex-col items-center justify-center gap-2 rounded-3xl text-text"
         >
           <span className="font-card text-card">remember</span>
           <span className="font-phonetic text-text-muted">/rɪˈmem.bər/</span>
@@ -484,7 +507,7 @@ export function LandingPage() {
   const motion = useScrollMotion();
   useSmoothScroll(motion);
   return (
-    <MarketingShell>
+    <MarketingShell night>
       <main className="flex flex-1 flex-col">
         <Hero />
         {motion ? (
@@ -502,7 +525,6 @@ export function LandingPage() {
           </>
         )}
         <FeaturesSection />
-        <div aria-hidden className="landing-to-board h-32" />
         <StartSection motion={motion} />
       </main>
     </MarketingShell>

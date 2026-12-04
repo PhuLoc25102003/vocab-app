@@ -91,7 +91,9 @@
     "eyebrow": "Vocabulary practice with a review schedule for every card",
     "title": "Review each word right before you forget it.",
     "description": "{{brand}} helps you learn vocabulary with flashcards, writing, listening, speaking, quizzes and a game, then schedules reviews so you remember for longer without cramming.",
-    "explore": "Explore sets"
+    "explore": "Explore sets",
+    "titleLead": "Review each word",
+    "titleMark": "right before you forget it."
   },
   "modesSection": {
     "title": "Ten ways to practise a set",

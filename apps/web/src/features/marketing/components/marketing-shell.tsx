@@ -7,6 +7,7 @@ import { SessionLink } from '@/components/common/session-link';
 import { LanguageToggle } from '@/components/common/language-switcher';
 import { ThemeToggle } from '@/components/common/theme-toggle';
 import { useTranslation } from 'react-i18next';
+import { cn } from '@/lib/utils';
 
 const LEGAL_LINKS = [
   { href: '/privacy', label: 'legal.privacy' },
@@ -14,16 +15,23 @@ const LEGAL_LINKS = [
 ] as const;
 
 /** Khung chung của các trang công khai: logo, đổi giao diện, đăng nhập và link pháp lý. */
-export function MarketingShell({ children }: { children: ReactNode }) {
+/** `night`: trang giới thiệu luôn là sân khấu tối, dùng token dark cho cả cây con nên bỏ nút đổi giao diện. */
+export function MarketingShell({
+  children,
+  night = false,
+}: {
+  children: ReactNode;
+  night?: boolean;
+}) {
   const { t } = useTranslation('marketing');
   return (
-    <div className="flex flex-1 flex-col">
+    <div className={cn('flex flex-1 flex-col', night && 'dark bg-bg text-text')}>
       <header className="sticky top-0 z-30 border-b border-border bg-bg/85 backdrop-blur-md">
         <div className="mx-auto flex min-h-16 w-full max-w-[1120px] items-center gap-2 px-3 sm:px-4 md:px-6 lg:px-8">
           <Logo href="/" />
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
             <LanguageToggle />
-            <ThemeToggle />
+            {!night && <ThemeToggle />}
             <SessionLink
               variant="secondary"
               guest={{ href: '/login', label: t('shell.login') }}

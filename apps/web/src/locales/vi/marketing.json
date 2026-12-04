@@ -91,7 +91,9 @@
     "eyebrow": "Học từ vựng có lịch ôn riêng cho từng thẻ",
     "title": "Từ nào sắp quên, ôn đúng lúc đó.",
     "description": "{{brand}} giúp bạn học từ vựng bằng flashcard, viết, nghe, nói, trắc nghiệm và trò chơi, rồi tự xếp lịch ôn để bạn nhớ lâu mà không phải học dồn.",
-    "explore": "Khám phá bộ từ"
+    "explore": "Khám phá bộ từ",
+    "titleLead": "Từ nào sắp quên,",
+    "titleMark": "ôn đúng lúc đó."
   },
   "modesSection": {
     "title": "Mười cách luyện một bộ từ",

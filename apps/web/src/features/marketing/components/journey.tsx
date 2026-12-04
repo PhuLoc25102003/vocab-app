@@ -21,7 +21,7 @@ const GAME_POINTS = [
 ] as const;
 
 const face =
-  'absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-3xl bg-bg p-5 shadow-raised';
+  'absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-3xl p-5 landing-card';
 const chapter = 'absolute inset-0 flex flex-col justify-center gap-4';
 
 function FaceTag({ mode }: { mode: (typeof FACES)[number] }) {
@@ -41,7 +41,7 @@ function MorphCard() {
     <div
       data-card
       aria-hidden
-      className="absolute top-[40%] left-1/2 aspect-5/4 w-[min(20rem,78%)] -translate-x-1/2 lg:w-[min(26rem,80%)] -translate-y-1/2 transform-3d"
+      className="absolute top-[40%] left-1/2 aspect-5/4 w-[min(22rem,80%)] -translate-x-1/2 lg:w-[min(30rem,85%)] -translate-y-1/2 transform-3d"
     >
       <div data-face className={face}>
         <FaceTag mode="flashcard" />
@@ -235,6 +235,7 @@ export function Journey() {
             data-visual
             className="relative min-h-64 perspective-[1200px] lg:order-2 lg:h-[70svh]"
           >
+            <div aria-hidden className="landing-glow absolute inset-0" />
             <ScheduleTrack />
             <MorphCard />
             <div

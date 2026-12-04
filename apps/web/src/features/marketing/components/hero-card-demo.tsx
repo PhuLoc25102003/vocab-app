@@ -56,7 +56,7 @@ export function HeroCardDemo() {
               flipped && 'rotate-y-180',
             )}
           >
-            <span aria-hidden={flipped} className={cn(face, 'bg-bg shadow-raised')}>
+            <span aria-hidden={flipped} className={cn(face, 'landing-card')}>
               <span className="absolute top-4 left-5 text-tiny text-text-muted tabular-nums">
                 {t('demo.counter', { current: index + 1, total: WORDS.length })}
               </span>
