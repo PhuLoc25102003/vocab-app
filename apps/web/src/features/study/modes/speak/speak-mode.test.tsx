@@ -194,26 +194,26 @@ describe('SpeakModeView', () => {
 
   it('từ đang học chỉ nằm ở phương án sau thì cho nói lại 2 lần, rồi mới chấm sai', async () => {
     installRecognizer([
-      ['ample', 'apple'],
-      ['ample', 'apple'],
-      ['ample', 'apple'],
+      ['apples', 'apple'],
+      ['apples', 'apple'],
+      ['apples', 'apple'],
     ]);
     const { onChecked } = setup();
 
     await userEvent.click(screen.getByRole('button', { name: 'Bấm để nói' }));
-    expect(await screen.findByText(/Máy nghe chưa rõ/)).toHaveTextContent('ample');
+    expect(await screen.findByText(/Máy nghe chưa rõ/)).toHaveTextContent('apples');
     await userEvent.click(screen.getByRole('button', { name: 'Bấm để nói' }));
     await screen.findByText(/Máy nghe chưa rõ/);
     expect(screen.queryByText(/Chưa đúng|Chính xác/)).not.toBeInTheDocument();
     expect(onChecked).not.toHaveBeenCalled();
 
     await userEvent.click(screen.getByRole('button', { name: 'Bấm để nói' }));
-    expect(await screen.findByText(/Chưa đúng/)).toHaveTextContent('Chưa đúng. Bạn nói: ample');
-    expect(onChecked).toHaveBeenCalledWith(expect.objectContaining({ value: 'ample' }));
+    expect(await screen.findByText(/Chưa đúng/)).toHaveTextContent('Chưa đúng. Bạn nói: apples');
+    expect(onChecked).toHaveBeenCalledWith(expect.objectContaining({ value: 'apples' }));
   });
 
   it('nghe lại rõ thì tính đúng ngay ở lần chấm đầu', async () => {
-    installRecognizer([['ample', 'apple'], ['apple']]);
+    installRecognizer([['apples', 'apple'], ['apple']]);
     const { onChecked } = setup();
 
     await userEvent.click(screen.getByRole('button', { name: 'Bấm để nói' }));
@@ -223,6 +223,16 @@ describe('SpeakModeView', () => {
     expect(await screen.findByText(/Chính xác/)).toBeInTheDocument();
     expect(screen.queryByText(/Máy nghe chưa rõ/)).not.toBeInTheDocument();
     expect(onChecked).toHaveBeenCalledOnce();
+    expect(onChecked).toHaveBeenCalledWith(expect.objectContaining({ value: 'apple' }));
+  });
+
+  it('từ đang học là phương án thứ hai và không sai âm cuối thì tính đúng', async () => {
+    installRecognizer([['ample', 'apple']]);
+    const { onChecked } = setup();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Bấm để nói' }));
+
+    expect(await screen.findByText(/Chính xác/)).toHaveTextContent('Bạn nói: apple');
     expect(onChecked).toHaveBeenCalledWith(expect.objectContaining({ value: 'apple' }));
   });
 

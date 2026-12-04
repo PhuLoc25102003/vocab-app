@@ -193,3 +193,26 @@ describe('gradeSpokenText', () => {
     expect(gradeSpokenText('apple', '').isCorrect).toBe(false);
   });
 });
+
+describe('gradeSpokenText: đọc giống hệt, máy ghi cách viết khác', () => {
+  it.each([
+    ['flea', 'flee'],
+    ['high', 'hi'],
+    ['break', 'brake'],
+    ['cent', 'scent'],
+    ['through', 'threw'],
+    ['percent', '%'],
+    ['first', '1st'],
+    ['doctor', 'Dr.'],
+    ['okay', 'OK'],
+  ])('%s nghe thành %s vẫn đúng', (expected, heard) => {
+    expect(gradeSpokenText(expected, heard).isCorrect).toBe(true);
+  });
+
+  it.each([
+    ['read', 'red'],
+    ['ship', 'sheep'],
+  ])('%s nghe thành %s là đọc khác âm', (expected, heard) => {
+    expect(gradeSpokenText(expected, heard).isCorrect).toBe(false);
+  });
+});

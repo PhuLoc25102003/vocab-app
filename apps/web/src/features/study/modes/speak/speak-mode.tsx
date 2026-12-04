@@ -1,6 +1,12 @@
 'use client';
 
-import { analyzeSpokenText, getMode, type GradeResult, type UserAnswer } from '@vocab/shared';
+import {
+  analyzeSpokenText,
+  getMode,
+  pickSpokenTranscript,
+  type GradeResult,
+  type UserAnswer,
+} from '@vocab/shared';
 import { AlertCircle, Check, Mic, Square, X } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AudioButton } from '@/components/common/audio-button';
@@ -90,13 +96,11 @@ export function SpeakModeView({ question, languages, onAnswer, onChecked }: Stud
           shaky = true;
         },
       });
-      // Chấm theo câu máy tin nhất. Không lấy phương án dự phòng để cho đúng: đọc "mout" thì
-      // trong đó gần như luôn có "mouth".
-      const value = transcripts[0] ?? '';
+      const value = pickSpokenTranscript(question.expected, transcripts, question.phonetic);
       const answer = { questionId: question.id, value, timeMs: Date.now() - shownAt.current };
       const mode = getMode(question.mode);
       const graded = mode.grade(question, answer);
-      // Nhưng cũng chưa vội chấm sai khi máy còn phân vân (từ đang học nằm ở phương án sau)
+      // Chưa vội chấm sai khi máy còn phân vân (từ đang học nằm ở phương án sau)
       // hoặc nghe không rõ: cho nói lại, lần này không tính.
       if (
         !graded.isCorrect &&
