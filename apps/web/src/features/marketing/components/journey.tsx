@@ -161,14 +161,13 @@ export function Journey() {
       gsap.set(fills.slice(1), { scale: 0 });
       gsap.set(labels.slice(1), { opacity: 0.35 });
 
-      // Thẻ trồi lên khi hero trôi đi, nối hai phần thành một nhịp.
+      // Thẻ trồi lên khi hero trôi đi, nối hai phần thành một nhịp. Không làm mờ để chữ luôn đủ tương phản.
       gsap.fromTo(
         '[data-visual]',
-        { scale: 0.88, y: 80, autoAlpha: 0.4 },
+        { scale: 0.88, y: 80 },
         {
           scale: 1,
           y: 0,
-          autoAlpha: 1,
           ease: 'none',
           scrollTrigger: { trigger: root, start: 'top bottom', end: 'top top', scrub: true },
         },
