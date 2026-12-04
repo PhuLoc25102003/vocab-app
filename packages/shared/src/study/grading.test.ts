@@ -115,10 +115,77 @@ describe('gradeSpokenText', () => {
     expect(gradeSpokenText('flower', 'flour').isCorrect).toBe(true);
   });
 
-  it('từ 3 chữ cái cho lệch một chữ nếu giữ chữ đầu', () => {
-    expect(gradeSpokenText('cat', 'cap').isCorrect).toBe(true);
-    expect(gradeSpokenText('cat', 'bat').isCorrect).toBe(false);
+  it('không cho qua khi đọc sai hoặc mất âm cuối', () => {
+    expect(gradeSpokenText('mouth', 'mout').isCorrect).toBe(false);
+    expect(gradeSpokenText('mouth', 'moth').isCorrect).toBe(false);
+    expect(gradeSpokenText('mouth', 'south').isCorrect).toBe(false);
+    expect(gradeSpokenText('cat', 'cap').isCorrect).toBe(false);
+    expect(gradeSpokenText('bed', 'bet').isCorrect).toBe(false);
+    expect(gradeSpokenText('five', 'fife').isCorrect).toBe(false);
+    expect(gradeSpokenText('important', 'importan').isCorrect).toBe(false);
+    expect(gradeSpokenText('good morning', 'good mornin').isCorrect).toBe(false);
     expect(gradeSpokenText('dog', 'cat').isCorrect).toBe(false);
+  });
+
+  it.each([
+    ['mouth', 'mount'],
+    ['mouth', 'mouse'],
+    ['nine', 'night'],
+    ['bag', 'back'],
+    ['bag', 'bat'],
+    ['cup', 'cut'],
+    ['rice', 'rise'],
+    ['hand', 'han'],
+    ['friend', 'fren'],
+    ['desk', 'des'],
+    ['milk', 'mill'],
+    ['cold', 'coal'],
+    ['wash', 'watch'],
+    ['world', 'word'],
+    ['beautiful', 'beautifu'],
+    ['chocolate', 'chocolat'],
+    ['different', 'differen'],
+    ['elephant', 'elephan'],
+  ])('sai âm cuối: %s đọc thành %s là sai', (expected, heard) => {
+    expect(gradeSpokenText(expected, heard).isCorrect).toBe(false);
+  });
+
+  it.each([
+    ['think', 'sink'],
+    ['three', 'tree'],
+    ['very', 'berry'],
+    ['light', 'right'],
+    ['fan', 'van'],
+    ['ship', 'sheep'],
+    ['book', 'books'],
+    ['road', 'roads'],
+    ['vegetable', 'vegetables'],
+  ])('sai âm đầu, nguyên âm hay thêm số nhiều: %s đọc thành %s là sai', (expected, heard) => {
+    expect(gradeSpokenText(expected, heard).isCorrect).toBe(false);
+  });
+
+  it.each([
+    ['two', 'to'],
+    ['two', 'too'],
+    ['four', 'for'],
+    ['eight', 'ate'],
+    ['hour', 'our'],
+    ['centre', 'center'],
+    ['analyse', 'analyze'],
+    ['catalogue', 'catalog'],
+    ['ice-cream', 'ice cream'],
+    ['twenty one', '21'],
+    ['apple', 'An apple.'],
+  ])('đọc giống nhau dù máy ghi khác: %s và %s là đúng', (expected, heard) => {
+    expect(gradeSpokenText(expected, heard).isCorrect).toBe(true);
+  });
+
+  it('vẫn nhận biến thể chính tả và cách viết từ ghép mà cách đọc như nhau', () => {
+    expect(gradeSpokenText('organise', 'organize').isCorrect).toBe(true);
+    expect(gradeSpokenText('travelled', 'traveled').isCorrect).toBe(true);
+    expect(gradeSpokenText('grey', 'gray').isCorrect).toBe(true);
+    expect(gradeSpokenText('e-mail', 'email').isCorrect).toBe(true);
+    expect(gradeSpokenText('website', 'web site').isCorrect).toBe(true);
   });
 
   it('từ chối từ hoàn toàn khác hoặc chuỗi rỗng', () => {

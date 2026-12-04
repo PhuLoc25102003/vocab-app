@@ -194,6 +194,7 @@ const HOMOPHONE_GROUPS = [
   ['would', 'wood'],
   ['made', 'maid'],
   ['steal', 'steel'],
+  ['grey', 'gray'],
 ];
 const HOMOPHONES = new Map(
   HOMOPHONE_GROUPS.flatMap((group) => group.map((word) => [word, group[0]!] as const)),
@@ -207,6 +208,31 @@ function canonicalSpokenToken(token: string): string {
       .join(' ');
   }
   return HOMOPHONES.get(token) ?? token;
+}
+
+const compactText = (text: string) =>
+  text
+    .toLowerCase()
+    .normalize('NFC')
+    .replace(/[^\p{L}\p{N}]/gu, '');
+
+/**
+ * Biến thể chính tả Anh-Anh và Anh-Mỹ đọc như nhau, quy cả hai phía về một dạng:
+ * colour/color, theatre/theater, organise/organize, analyse/analyze, travelled/traveled, catalogue/catalog.
+ */
+function spellingKey(text: string): string {
+  return text
+    .split(' ')
+    .map((word) =>
+      word
+        .replace(/(?<=\w{3})our(s?)$/, 'or$1')
+        .replace(/(?<=\w[^aeiou])re(s?)$/, 'er$1')
+        .replace(/(?<=\w)is(e|ed|es|ing|ation|ations)$/, 'iz$1')
+        .replace(/(?<=\w)ys(e|ed|es|ing)$/, 'yz$1')
+        .replace(/(?<=\w{3}e)ll(ed|ing|er|ers)$/, 'l$1')
+        .replace(/(?<=\w)ogue$/, 'og'),
+    )
+    .join(' ');
 }
 
 /** Tách các phương án hợp lệ từ expected (xử lý ngoặc đơn, gạch chéo) */
@@ -279,10 +305,11 @@ function dropSpokenFillers(candidate: string): string {
 }
 
 /**
- * Chấm điểm bài nói với độ chịu lỗi âm học thực tế (Acoustic Tolerance):
- * 1. Khớp chính xác với từ gốc hoặc phương án trích xuất (ngoặc, gạch chéo).
- * 2. Khớp cụm từ: Người nói nói cả cụm hoặc mạo từ ("an apple", "the cat") mà từ đích nằm trọn vẹn trong đó.
- * 3. Dung sai ngữ âm (Levenshtein distance <= 1-2 hoặc sai biệt chính tả Anh-Anh / Anh-Mỹ như theatre/theater, color/colour).
+ * Chấm bài nói theo chữ máy nhận dạng được, chỉ bỏ qua khác biệt về cách viết, không bỏ qua khác biệt về âm:
+ * 1. Khớp chính xác với từ gốc hoặc phương án trích xuất (ngoặc, gạch chéo), kể cả từ đồng âm.
+ * 2. Khớp cụm từ: người nói nói cả cụm hoặc mạo từ ("an apple", "the cat") mà từ đích nằm trọn vẹn trong đó.
+ * 3. Từ ghép viết liền hay tách (e-mail, email); chính tả Anh-Anh và Anh-Mỹ (colour, color).
+ * 4. Từ dài từ 8 chữ, máy ghi lệch một chữ ở giữa từ; đầu và cuối từ phải khớp.
  */
 export function gradeSpokenText(expected: string, value: string): GradeResult {
   const spoken = normalizeSpokenText(value);
@@ -293,6 +320,12 @@ export function gradeSpokenText(expected: string, value: string): GradeResult {
   const candidates = extractSpokenCandidates(expected);
   if (candidates.length === 0) {
     return { isCorrect: false, expected };
+  }
+
+  // Từ ghép viết liền, tách hay có gạch nối đọc như nhau (e-mail, email; web site, website).
+  // So trên chữ gốc, trước khi quy từ đồng âm ("mail" thành "male").
+  if (compactText(value) === compactText(expected)) {
+    return { isCorrect: true, expected };
   }
 
   for (const cand of candidates) {
@@ -321,19 +354,20 @@ export function gradeSpokenText(expected: string, value: string): GradeResult {
       continue;
     }
 
-    // 3. Dung sai gõ máy / nhận diện ngữ âm (Fuzzy match)
-    const dist = levenshteinDistance(spoken, cand);
+    // 3. Chính tả Anh-Anh và Anh-Mỹ đọc như nhau.
+    if (spellingKey(spoken) === spellingKey(cand)) {
+      return { isCorrect: true, expected };
+    }
+
+    // 4. Máy ghi lệch một chữ ở giữa từ dài (pronounciation). Đầu và hai chữ cuối phải giữ nguyên:
+    // đọc sai hay mất âm cuối (mouth thành mout, cat thành cap) là lỗi phát âm thật, không cho qua.
     const maxLen = Math.max(spoken.length, cand.length);
-    // Từ 3 ký tự: máy hay nghe nhầm phụ âm hoặc nguyên âm (cat thành cap), cho lệch 1 ký tự nếu giữ chữ đầu
-    if (maxLen === 3 && dist <= 1 && spoken[0] === cand[0] && !cand.includes(' ')) {
-      return { isCorrect: true, expected };
-    }
-    // Từ ngắn (4-5 ký tự): cho phép sai lệch tối đa 1 ký tự
-    if (maxLen >= 4 && maxLen <= 5 && dist <= 1) {
-      return { isCorrect: true, expected };
-    }
-    // Từ trung bình và dài (>= 6 ký tự): cho phép sai lệch 2 ký tự (hoán vị hoặc 80% độ tương đồng)
-    if (maxLen >= 6 && (dist <= 2 || (maxLen - dist) / maxLen >= 0.78)) {
+    if (
+      maxLen >= 8 &&
+      levenshteinDistance(spoken, cand) <= 1 &&
+      spoken[0] === cand[0] &&
+      spoken.slice(-2) === cand.slice(-2)
+    ) {
       return { isCorrect: true, expected };
     }
   }

@@ -76,16 +76,18 @@ Quy tắc:
 
 Nạp bằng `next/font/google`. Noto Serif đặt `preload: false` vì chỉ cần khi thẻ có phiên âm.
 
-| Class            | Cỡ                    | Line-height | Weight | Dùng cho                           |
-| ---------------- | --------------------- | ----------- | ------ | ---------------------------------- |
-| `text-card`      | 36 đến 48 px, co giãn | 1.2         | 500    | Từ ngắn trên flashcard             |
-| `text-card-long` | 24 đến 32 px, co giãn | 1.25        | 500    | Cụm từ dài hơn 24 ký tự, nghĩa dài |
-| `text-h1`        | 28 đến 36 px, co giãn | 1.25        | 700    | Tiêu đề trang, mỗi trang một       |
-| `text-h2`        | 24 px                 | 32 px       | 600    | Tiêu đề mục                        |
-| `text-h3`        | 18 px                 | 28 px       | 600    | Tên bộ từ, tiêu đề dialog          |
-| `text-body`      | 16 px                 | 24 px       | 400    | Nội dung, input                    |
-| `text-small`     | 14 px                 | 24 px       | 400    | Chú thích, thông tin phụ           |
-| `text-tiny`      | 12 px                 | 20 px       | 500    | Badge, số đếm                      |
+| Class            | Cỡ                     | Line-height | Weight | Dùng cho                           |
+| ---------------- | ---------------------- | ----------- | ------ | ---------------------------------- |
+| `text-hero`      | 44 đến 104 px, co giãn | 1.1         | 500    | Tiêu đề chính trang giới thiệu     |
+| `text-display`   | 40 đến 72 px, co giãn  | 1.12        | 500    | Tiêu đề CTA và trang pháp lý       |
+| `text-card`      | 36 đến 48 px, co giãn  | 1.2         | 500    | Từ ngắn trên flashcard             |
+| `text-card-long` | 24 đến 32 px, co giãn  | 1.25        | 500    | Cụm từ dài hơn 24 ký tự, nghĩa dài |
+| `text-h1`        | 28 đến 36 px, co giãn  | 1.25        | 700    | Tiêu đề trang, mỗi trang một       |
+| `text-h2`        | 24 px                  | 32 px       | 600    | Tiêu đề mục                        |
+| `text-h3`        | 18 px                  | 28 px       | 600    | Tên bộ từ, tiêu đề dialog          |
+| `text-body`      | 16 px                  | 24 px       | 400    | Nội dung, input                    |
+| `text-small`     | 14 px                  | 24 px       | 400    | Chú thích, thông tin phụ           |
+| `text-tiny`      | 12 px                  | 20 px       | 500    | Badge, số đếm                      |
 
 - Line-height là bội của 4 px và rộng hơn thông thường để dấu tiếng Việt không chạm dòng trên.
 - Đoạn văn tối đa 65 ký tự mỗi dòng (`max-w-[65ch]`).
@@ -427,3 +429,13 @@ Số định dạng theo locale bằng `Intl.NumberFormat`.
 ## Màu trong email
 
 Mail không đọc được CSS variable, nên `apps/api/src/infrastructure/mail/mail-layout.ts` chép màu token ở chế độ sáng vào `MAIL_COLORS`, giữ nguyên độ trong (`rgba`) để thẻ kính giống `.glass-surface`, kèm màu phẳng dự phòng cho ứng dụng mail bỏ qua độ trong. Quầng sáng nền, viền sáng của kính và vệt sáng trên nút là lớp tô thêm, thiếu thì mail vẫn đọc tốt. Logo là ảnh `apps/web/public/mail/logo.png` (Gmail không hiện SVG), xuất lại khi đổi `LogoMark`. Đổi token ở `globals.css` thì sửa cả bảng này.
+
+## Trang giới thiệu
+
+Hero nền ô li (`.landing-grid`, kẻ bằng `--rule`), nội dung đặt giữa, bên dưới là thẻ mẫu bấm lật được, tự chấm và thấy lịch ôn được hẹn (`HeroCardDemo`). Các mục trải hết chiều ngang, xen nhịp nền trang, `bg-surface` (lộ trình 10 bước) và `landing-sky` (Mưa từ). Nội dung trong mỗi dải canh lề như header: `max-w-[1120px] px-4 md:px-6 lg:px-8`. Chỉ hero có hiệu ứng khi tải trang, không có marquee.
+
+Khi người dùng không bật giảm chuyển động (`useScrollMotion`), ba mục Lịch ôn, Mười chế độ và Mưa từ gộp thành hành trình cuộn `Journey` (GSAP ScrollTrigger, cuộn mượt bằng Lenis, chỉ nạp ở trang giới thiệu): khung ghim một màn hình, thẻ remember đi qua lịch ôn, đổi mặt qua 5 chế độ rồi trời tối dần thành Mưa từ. Sau hành trình, dải `.landing-dusk` chuyển trời đêm về nền trang để không có vạch cắt. CTA có thẻ đóng dấu "Đã thuộc" khi cuộn tới. Bật giảm chuyển động thì trang về các mục tĩnh rời nhau, đủ nội dung.
+
+Trang giới thiệu chạy ở cả light và dark, giữ nút đổi giao diện. Tiêu đề hero `text-hero` đặt giữa, cụm chính có vệt bút dạ quang `.landing-mark` quét qua một lần khi tải. Thẻ trên sân khấu dùng `.landing-card` (nền `--stage-card`: trắng ở light, `#161a23` ở dark; viền sáng, quầng `--primary`), phía sau có `.landing-glow`. CTA là khối `bg-highlight` chữ `text-highlight-fg`.
+
+Trang đăng nhập, đăng ký và trang pháp lý dùng chung `MarketingShell` với landing (`bare` bỏ nút đăng nhập trên header ở trang auth). Trang auth trên màn rộng chia hai cột: `AuthShowcase` (tiêu đề dạ quang, thẻ phát sáng) và khung form `landing-card`; `PageHeader` trong khung form bỏ khung kính riêng. Trang pháp lý có tiêu đề `text-display`, mục lục dính bên trái từ `lg`, mỗi mục có số màu `primary`.

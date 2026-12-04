@@ -28,6 +28,8 @@
   --highlight: #fde047;
   --highlight-fg: #0f172a;
   --focus: #2563eb;
+  /* Thẻ nổi trên trang giới thiệu, đăng nhập: trắng ở light, than chì sáng hơn nền ở dark. */
+  --stage-card: #ffffff;
   /* Mưa từ: khung chơi luôn là bầu trời đêm ở cả hai giao diện để thẻ và tia laser nổi bật. */
   --game-sky-top: #0b1533;
   --game-sky-bottom: #1d3a7a;
@@ -118,6 +120,7 @@
   --success-mark: #34d399;
   --success-soft: rgb(52 211 153 / 0.16);
   --focus: #60a5fa;
+  --stage-card: #161a23;
   --overlay: rgb(2 6 23 / 0.45);
   --game-sky-top: #04070f;
   --game-sky-bottom: #0f1f42;
@@ -213,6 +216,12 @@
   --shadow-raised: var(--elevation-raised);
 
   --text-*: initial;
+  --text-hero: clamp(2.75rem, 1.4rem + 5.2vw, 6.5rem);
+  --text-hero--line-height: 1.1;
+  --text-hero--font-weight: 500;
+  --text-display: clamp(2.5rem, 1.75rem + 3.5vw, 4.5rem);
+  --text-display--line-height: 1.12;
+  --text-display--font-weight: 500;
   --text-card: clamp(2.25rem, 1.8rem + 2vw, 3rem);
   --text-card--line-height: 1.2;
   --text-card--font-weight: 500;
@@ -635,7 +644,7 @@
   }
 }
 
-/* Trang giới thiệu: thẻ bay nhẹ, nội dung hiện dần khi vào màn hình và khi cuộn tới. */
+/* Trang giới thiệu: hero hiện một lần khi tải trang, nhãn XP bay nhẹ. */
 @keyframes landing-float {
   0%,
   100% {
@@ -643,6 +652,16 @@
   }
   50% {
     translate: 0 -8px;
+  }
+}
+
+@keyframes landing-mark {
+  from {
+    color: var(--text);
+    background-size: 0% 100%;
+  }
+  60% {
+    color: var(--text);
   }
 }
 
@@ -662,21 +681,68 @@
     animation: landing-float 6s ease-in-out infinite;
   }
 
-  .landing-float-slow {
-    animation: landing-float 8s ease-in-out infinite reverse;
-  }
-
   .landing-enter {
     animation: landing-enter 400ms ease-out both;
   }
 
-  /* Trình duyệt chưa hỗ trợ cuộn theo khung nhìn thì nội dung hiện ngay. */
-  @supports (animation-timeline: view()) {
-    .landing-reveal {
-      animation: landing-enter linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 40%;
-    }
+  /* Dải chuyển màu giữa các mục để cuộn liền mạch, không có vạch cắt nền. */
+  .landing-dusk {
+    background-image: linear-gradient(180deg, var(--game-sky-bottom), var(--bg));
+  }
+
+  /* Thẻ phát sáng trên sân khấu tối: mặt sáng hơn nền một chút, viền sáng, quầng màu chính. */
+  .landing-card {
+    background-color: var(--stage-card);
+    box-shadow:
+      inset 0 1px 0 0 color-mix(in oklab, var(--text) 14%, transparent),
+      0 0 0 1px var(--border-strong),
+      0 40px 80px -32px color-mix(in oklab, var(--primary) 55%, transparent);
+  }
+
+  .landing-glow {
+    pointer-events: none;
+    background-image: radial-gradient(
+      closest-side,
+      color-mix(in oklab, var(--primary) 32%, transparent),
+      transparent
+    );
+  }
+
+  /* Bút dạ quang quét qua cụm chữ chính một lần khi tải trang. */
+  .landing-mark {
+    padding-inline: 0.08em;
+    color: var(--highlight-fg);
+    background-image: linear-gradient(
+      transparent 12%,
+      var(--highlight) 12%,
+      var(--highlight) 94%,
+      transparent 94%
+    );
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+    animation: landing-mark 900ms 350ms var(--ease-standard) both;
+  }
+
+  /* Nền ô li cho hero, mờ dần ra mép để chữ trên nó vẫn dễ đọc. */
+  .landing-grid {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .landing-grid::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(var(--rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-position: center top;
+    mask-image: radial-gradient(ellipse 90% 80% at 70% 40%, black 30%, transparent 85%);
   }
 }
 
@@ -711,12 +777,6 @@
   }
 }
 
-@keyframes landing-marquee {
-  to {
-    translate: -50% 0;
-  }
-}
-
 @keyframes landing-grow {
   0%,
   15% {
@@ -743,15 +803,6 @@
   50% {
     opacity: 0.9;
     scale: 1.06;
-  }
-}
-
-@keyframes landing-sweep {
-  from {
-    translate: -100% 0;
-  }
-  to {
-    translate: 1000% 0;
   }
 }
 
@@ -786,19 +837,6 @@
     animation: landing-blink 1s steps(1) infinite;
   }
 
-  .landing-marquee {
-    mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
-  }
-
-  .landing-marquee-track {
-    animation: landing-marquee 48s linear infinite;
-  }
-
-  .landing-marquee:hover .landing-marquee-track,
-  .landing-marquee:focus-within .landing-marquee-track {
-    animation-play-state: paused;
-  }
-
   .landing-grow {
     transform-origin: left;
     animation: landing-grow 4s ease-in-out infinite alternate;
@@ -806,10 +844,6 @@
 
   .landing-flame {
     animation: landing-pulse 2.4s ease-in-out infinite;
-  }
-
-  .landing-sweep {
-    animation: landing-sweep 5s ease-in-out infinite;
   }
 
   .landing-thrust {
@@ -821,34 +855,17 @@
 
 @media (prefers-reduced-motion: reduce) {
   .landing-float,
-  .landing-float-slow,
+  .landing-mark,
   .landing-enter,
-  .landing-reveal,
   .landing-drop,
   .landing-lock::after,
   .landing-caret,
-  .landing-marquee-track,
   .landing-grow,
   .landing-flame,
-  .landing-thrust,
-  .landing-sweep {
+  .landing-thrust {
     animation: none;
   }
 
-  /* Không chạy thì xếp các chế độ thành nhiều dòng, bỏ bản lặp dùng cho vòng chạy. */
-  .landing-marquee {
-    mask-image: none;
-  }
-  .landing-marquee-track {
-    flex-wrap: wrap;
-    width: auto;
-  }
-  .landing-marquee-copy {
-    display: none;
-  }
-  .landing-marquee-list {
-    flex-wrap: wrap;
-  }
   .landing-drop {
     translate: 0 var(--rain-rest, 0);
   }
@@ -870,4 +887,14 @@
  */
 html[data-keyboard='open'] .mobile-nav {
   display: none;
+}
+
+/* Lenis: cuộn mượt ở trang giới thiệu, để thư viện tự điều khiển thay vì `scroll-behavior`. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
 }

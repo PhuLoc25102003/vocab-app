@@ -91,7 +91,9 @@
     "eyebrow": "Vocabulary practice with a review schedule for every card",
     "title": "Review each word right before you forget it.",
     "description": "{{brand}} helps you learn vocabulary with flashcards, writing, listening, speaking, quizzes and a game, then schedules reviews so you remember for longer without cramming.",
-    "explore": "Explore sets"
+    "explore": "Explore sets",
+    "titleLead": "Review each word",
+    "titleMark": "right before you forget it."
   },
   "modesSection": {
     "title": "Ten ways to practise a set",
@@ -171,10 +173,51 @@
     "updatedAt": "Last updated: {{date}}",
     "privacy": "Privacy policy",
     "terms": "Terms of use",
-    "nav": "Legal"
+    "nav": "Legal",
+    "toc": "Contents"
   },
   "shell": {
     "login": "Sign in",
     "myPage": "My page"
+  },
+  "demo": {
+    "label": "Try a card",
+    "hint": "Tap the card to see its meaning.",
+    "counter": "Card {{current}}/{{total}}",
+    "again": "Not yet",
+    "good": "Got it",
+    "againResult": "This card comes back soon for more practice.",
+    "goodResult": "Next review set for 1 day from now.",
+    "next": "Another card",
+    "words": {
+      "remember": {
+        "meaning": "to keep in mind",
+        "example": "I remember her name."
+      },
+      "library": {
+        "meaning": "a place to borrow books",
+        "example": "The library opens at eight."
+      },
+      "friendship": {
+        "meaning": "being friends",
+        "example": "Their friendship began at school."
+      }
+    }
+  },
+  "modeGroups": {
+    "see": "See and choose",
+    "write": "Write it out",
+    "listen": "Listen and speak",
+    "play": "Test and play"
+  },
+  "journey": {
+    "options": {
+      "o1": "to keep in mind",
+      "o2": "to forget",
+      "o3": "to repeat",
+      "o4": "to return"
+    },
+    "correct": "Pronounced right",
+    "mastered": "Learned"
   }
 }

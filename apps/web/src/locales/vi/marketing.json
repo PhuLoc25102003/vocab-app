@@ -91,7 +91,9 @@
     "eyebrow": "Học từ vựng có lịch ôn riêng cho từng thẻ",
     "title": "Từ nào sắp quên, ôn đúng lúc đó.",
     "description": "{{brand}} giúp bạn học từ vựng bằng flashcard, viết, nghe, nói, trắc nghiệm và trò chơi, rồi tự xếp lịch ôn để bạn nhớ lâu mà không phải học dồn.",
-    "explore": "Khám phá bộ từ"
+    "explore": "Khám phá bộ từ",
+    "titleLead": "Từ nào sắp quên,",
+    "titleMark": "ôn đúng lúc đó."
   },
   "modesSection": {
     "title": "Mười cách luyện một bộ từ",
@@ -171,10 +173,51 @@
     "updatedAt": "Cập nhật lần cuối: {{date}}",
     "privacy": "Chính sách bảo mật",
     "terms": "Điều khoản sử dụng",
-    "nav": "Thông tin pháp lý"
+    "nav": "Thông tin pháp lý",
+    "toc": "Mục lục"
   },
   "shell": {
     "login": "Đăng nhập",
     "myPage": "Trang của tôi"
+  },
+  "demo": {
+    "label": "Thử một thẻ",
+    "hint": "Bấm vào thẻ để lật xem nghĩa.",
+    "counter": "Thẻ {{current}}/{{total}}",
+    "again": "Chưa nhớ",
+    "good": "Đã nhớ",
+    "againResult": "Thẻ quay lại sớm để bạn ôn thêm.",
+    "goodResult": "Đã hẹn ôn lại sau 1 ngày.",
+    "next": "Thẻ khác",
+    "words": {
+      "remember": {
+        "meaning": "ghi nhớ",
+        "example": "I remember her name."
+      },
+      "library": {
+        "meaning": "thư viện",
+        "example": "The library opens at eight."
+      },
+      "friendship": {
+        "meaning": "tình bạn",
+        "example": "Their friendship began at school."
+      }
+    }
+  },
+  "modeGroups": {
+    "see": "Nhìn và chọn",
+    "write": "Viết ra",
+    "listen": "Nghe và nói",
+    "play": "Kiểm tra và chơi"
+  },
+  "journey": {
+    "options": {
+      "o1": "ghi nhớ",
+      "o2": "quên mất",
+      "o3": "lặp lại",
+      "o4": "trở về"
+    },
+    "correct": "Phát âm đúng",
+    "mastered": "Đã thuộc"
   }
 }

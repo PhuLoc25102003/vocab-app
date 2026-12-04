@@ -1,12 +1,6 @@
 'use client';
 
-import {
-  getMode,
-  gradeSpokenText,
-  normalizeSpokenText,
-  type GradeResult,
-  type UserAnswer,
-} from '@vocab/shared';
+import { analyzeSpokenText, getMode, type GradeResult, type UserAnswer } from '@vocab/shared';
 import { AlertCircle, Check, Mic, Square, X } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AudioButton } from '@/components/common/audio-button';
@@ -18,6 +12,7 @@ import { cn } from '@/lib/utils';
 import type { StudyModeProps } from '../views';
 import { playCorrectSound } from '@/lib/sound';
 import { useTranslation } from 'react-i18next';
+import { SpokenFeedbackPanel } from './spoken-feedback-panel';
 import { UnsupportedSpeechDialog } from './unsupported-speech-dialog';
 
 const FAILURE_MESSAGES = {
@@ -47,6 +42,11 @@ export function SpeakModeView({ question, languages, onAnswer, onChecked }: Stud
   const [micReady, setMicReady] = useState(false);
   const [heard, setHeard] = useState<string | null>(null);
   const [result, setResult] = useState<GradeResult | null>(null);
+  // Phân tích lại từ câu đã nghe, rẻ nên không cần lưu state riêng.
+  const feedback =
+    heard !== null && result
+      ? analyzeSpokenText(question.expected, heard, question.phonetic)
+      : null;
   const [failure, setFailure] = useState<keyof typeof FAILURE_MESSAGES | null>(null);
   const [unsupportedModalOpen, setUnsupportedModalOpen] = useState(false);
   const shownAt = useRef(0);
@@ -79,13 +79,9 @@ export function SpeakModeView({ question, languages, onAnswer, onChecked }: Stud
         stopSignal: stopper.signal,
         onAudioStart: () => setMicReady(true),
       });
-      // Ưu tiên phương án khớp chính xác tuyệt đối trước, sau đó tới các phương án dung sai âm học
-      const expectedNorm = normalizeSpokenText(question.expected);
-      const value =
-        transcripts.find((text) => normalizeSpokenText(text) === expectedNorm) ??
-        transcripts.find((text) => gradeSpokenText(question.expected, text).isCorrect) ??
-        transcripts[0] ??
-        '';
+      // Chấm theo câu máy tin nhất. Không dò các phương án dự phòng: đọc "mout" thì trong đó
+      // gần như luôn có "mouth", dò vào là chấm sai thành đúng.
+      const value = transcripts[0] ?? '';
       const answer = { questionId: question.id, value, timeMs: Date.now() - shownAt.current };
       setHeard(value);
       const graded = getMode(question.mode).grade(question, answer);
@@ -182,26 +178,31 @@ export function SpeakModeView({ question, languages, onAnswer, onChecked }: Stud
         </div>
 
         {heard !== null && result ? (
-          <div
-            role="status"
-            className={cn(
-              'flex items-center gap-2 rounded-lg p-4 font-medium',
-              result.isCorrect
-                ? 'feedback-correct bg-success-soft text-success'
-                : 'feedback-wrong bg-danger-soft text-danger',
-            )}
-          >
-            {result.isCorrect ? (
-              <Check aria-hidden className="size-5 shrink-0" />
-            ) : (
-              <X aria-hidden className="size-5 shrink-0" />
-            )}
-            <p className="min-w-0 break-words">
-              {t(result.isCorrect ? 'correct' : 'wrong')}. {t('speak.youSaid')}{' '}
-              <span lang={languages.term} className="font-card">
-                {heard}
-              </span>
-            </p>
+          <div className="flex flex-col gap-3">
+            <div
+              role="status"
+              className={cn(
+                'flex items-center gap-2 rounded-lg p-4 font-medium',
+                result.isCorrect
+                  ? 'feedback-correct bg-success-soft text-success'
+                  : 'feedback-wrong bg-danger-soft text-danger',
+              )}
+            >
+              {result.isCorrect ? (
+                <Check aria-hidden className="size-5 shrink-0" />
+              ) : (
+                <X aria-hidden className="size-5 shrink-0" />
+              )}
+              <p className="min-w-0 break-words">
+                {t(result.isCorrect ? 'correct' : 'wrong')}. {t('speak.youSaid')}{' '}
+                <span lang={languages.term} className="font-card">
+                  {feedback?.isCorrect && feedback.issues[0]?.kind === 'same_sound'
+                    ? question.expected
+                    : heard}
+                </span>
+              </p>
+            </div>
+            {feedback ? <SpokenFeedbackPanel feedback={feedback} lang={languages.term} /> : null}
           </div>
         ) : null}
         {failure ? (
