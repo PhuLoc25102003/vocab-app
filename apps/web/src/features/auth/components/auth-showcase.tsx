@@ -9,7 +9,7 @@ const HIGHLIGHTS = ['modes', 'schedule', 'game', 'free'] as const;
 export function AuthShowcase() {
   const { t } = useTranslation('marketing');
   return (
-    <div className="hidden max-w-md flex-col gap-8 lg:flex">
+    <div className="hidden w-full max-w-lg flex-col gap-8 lg:flex">
       <p className="font-card text-card text-balance">
         {t('hero.titleLead')} <span className="landing-mark">{t('hero.titleMark')}</span>
       </p>
@@ -21,16 +21,16 @@ export function AuthShowcase() {
           </li>
         ))}
       </ul>
-      <div aria-hidden className="relative w-64">
-        <div className="landing-glow absolute -inset-20" />
-        <div className="landing-card relative flex aspect-5/4 flex-col items-center justify-center gap-2 rounded-3xl">
+      <div aria-hidden className="relative">
+        <div className="landing-glow absolute -inset-16" />
+        <div className="landing-card relative flex aspect-2/1 flex-col items-center justify-center gap-2 rounded-3xl pb-10">
           <span className="font-card text-h1 font-medium">remember</span>
           <span className="font-phonetic text-text-muted">/rɪˈmem.bər/</span>
+          <span className="absolute bottom-4 left-1/2 flex -translate-x-1/2 items-center gap-2 rounded-full bg-primary-soft px-3 py-1 text-small font-medium whitespace-nowrap text-primary">
+            <CalendarCheck className="size-4 shrink-0" />
+            {t('demo.goodResult')}
+          </span>
         </div>
-        <p className="relative mt-4 flex items-center gap-2 text-small font-medium">
-          <CalendarCheck className="size-4 shrink-0 text-primary" />
-          {t('demo.goodResult')}
-        </p>
       </div>
     </div>
   );
