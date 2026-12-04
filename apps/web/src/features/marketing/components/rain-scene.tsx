@@ -43,10 +43,10 @@ export function RainScene({ className }: { className?: string }) {
             {t(`gameSection.drops.${key}`)}
           </span>
         ))}
-        <span className="landing-lock absolute top-[46%] left-1/2 -translate-x-1/2 rounded-full border border-highlight bg-game-panel px-4 py-1.5 font-medium whitespace-nowrap text-highlight">
+        <span className="landing-lock absolute top-[min(46%,calc(100%-11rem))] left-1/2 -translate-x-1/2 rounded-full border border-highlight bg-game-panel px-4 py-1.5 font-medium whitespace-nowrap text-highlight">
           {t('sample.meaning')}
         </span>
-        <span className="landing-caret absolute top-[calc(46%+2.5rem)] bottom-36 left-1/2 w-0.5 -translate-x-1/2 rounded-full bg-highlight" />
+        <span className="landing-caret absolute top-[calc(min(46%,100%-11rem)+2.5rem)] bottom-36 left-1/2 w-0.5 -translate-x-1/2 rounded-full bg-highlight" />
         <FighterJet className="absolute bottom-14 left-1/2 w-16 -translate-x-1/2 drop-shadow-[0_0_10px_var(--game-glow)]" />
         <div className="absolute inset-x-4 bottom-3 flex items-center gap-1 rounded-md border border-highlight/60 bg-game-panel px-4 py-2 font-card text-h3 tracking-wide text-highlight">
           rem

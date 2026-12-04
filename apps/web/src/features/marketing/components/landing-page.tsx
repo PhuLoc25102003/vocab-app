@@ -279,13 +279,13 @@ function PathSection() {
   const { t } = useTranslation('marketing');
   return (
     <section aria-labelledby="path-heading" className="border-y border-border bg-surface">
-      <div className={cn(wrap, band, 'grid gap-10 lg:grid-cols-[minmax(0,22rem)_1fr] lg:gap-16')}>
+      <div className={cn(wrap, band, 'flex flex-col gap-10')}>
         <SectionHeading
           id="path-heading"
           title={t('pathSection.title')}
           description={t('pathSection.description')}
         />
-        <ol className="grid grid-cols-2 gap-3 self-center sm:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
+        <ol className="grid grid-cols-2 gap-3 lg:grid-cols-5">
           {MODES.map(({ key }, index) => {
             const last = index === MODES.length - 1;
             return (
@@ -293,9 +293,7 @@ function PathSection() {
                 key={key}
                 className={cn(
                   'flex min-h-12 items-center gap-3 rounded-2xl border px-3 py-2 text-small font-medium',
-                  last
-                    ? 'border-primary bg-primary text-primary-fg sm:col-span-2 lg:col-span-1 xl:col-span-2'
-                    : 'border-border bg-bg',
+                  last ? 'border-primary bg-primary text-primary-fg' : 'border-border bg-bg',
                 )}
               >
                 <span
