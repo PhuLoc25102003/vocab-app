@@ -16,7 +16,7 @@ const question: Question = {
 const aborted = { count: 0 };
 const stopped = { count: 0 };
 
-type Outcome = string[] | string | { interim: string[] };
+type Outcome = string[] | string | { interim: string[] } | { faint: string };
 
 /**
  * Bộ nhận dạng giả: lần lượt trả các kết quả trong hàng đợi. Chuỗi là mã lỗi, mảng là kết quả cuối.
@@ -28,8 +28,10 @@ function installRecognizer(outcomes: Outcome[]) {
     maxAlternatives = 1;
     interimResults = false;
     onresult:
-      ((event: { results: ({ transcript: string }[] & { isFinal?: boolean })[] }) => void) | null =
-      null;
+      | ((event: {
+          results: ({ transcript: string; confidence?: number }[] & { isFinal?: boolean })[];
+        }) => void)
+      | null = null;
     onerror: ((event: { error: string }) => void) | null = null;
     onend: (() => void) | null = null;
     onaudiostart: (() => void) | null = null;
@@ -42,6 +44,8 @@ function installRecognizer(outcomes: Outcome[]) {
           this.onerror?.({ error: outcome });
         } else if (Array.isArray(outcome)) {
           this.onresult?.({ results: [outcome.map((transcript) => ({ transcript }))] });
+        } else if ('faint' in outcome) {
+          this.onresult?.({ results: [[{ transcript: outcome.faint, confidence: 0.2 }]] });
         } else {
           const result = Object.assign(
             outcome.interim.map((transcript) => ({ transcript })),
@@ -188,13 +192,48 @@ describe('SpeakModeView', () => {
     expect(onChecked).toHaveBeenCalledWith(expect.objectContaining({ value: 'Apple.' }));
   });
 
-  it('chấm theo câu máy nghe rõ nhất, không dò phương án dự phòng để cho qua', async () => {
-    installRecognizer([['ample', 'apple']]);
+  it('từ đang học chỉ nằm ở phương án sau thì cho nói lại 2 lần, rồi mới chấm sai', async () => {
+    installRecognizer([
+      ['ample', 'apple'],
+      ['ample', 'apple'],
+      ['ample', 'apple'],
+    ]);
     const { onChecked } = setup();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Bấm để nói' }));
+    expect(await screen.findByText(/Máy nghe chưa rõ/)).toHaveTextContent('ample');
+    await userEvent.click(screen.getByRole('button', { name: 'Bấm để nói' }));
+    await screen.findByText(/Máy nghe chưa rõ/);
+    expect(screen.queryByText(/Chưa đúng|Chính xác/)).not.toBeInTheDocument();
+    expect(onChecked).not.toHaveBeenCalled();
 
     await userEvent.click(screen.getByRole('button', { name: 'Bấm để nói' }));
     expect(await screen.findByText(/Chưa đúng/)).toHaveTextContent('Chưa đúng. Bạn nói: ample');
     expect(onChecked).toHaveBeenCalledWith(expect.objectContaining({ value: 'ample' }));
+  });
+
+  it('nghe lại rõ thì tính đúng ngay ở lần chấm đầu', async () => {
+    installRecognizer([['ample', 'apple'], ['apple']]);
+    const { onChecked } = setup();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Bấm để nói' }));
+    await screen.findByText(/Máy nghe chưa rõ/);
+    await userEvent.click(screen.getByRole('button', { name: 'Bấm để nói' }));
+
+    expect(await screen.findByText(/Chính xác/)).toBeInTheDocument();
+    expect(screen.queryByText(/Máy nghe chưa rõ/)).not.toBeInTheDocument();
+    expect(onChecked).toHaveBeenCalledOnce();
+    expect(onChecked).toHaveBeenCalledWith(expect.objectContaining({ value: 'apple' }));
+  });
+
+  it('máy báo độ chắc thấp (nói nhỏ) thì chưa chấm sai', async () => {
+    installRecognizer([{ faint: 'up' }]);
+    const { onChecked } = setup();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Bấm để nói' }));
+
+    expect(await screen.findByText(/Máy nghe chưa rõ/)).toHaveTextContent('up');
+    expect(onChecked).not.toHaveBeenCalled();
   });
 
   it('đọc sai thì chỉ ra chỗ sai, tô âm cuối bị thiếu và gợi ý cách đọc', async () => {
