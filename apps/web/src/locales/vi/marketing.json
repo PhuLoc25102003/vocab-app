@@ -173,7 +173,8 @@
     "updatedAt": "Cập nhật lần cuối: {{date}}",
     "privacy": "Chính sách bảo mật",
     "terms": "Điều khoản sử dụng",
-    "nav": "Thông tin pháp lý"
+    "nav": "Thông tin pháp lý",
+    "toc": "Mục lục"
   },
   "shell": {
     "login": "Đăng nhập",

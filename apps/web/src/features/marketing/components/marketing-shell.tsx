@@ -19,9 +19,12 @@ const LEGAL_LINKS = [
 export function MarketingShell({
   children,
   night = false,
+  bare = false,
 }: {
   children: ReactNode;
   night?: boolean;
+  /** Trang đăng nhập, đăng ký: bỏ nút đăng nhập trên header. */
+  bare?: boolean;
 }) {
   const { t } = useTranslation('marketing');
   return (
@@ -32,11 +35,13 @@ export function MarketingShell({
           <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
             <LanguageToggle />
             {!night && <ThemeToggle />}
-            <SessionLink
-              variant="secondary"
-              guest={{ href: '/login', label: t('shell.login') }}
-              member={{ href: '/dashboard', label: t('shell.myPage') }}
-            />
+            {!bare && (
+              <SessionLink
+                variant="secondary"
+                guest={{ href: '/login', label: t('shell.login') }}
+                member={{ href: '/dashboard', label: t('shell.myPage') }}
+              />
+            )}
           </div>
         </div>
       </header>

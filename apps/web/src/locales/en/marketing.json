@@ -173,7 +173,8 @@
     "updatedAt": "Last updated: {{date}}",
     "privacy": "Privacy policy",
     "terms": "Terms of use",
-    "nav": "Legal"
+    "nav": "Legal",
+    "toc": "Contents"
   },
   "shell": {
     "login": "Sign in",
