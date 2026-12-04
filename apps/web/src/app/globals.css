@@ -669,6 +669,15 @@
     animation: landing-enter 400ms ease-out both;
   }
 
+  /* Dải chuyển màu giữa các mục để cuộn liền mạch, không có vạch cắt nền. */
+  .landing-dusk {
+    background-image: linear-gradient(180deg, var(--game-sky-bottom), var(--bg));
+  }
+
+  .landing-to-board {
+    background-image: linear-gradient(180deg, transparent, var(--board));
+  }
+
   /* Nền ô li cho hero, mờ dần ra mép để chữ trên nó vẫn dễ đọc. */
   .landing-grid {
     position: relative;
@@ -830,4 +839,14 @@
  */
 html[data-keyboard='open'] .mobile-nav {
   display: none;
+}
+
+/* Lenis: cuộn mượt ở trang giới thiệu, để thư viện tự điều khiển thay vì `scroll-behavior`. */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
 }

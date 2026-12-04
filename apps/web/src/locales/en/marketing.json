@@ -206,5 +206,15 @@
     "write": "Write it out",
     "listen": "Listen and speak",
     "play": "Test and play"
+  },
+  "journey": {
+    "options": {
+      "o1": "to keep in mind",
+      "o2": "to forget",
+      "o3": "to repeat",
+      "o4": "to return"
+    },
+    "correct": "Pronounced right",
+    "mastered": "Learned"
   }
 }

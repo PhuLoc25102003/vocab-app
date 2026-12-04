@@ -34,7 +34,7 @@ export function HeroCardDemo() {
 
   return (
     <div role="group" aria-label={t('demo.label')} className="relative mx-auto w-full max-w-md">
-      <div className="relative aspect-[5/4]">
+      <div className="relative aspect-5/4">
         <span
           aria-hidden
           className="absolute inset-x-8 -bottom-5 top-5 rounded-3xl border border-border bg-surface"

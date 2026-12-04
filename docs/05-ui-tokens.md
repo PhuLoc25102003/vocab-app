@@ -431,4 +431,6 @@ Mail không đọc được CSS variable, nên `apps/api/src/infrastructure/mail
 
 ## Trang giới thiệu
 
-Hero nền ô li (`.landing-grid`, kẻ bằng `--rule`), tiêu đề `font-card text-display`, bên phải là thẻ mẫu bấm lật được, tự chấm và thấy lịch ôn được hẹn (`HeroCardDemo`). Các mục trải hết chiều ngang, xen nhịp nền trang, `bg-surface` (lộ trình 10 bước), `landing-sky` (Mưa từ) và `bg-board` (CTA). Nội dung trong mỗi dải canh lề như header: `max-w-[1120px] px-4 md:px-6 lg:px-8`. Chỉ hero có hiệu ứng khi tải trang, không có hiệu ứng hiện dần khi cuộn hay marquee.
+Hero nền ô li (`.landing-grid`, kẻ bằng `--rule`), tiêu đề `font-card text-display`, bên phải là thẻ mẫu bấm lật được, tự chấm và thấy lịch ôn được hẹn (`HeroCardDemo`). Các mục trải hết chiều ngang, xen nhịp nền trang, `bg-surface` (lộ trình 10 bước), `landing-sky` (Mưa từ) và `bg-board` (CTA). Nội dung trong mỗi dải canh lề như header: `max-w-[1120px] px-4 md:px-6 lg:px-8`. Chỉ hero có hiệu ứng khi tải trang, không có marquee.
+
+Khi người dùng không bật giảm chuyển động (`useScrollMotion`), ba mục Lịch ôn, Mười chế độ và Mưa từ gộp thành hành trình cuộn `Journey` (GSAP ScrollTrigger, cuộn mượt bằng Lenis, chỉ nạp ở trang giới thiệu): khung ghim một màn hình, thẻ remember đi qua lịch ôn, đổi mặt qua 5 chế độ rồi trời tối dần thành Mưa từ. Giữa các dải màu dùng `.landing-dusk` và `.landing-to-board` để không có vạch cắt nền. CTA có thẻ đóng dấu "Đã thuộc" khi cuộn tới. Bật giảm chuyển động thì trang về các mục tĩnh rời nhau, đủ nội dung.

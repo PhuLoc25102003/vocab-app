@@ -206,5 +206,15 @@
     "write": "Viết ra",
     "listen": "Nghe và nói",
     "play": "Kiểm tra và chơi"
+  },
+  "journey": {
+    "options": {
+      "o1": "ghi nhớ",
+      "o2": "quên mất",
+      "o3": "lặp lại",
+      "o4": "trở về"
+    },
+    "correct": "Phát âm đúng",
+    "mastered": "Đã thuộc"
   }
 }

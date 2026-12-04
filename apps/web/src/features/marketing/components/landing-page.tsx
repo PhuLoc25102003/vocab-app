@@ -23,15 +23,20 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import Link from 'next/link';
-import type { CSSProperties } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import Lenis from 'lenis';
+import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BRAND_NAME } from '@/components/common/logo';
 import { SessionLink } from '@/components/common/session-link';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
-import { FighterJet } from './fighter-jet';
+import { useScrollMotion } from '../hooks/use-scroll-motion';
 import { HeroCardDemo } from './hero-card-demo';
+import { Journey } from './journey';
 import { MarketingShell } from './marketing-shell';
+import { RainScene, wrap } from './rain-scene';
 
 /** Thứ tự đúng như lộ trình "Bắt đầu học" trong app. */
 const MODES = [
@@ -68,15 +73,6 @@ const GAME_POINTS = [
   { key: 'combo', icon: Flame },
 ] as const satisfies readonly { key: string; icon: LucideIcon }[];
 
-/** Nghĩa rơi trong khung trời: thời gian và độ trễ khác nhau để mưa không đều; `rest` là chỗ đứng khi giảm chuyển động. */
-const DROPS = [
-  { key: 'first', left: '6%', time: '11s', delay: '-2s', rest: '1.5rem' },
-  { key: 'second', left: '60%', time: '13s', delay: '-8s', rest: '3rem' },
-  { key: 'third', left: '24%', time: '10s', delay: '-5s', rest: '6.5rem' },
-  { key: 'fourth', left: '66%', time: '12s', delay: '-11s', rest: '9rem' },
-  { key: 'fifth', left: '10%', time: '14s', delay: '-12.5s', rest: '12rem' },
-] as const;
-
 /** Cột rộng dần theo khoảng cách giữa các lần ôn, nhìn là thấy lịch giãn ra. */
 const SCHEDULE = ['today', 'day1', 'day6', 'later'] as const;
 const HIGHLIGHTS = ['modes', 'schedule', 'game', 'free'] as const;
@@ -88,51 +84,8 @@ const LEADERS = [
 
 type FeatureId = 'xp' | 'streak' | 'badges' | 'leaderboard' | 'classes' | 'reminders';
 
-/** Cùng lề với header để mép trái phải của mọi dải thẳng hàng. */
-const wrap = 'mx-auto w-full max-w-[1120px] px-4 md:px-6 lg:px-8';
 const band = 'py-16 lg:py-24';
 const tile = 'relative flex flex-col gap-3 rounded-3xl border border-border bg-surface p-5';
-
-const cssVars = (vars: Record<string, string>) => vars as CSSProperties;
-
-/** Màn Mưa từ thu nhỏ: nghĩa rơi bằng CSS (không canvas), máy bay bắn vào nghĩa đang khoá. */
-function RainScene() {
-  const { t } = useTranslation('marketing');
-  return (
-    <figure
-      className="relative h-96 overflow-hidden sm:h-[28rem]"
-      // Đo theo chiều cao khung để nghĩa rơi tới ngay trên thanh gõ dù khung cao bao nhiêu.
-      style={cssVars({ containerType: 'size', '--rain-depth': 'calc(100cqh - 6rem)' })}
-    >
-      <div aria-hidden className="absolute inset-0">
-        {DROPS.map(({ key, left, time, delay, rest }) => (
-          <span
-            key={key}
-            className="landing-drop absolute top-0 rounded-full border border-game-glow/40 bg-game-panel px-3 py-1 text-small whitespace-nowrap text-game-ink"
-            style={cssVars({
-              left,
-              '--rain-time': time,
-              '--rain-delay': delay,
-              '--rain-rest': rest,
-            })}
-          >
-            {t(`gameSection.drops.${key}`)}
-          </span>
-        ))}
-        <span className="landing-lock absolute top-[46%] left-1/2 -translate-x-1/2 rounded-full border border-highlight bg-game-panel px-4 py-1.5 font-medium whitespace-nowrap text-highlight">
-          {t('sample.meaning')}
-        </span>
-        <span className="landing-caret absolute top-[calc(46%+2.5rem)] bottom-36 left-1/2 w-0.5 -translate-x-1/2 rounded-full bg-highlight" />
-        <FighterJet className="absolute bottom-14 left-1/2 w-16 -translate-x-1/2 drop-shadow-[0_0_10px_var(--game-glow)]" />
-        <div className="absolute inset-x-4 bottom-3 flex items-center gap-1 rounded-md border border-highlight/60 bg-game-panel px-4 py-2 font-card text-h3 tracking-wide text-highlight">
-          rem
-          <span className="landing-caret inline-block h-6 w-0.5 bg-highlight" />
-        </div>
-      </div>
-      <figcaption className="sr-only">{t('gameSection.preview')}</figcaption>
-    </figure>
-  );
-}
 
 function IconChip({ icon: Icon, className }: { icon: LucideIcon; className?: string }) {
   return (
@@ -456,32 +409,101 @@ function FeaturesSection() {
   );
 }
 
-function StartSection() {
+function StartSection({ motion }: { motion: boolean }) {
   const { t } = useTranslation('marketing');
+  const stamp = useRef<HTMLSpanElement>(null);
+
+  // Thẻ quay về cuối hành trình và được đóng dấu khi cuộn tới.
+  useEffect(() => {
+    const element = stamp.current;
+    if (!motion || !element) return;
+    gsap.registerPlugin(ScrollTrigger);
+    const tween = gsap.from(element, {
+      scale: 2.4,
+      autoAlpha: 0,
+      duration: 0.35,
+      ease: 'back.out(2)',
+      scrollTrigger: {
+        trigger: element,
+        start: 'top 80%',
+        toggleActions: 'play none none reverse',
+      },
+    });
+    return () => {
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
+  }, [motion]);
+
   return (
     <section aria-labelledby="start-heading" className="bg-board text-board-fg">
-      <div className={cn(wrap, band, 'flex flex-col items-start gap-6')}>
-        <h2 id="start-heading" className="max-w-[16ch] font-card text-display text-balance">
-          {t('cta.title')}
-        </h2>
-        <p className="max-w-[52ch] text-board-muted">{t('cta.description')}</p>
-        <StartLink />
+      <div className={cn(wrap, band, 'grid items-center gap-12 lg:grid-cols-[1.3fr_1fr]')}>
+        <div className="flex flex-col items-start gap-6">
+          <h2 id="start-heading" className="max-w-[16ch] font-card text-display text-balance">
+            {t('cta.title')}
+          </h2>
+          <p className="max-w-[52ch] text-board-muted">{t('cta.description')}</p>
+          <StartLink />
+        </div>
+        <div
+          aria-hidden
+          className="relative mx-auto flex aspect-5/4 w-full max-w-xs flex-col items-center justify-center gap-2 rounded-3xl bg-bg text-text shadow-raised"
+        >
+          <span className="font-card text-card">remember</span>
+          <span className="font-phonetic text-text-muted">/rɪˈmem.bər/</span>
+          <span
+            ref={stamp}
+            className="absolute right-4 bottom-4 -rotate-12 rounded-xl border-4 border-success-mark px-3 py-1 font-card text-h2 text-success"
+          >
+            {t('journey.mastered')}
+          </span>
+        </div>
       </div>
     </section>
   );
 }
 
+/** Cuộn mượt cho trang giới thiệu, đồng bộ với ScrollTrigger; tắt khi giảm chuyển động. */
+function useSmoothScroll(enabled: boolean) {
+  useEffect(() => {
+    if (!enabled) return;
+    gsap.registerPlugin(ScrollTrigger);
+    const lenis = new Lenis({ autoRaf: false });
+    lenis.on('scroll', ScrollTrigger.update);
+    const tick = (time: number) => lenis.raf(time * 1000);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+    return () => {
+      gsap.ticker.remove(tick);
+      lenis.destroy();
+    };
+  }, [enabled]);
+}
+
 export function LandingPage() {
+  const motion = useScrollMotion();
+  useSmoothScroll(motion);
   return (
     <MarketingShell>
       <main className="flex flex-1 flex-col">
         <Hero />
-        <ScheduleSection />
-        <ModesSection />
-        <PathSection />
-        <GameSection />
+        {motion ? (
+          <>
+            <Journey />
+            <div aria-hidden className="landing-dusk h-48" />
+            <PathSection />
+          </>
+        ) : (
+          <>
+            <ScheduleSection />
+            <ModesSection />
+            <PathSection />
+            <GameSection />
+          </>
+        )}
         <FeaturesSection />
-        <StartSection />
+        <div aria-hidden className="landing-to-board h-32" />
+        <StartSection motion={motion} />
       </main>
     </MarketingShell>
   );
