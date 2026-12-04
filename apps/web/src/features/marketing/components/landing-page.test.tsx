@@ -1,4 +1,5 @@
 import { render, screen, within } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { clearSessionMarker, setSessionMarker } from '@/lib/session-marker';
 import { LandingPage } from './landing-page';
@@ -27,6 +28,22 @@ describe('LandingPage', () => {
     ]) {
       expect(screen.getAllByText(mode).length).toBeGreaterThan(0);
     }
+  });
+
+  it('cho lật thẻ mẫu, tự chấm và thấy lịch ôn được hẹn', async () => {
+    const user = userEvent.setup();
+    render(<LandingPage />);
+
+    const demo = screen.getByRole('group', { name: 'Thử một thẻ' });
+    expect(within(demo).queryByRole('button', { name: 'Đã nhớ' })).not.toBeInTheDocument();
+
+    await user.click(within(demo).getByRole('button', { name: /remember/ }));
+    await user.click(within(demo).getByRole('button', { name: 'Đã nhớ' }));
+    expect(within(demo).getByText('Đã hẹn ôn lại sau 1 ngày.')).toBeInTheDocument();
+
+    await user.click(within(demo).getByRole('button', { name: 'Thẻ khác' }));
+    expect(within(demo).getByRole('button', { name: /library/ })).toBeInTheDocument();
+    expect(within(demo).queryByText('Đã hẹn ôn lại sau 1 ngày.')).not.toBeInTheDocument();
   });
 
   it('mời khách tạo tài khoản', () => {

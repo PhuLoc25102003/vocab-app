@@ -176,5 +176,35 @@
   "shell": {
     "login": "Sign in",
     "myPage": "My page"
+  },
+  "demo": {
+    "label": "Try a card",
+    "hint": "Tap the card to see its meaning.",
+    "counter": "Card {{current}}/{{total}}",
+    "again": "Not yet",
+    "good": "Got it",
+    "againResult": "This card comes back soon for more practice.",
+    "goodResult": "Next review set for 1 day from now.",
+    "next": "Another card",
+    "words": {
+      "remember": {
+        "meaning": "to keep in mind",
+        "example": "I remember her name."
+      },
+      "library": {
+        "meaning": "a place to borrow books",
+        "example": "The library opens at eight."
+      },
+      "friendship": {
+        "meaning": "being friends",
+        "example": "Their friendship began at school."
+      }
+    }
+  },
+  "modeGroups": {
+    "see": "See and choose",
+    "write": "Write it out",
+    "listen": "Listen and speak",
+    "play": "Test and play"
   }
 }

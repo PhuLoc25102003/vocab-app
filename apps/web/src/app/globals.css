@@ -213,6 +213,9 @@
   --shadow-raised: var(--elevation-raised);
 
   --text-*: initial;
+  --text-display: clamp(2.5rem, 1.75rem + 3.5vw, 4.5rem);
+  --text-display--line-height: 1.12;
+  --text-display--font-weight: 500;
   --text-card: clamp(2.25rem, 1.8rem + 2vw, 3rem);
   --text-card--line-height: 1.2;
   --text-card--font-weight: 500;
@@ -635,7 +638,7 @@
   }
 }
 
-/* Trang giới thiệu: thẻ bay nhẹ, nội dung hiện dần khi vào màn hình và khi cuộn tới. */
+/* Trang giới thiệu: hero hiện một lần khi tải trang, nhãn XP bay nhẹ. */
 @keyframes landing-float {
   0%,
   100% {
@@ -662,21 +665,28 @@
     animation: landing-float 6s ease-in-out infinite;
   }
 
-  .landing-float-slow {
-    animation: landing-float 8s ease-in-out infinite reverse;
-  }
-
   .landing-enter {
     animation: landing-enter 400ms ease-out both;
   }
 
-  /* Trình duyệt chưa hỗ trợ cuộn theo khung nhìn thì nội dung hiện ngay. */
-  @supports (animation-timeline: view()) {
-    .landing-reveal {
-      animation: landing-enter linear both;
-      animation-timeline: view();
-      animation-range: entry 0% entry 40%;
-    }
+  /* Nền ô li cho hero, mờ dần ra mép để chữ trên nó vẫn dễ đọc. */
+  .landing-grid {
+    position: relative;
+    isolation: isolate;
+  }
+
+  .landing-grid::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image:
+      linear-gradient(var(--rule) 1px, transparent 1px),
+      linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+    background-size: 32px 32px;
+    background-position: center top;
+    mask-image: radial-gradient(ellipse 90% 80% at 70% 40%, black 30%, transparent 85%);
   }
 }
 
@@ -711,12 +721,6 @@
   }
 }
 
-@keyframes landing-marquee {
-  to {
-    translate: -50% 0;
-  }
-}
-
 @keyframes landing-grow {
   0%,
   15% {
@@ -743,15 +747,6 @@
   50% {
     opacity: 0.9;
     scale: 1.06;
-  }
-}
-
-@keyframes landing-sweep {
-  from {
-    translate: -100% 0;
-  }
-  to {
-    translate: 1000% 0;
   }
 }
 
@@ -786,19 +781,6 @@
     animation: landing-blink 1s steps(1) infinite;
   }
 
-  .landing-marquee {
-    mask-image: linear-gradient(90deg, transparent, black 8%, black 92%, transparent);
-  }
-
-  .landing-marquee-track {
-    animation: landing-marquee 48s linear infinite;
-  }
-
-  .landing-marquee:hover .landing-marquee-track,
-  .landing-marquee:focus-within .landing-marquee-track {
-    animation-play-state: paused;
-  }
-
   .landing-grow {
     transform-origin: left;
     animation: landing-grow 4s ease-in-out infinite alternate;
@@ -806,10 +788,6 @@
 
   .landing-flame {
     animation: landing-pulse 2.4s ease-in-out infinite;
-  }
-
-  .landing-sweep {
-    animation: landing-sweep 5s ease-in-out infinite;
   }
 
   .landing-thrust {
@@ -821,34 +799,16 @@
 
 @media (prefers-reduced-motion: reduce) {
   .landing-float,
-  .landing-float-slow,
   .landing-enter,
-  .landing-reveal,
   .landing-drop,
   .landing-lock::after,
   .landing-caret,
-  .landing-marquee-track,
   .landing-grow,
   .landing-flame,
-  .landing-thrust,
-  .landing-sweep {
+  .landing-thrust {
     animation: none;
   }
 
-  /* Không chạy thì xếp các chế độ thành nhiều dòng, bỏ bản lặp dùng cho vòng chạy. */
-  .landing-marquee {
-    mask-image: none;
-  }
-  .landing-marquee-track {
-    flex-wrap: wrap;
-    width: auto;
-  }
-  .landing-marquee-copy {
-    display: none;
-  }
-  .landing-marquee-list {
-    flex-wrap: wrap;
-  }
   .landing-drop {
     translate: 0 var(--rain-rest, 0);
   }

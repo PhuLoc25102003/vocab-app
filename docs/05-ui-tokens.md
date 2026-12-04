@@ -76,16 +76,17 @@ Quy tắc:
 
 Nạp bằng `next/font/google`. Noto Serif đặt `preload: false` vì chỉ cần khi thẻ có phiên âm.
 
-| Class            | Cỡ                    | Line-height | Weight | Dùng cho                           |
-| ---------------- | --------------------- | ----------- | ------ | ---------------------------------- |
-| `text-card`      | 36 đến 48 px, co giãn | 1.2         | 500    | Từ ngắn trên flashcard             |
-| `text-card-long` | 24 đến 32 px, co giãn | 1.25        | 500    | Cụm từ dài hơn 24 ký tự, nghĩa dài |
-| `text-h1`        | 28 đến 36 px, co giãn | 1.25        | 700    | Tiêu đề trang, mỗi trang một       |
-| `text-h2`        | 24 px                 | 32 px       | 600    | Tiêu đề mục                        |
-| `text-h3`        | 18 px                 | 28 px       | 600    | Tên bộ từ, tiêu đề dialog          |
-| `text-body`      | 16 px                 | 24 px       | 400    | Nội dung, input                    |
-| `text-small`     | 14 px                 | 24 px       | 400    | Chú thích, thông tin phụ           |
-| `text-tiny`      | 12 px                 | 20 px       | 500    | Badge, số đếm                      |
+| Class            | Cỡ                    | Line-height | Weight | Dùng cho                             |
+| ---------------- | --------------------- | ----------- | ------ | ------------------------------------ |
+| `text-display`   | 40 đến 72 px, co giãn | 1.12        | 500    | Tiêu đề hero và CTA trang giới thiệu |
+| `text-card`      | 36 đến 48 px, co giãn | 1.2         | 500    | Từ ngắn trên flashcard               |
+| `text-card-long` | 24 đến 32 px, co giãn | 1.25        | 500    | Cụm từ dài hơn 24 ký tự, nghĩa dài   |
+| `text-h1`        | 28 đến 36 px, co giãn | 1.25        | 700    | Tiêu đề trang, mỗi trang một         |
+| `text-h2`        | 24 px                 | 32 px       | 600    | Tiêu đề mục                          |
+| `text-h3`        | 18 px                 | 28 px       | 600    | Tên bộ từ, tiêu đề dialog            |
+| `text-body`      | 16 px                 | 24 px       | 400    | Nội dung, input                      |
+| `text-small`     | 14 px                 | 24 px       | 400    | Chú thích, thông tin phụ             |
+| `text-tiny`      | 12 px                 | 20 px       | 500    | Badge, số đếm                        |
 
 - Line-height là bội của 4 px và rộng hơn thông thường để dấu tiếng Việt không chạm dòng trên.
 - Đoạn văn tối đa 65 ký tự mỗi dòng (`max-w-[65ch]`).
@@ -427,3 +428,7 @@ Số định dạng theo locale bằng `Intl.NumberFormat`.
 ## Màu trong email
 
 Mail không đọc được CSS variable, nên `apps/api/src/infrastructure/mail/mail-layout.ts` chép màu token ở chế độ sáng vào `MAIL_COLORS`, giữ nguyên độ trong (`rgba`) để thẻ kính giống `.glass-surface`, kèm màu phẳng dự phòng cho ứng dụng mail bỏ qua độ trong. Quầng sáng nền, viền sáng của kính và vệt sáng trên nút là lớp tô thêm, thiếu thì mail vẫn đọc tốt. Logo là ảnh `apps/web/public/mail/logo.png` (Gmail không hiện SVG), xuất lại khi đổi `LogoMark`. Đổi token ở `globals.css` thì sửa cả bảng này.
+
+## Trang giới thiệu
+
+Hero nền ô li (`.landing-grid`, kẻ bằng `--rule`), tiêu đề `font-card text-display`, bên phải là thẻ mẫu bấm lật được, tự chấm và thấy lịch ôn được hẹn (`HeroCardDemo`). Các mục trải hết chiều ngang, xen nhịp nền trang, `bg-surface` (lộ trình 10 bước), `landing-sky` (Mưa từ) và `bg-board` (CTA). Nội dung trong mỗi dải canh lề như header: `max-w-[1120px] px-4 md:px-6 lg:px-8`. Chỉ hero có hiệu ứng khi tải trang, không có hiệu ứng hiện dần khi cuộn hay marquee.

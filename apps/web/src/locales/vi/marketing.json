@@ -176,5 +176,35 @@
   "shell": {
     "login": "Đăng nhập",
     "myPage": "Trang của tôi"
+  },
+  "demo": {
+    "label": "Thử một thẻ",
+    "hint": "Bấm vào thẻ để lật xem nghĩa.",
+    "counter": "Thẻ {{current}}/{{total}}",
+    "again": "Chưa nhớ",
+    "good": "Đã nhớ",
+    "againResult": "Thẻ quay lại sớm để bạn ôn thêm.",
+    "goodResult": "Đã hẹn ôn lại sau 1 ngày.",
+    "next": "Thẻ khác",
+    "words": {
+      "remember": {
+        "meaning": "ghi nhớ",
+        "example": "I remember her name."
+      },
+      "library": {
+        "meaning": "thư viện",
+        "example": "The library opens at eight."
+      },
+      "friendship": {
+        "meaning": "tình bạn",
+        "example": "Their friendship began at school."
+      }
+    }
+  },
+  "modeGroups": {
+    "see": "Nhìn và chọn",
+    "write": "Viết ra",
+    "listen": "Nghe và nói",
+    "play": "Kiểm tra và chơi"
   }
 }
