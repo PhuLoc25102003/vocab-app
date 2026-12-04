@@ -370,3 +370,33 @@ export function analyzeSpokenText(
   }
   return { isCorrect, issues };
 }
+
+/** Âm cuối người Việt đọc đúng máy vẫn hay ghi lệch: nghe lệch thì vẫn cho qua, mất hẳn thì không. */
+const LENIENT_FINALS = new Set<SoundKey>(['th', 'dh', 'g']);
+
+/** Lỗi rõ ràng ở phương án đầu, không được lấy phương án sau để bỏ qua. */
+function blocksSecondGuess({ kind, sound }: SpokenIssue): boolean {
+  if (kind === 'wrong_final') return !sound || !LENIENT_FINALS.has(sound);
+  return (
+    kind === 'missing_final' ||
+    kind === 'extra_final' ||
+    kind === 'missing_word' ||
+    kind === 'extra_word'
+  );
+}
+
+/**
+ * Chọn câu đem chấm trong các phương án của máy nhận dạng. Bình thường là câu máy tin nhất. Nếu câu
+ * đó sai nhưng phương án thứ hai đúng thì lấy phương án thứ hai, trừ khi câu đầu cho thấy mất, thừa
+ * hay sai âm cuối (cat thành cap, mouth thành mout) hoặc thiếu, thừa từ.
+ */
+export function pickSpokenTranscript(
+  expected: string,
+  transcripts: string[],
+  phonetic?: string,
+): string {
+  const [first = '', second] = transcripts;
+  if (!second || !gradeSpokenText(expected, second).isCorrect) return first;
+  const { isCorrect, issues } = analyzeSpokenText(expected, first, phonetic);
+  return isCorrect || issues.some(blocksSecondGuess) ? first : second;
+}

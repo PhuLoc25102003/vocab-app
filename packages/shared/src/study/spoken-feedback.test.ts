@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analyzeSpokenText } from './spoken-feedback';
+import { analyzeSpokenText, pickSpokenTranscript } from './spoken-feedback';
 
 const issuesOf = (expected: string, heard: string, phonetic?: string) =>
   analyzeSpokenText(expected, heard, phonetic).issues;
@@ -178,5 +178,31 @@ describe('analyzeSpokenText', () => {
 
   it('không có ghi chú khi không nghe được gì', () => {
     expect(analyzeSpokenText('apple', '')).toEqual({ isCorrect: false, issues: [] });
+  });
+});
+
+describe('pickSpokenTranscript', () => {
+  it.each([
+    ['apple', ['ample', 'apple']],
+    ['think', ['sink', 'think']],
+    ['go', ['no', 'go']],
+    ['dog', ['dock', 'dog']],
+    ['mouth', ['mouse', 'mouth']],
+    ['bath', ['bat', 'bass']],
+  ])('%s: %j', (expected, transcripts) => {
+    // Dòng cuối: phương án thứ hai không đúng thì giữ câu đầu.
+    const picked = expected === 'bath' ? transcripts[0] : transcripts[1];
+    expect(pickSpokenTranscript(expected, transcripts)).toBe(picked);
+  });
+
+  it.each([
+    ['mất âm cuối th', 'mouth', ['mout', 'mouth']],
+    ['mất âm cuối g', 'dog', ['do', 'dog']],
+    ['sai âm cuối khác', 'cat', ['cap', 'cat']],
+    ['thừa đuôi số nhiều', 'apple', ['apples', 'apple']],
+    ['thiếu từ', 'good morning', ['good', 'good morning']],
+    ['đúng ở phương án thứ ba', 'apple', ['ample', 'maple', 'apple']],
+  ])('giữ câu đầu khi %s', (_, expected, transcripts) => {
+    expect(pickSpokenTranscript(expected, transcripts)).toBe(transcripts[0]);
   });
 });
