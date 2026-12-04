@@ -138,6 +138,6 @@
   - Tăng `MAX_ALTERNATIVES = 10` để kiểm tra tối đa các phương án nhận diện từ Google Speech Engine.
   - Bóc tách dấu câu (`. , ! ?`) và xử lý mạo từ ("an apple", "the cat" cho "apple", "cat").
   - Trích xuất phương án thay thế trong ngoặc đơn hoặc gạch chéo ("autumn (fall)", "cinema / movie theater").
-  - Áp dụng thuật toán khoảng cách Damerau-Levenshtein hỗ trợ hoán vị ký tự liền kề và dung sai phát âm (như `theatre`/`theater`), phân biệt nghiêm ngặt số ít/số nhiều (`apple` vs `apples`).
+  - Chấm theo câu máy nhận dạng tin nhất, không dò các phương án dự phòng. Chỉ bỏ qua khác biệt về cách viết: từ đồng âm, từ ghép viết liền hay tách (`e-mail`/`email`), chính tả Anh-Anh và Anh-Mỹ (`theatre`/`theater`, `colour`/`color`), và từ từ 8 chữ bị ghi lệch một chữ ở giữa. Sai hoặc mất âm cuối (`mouth` thành `mout`, `cat` thành `cap`) và số ít, số nhiều (`apple`, `apples`) đều tính sai.
 - **Trình duyệt không hỗ trợ (6.18):** Nút micro luôn hiển thị với cảnh báo vàng; bấm vào mở modal `UnsupportedSpeechDialog` giải thích nguyên nhân và đề xuất các trình duyệt tương thích (Google Chrome, Microsoft Edge, Samsung Internet, Safari iOS 14.5+), kèm chỉ dẫn mở trình duyệt ngoài khi dùng in-app WebView (Zalo, Facebook).
 - **Test đã có:** `speak-mode.test`, `grading.test` (unit cho `gradeSpokenText`).

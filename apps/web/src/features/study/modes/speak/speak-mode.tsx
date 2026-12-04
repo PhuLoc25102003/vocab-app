@@ -1,12 +1,6 @@
 'use client';
 
-import {
-  getMode,
-  gradeSpokenText,
-  normalizeSpokenText,
-  type GradeResult,
-  type UserAnswer,
-} from '@vocab/shared';
+import { getMode, type GradeResult, type UserAnswer } from '@vocab/shared';
 import { AlertCircle, Check, Mic, Square, X } from 'lucide-react';
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { AudioButton } from '@/components/common/audio-button';
@@ -79,13 +73,9 @@ export function SpeakModeView({ question, languages, onAnswer, onChecked }: Stud
         stopSignal: stopper.signal,
         onAudioStart: () => setMicReady(true),
       });
-      // Ưu tiên phương án khớp chính xác tuyệt đối trước, sau đó tới các phương án dung sai âm học
-      const expectedNorm = normalizeSpokenText(question.expected);
-      const value =
-        transcripts.find((text) => normalizeSpokenText(text) === expectedNorm) ??
-        transcripts.find((text) => gradeSpokenText(question.expected, text).isCorrect) ??
-        transcripts[0] ??
-        '';
+      // Chấm theo câu máy tin nhất. Không dò các phương án dự phòng: đọc "mout" thì trong đó
+      // gần như luôn có "mouth", dò vào là chấm sai thành đúng.
+      const value = transcripts[0] ?? '';
       const answer = { questionId: question.id, value, timeMs: Date.now() - shownAt.current };
       setHeard(value);
       const graded = getMode(question.mode).grade(question, answer);

@@ -89,7 +89,7 @@ describe('SpeakModeView', () => {
     expect(onChecked).toHaveBeenCalledWith(expect.objectContaining({ value: 'apples' }));
 
     await userEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
-    expect(await screen.findByText(/Chính xác/)).toHaveTextContent('Bạn nói: apple');
+    expect(await screen.findByText(/Chính xác/)).toHaveTextContent('Bạn nói: an apple');
     expect(screen.queryByRole('button', { name: 'Thử lại' })).not.toBeInTheDocument();
 
     await userEvent.click(screen.getByRole('button', { name: 'Câu tiếp theo' }));
@@ -186,6 +186,15 @@ describe('SpeakModeView', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Bấm để nói' }));
     expect(await screen.findByText(/Chính xác/)).toHaveTextContent('Bạn nói: Apple.');
     expect(onChecked).toHaveBeenCalledWith(expect.objectContaining({ value: 'Apple.' }));
+  });
+
+  it('chấm theo câu máy nghe rõ nhất, không dò phương án dự phòng để cho qua', async () => {
+    installRecognizer([['ample', 'apple']]);
+    const { onChecked } = setup();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Bấm để nói' }));
+    expect(await screen.findByText(/Chưa đúng/)).toHaveTextContent('Chưa đúng. Bạn nói: ample');
+    expect(onChecked).toHaveBeenCalledWith(expect.objectContaining({ value: 'ample' }));
   });
 
   it('hiện phiên âm dưới từ khi thẻ có phiên âm', () => {
