@@ -20,43 +20,47 @@ export function useSpeechSupported(): boolean {
   return isSpeechSupported();
 }
 
-/** Nút nghe phát âm - hỗ trợ cả Web Speech API lẫn Audio fallback trên 100% dòng điện thoại */
+/**
+ * Nút nghe phát âm - hỗ trợ cả Web Speech API lẫn Audio fallback trên 100% dòng điện thoại.
+ * Chỉ có biểu tượng (vùng bấm 44 px) để không chiếm chỗ của từ đứng cạnh; tên nút nằm ở `aria-label`.
+ */
 export function AudioButton({ text, lang, label, className, withSlow = false }: AudioButtonProps) {
   const { t } = useTranslation();
   if (!isSpeechSupported()) {
     return null;
   }
 
-  const pillClass = 'min-h-11 rounded-full px-3 text-small sm:px-4 sm:text-body shrink-0';
+  const buttonClass = cn('shrink-0', className);
 
   const normal = (
     <Button
       type="button"
       variant="secondary"
+      size="icon"
       aria-label={label}
-      className={cn(pillClass, className)}
+      title={t('audio.listen')}
+      className={buttonClass}
       onClick={() => speak(text, lang)}
     >
-      <Volume2 aria-hidden className="size-4 shrink-0 sm:size-5" />
-      <span>{t('audio.listen')}</span>
+      <Volume2 aria-hidden className="size-5 shrink-0" />
     </Button>
   );
   if (!withSlow) {
     return normal;
   }
   return (
-    <span className="flex shrink-0 flex-wrap items-center gap-1.5 sm:gap-2">
+    <span className="flex shrink-0 items-center gap-1.5">
       {normal}
       <Button
         type="button"
         variant="secondary"
+        size="icon"
         aria-label={`${t('audio.slowLabel')} (${label})`}
         title={t('audio.slowTitle')}
-        className={cn(pillClass, className)}
+        className={buttonClass}
         onClick={() => speak(text, lang, { slow: true })}
       >
-        <Snail aria-hidden className="size-4 shrink-0 sm:size-5" />
-        <span>{t('audio.slowLabel')}</span>
+        <Snail aria-hidden className="size-5 shrink-0" />
       </Button>
     </span>
   );
