@@ -3,6 +3,7 @@ import {
   isInAppBrowser,
   isZaloBrowser,
   loadSpeechSettings,
+  preloadSpeech,
   saveSpeechSettings,
   speak,
   toggleSpeechRate,
@@ -151,5 +152,21 @@ describe('giọng đọc', () => {
       ['en-GB', 1],
       ['en-GB', 0.7],
     ]);
+  });
+
+  it('preloadSpeech tải trước URL /tts một lần duy nhất và bỏ qua khi bật tiết kiệm dữ liệu', () => {
+    installAudioMock();
+    const fetchMock = vi.fn().mockResolvedValue(new Response());
+    vi.stubGlobal('fetch', fetchMock);
+    saveSpeechSettings({ accent: 'en-GB', rate: 'normal' });
+
+    preloadSpeech('banana', 'en');
+    preloadSpeech('banana', 'en');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(fetchMock.mock.calls[0]?.[0]).toContain('/tts?text=banana&lang=en-GB&rate=normal');
+
+    vi.stubGlobal('navigator', { ...window.navigator, connection: { saveData: true } });
+    preloadSpeech('orange', 'en');
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 });

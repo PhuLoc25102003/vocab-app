@@ -67,7 +67,7 @@ function NavLinks({
   return (
     <nav
       aria-label={t('nav.main')}
-      className="glass-overlay fixed inset-x-3 bottom-3 z-30 rounded-full border border-border px-1.5 md:static md:inset-auto md:border-0 md:bg-transparent md:bg-none md:px-0 md:shadow-none md:backdrop-blur-none"
+      className="glass-overlay fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-30 rounded-full border border-border px-1.5 md:static md:inset-auto md:border-0 md:bg-transparent md:bg-none md:px-0 md:shadow-none md:backdrop-blur-none"
     >
       <GlassTabGroup>
         <ul className="grid grid-cols-5 md:flex md:gap-0.5 lg:gap-1">

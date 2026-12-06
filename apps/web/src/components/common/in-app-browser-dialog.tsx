@@ -6,7 +6,8 @@ import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
-import { isZaloBrowser } from '@/lib/speech';
+import { copyText } from '@/lib/clipboard';
+import { isInAppBrowser } from '@/lib/speech';
 
 const DISMISS_STORAGE_KEY = 'vocab.inAppDialogDismissed';
 
@@ -26,7 +27,7 @@ function saveDismissedInSession(): void {
   }
 }
 
-/** Mở hộp thoại khuyên chuyển sang Chrome/Safari khi người dùng vừa vào từ Zalo WebView. */
+/** Mở hộp thoại khuyên chuyển sang Chrome/Safari khi người dùng vào từ trình duyệt nhúng (Zalo, Facebook, TikTok...). */
 export function InAppBrowserDialog() {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
@@ -35,7 +36,7 @@ export function InAppBrowserDialog() {
   const descriptionId = useId();
 
   useEffect(() => {
-    if (isZaloBrowser() && !isDismissedInSession()) {
+    if (isInAppBrowser() && !isDismissedInSession()) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- chỉ kiểm tra User-Agent sau khi hydrate
       setOpen(true);
     }
@@ -47,10 +48,9 @@ export function InAppBrowserDialog() {
   };
 
   const copyCurrentUrl = async () => {
-    try {
-      await navigator.clipboard.writeText(window.location.href);
+    if (await copyText(window.location.href)) {
       toast.success(t('inAppBrowser.copied'));
-    } catch {
+    } else {
       toast.error(t('copyLink.failed'));
     }
   };
@@ -93,7 +93,7 @@ export function InAppBrowserDialog() {
           </Button>
         </div>
 
-        <p className="rounded-md border border-border bg-surface-subtle px-3.5 py-2.5 text-small text-text">
+        <p className="rounded-md border border-border bg-bg px-3.5 py-2.5 text-small text-text">
           {t('inAppBrowser.guide')}
         </p>
 

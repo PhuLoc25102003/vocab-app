@@ -94,7 +94,7 @@ export function Dialog({
         }
       }}
       className={cn(
-        'glass-overlay glass-pop m-auto rounded-sheet p-0 text-text backdrop:bg-overlay backdrop:backdrop-blur-sm backdrop:backdrop-saturate-125',
+        'glass-overlay glass-pop m-auto overscroll-contain rounded-sheet p-0 text-text backdrop:bg-overlay backdrop:backdrop-blur-sm backdrop:backdrop-saturate-125',
         layout === 'sheet'
           ? cn(
               // Tấm đáy: chỉ cao bằng nội dung, chạm gần đỉnh khi form thật sự dài.

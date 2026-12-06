@@ -35,7 +35,7 @@ describe('FlashcardMode', () => {
     await userEvent.click(screen.getByRole('button', { name: 'Lật thẻ' }));
     expect(screen.getByRole('img', { name: 'Ảnh minh hoạ cho apple' })).toHaveAttribute(
       'src',
-      'https://res.cloudinary.com/demo/image/upload/cards/u1/tao.png',
+      'https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,w_640,c_limit/cards/u1/tao.png',
     );
   });
 

@@ -45,6 +45,17 @@ export async function accessToken({ refresh = false } = {}): Promise<string | nu
   return refresh ? auth.refreshAccessToken() : auth.getAccessToken();
 }
 
+const REQUEST_TIMEOUT_MS = 30_000;
+
+function withTimeoutSignal(signal?: AbortSignal | null): AbortSignal | undefined {
+  if (typeof AbortSignal === 'undefined' || typeof AbortSignal.timeout !== 'function') {
+    return signal ?? undefined;
+  }
+  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+  if (!signal) return timeout;
+  return typeof AbortSignal.any === 'function' ? AbortSignal.any([signal, timeout]) : signal;
+}
+
 async function send<T>(path: string, init: RequestInit, token: string | null): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body && !headers.has('Content-Type')) {
@@ -57,6 +68,7 @@ async function send<T>(path: string, init: RequestInit, token: string | null): P
   const response = await fetch(`${API_URL}${path}`, {
     ...init,
     headers,
+    signal: withTimeoutSignal(init.signal),
     credentials: 'include',
   });
   return readResponse<T>(response);

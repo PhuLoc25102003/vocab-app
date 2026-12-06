@@ -301,6 +301,19 @@
     outline: 2px solid var(--focus);
     outline-offset: 2px;
   }
+
+  /* Khoá cuộn nền khi mở hộp thoại gốc trên iOS Safari và desktop. */
+  body:has(dialog[open]) {
+    overflow: hidden;
+  }
+
+  /* Loại bỏ trễ double-tap zoom và khung nháy xám mặc định trên màn cảm ứng. */
+  button,
+  a,
+  [role='button'] {
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
 }
 
 @layer components {
@@ -332,6 +345,13 @@
       auto;
     backdrop-filter: blur(30px) saturate(1.9) brightness(1.04);
     box-shadow: var(--glass-shadow);
+  }
+
+  /* Thiết bị cảm ứng giảm bán kính blur để cuộn trang mượt hơn trên Safari iOS và Android tầm trung. */
+  @media (pointer: coarse) {
+    .glass-overlay {
+      backdrop-filter: blur(16px) saturate(1.8) brightness(1.04);
+    }
   }
 
   /*
@@ -378,7 +398,6 @@
    */
   .glass-button,
   .glass-button-ghost:not([aria-current='page'], [aria-pressed='true']):is(
-      :hover:not(:disabled),
       :focus-visible,
       [data-state='open'],
       [aria-expanded='true']
@@ -390,9 +409,20 @@
     box-shadow: var(--glass-shadow-sm);
   }
 
-  .glass-button:hover:not(:disabled),
-  .glass-button-ghost:hover:not(:disabled) {
-    --glass-layer: var(--glass-hover);
+  /* Chỉ áp hover trên thiết bị có con trỏ thật để tránh dính màu hover sau khi chạm trên điện thoại. */
+  @media (hover: hover) {
+    .glass-button-ghost:not([aria-current='page'], [aria-pressed='true']):hover:not(:disabled) {
+      background-color: var(--surface-overlay);
+      background-image:
+        linear-gradient(var(--glass-layer), var(--glass-layer)), var(--glass-texture),
+        linear-gradient(155deg, var(--glass-sheen) 0%, transparent 55%);
+      box-shadow: var(--glass-shadow-sm);
+    }
+
+    .glass-button:hover:not(:disabled),
+    .glass-button-ghost:hover:not(:disabled) {
+      --glass-layer: var(--glass-hover);
+    }
   }
 
   /* Kính nhuộm màu chính: nền 96% giữ chữ `primary-fg` đạt tương phản AA (khoảng 4.9:1). */
@@ -407,8 +437,10 @@
       0 8px 20px -8px color-mix(in oklab, var(--primary) 55%, transparent);
   }
 
-  .glass-button-tint:hover:not(:disabled) {
-    background-color: color-mix(in oklab, var(--primary-hover) 97%, transparent);
+  @media (hover: hover) {
+    .glass-button-tint:hover:not(:disabled) {
+      background-color: color-mix(in oklab, var(--primary-hover) 97%, transparent);
+    }
   }
 
   .glass-rim {

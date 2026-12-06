@@ -34,9 +34,13 @@ const notoSerif = Noto_Serif({
   preload: false,
 });
 
-// Bàn phím máy mở thì thu cả trang lại thay vì phủ lên, để câu hỏi và ô gõ còn nhìn thấy.
+// Bàn phím máy mở thì thu cả trang lại thay vì phủ lên; viewportFit cover để dùng được safe-area trên iOS.
 export const viewport: Viewport = {
-  themeColor: BRAND_COLORS.primary,
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: BRAND_COLORS.background },
+    { media: '(prefers-color-scheme: dark)', color: BRAND_COLORS.darkBackground },
+  ],
+  viewportFit: 'cover',
   interactiveWidget: 'resizes-content',
 };
 
@@ -45,6 +49,14 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: BRAND_NAME,
     description: t('hero.eyebrow'),
+    icons: {
+      apple: '/pwa-icon/192',
+    },
+    appleWebApp: {
+      capable: true,
+      statusBarStyle: 'default',
+      title: BRAND_NAME,
+    },
   };
 }
 
@@ -73,6 +85,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     >
       <head>
         <meta name="google" content="notranslate" />
+        <link rel="preconnect" href="https://res.cloudinary.com" crossOrigin="anonymous" />
+        <link rel="dns-prefetch" href="https://res.cloudinary.com" />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script dangerouslySetInnerHTML={{ __html: liquidGlassInitScript }} />
         <script dangerouslySetInnerHTML={{ __html: earlyRefreshScript(BROWSER_API_URL) }} />

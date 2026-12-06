@@ -12,7 +12,8 @@ export interface SpeechSettings {
 export const DEFAULT_SPEECH_SETTINGS: SpeechSettings = { accent: 'en-GB', rate: 'normal' };
 const RATES: Record<SpeechRate, number> = { normal: 1, slow: 0.7 };
 const STORAGE_KEY = 'vocab.speech';
-const IN_APP_UA_PATTERN = /Zalo|FBAN|FBAV|Messenger|Instagram|Line\//i;
+const IN_APP_UA_PATTERN =
+  /Zalo|FBAN|FBAV|Messenger|Instagram|Line\/|TikTok|musical_ly|BytedanceWebview/i;
 
 export function isZaloBrowser(): boolean {
   return typeof navigator !== 'undefined' && /Zalo/i.test(navigator.userAgent);
@@ -148,6 +149,48 @@ export function buildTtsUrl(text: string, lang: string, rate: SpeechRate): strin
 }
 
 let sharedAudio: HTMLAudioElement | null = null;
+const MAX_PRELOADED_TTS = 100;
+const preloadedTtsUrls = new Set<string>();
+
+/** Tải trước MP3 vào HTTP cache trình duyệt cho câu tiếp theo để bấm loa phát gần như tức thì. */
+export function preloadSpeech(
+  text: string,
+  lang = 'en-GB',
+  options: { slow?: boolean } = {},
+): void {
+  if (
+    typeof window === 'undefined' ||
+    typeof fetch !== 'function' ||
+    typeof Audio === 'undefined'
+  ) {
+    return;
+  }
+  const connection = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+  if (connection?.saveData) return;
+
+  const cleanText = text.trim();
+  if (!cleanText) return;
+
+  const settings = loadSpeechSettings();
+  const target = targetLang(lang, settings.accent);
+  const isSlow = options.slow !== undefined ? options.slow : settings.rate === 'slow';
+  const rate: SpeechRate = isSlow ? 'slow' : 'normal';
+  const url = buildTtsUrl(cleanText, target, rate);
+
+  if (preloadedTtsUrls.has(url)) return;
+  if (preloadedTtsUrls.size >= MAX_PRELOADED_TTS) {
+    preloadedTtsUrls.clear();
+  }
+  preloadedTtsUrls.add(url);
+
+  try {
+    void fetch(url).catch(() => {
+      preloadedTtsUrls.delete(url);
+    });
+  } catch {
+    preloadedTtsUrls.delete(url);
+  }
+}
 
 function getSharedAudio(): HTMLAudioElement | null {
   if (typeof window === 'undefined' || typeof Audio === 'undefined') return null;

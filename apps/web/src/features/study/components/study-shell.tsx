@@ -13,6 +13,7 @@ import { LoadingState } from '@/components/common/loading-state';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { HttpError } from '@/lib/http';
+import { preloadSpeech } from '@/lib/speech';
 import { useTypingFocus } from '@/lib/use-typing-focus';
 import { cn } from '@/lib/utils';
 import type { StudyBackend } from '../api';
@@ -354,6 +355,24 @@ export function StudyShell({
       useStudyStore.setState({ session: null, result: null, questions: [], position: 0 });
     };
   }, []);
+
+  // Tải trước âm thanh TTS cho câu kế tiếp để khi chuyển câu bấm nghe không bị trễ mạng.
+  useEffect(() => {
+    if (!ready || result) return;
+    const nextQuestion = questions[position + 1];
+    if (!nextQuestion) return;
+    if (mode === 'FLASHCARD' || mode === 'MCQ' || mode === 'SPEAK') {
+      preloadSpeech(nextQuestion.prompt, languages.term);
+    } else if (
+      mode === 'DICTATION' ||
+      mode === 'LEARN' ||
+      mode === 'WRITE' ||
+      mode === 'CLOZE' ||
+      mode === 'TEST'
+    ) {
+      preloadSpeech(nextQuestion.expected, languages.term);
+    }
+  }, [languages.term, mode, position, questions, ready, result]);
 
   const total = ready ? questions.length : 0;
   const frame = (children: ReactNode) => (

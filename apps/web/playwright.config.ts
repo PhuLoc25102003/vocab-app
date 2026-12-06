@@ -15,7 +15,16 @@ export default defineConfig({
   forbidOnly: Boolean(process.env.CI),
   reporter: process.env.CI ? 'github' : 'list',
   use: { baseURL: WEB_ORIGIN, trace: 'retain-on-failure' },
-  projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
+  // Mặc định chạy Chromium cho nhanh; đặt PW_ALL_BROWSERS=1 để kiểm tra đa trình duyệt & di động.
+  projects: process.env.PW_ALL_BROWSERS
+    ? [
+        { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
+        { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+        { name: 'webkit', use: { ...devices['Desktop Safari'] } },
+        { name: 'mobile-chrome', use: { ...devices['Pixel 7'] } },
+        { name: 'mobile-safari', use: { ...devices['iPhone 14'] } },
+      ]
+    : [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: [
     {
       command: 'node e2e/start-api.mjs',

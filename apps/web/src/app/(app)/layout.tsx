@@ -15,7 +15,7 @@ import { ViewerRoleBridge } from './viewer-role-bridge';
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const t = await getT('common');
   return (
-    <div className="flex flex-1 flex-col pb-20 md:pb-0">
+    <div className="flex flex-1 flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">
       <a
         href="#main-content"
         className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-20 focus:rounded-md focus:bg-surface focus:px-4 focus:py-3"
