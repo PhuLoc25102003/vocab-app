@@ -249,7 +249,8 @@ export function WordRainGame({
       else slowFor = Math.max(0, slowFor - dt);
       if (slowFor > 2000) fxRef.current.lite = true;
 
-      const ratio = window.devicePixelRatio || 1;
+      // Giới hạn DPR tối đa 2 để màn hình 3x trên điện thoại không phải vẽ gấp 9 lần số pixel.
+      const ratio = Math.min(window.devicePixelRatio || 1, 2);
       const width = canvas.clientWidth;
       const height = canvas.clientHeight;
       if (

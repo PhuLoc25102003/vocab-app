@@ -1,6 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { BRAND_COLORS } from './brand';
 import { DARK_MODE_QUERY, THEME_STORAGE_KEY, type Theme } from './theme';
 
 const listeners = new Set<() => void>();
@@ -21,9 +22,21 @@ function readChosenTheme(): Theme | null {
   }
 }
 
+function syncThemeColorMeta(theme: Theme): void {
+  if (typeof document === 'undefined' || !document.head) return;
+  const color = theme === 'dark' ? BRAND_COLORS.darkBackground : BRAND_COLORS.background;
+  const metas = document.head.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]');
+  if (metas.length === 0) return;
+  metas.forEach((meta) => {
+    meta.removeAttribute('media');
+    meta.content = color;
+  });
+}
+
 function syncTheme(): void {
   const theme = readChosenTheme() ?? 'dark';
   document.documentElement.classList.toggle('dark', theme === 'dark');
+  syncThemeColorMeta(theme);
   listeners.forEach((listener) => listener());
 }
 

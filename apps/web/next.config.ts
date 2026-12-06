@@ -2,8 +2,17 @@ import type { NextConfig } from 'next';
 import { buildSecurityHeaders } from './src/lib/security-headers';
 
 const nextConfig: NextConfig = {
+  reactCompiler: true,
   cacheComponents: true,
   partialPrefetching: true,
+  experimental: {
+    optimizePackageImports: [
+      'lucide-react',
+      '@radix-ui/react-dropdown-menu',
+      '@radix-ui/react-context-menu',
+      '@dnd-kit/core',
+    ],
+  },
   // Không có tên miền chung thì web và API khác trang, trình duyệt chặn cookie refresh.
   // Chuyển tiếp qua web để cookie là cookie cùng trang.
   async rewrites() {

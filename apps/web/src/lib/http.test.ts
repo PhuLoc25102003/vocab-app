@@ -35,6 +35,7 @@ describe('http', () => {
 
     expect(sentToken(0)).toBe('Bearer cu');
     expect(fetchMock.mock.calls[0]?.[1]?.credentials).toBe('include');
+    expect(fetchMock.mock.calls[0]?.[1]?.signal).toBeInstanceOf(AbortSignal);
   });
 
   it('refresh một lần rồi gửi lại request khi gặp 401', async () => {

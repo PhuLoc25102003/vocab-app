@@ -22,10 +22,8 @@ import {
   Zap,
   type LucideIcon,
 } from 'lucide-react';
+import dynamic from 'next/dynamic';
 import Link from 'next/link';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
 import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BRAND_NAME } from '@/components/common/logo';
@@ -34,9 +32,10 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useScrollMotion } from '../hooks/use-scroll-motion';
 import { HeroCardDemo } from './hero-card-demo';
-import { Journey } from './journey';
 import { MarketingShell } from './marketing-shell';
 import { RainScene, wrap } from './rain-scene';
+
+const Journey = dynamic(() => import('./journey').then((mod) => mod.Journey), { ssr: false });
 
 /** Thứ tự đúng như lộ trình "Bắt đầu học" trong app. */
 const MODES = [
@@ -438,21 +437,34 @@ function StartSection({ motion }: { motion: boolean }) {
   useEffect(() => {
     const element = stamp.current;
     if (!motion || !element) return;
-    gsap.registerPlugin(ScrollTrigger);
-    const tween = gsap.from(element, {
-      scale: 2.4,
-      autoAlpha: 0,
-      duration: 0.35,
-      ease: 'back.out(2)',
-      scrollTrigger: {
-        trigger: element,
-        start: 'top 80%',
-        toggleActions: 'play none none reverse',
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
+
+    void Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(
+      ([{ default: gsap }, { ScrollTrigger }]) => {
+        if (cancelled) return;
+        gsap.registerPlugin(ScrollTrigger);
+        const tween = gsap.from(element, {
+          scale: 2.4,
+          autoAlpha: 0,
+          duration: 0.35,
+          ease: 'back.out(2)',
+          scrollTrigger: {
+            trigger: element,
+            start: 'top 80%',
+            toggleActions: 'play none none reverse',
+          },
+        });
+        cleanup = () => {
+          tween.scrollTrigger?.kill();
+          tween.kill();
+        };
       },
-    });
+    );
+
     return () => {
-      tween.scrollTrigger?.kill();
-      tween.kill();
+      cancelled = true;
+      cleanup?.();
     };
   }, [motion]);
 
@@ -484,19 +496,35 @@ function StartSection({ motion }: { motion: boolean }) {
   );
 }
 
-/** Cuộn mượt cho trang giới thiệu, đồng bộ với ScrollTrigger; tắt khi giảm chuyển động. */
+/** Cuộn mượt cho trang giới thiệu trên thiết bị có chuột, đồng bộ với ScrollTrigger; tắt khi giảm chuyển động hoặc cảm ứng. */
 function useSmoothScroll(enabled: boolean) {
   useEffect(() => {
     if (!enabled) return;
-    gsap.registerPlugin(ScrollTrigger);
-    const lenis = new Lenis({ autoRaf: false });
-    lenis.on('scroll', ScrollTrigger.update);
-    const tick = (time: number) => lenis.raf(time * 1000);
-    gsap.ticker.add(tick);
-    gsap.ticker.lagSmoothing(0);
+    if (typeof window.matchMedia === 'function' && !window.matchMedia('(pointer: fine)').matches) {
+      return;
+    }
+    let cancelled = false;
+    let cleanup: (() => void) | undefined;
+
+    void Promise.all([import('gsap'), import('gsap/ScrollTrigger'), import('lenis')]).then(
+      ([{ default: gsap }, { ScrollTrigger }, { default: Lenis }]) => {
+        if (cancelled) return;
+        gsap.registerPlugin(ScrollTrigger);
+        const lenis = new Lenis({ autoRaf: false });
+        lenis.on('scroll', ScrollTrigger.update);
+        const tick = (time: number) => lenis.raf(time * 1000);
+        gsap.ticker.add(tick);
+        gsap.ticker.lagSmoothing(0);
+        cleanup = () => {
+          gsap.ticker.remove(tick);
+          lenis.destroy();
+        };
+      },
+    );
+
     return () => {
-      gsap.ticker.remove(tick);
-      lenis.destroy();
+      cancelled = true;
+      cleanup?.();
     };
   }, [enabled]);
 }

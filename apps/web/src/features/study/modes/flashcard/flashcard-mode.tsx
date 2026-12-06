@@ -66,7 +66,7 @@ export function FlashcardMode({ question, languages, onAnswer }: StudyModeProps)
       <div className="relative perspective-distant">
         <div
           className={cn(
-            'grid transition-transform duration-flip ease-standard transform-3d',
+            'grid transition-transform duration-flip ease-standard will-change-transform transform-3d',
             flipped && 'rotate-y-180',
           )}
         >

@@ -20,7 +20,7 @@ describe('Select', () => {
 
     const select = screen.getByRole('combobox', { name: 'Ai xem được' });
     expect(ref.current).toBe(select);
-    expect(select).toHaveClass('select-styled', 'appearance-none');
+    expect(select).toHaveClass('select-styled', 'appearance-none', 'text-body');
 
     await userEvent.selectOptions(select, 'PUBLIC');
     expect(select).toHaveValue('PUBLIC');
