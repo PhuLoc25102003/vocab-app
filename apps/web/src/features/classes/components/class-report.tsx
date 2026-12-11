@@ -23,6 +23,7 @@ import { LoadingState } from '@/components/common/loading-state';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { HttpError } from '@/lib/http';
+import { trackUsage } from '@/lib/usage';
 import { cn } from '@/lib/utils';
 import { classKeys, getClassReport } from '../api';
 import { formatDate } from '../format';
@@ -80,7 +81,12 @@ export function ReportToolbar({
             {t('report.excel')}
           </Button>
         ) : null}
-        <Button onClick={() => window.print()}>
+        <Button
+          onClick={() => {
+            trackUsage('PRINT_REPORT');
+            window.print();
+          }}
+        >
           <Printer aria-hidden className="size-4" />
           {t('report.print')}
         </Button>
@@ -369,6 +375,7 @@ export function ClassReportView({ classId }: { classId: string }) {
         report.isSuccess
           ? () => {
               setExporting(true);
+              trackUsage('EXPORT_XLSX');
               void downloadClassReport(report.data, t).finally(() => setExporting(false));
             }
           : undefined

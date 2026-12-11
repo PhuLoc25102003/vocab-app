@@ -369,6 +369,7 @@ model AssignmentSubmission {
 
 - `Notification` (việc 7.13): `type` là enum, `data` là JSON nhỏ (tên bộ, tên lớp, hạn, mã huy hiệu) để web dịch câu theo ngôn ngữ. Index `userId, createdAt` cho danh sách và `userId, readAt` cho số chưa đọc. Không có job dọn: thông báo quá 90 ngày bị xoá khi người nhận mở chuông. Issue #496 thêm giá trị enum `TEACHER_REMINDER` (giáo viên nhắc làm bài, `data`: `classId`, `className`, `teacherName`, `count`); chỉ thêm, deploy một lần.
 
+- `UsageEvent` (issue #501, migration `add_usage_events`, chỉ tạo bảng, enum `UsageEventType`, index `type, createdAt` và `userId`): mỗi lần dùng một tính năng sẽ thu phí trong đợt thử giáo viên (`BECOME_TEACHER`, `EXPORT_XLSX`, `PRINT_REPORT`, `SEND_REMINDER`, `VIEW_SET_LEARNERS`). Xoá người dùng thì xoá theo (`Cascade`). Chỉ dùng để đếm trên trang admin.
 - `ReminderLog` (việc 7.7): khoá chính `userId, kind, key` với `key` là ngày (`DAILY`), id bài giao (`ASSIGNMENT_DUE`) hoặc thứ Hai của tuần được báo cáo (`WEEKLY_REPORT`, migration `weekly_report_reminder`, việc 7.36, chỉ thêm giá trị enum; `TEACHER_WEEKLY_REPORT` cho mail báo cáo lớp của giáo viên, migration `add_teacher_weekly_report`, issue #501, chỉ thêm giá trị enum), để job nhắc học chạy lại không gửi trùng. Ghi log trước rồi mới tạo thông báo.
 
 - `PushSubscription` (việc 7.8): `endpoint` duy nhất vì dịch vụ đẩy cấp mỗi trình duyệt một endpoint; một người có nhiều dòng (điện thoại, máy tính). Xoá người dùng thì xoá theo.

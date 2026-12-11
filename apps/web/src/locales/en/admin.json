@@ -34,7 +34,8 @@
     "todo": "To review",
     "roles": "Roles",
     "newUsers": "New users",
-    "newPublic": "New public sets"
+    "newPublic": "New public sets",
+    "trial": "Teacher trial"
   },
   "charts": {
     "signups": "New sign-ups",
@@ -157,7 +158,6 @@
     "reason": "Reason for hiding"
   },
   "locked": "Locked",
-  "active": "Active",
   "navLabel": "Admin management",
   "tabs": {
     "users": "Users",
@@ -305,5 +305,21 @@
     },
     "noTeacherMatch": "No teachers or classes match your search.",
     "noUnassignedMatch": "No unassigned students match this filter."
+  },
+  "trial": {
+    "caption": "Uses of features that will be paid, last 30 days",
+    "teachers": "Teachers",
+    "twoClasses": "With 2+ classes",
+    "classSize": "Median class size",
+    "feature": "Feature (30 days)",
+    "count": "Uses",
+    "users": "People",
+    "events": {
+      "BECOME_TEACHER": "Turned on a teacher account",
+      "EXPORT_XLSX": "Exported a report to Excel",
+      "PRINT_REPORT": "Printed a report",
+      "SEND_REMINDER": "Sent student reminders",
+      "VIEW_SET_LEARNERS": "Saw learners outside class"
+    }
   }
 }
