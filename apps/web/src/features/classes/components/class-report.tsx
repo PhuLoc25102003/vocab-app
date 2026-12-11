@@ -92,9 +92,10 @@ export function ReportToolbar({
     }
   };
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
+    <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between print:hidden">
       {range}
-      <div className="flex flex-wrap gap-2">
+      {/* Điện thoại: các nút chia đều một hàng; màn rộng: nằm bên phải. */}
+      <div className="flex gap-2 [&>button]:min-w-0 [&>button]:flex-1 [&>button]:px-3 sm:[&>button]:flex-none sm:[&>button]:px-4">
         {onExcel ? (
           <Button variant="secondary" onClick={onExcel} loading={exporting}>
             <FileSpreadsheet aria-hidden className="size-4" />
@@ -394,6 +395,7 @@ export function ClassReportView({ classId }: { classId: string }) {
     <ReportToolbar
       range={
         <RangeSwitch
+          className="w-full sm:w-auto"
           value={days}
           hrefFor={(next) => `/classes/${classId}/report${next === 30 ? '?days=30' : ''}` as Route}
         />

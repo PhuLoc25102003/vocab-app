@@ -340,6 +340,7 @@ export function StudentReportView({ classId, userId }: { classId: string; userId
       <ReportToolbar
         range={
           <RangeSwitch
+            className="w-full sm:w-auto"
             value={days}
             hrefFor={(next) => `${base}/report${next === 30 ? '?days=30' : ''}` as Route}
           />
