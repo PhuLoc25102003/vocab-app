@@ -28,6 +28,8 @@ const PUSH_TEXT = {
     TEST: () => 'Thông báo thử: nhắc học đã hoạt động trên thiết bị này.',
     ASSIGNMENT_NEW: (d) => `Bài tập mới ở lớp ${d.className}: ${d.setTitle}`,
     ASSIGNMENT_DUE: (d) => `Sắp hết hạn: ${d.setTitle}. Làm ngay để kịp nộp nhé.`,
+    TEACHER_REMINDER: (d) =>
+      `${d.teacherName} nhắc bạn: lớp ${d.className} còn ${d.count} bài chưa nộp.`,
     REVIEW_DUE: (d) =>
       d.streakDays > 0
         ? `🔥 Chuỗi ${d.streakDays} ngày sắp mất! ${d.count > 0 ? `Còn ${d.count} thẻ cần ôn.` : 'Học một phiên để giữ chuỗi.'}`
@@ -38,6 +40,8 @@ const PUSH_TEXT = {
     TEST: () => 'Test notification: reminders work on this device.',
     ASSIGNMENT_NEW: (d) => `New assignment in ${d.className}: ${d.setTitle}`,
     ASSIGNMENT_DUE: (d) => `Due soon: ${d.setTitle}. Finish it in time.`,
+    TEACHER_REMINDER: (d) =>
+      `${d.teacherName} reminds you: ${d.count} assignments left in ${d.className}.`,
     REVIEW_DUE: (d) =>
       d.streakDays > 0
         ? `🔥 Your ${d.streakDays}-day streak is about to end! ${d.count > 0 ? `${d.count} cards to review.` : 'Study one session to keep it.'}`

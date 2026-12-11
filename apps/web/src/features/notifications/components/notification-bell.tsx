@@ -4,6 +4,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Notification } from '@vocab/shared';
 import {
   Bell,
+  BellRing,
   BookOpenCheck,
   CalendarClock,
   ClipboardList,
@@ -35,6 +36,7 @@ const ICONS: Record<Notification['type'], LucideIcon> = {
   REVIEW_DUE: BookOpenCheck,
   BADGE_EARNED: Sparkles,
   STREAK_FROZEN: Snowflake,
+  TEACHER_REMINDER: BellRing,
 };
 
 /** Có thông báo mới thì server báo qua WebSocket; vẫn hỏi lại mỗi phút phòng khi mất kết nối. */
@@ -84,6 +86,12 @@ function useNotificationText() {
         const badge = isBadgeCode(code) ? tStudy(`badges.items.${code}.name`) : code;
         return t('notifications.types.BADGE_EARNED', { badge });
       }
+      case 'TEACHER_REMINDER':
+        return t('notifications.types.TEACHER_REMINDER', {
+          teacherName: value('teacherName'),
+          className: value('className'),
+          count: Number(value('count')) || 0,
+        });
       case 'STREAK_FROZEN':
         // Ngày dạng YYYY-MM-DD, hiện ngày/tháng cho dễ đọc.
         return t('notifications.types.STREAK_FROZEN', {

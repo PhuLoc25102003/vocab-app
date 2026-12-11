@@ -304,6 +304,7 @@ enum NotificationType {
   REVIEW_DUE
   BADGE_EARNED
   STREAK_FROZEN
+  TEACHER_REMINDER
 }
 
 /// Thông báo trong chuông. Web dựng câu từ `type` và `data` theo ngôn ngữ đang dùng.

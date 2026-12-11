@@ -11,33 +11,36 @@ import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
 import { LoadingState } from '@/components/common/loading-state';
 import { ListNoMatch, ListPager, ListPanel, ListToolbar } from '@/components/common/list-panel';
-import {
-  DataTableContainer,
-  DataTableHeader,
-  DataTableRow,
-  DataTableCell,
-} from '@/components/common/data-table';
 import { PageHeader } from '@/components/common/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
 import { HttpError } from '@/lib/http';
-import { classKeys, getMember, listMemberResults } from '../api';
+import { classKeys, getMember, getMemberInsights, listMemberResults } from '../api';
 import { formatDate, formatDateTime } from '../format';
-import { percent, StatusLabel } from './status-label';
+import { MemberInsights } from './member-insights';
+import { ProgressLabel } from './status-label';
 import { useTranslation } from 'react-i18next';
 
 export const MEMBER_RESULTS_PAGE_SIZE = 10;
 
-const MEMBER_RESULT_GRID = 'minmax(200px, 1.5fr) 130px 180px 140px';
+type Group = 'todo' | 'done' | 'missed';
 
+const GROUP_OF: Record<MemberResult['progressStatus'], Group> = {
+  todo: 'todo',
+  in_progress: 'todo',
+  submitted: 'done',
+  late: 'done',
+  missed: 'missed',
+};
+
+const isGroup = (value: string | null | undefined): value is Group =>
+  value === 'todo' || value === 'done' || value === 'missed';
+
+/** Một dòng bài: ở điện thoại xếp hai tầng, từ `sm` thành bốn cột thẳng hàng. */
 function ResultRow({ classId, row }: { classId: string; row: MemberResult }) {
   const { t } = useTranslation(['classes', 'common']);
   return (
-    <DataTableRow
-      as="li"
-      gridTemplateColumns={MEMBER_RESULT_GRID}
-      className="items-center gap-4 py-3 hover:bg-primary-soft sm:px-3"
-    >
-      <DataTableCell className="flex min-w-0 flex-col">
+    <li className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b border-border py-3 last:border-b-0 sm:grid-cols-[minmax(0,1fr)_150px_150px_80px] sm:px-3">
+      <span className="col-span-2 flex min-w-0 flex-col sm:col-span-1">
         <Link
           href={`/classes/${classId}/assignments/${row.id}` as Route}
           className="inline-flex min-h-11 items-center truncate font-semibold text-primary hover:underline"
@@ -49,24 +52,15 @@ function ResultRow({ classId, row }: { classId: string; row: MemberResult }) {
           {t(`common:modes.${row.mode}`)}
           {row.dueAt ? t('memberResults.dueSuffix', { date: formatDateTime(row.dueAt) }) : ''}
         </span>
-      </DataTableCell>
-
-      <DataTableCell className="flex items-center">
-        <StatusLabel status={row.status} />
-      </DataTableCell>
-
-      <DataTableCell className="text-small text-text-muted">
-        {row.completedAt
-          ? t('memberResults.doneAt', { date: formatDateTime(row.completedAt) })
-          : '—'}
-      </DataTableCell>
-
-      <DataTableCell align="right" className="text-small font-medium tabular-nums text-text-muted">
-        {row.correct !== null && row.total !== null
-          ? `${row.correct}/${row.total} (${percent(row.correct, row.total)}%)`
-          : t('memberResults.noScore')}
-      </DataTableCell>
-    </DataTableRow>
+      </span>
+      <ProgressLabel status={row.progressStatus} />
+      <span className="hidden text-small text-text-muted sm:block">
+        {row.submission ? formatDateTime(row.submission.submittedAt) : '—'}
+      </span>
+      <span className="text-right font-semibold tabular-nums">
+        {row.submission?.score != null ? `${row.submission.score}%` : '—'}
+      </span>
+    </li>
   );
 }
 
@@ -84,22 +78,19 @@ export function MemberResults({ classId, userId }: { classId: string; userId: st
     queryKey: classKeys.memberResults(classId, userId),
     queryFn: () => listMemberResults(classId, userId),
   });
+  const insights = useQuery({
+    queryKey: classKeys.memberInsights(classId, userId),
+    queryFn: () => getMemberInsights(classId, userId),
+  });
 
   const base = `/classes/${classId}/members/${userId}`;
   const pageParam = Number.parseInt(searchParams?.get('page') ?? '1', 10);
   const page = Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1;
   const rawStatus = searchParams?.get('status');
-  const status =
-    rawStatus === 'pending' || rawStatus === 'done' || rawStatus === 'overdue'
-      ? rawStatus
-      : undefined;
+  const status = isGroup(rawStatus) ? rawStatus : undefined;
   const q = searchParams?.get('q')?.trim() ?? '';
 
-  const hrefFor = (next: {
-    status?: 'pending' | 'done' | 'overdue';
-    q?: string;
-    page?: number;
-  }): Route => {
+  const hrefFor = (next: { status?: Group; q?: string; page?: number }): Route => {
     const params = new URLSearchParams();
     const nextStatus = 'status' in next ? next.status : status;
     const nextQ = 'q' in next ? next.q : q;
@@ -111,7 +102,7 @@ export function MemberResults({ classId, userId }: { classId: string; userId: st
     return `${base}${query ? `?${query}` : ''}` as Route;
   };
 
-  const go = (patch: { status?: 'pending' | 'done' | 'overdue'; q?: string; page?: number }) => {
+  const go = (patch: { status?: Group; q?: string; page?: number }) => {
     router.push(hrefFor({ page: 1, ...patch }));
   };
 
@@ -154,12 +145,11 @@ export function MemberResults({ classId, userId }: { classId: string; userId: st
   }
 
   const rows = results.data.data;
-  const done = rows.filter(({ status }) => status === 'done').length;
-  const overdue = rows.filter(({ status }) => status === 'overdue').length;
-  const pending = rows.filter(({ status }) => status === 'pending').length;
+  const countOf = (group: Group) =>
+    rows.filter(({ progressStatus }) => GROUP_OF[progressStatus] === group).length;
 
   const filtered = rows.filter((item) => {
-    if (status && item.status !== status) return false;
+    if (status && GROUP_OF[item.progressStatus] !== status) return false;
     if (q && !matchesSearch(item.setTitle, q)) return false;
     return true;
   });
@@ -180,22 +170,34 @@ export function MemberResults({ classId, userId }: { classId: string; userId: st
     );
   } else {
     listContent = (
-      <DataTableContainer minWidth="min-w-[740px]">
-        <DataTableHeader
-          gridTemplateColumns={MEMBER_RESULT_GRID}
-          columns={[
-            { label: t('memberResults.colAssignment') },
-            { label: t('memberResults.colStatus') },
-            { label: t('memberResults.colCompletedAt') },
-            { label: t('memberResults.colScore'), align: 'right' },
-          ]}
-        />
-        <ul aria-label={t('memberResults.list')} className="flex flex-col">
-          {paged.map((row) => (
-            <ResultRow key={row.id} classId={classId} row={row} />
-          ))}
-        </ul>
-      </DataTableContainer>
+      <ul aria-label={t('memberResults.list')} className="flex flex-col">
+        {paged.map((row) => (
+          <ResultRow key={row.id} classId={classId} row={row} />
+        ))}
+      </ul>
+    );
+  }
+
+  const lastStudiedAt = insights.data?.activity.lastStudiedAt;
+  const joined = t('memberResults.joined', { date: formatDate(member.data.joinedAt) });
+  let insightContent;
+  if (insights.isPending) {
+    insightContent = (
+      <LoadingState label={t('profile.loading')}>
+        <Skeleton className="h-24 w-full" />
+      </LoadingState>
+    );
+  } else if (insights.isError) {
+    insightContent = (
+      <ErrorState
+        title={t('profile.failed')}
+        description={t('checkNetwork')}
+        onRetry={() => void insights.refetch()}
+      />
+    );
+  } else {
+    insightContent = (
+      <MemberInsights classId={classId} insights={insights.data} stats={member.data.stats} />
     );
   }
 
@@ -204,17 +206,21 @@ export function MemberResults({ classId, userId }: { classId: string; userId: st
       <BackLink href={backHref} label={t('backToClass')} />
       <PageHeader
         title={member.data.displayName}
-        description={t('memberResults.joined', { date: formatDate(member.data.joinedAt) })}
+        description={
+          insights.isSuccess
+            ? `${joined} · ${
+                lastStudiedAt
+                  ? t('profile.lastStudied', { date: formatDateTime(lastStudiedAt) })
+                  : t('profile.neverStudied')
+              }`
+            : joined
+        }
       />
+      {insightContent}
       {rows.length === 0 ? (
         <EmptyState title={t('memberResults.empty')} description={t('memberResults.emptyHint')} />
       ) : (
         <div className="flex flex-col gap-4">
-          <p className="text-body text-text-muted">
-            {overdue
-              ? t('memberResults.summaryOverdue', { done, total: rows.length, overdue })
-              : t('memberResults.summary', { done, total: rows.length })}
-          </p>
           <ListPanel
             title={t('memberResults.title')}
             count={rows.length}
@@ -228,24 +234,12 @@ export function MemberResults({ classId, userId }: { classId: string; userId: st
                     current: !status,
                     count: rows.length,
                   },
-                  {
-                    label: t('memberResults.pending'),
-                    href: hrefFor({ status: 'pending', page: 1 }),
-                    current: status === 'pending',
-                    count: pending,
-                  },
-                  {
-                    label: t('memberResults.done'),
-                    href: hrefFor({ status: 'done', page: 1 }),
-                    current: status === 'done',
-                    count: done,
-                  },
-                  {
-                    label: t('memberResults.overdue'),
-                    href: hrefFor({ status: 'overdue', page: 1 }),
-                    current: status === 'overdue',
-                    count: overdue,
-                  },
+                  ...(['todo', 'done', 'missed'] as const).map((group) => ({
+                    label: t(`memberResults.group.${group}`),
+                    href: hrefFor({ status: group, page: 1 }),
+                    current: status === group,
+                    count: countOf(group),
+                  })),
                 ]}
                 search={{
                   label: t('memberResults.searchPlaceholder'),

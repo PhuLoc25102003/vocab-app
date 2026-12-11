@@ -365,7 +365,7 @@ model AssignmentSubmission {
 
 - `User.hideFromLeaderboard`, `Class.leaderboardEnabled` (việc 7.5): bảng xếp hạng không có bảng riêng, cộng XP tuần từ `XpEvent` bằng một câu SQL có `row_number()` để vừa lấy top 50 vừa lấy hạng của người gọi.
 
-- `Notification` (việc 7.13): `type` là enum, `data` là JSON nhỏ (tên bộ, tên lớp, hạn, mã huy hiệu) để web dịch câu theo ngôn ngữ. Index `userId, createdAt` cho danh sách và `userId, readAt` cho số chưa đọc. Không có job dọn: thông báo quá 90 ngày bị xoá khi người nhận mở chuông.
+- `Notification` (việc 7.13): `type` là enum, `data` là JSON nhỏ (tên bộ, tên lớp, hạn, mã huy hiệu) để web dịch câu theo ngôn ngữ. Index `userId, createdAt` cho danh sách và `userId, readAt` cho số chưa đọc. Không có job dọn: thông báo quá 90 ngày bị xoá khi người nhận mở chuông. Issue #496 thêm giá trị enum `TEACHER_REMINDER` (giáo viên nhắc làm bài, `data`: `classId`, `className`, `teacherName`, `count`); chỉ thêm, deploy một lần.
 
 - `ReminderLog` (việc 7.7): khoá chính `userId, kind, key` với `key` là ngày (`DAILY`), id bài giao (`ASSIGNMENT_DUE`) hoặc thứ Hai của tuần được báo cáo (`WEEKLY_REPORT`, migration `weekly_report_reminder`, việc 7.36, chỉ thêm giá trị enum), để job nhắc học chạy lại không gửi trùng. Ghi log trước rồi mới tạo thông báo.
 

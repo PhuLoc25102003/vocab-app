@@ -311,7 +311,10 @@ export const submissionSchema = z.object({
 });
 export type Submission = z.infer<typeof submissionSchema>;
 
-/** Điểm của lần học tốt nhất sau khi giao, `null` khi chưa làm. */
+/**
+ * Trường cũ, nay suy ra từ bài nộp (issue #496): `status` theo `progressStatus`, `completedAt` là
+ * lúc nộp, `correct` và `total` luôn `null`. Code mới dùng `progressStatus` và `submission`.
+ */
 const resultScoreShape = {
   status: assignmentStatusSchema,
   completedAt: z.string().nullable(),
@@ -352,6 +355,7 @@ export const hardCardSchema = z.object({
 });
 export type HardCard = z.infer<typeof hardCardSchema>;
 
+/** Mẫu số là học sinh phải làm bài: không tính em vào lớp sau hạn mà không nộp. */
 export const assignmentSummarySchema = z.object({
   memberCount: z.number().int(),
   doneCount: z.number().int(),
@@ -360,7 +364,7 @@ export const assignmentSummarySchema = z.object({
   submittedCount: z.number().int(),
   lateCount: z.number().int(),
   missedCount: z.number().int(),
-  /** Điểm trung bình theo phần trăm của học sinh đã làm, `null` khi chưa ai làm. */
+  /** Trung bình điểm bài nộp có chấm điểm, `null` khi chưa có. */
   averageScore: z.number().nullable(),
   /** Tối đa 5 thẻ cả lớp sai nhiều nhất, thẻ chưa ai sai không có ở đây. */
   hardCards: z.array(hardCardSchema),
@@ -371,7 +375,12 @@ export const assignmentSummaryResponseSchema = z.object({ data: assignmentSummar
 
 export const memberResultListQuerySchema = paginationSchema;
 
-export const memberResultSchema = assignmentSchema.extend(resultScoreShape);
+/** Một bài em phải làm: bài hết hạn trước khi em vào lớp mà em không nộp thì không có ở đây. */
+export const memberResultSchema = assignmentSchema.extend({
+  ...resultScoreShape,
+  progressStatus: progressStatusSchema,
+  submission: submissionSchema.nullable(),
+});
 export type MemberResult = z.infer<typeof memberResultSchema>;
 
 export const memberResultListSchema = z.object({
@@ -460,3 +469,111 @@ export const classOptionSchema = z.object({
 });
 export type ClassOption = z.infer<typeof classOptionSchema>;
 export const classOptionListResponseSchema = z.object({ data: z.array(classOptionSchema) });
+
+/** Số từ dùng trong hồ sơ học sinh: chỉ thẻ của các bộ đã giao cho lớp (issue #496). */
+export const MEMBER_INSIGHT_LIMITS = { scores: 6, hardWords: 5, days: 7 } as const;
+
+/**
+ * Hồ sơ học sinh cho giáo viên: em thuộc bao nhiêu từ của các bộ đã giao, em có chăm học không,
+ * điểm đang lên hay xuống, em hay sai từ nào. `words` cộng lại bằng `total`.
+ */
+export const memberInsightsSchema = z.object({
+  words: z.object({
+    total: z.number().int(),
+    mastered: z.number().int(),
+    learning: z.number().int(),
+    hard: z.number().int(),
+    notStarted: z.number().int(),
+  }),
+  activity: z.object({
+    /** 7 ngày học gần nhất (giờ Việt Nam), cũ trước, mới nhất là hôm nay. */
+    days: z.array(z.object({ day: z.string(), answers: z.number().int() })),
+    activeDays: z.number().int(),
+    answers: z.number().int(),
+    /** Mỗi câu trả lời tính tối đa 1 phút. */
+    minutes: z.number().int(),
+    lastStudiedAt: z.string().nullable(),
+  }),
+  /** Điểm các bài nộp có chấm điểm gần nhất, cũ trước. */
+  scores: z.array(
+    z.object({
+      assignmentId: z.string(),
+      setTitle: z.string(),
+      submittedAt: z.string(),
+      score: z.number().int(),
+      late: z.boolean(),
+    }),
+  ),
+  hardWords: z.array(
+    z.object({
+      cardId: z.string(),
+      term: z.string(),
+      definition: z.string(),
+      lapses: z.number().int(),
+    }),
+  ),
+});
+export type MemberInsights = z.infer<typeof memberInsightsSchema>;
+export const memberInsightsResponseSchema = z.object({ data: memberInsightsSchema });
+
+/** Bảng tiến độ lớp và nhắc học sinh (issue #496). */
+export const CLASS_PROGRESS_RULES = {
+  /** Số bài gần nhất hiện thành cột trong bảng học sinh × bài. */
+  columns: 8,
+  /** Không học quá chừng này ngày thì cần nhắc. */
+  inactiveDays: 7,
+  /** Bài còn hạn trong chừng này giờ mà chưa nộp thì cần nhắc. */
+  dueSoonHours: 48,
+  /** Một học sinh chỉ nhận một lời nhắc của lớp trong khoảng này. */
+  reminderCooldownHours: 12,
+  /** Tối đa số học sinh trong một lần nhắc. */
+  maxReminders: 100,
+} as const;
+
+export const REMINDER_REASONS = ['missed', 'dueSoon', 'inactive'] as const;
+export type ReminderReason = (typeof REMINDER_REASONS)[number];
+
+export const classProgressSchema = z.object({
+  assignments: z.array(
+    z.object({ id: z.string(), setTitle: z.string(), dueAt: z.string().nullable() }),
+  ),
+  students: z.array(
+    z.object({
+      userId: z.string(),
+      displayName: z.string(),
+      lastStudiedAt: z.string().nullable(),
+      /** Mỗi cột một ô theo thứ tự `assignments`; `status` là `null` khi em không phải làm bài đó. */
+      cells: z.array(
+        z.object({
+          assignmentId: z.string(),
+          status: progressStatusSchema.nullable(),
+          score: z.number().int().nullable(),
+        }),
+      ),
+      /** Bài em còn phải làm trong các cột: chưa nộp, kể cả bỏ lỡ. */
+      openCount: z.number().int(),
+      reasons: z.array(z.enum(REMINDER_REASONS)),
+      lastRemindedAt: z.string().nullable(),
+    }),
+  ),
+});
+export type ClassProgress = z.infer<typeof classProgressSchema>;
+export type ClassProgressStudent = ClassProgress['students'][number];
+export const classProgressResponseSchema = z.object({ data: classProgressSchema });
+
+export const sendRemindersSchema = z.object({
+  userIds: z
+    .array(z.string().min(1).max(64))
+    .min(1, vm('required', { field: 'userIds' }))
+    .max(CLASS_PROGRESS_RULES.maxReminders),
+});
+export type SendRemindersInput = z.infer<typeof sendRemindersSchema>;
+
+export const remindersResultSchema = z.object({
+  /** Số học sinh đã nhận lời nhắc. */
+  sent: z.number().int(),
+  /** Đã được nhắc trong `reminderCooldownHours` giờ qua hoặc không còn bài để nhắc. */
+  skipped: z.number().int(),
+});
+export type RemindersResult = z.infer<typeof remindersResultSchema>;
+export const remindersResultResponseSchema = z.object({ data: remindersResultSchema });

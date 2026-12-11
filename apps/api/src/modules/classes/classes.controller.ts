@@ -16,6 +16,8 @@ import {
   type AssignmentListQuery,
   assignmentResultListQuerySchema,
   memberResultListQuerySchema,
+  sendRemindersSchema,
+  type SendRemindersInput,
   createAssignmentSchema,
   type CreateAssignmentDto,
   classListQuerySchema,
@@ -37,6 +39,7 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { AssignmentsService } from './assignments.service';
 import { ClassMembersService } from './class-members.service';
+import { ClassProgressService } from './class-progress.service';
 import { ClassResultsService } from './class-results.service';
 import { ClassesService } from './classes.service';
 
@@ -50,6 +53,7 @@ export class ClassesController {
     private readonly members: ClassMembersService,
     private readonly assignments: AssignmentsService,
     private readonly results: ClassResultsService,
+    private readonly progress: ClassProgressService,
   ) {}
 
   @Get()
@@ -189,5 +193,35 @@ export class ClassesController {
     @Query(new ZodValidationPipe(memberResultListQuerySchema)) query: Pagination,
   ) {
     return this.results.memberResults(id, userId, query);
+  }
+
+  @Get(':id/members/:userId/insights')
+  @CheckOwnership('class')
+  @ApiOperation({
+    summary: 'Hồ sơ học sinh: độ thuộc từ các bộ đã giao, mức chăm chỉ 7 ngày, điểm, từ hay sai',
+  })
+  memberInsights(@Param('id') id: string, @Param('userId') userId: string) {
+    return this.results.memberInsights(id, userId);
+  }
+
+  @Get(':id/progress')
+  @CheckOwnership('class')
+  @ApiOperation({
+    summary: 'Bảng học sinh × 8 bài gần nhất kèm lý do cần nhắc, em cần nhắc đứng trước',
+  })
+  classProgress(@Param('id') id: string) {
+    return this.progress.get(id);
+  }
+
+  @Post(':id/reminders')
+  @HttpCode(HttpStatus.OK)
+  @CheckOwnership('class')
+  @ApiOperation({ summary: 'Nhắc học sinh làm bài, mỗi em tối đa một lần trong 12 giờ' })
+  @ApiZodBody(sendRemindersSchema)
+  remind(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(sendRemindersSchema)) dto: SendRemindersInput,
+  ) {
+    return this.progress.remind(id, dto.userIds);
   }
 }

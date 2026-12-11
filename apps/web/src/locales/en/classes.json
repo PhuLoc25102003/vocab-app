@@ -331,7 +331,8 @@
     "leaderboardSwitch": "Show the leaderboard to students",
     "leaderboardSwitchHint": "Turn off if you don't want students to compare XP. You can still see it.",
     "leaderboardSaved": "Leaderboard setting saved",
-    "leaderboardSaveFailed": "Could not save, please try again"
+    "leaderboardSaveFailed": "Could not save, please try again",
+    "progressTab": "Progress"
   },
   "members": {
     "sort": {
@@ -397,7 +398,78 @@
     "pending": "To do",
     "done": "Done",
     "overdue": "Overdue",
-    "noMatch": "No assignments match \"{{q}}\"."
+    "noMatch": "No assignments match \"{{q}}\".",
+    "group": {
+      "todo": "Not handed in",
+      "done": "Handed in",
+      "missed": "Missed"
+    }
   },
-  "dueLabel": "Due"
+  "dueLabel": "Due",
+  "profile": {
+    "loading": "Loading student profile",
+    "failed": "Could not load the student profile",
+    "lastStudied": "Last studied {{date}}",
+    "neverStudied": "Has not studied yet",
+    "mastered": "Words mastered",
+    "hardCount": "{{count}} hard words",
+    "activeDays": "Study days",
+    "activityNote": "Last 7 days · {{minutes}} min · {{answers}} answers",
+    "handedIn": "Handed in",
+    "handedInNote": "{{late}} late · {{missed}} missed",
+    "average": "Avg. score",
+    "none": "None yet",
+    "wordsTitle": "Mastery of assigned sets",
+    "noWords": "No sets assigned to this class yet.",
+    "wordsAria": "Mastered {{mastered}}, learning {{learning}}, hard {{hard}}, not started {{notStarted}} of {{total}} words",
+    "words": {
+      "mastered": "Mastered",
+      "learning": "Learning",
+      "hard": "Hard",
+      "notStarted": "Not started"
+    },
+    "daysTitle": "Last 7 days",
+    "daysList": "Answers per day",
+    "dayAnswers_one": "{{day}}: {{count}} answer",
+    "dayAnswers_other": "{{day}}: {{count}} answers",
+    "scoresTitle": "Recent scores",
+    "noScores": "No graded submissions yet.",
+    "trendUp": "Up {{diff}} points from the previous one",
+    "trendDown": "Down {{diff}} points from the previous one",
+    "late": "late",
+    "hardTitle": "Words they often miss",
+    "noHard": "No hard words in the assigned sets.",
+    "lapses_one": "Missed {{count}} time",
+    "lapses_other": "Missed {{count}} times"
+  },
+  "classProgress": {
+    "loading": "Loading class progress",
+    "failed": "Could not load class progress",
+    "noStudents": "No students yet",
+    "noStudentsHint": "Share the class code so students can join; progress shows here.",
+    "needsTitle": "Needs a nudge",
+    "allGood": "Everyone is on track, no one needs a reminder.",
+    "remind": "Remind",
+    "remindOne": "Remind {{name}}",
+    "remindAll_one": "Remind {{count}} student",
+    "remindAll_other": "Remind all {{count}}",
+    "reminded_one": "Reminded {{count}} student",
+    "reminded_other": "Reminded {{count}} students",
+    "nothingToRemind": "Nothing sent: they were reminded in the last 12 hours or have no work left.",
+    "remindFailed": "Could not send reminders. Check your connection and try again.",
+    "remindedAt": "Reminded at {{date}}",
+    "noOpenWork": "No work left to remind about",
+    "cooldown": "Each student can be reminded once every {{hours}} hours",
+    "reasons": {
+      "missed": "Missed work",
+      "dueSoon": "Due soon",
+      "inactive": "{{days}} days inactive"
+    },
+    "matrixTitle": "Progress grid",
+    "matrixCaption": "Each student's status on the latest assignments",
+    "student": "Student",
+    "noDue": "No due date",
+    "notRequired": "Not required",
+    "noAssignments": "No assignments yet. Assign a set in the Assignments tab to track progress."
+  }
 }

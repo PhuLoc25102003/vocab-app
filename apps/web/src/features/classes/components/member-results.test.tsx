@@ -4,7 +4,7 @@ import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HttpError } from '@/lib/http';
-import { getMember, listMemberResults } from '../api';
+import { getMember, getMemberInsights, listMemberResults } from '../api';
 import { MemberResults } from './member-results';
 
 const navigation = vi.hoisted(() => ({ params: new URLSearchParams(), push: vi.fn() }));
@@ -16,6 +16,7 @@ vi.mock('next/navigation', () => ({
 vi.mock('../api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../api')>()),
   getMember: vi.fn(),
+  getMemberInsights: vi.fn(),
   listMemberResults: vi.fn(),
 }));
 
@@ -29,8 +30,10 @@ const row = (overrides: Partial<MemberResult>): MemberResult => ({
   createdAt: '2026-11-01T00:00:00.000Z',
   status: 'done',
   completedAt: '2026-11-02T03:00:00.000Z',
-  correct: 8,
-  total: 10,
+  correct: null,
+  total: null,
+  progressStatus: 'submitted',
+  submission: { submittedAt: '2026-11-02T03:00:00.000Z', score: 80, late: false },
   ...overrides,
 });
 
@@ -53,6 +56,36 @@ describe('MemberResults', () => {
       joinedAt: '2026-11-10T00:00:00.000Z',
       stats: { onTime: 0, late: 0, missed: 0, pending: 0, averageScore: null, lastActiveAt: null },
     });
+    vi.mocked(getMemberInsights).mockResolvedValue({
+      words: { total: 20, mastered: 12, learning: 4, hard: 2, notStarted: 2 },
+      activity: {
+        days: Array.from({ length: 7 }, (_, index) => ({
+          day: `2026-12-0${index + 1}`,
+          answers: index === 6 ? 15 : 0,
+        })),
+        activeDays: 1,
+        answers: 15,
+        minutes: 6,
+        lastStudiedAt: '2026-12-07T03:00:00.000Z',
+      },
+      scores: [
+        {
+          assignmentId: 'a0',
+          setTitle: 'Unit 0',
+          submittedAt: '2026-11-01T00:00:00.000Z',
+          score: 90,
+          late: false,
+        },
+        {
+          assignmentId: 'a1',
+          setTitle: 'Unit 1',
+          submittedAt: '2026-11-02T03:00:00.000Z',
+          score: 80,
+          late: false,
+        },
+      ],
+      hardWords: [{ cardId: 'k1', term: 'banana', definition: 'quả chuối', lapses: 3 }],
+    });
     vi.mocked(listMemberResults).mockResolvedValue({
       data: [
         row({}),
@@ -62,8 +95,8 @@ describe('MemberResults', () => {
           mode: 'WRITE',
           status: 'overdue',
           completedAt: null,
-          correct: null,
-          total: null,
+          progressStatus: 'missed',
+          submission: null,
         }),
       ],
       meta: { page: 1, limit: 100, total: 2 },
@@ -74,29 +107,30 @@ describe('MemberResults', () => {
     renderPage();
 
     expect(await screen.findByRole('heading', { name: 'An' })).toBeInTheDocument();
-    expect(screen.getByText('Vào lớp 10/11/2026')).toBeInTheDocument();
-    expect(screen.getByText('Đã làm 1/2 bài, 1 bài quá hạn chưa làm.')).toBeInTheDocument();
+    expect(screen.getByText(/Vào lớp 10\/11\/2026/)).toBeInTheDocument();
+    expect(await screen.findByText('12/20')).toBeInTheDocument();
+    expect(screen.getByText('Giảm 10 điểm so với bài trước')).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Từ em hay sai' })).toHaveTextContent('banana');
+    expect(screen.getByText(/Học lần cuối/)).toBeInTheDocument();
 
     const items = within(screen.getByRole('list', { name: 'Kết quả các bài' })).getAllByRole(
       'listitem',
     );
-    expect(items[0]).toHaveTextContent('8/10 (80%)');
+    expect(items[0]).toHaveTextContent('80%');
     expect(within(items[0]!).getByRole('link', { name: 'Unit 1' })).toHaveAttribute(
       'href',
       '/classes/c1/assignments/a1',
     );
-    expect(items[1]).toHaveTextContent('Quá hạn');
+    expect(items[1]).toHaveTextContent('Bỏ lỡ');
     expect(items[1]).toHaveTextContent('Luyện viết');
-    expect(items[1]).toHaveTextContent('Chưa có điểm');
+    expect(items[1]).toHaveTextContent('—');
   });
 
   it('lọc danh sách bài đã giao theo tab trạng thái qua URL', async () => {
-    navigation.params = new URLSearchParams('status=overdue');
+    navigation.params = new URLSearchParams('status=missed');
     renderPage();
 
-    expect(
-      await screen.findByRole('link', { name: /Quá hạn/, current: 'page' }),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('link', { name: /Bỏ lỡ/, current: 'page' })).toBeInTheDocument();
     const items = within(screen.getByRole('list', { name: 'Kết quả các bài' })).getAllByRole(
       'listitem',
     );

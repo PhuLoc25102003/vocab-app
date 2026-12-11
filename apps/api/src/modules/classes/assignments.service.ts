@@ -3,7 +3,6 @@ import {
   ERROR_CODES,
   type AssignmentListQuery,
   type AssignmentModeProgress,
-  type AssignmentStatus,
   type CreateAssignmentDto,
   type MyAssignmentListQuery,
   type ProgressStatus,
@@ -15,6 +14,7 @@ import { ok, paginated } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError } from '../../common/errors/app-error';
 import { NotificationsService } from '../notifications/notifications.service';
+import { legacyStatus } from './assignment-rules';
 import { AssignmentsRepository } from './assignments.repository';
 
 @Injectable()
@@ -86,7 +86,7 @@ export class AssignmentsService {
     }
   }
 
-  /** Đã học xong là `done` kể cả khi nộp trễ; quá hạn mà chưa học là `overdue`. */
+  /** Bài giao, tiến độ từng chế độ và bài nộp của một học sinh. */
   private async memberDetail(id: string, userId: string) {
     const row = await this.assignments.findOneForMember(id, userId);
     if (!row) {
@@ -163,11 +163,13 @@ export class AssignmentsService {
     const withStatus = items
       .map(({ submission, ...item }) => {
         const modes = item.modes.length ? item.modes : [item.mode];
+        const progress = progressStatus(submission, item.doneModes, item.dueAt, now);
         return {
           ...item,
           modes,
-          status: assignmentStatus(item.completedAt, item.dueAt, now),
-          progressStatus: progressStatus(submission, item.doneModes, item.dueAt, now),
+          status: legacyStatus(progress),
+          progressStatus: progress,
+          completedAt: submission?.submittedAt.toISOString() ?? null,
         };
       })
       .map((item, index) => ({ item, index }))
@@ -236,16 +238,6 @@ export function progressStatus(
   if (submission) return submission.late ? 'late' : 'submitted';
   if (dueAt && new Date(dueAt) < now) return 'missed';
   return doneModes > 0 ? 'in_progress' : 'todo';
-}
-
-export function assignmentStatus(
-  completedAt: string | null,
-  dueAt: string | null,
-  now: Date,
-): AssignmentStatus {
-  if (completedAt) return 'done';
-  if (dueAt && new Date(dueAt) < now) return 'overdue';
-  return 'pending';
 }
 
 function toSubmission({
