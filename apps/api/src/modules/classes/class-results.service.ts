@@ -1,9 +1,11 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import {
+  ASSIGNMENT_SENTENCE_LIMIT,
   cardMastery,
   ERROR_CODES,
   isHardWord,
   MEMBER_INSIGHT_LIMITS,
+  sentenceFeedbackSchema,
   type ReportRange,
   startOfStudyDay,
   toStudyDay,
@@ -193,6 +195,25 @@ export class ClassResultsService {
   }
 
   /** Số liệu cả lớp của một bài giao, mẫu số là học sinh phải làm bài. */
+  async sentences(classId: string, assignmentId: string) {
+    const target = await this.target(classId, assignmentId);
+    const rows = await this.results.findSentences(classId, target, ASSIGNMENT_SENTENCE_LIMIT);
+    return ok(
+      rows.map(({ answer, isCorrect, feedback, createdAt, card, session }) => {
+        const parsed = sentenceFeedbackSchema.safeParse(feedback);
+        return {
+          userId: session.user.id,
+          displayName: session.user.displayName,
+          term: card.term,
+          sentence: answer,
+          isCorrect,
+          feedback: parsed.success ? parsed.data : null,
+          createdAt,
+        };
+      }),
+    );
+  }
+
   async summary(classId: string, assignmentId: string, now = new Date()) {
     const target = await this.target(classId, assignmentId);
     const [rows, hardCards] = await Promise.all([

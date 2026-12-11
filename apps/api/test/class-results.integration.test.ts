@@ -176,6 +176,30 @@ describe('kết quả lớp', () => {
     });
   });
 
+  it('giáo viên xem câu Đặt câu của học sinh trong bài giao (issue #501)', async () => {
+    const session = await finish(an.id, new Date(), [true], 'SENTENCE');
+    await prisma.attempt.updateMany({
+      where: { sessionId: session.id },
+      data: {
+        answer: 'My mom bought green apples.',
+        feedback: { score: 2, corrected: '', comment: 'Tốt.', aiGraded: true },
+      },
+    });
+    await finish(binh.id, new Date(), [false]);
+    const url = `/classes/${classId}/assignments/${assignmentId}/sentences`;
+    await get(url, an.token).expect(403);
+    await get(url, otherTeacher.token).expect(403);
+    const { body } = await get(url).expect(200);
+    expect(body.data).toHaveLength(1);
+    expect(body.data[0]).toMatchObject({
+      displayName: 'An',
+      term: 'apple',
+      sentence: 'My mom bought green apples.',
+      isCorrect: true,
+      feedback: { score: 2, aiGraded: true },
+    });
+  });
+
   it('chưa ai làm thì điểm trung bình là null và không có từ hay sai', async () => {
     const response = await get(summaryUrl(), admin.token).expect(200);
 

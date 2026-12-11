@@ -141,6 +141,29 @@ export class ClassResultsRepository extends BaseRepository {
   }
 
   /** Thẻ học sinh hiện trong lớp trả lời sai nhiều nhất ở các phiên làm bài giao, mọi chế độ. */
+  /** Câu Đặt câu của học sinh trong lớp cho bài giao, mới nhất trước. */
+  findSentences(classId: string, { id }: AssignmentTarget, take: number) {
+    return this.prisma.attempt.findMany({
+      where: {
+        session: {
+          assignmentId: id,
+          mode: 'SENTENCE',
+          user: { classMembers: { some: { classId } } },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+      take,
+      select: {
+        answer: true,
+        isCorrect: true,
+        feedback: true,
+        createdAt: true,
+        card: { select: { term: true } },
+        session: { select: { user: { select: { id: true, displayName: true } } } },
+      },
+    });
+  }
+
   async findHardCards(classId: string, { id }: AssignmentTarget) {
     const grouped = await this.prisma.attempt.groupBy({
       by: ['cardId', 'isCorrect'],

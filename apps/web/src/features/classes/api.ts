@@ -2,7 +2,9 @@ import {
   assignmentListSchema,
   assignmentResponseSchema,
   assignmentResultListSchema,
+  assignmentSentencesResponseSchema,
   assignmentSummaryResponseSchema,
+  type AssignmentSentence,
   classListSchema,
   classMemberListSchema,
   classMemberResponseSchema,
@@ -91,6 +93,8 @@ export const classKeys = {
     ['classes', 'my-assignments', page, filter] as const,
   myAssignment: (assignmentId: string) => ['classes', 'my-assignment', assignmentId] as const,
   summary: (id: string, assignmentId: string) => ['classes', 'summary', id, assignmentId] as const,
+  sentences: (id: string, assignmentId: string) =>
+    ['classes', 'sentences', id, assignmentId] as const,
   results: (id: string, assignmentId: string, page: number, status?: string) =>
     ['classes', 'results', id, assignmentId, page, status ?? 'all'] as const,
 };
@@ -207,6 +211,15 @@ export async function getAssignmentSummary(
 ): Promise<AssignmentSummary> {
   const body = await http(`${assignmentPath(id, assignmentId)}/summary`);
   return assignmentSummaryResponseSchema.parse(body).data;
+}
+
+/** Câu học sinh viết ở chế độ Đặt câu trong bài giao (issue #501). */
+export async function getAssignmentSentences(
+  id: string,
+  assignmentId: string,
+): Promise<AssignmentSentence[]> {
+  const body = await http(`${assignmentPath(id, assignmentId)}/sentences`);
+  return assignmentSentencesResponseSchema.parse(body).data;
 }
 
 export async function listAssignmentResults(

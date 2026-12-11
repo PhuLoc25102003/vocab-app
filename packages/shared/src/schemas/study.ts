@@ -202,3 +202,21 @@ export const gradeSentencesResponseSchema = z.object({
   }),
 });
 export type GradeSentencesResult = z.infer<typeof gradeSentencesResponseSchema>['data'];
+
+/** Số câu Đặt câu mới nhất giáo viên xem được trong một bài giao. */
+export const ASSIGNMENT_SENTENCE_LIMIT = 200;
+
+/** Câu học sinh viết trong bài giao, giáo viên đọc để biết em hiểu từ hay chưa (issue #501). */
+export const assignmentSentenceSchema = z.object({
+  userId: z.string(),
+  displayName: z.string(),
+  term: z.string(),
+  sentence: z.string(),
+  isCorrect: z.boolean(),
+  feedback: sentenceFeedbackSchema.nullable(),
+  createdAt: z.coerce.date(),
+});
+export type AssignmentSentence = z.infer<typeof assignmentSentenceSchema>;
+export const assignmentSentencesResponseSchema = z.object({
+  data: z.array(assignmentSentenceSchema),
+});

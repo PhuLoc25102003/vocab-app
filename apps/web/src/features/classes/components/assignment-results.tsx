@@ -49,6 +49,7 @@ import { cn } from '@/lib/utils';
 import { StatTile } from './stat-tile';
 import { percent, PROGRESS_STATUS } from './status-label';
 import { formatDateTime } from '../format';
+import { AssignmentSentences } from './assignment-sentences';
 import { useTranslation } from 'react-i18next';
 
 /** Khung tiến độ nộp bài của cả lớp, cùng kiểu khung tiến độ ở trang làm bài của học sinh. */
@@ -466,6 +467,11 @@ export function AssignmentResults({
           <div className="min-w-0 max-xl:order-3">
             <ResultsList classId={classId} assignmentId={assignmentId} />
           </div>
+          {modes.includes('SENTENCE') ? (
+            <div className="min-w-0 max-xl:order-5">
+              <AssignmentSentences classId={classId} assignmentId={assignmentId} />
+            </div>
+          ) : null}
         </div>
       </div>
     </>
