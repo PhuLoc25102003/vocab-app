@@ -92,12 +92,13 @@ export class AdminUsersService {
     await this.setCache.invalidateOwner(id);
   }
 
-  private isSuperAdmin(email: string) {
-    return this.superAdmins.has(email.toLowerCase());
+  /** Super admin khi cột `User.isSuperAdmin` bật hoặc email nằm trong `SUPER_ADMIN_EMAILS`. */
+  private isSuperAdmin(user: { email: string; isSuperAdmin: boolean }) {
+    return user.isSuperAdmin || this.superAdmins.has(user.email.toLowerCase());
   }
 
   private mark(user: AdminUser): AdminUser {
-    return { ...user, isSuperAdmin: this.isSuperAdmin(user.email) };
+    return { ...user, isSuperAdmin: this.isSuperAdmin(user) };
   }
 
   private found(user: AdminUser | null) {
@@ -106,9 +107,9 @@ export class AdminUsersService {
   }
 
   private async assertNotSuperAdmin(id: string) {
-    const email = await this.users.findEmail(id);
-    if (!email) throw notFound();
-    if (this.isSuperAdmin(email)) {
+    const target = await this.users.findProtection(id);
+    if (!target) throw notFound();
+    if (this.isSuperAdmin(target)) {
       throw new AppError(
         ERROR_CODES.SUPER_ADMIN_PROTECTED,
         'Không thể thay đổi tài khoản super admin',

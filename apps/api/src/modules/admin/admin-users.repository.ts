@@ -23,6 +23,7 @@ const ADMIN_USER_SELECT = {
   email: true,
   displayName: true,
   role: true,
+  isSuperAdmin: true,
   createdAt: true,
   lockedAt: true,
   lockReason: true,
@@ -211,8 +212,8 @@ export class AdminUsersRepository extends BaseRepository {
         lockReason: u.lockReason,
         lockedById: u.lockedById,
         isOnline: !u.lockedAt && this.presence.isOnline(u.id),
-        // Service đánh dấu theo `SUPER_ADMIN_EMAILS`.
-        isSuperAdmin: false,
+        // Service gộp thêm `SUPER_ADMIN_EMAILS`.
+        isSuperAdmin: u.isSuperAdmin,
         lastActiveAt: this.lastActiveAt(u.id, u.lastSeenAt, u.studySessions[0]?.startedAt),
         recentSets,
       };
@@ -227,6 +228,7 @@ export class AdminUsersRepository extends BaseRepository {
       email: string;
       displayName: string;
       role: Role;
+      isSuperAdmin: boolean;
       createdAt: Date;
       lockedAt: Date | null;
       lockReason: string | null;
@@ -239,7 +241,6 @@ export class AdminUsersRepository extends BaseRepository {
     return {
       ...user,
       isOnline: !u.lockedAt && this.presence.isOnline(u.id),
-      isSuperAdmin: false,
       lastActiveAt: this.lastActiveAt(u.id, lastSeenAt),
       recentSets: [],
     };
@@ -288,13 +289,12 @@ export class AdminUsersRepository extends BaseRepository {
     return this.mapSingleUser(raw);
   }
 
-  /** Email của tài khoản còn hoạt động, `null` nếu không có. */
-  async findEmail(id: string): Promise<string | null> {
-    const user = await this.prisma.user.findFirst({
+  /** Email và cờ super admin của tài khoản còn hoạt động, `null` nếu không có. */
+  async findProtection(id: string): Promise<{ email: string; isSuperAdmin: boolean } | null> {
+    return this.prisma.user.findFirst({
       where: { id, deletedAt: null },
-      select: { email: true },
+      select: { email: true, isSuperAdmin: true },
     });
-    return user?.email ?? null;
   }
 
   /** Xoá hẳn. Dữ liệu liên quan bị xoá theo `onDelete: Cascade`. Trả `false` nếu không có. */
