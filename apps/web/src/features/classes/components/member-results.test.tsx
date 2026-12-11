@@ -29,8 +29,10 @@ const row = (overrides: Partial<MemberResult>): MemberResult => ({
   createdAt: '2026-11-01T00:00:00.000Z',
   status: 'done',
   completedAt: '2026-11-02T03:00:00.000Z',
-  correct: 8,
-  total: 10,
+  correct: null,
+  total: null,
+  progressStatus: 'submitted',
+  submission: { submittedAt: '2026-11-02T03:00:00.000Z', score: 80, late: false },
   ...overrides,
 });
 
@@ -62,8 +64,8 @@ describe('MemberResults', () => {
           mode: 'WRITE',
           status: 'overdue',
           completedAt: null,
-          correct: null,
-          total: null,
+          progressStatus: 'missed',
+          submission: null,
         }),
       ],
       meta: { page: 1, limit: 100, total: 2 },
@@ -80,12 +82,12 @@ describe('MemberResults', () => {
     const items = within(screen.getByRole('list', { name: 'Kết quả các bài' })).getAllByRole(
       'listitem',
     );
-    expect(items[0]).toHaveTextContent('8/10 (80%)');
+    expect(items[0]).toHaveTextContent('80%');
     expect(within(items[0]!).getByRole('link', { name: 'Unit 1' })).toHaveAttribute(
       'href',
       '/classes/c1/assignments/a1',
     );
-    expect(items[1]).toHaveTextContent('Quá hạn');
+    expect(items[1]).toHaveTextContent('Bỏ lỡ');
     expect(items[1]).toHaveTextContent('Luyện viết');
     expect(items[1]).toHaveTextContent('Chưa có điểm');
   });

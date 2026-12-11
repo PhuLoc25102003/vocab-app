@@ -1,72 +1,48 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import {
   ERROR_CODES,
-  type Assignment,
   type AssignmentResultListQuery,
-  type AssignmentStatus,
   type Pagination,
+  type ProgressStatus,
+  type Submission,
 } from '@vocab/shared';
 import { ok, paginated } from '../../common/base/pagination';
 import { AppError } from '../../common/errors/app-error';
+import { legacyStatus, mustDo } from './assignment-rules';
 import { AssignmentsRepository } from './assignments.repository';
-import { assignmentStatus, modeProgress, progressStatus } from './assignments.service';
-import {
-  ClassResultsRepository,
-  type AssignmentTarget,
-  type FinishedSession,
-} from './class-results.repository';
+import { modeProgress, progressStatus } from './assignments.service';
+import { ClassResultsRepository, type AssignmentTarget } from './class-results.repository';
 
-interface Score {
-  status: AssignmentStatus;
-  completedAt: string | null;
-  correct: number | null;
-  total: number | null;
+interface StoredSubmission {
+  submittedAt: Date;
+  score: number | null;
+  late: boolean;
 }
 
-const ratio = ({ correct, total }: FinishedSession) => (total > 0 ? correct / total : 0);
-
-const belongsTo = (session: FinishedSession, target: AssignmentTarget) =>
-  session.setId === target.setId &&
-  session.mode === target.mode &&
-  session.finishedAt >= target.createdAt;
-
-/**
- * Hoàn thành tính theo lần học xong đầu tiên, điểm lấy lần tốt nhất.
- * `sessions` đã xếp theo thời gian học xong, cũ trước.
- */
-function scoreFor(
-  sessions: readonly FinishedSession[],
-  target: AssignmentTarget,
-  now: Date,
-): Score {
-  const mine = sessions.filter((session) => belongsTo(session, target));
-  const [first] = mine;
-  const best = mine.reduce<FinishedSession | undefined>(
-    (top, session) => (!top || ratio(session) > ratio(top) ? session : top),
-    undefined,
-  );
-  const completedAt = first?.finishedAt.toISOString() ?? null;
-  return {
-    status: assignmentStatus(completedAt, target.dueAt?.toISOString() ?? null, now),
-    completedAt,
-    correct: best?.correct ?? null,
-    total: best?.total ?? null,
-  };
-}
-
-const toTarget = ({
-  setId,
-  mode,
-  dueAt,
-  createdAt,
-}: Pick<Assignment, 'setId' | 'mode' | 'dueAt' | 'createdAt'>): AssignmentTarget => ({
-  setId,
-  mode,
-  dueAt: dueAt ? new Date(dueAt) : null,
-  createdAt: new Date(createdAt),
+const toSubmission = ({ submittedAt, score, late }: StoredSubmission): Submission => ({
+  submittedAt: submittedAt.toISOString(),
+  score,
+  late,
 });
 
-const percent = ({ correct, total }: Score) => (total ? ((correct ?? 0) / total) * 100 : 0);
+/**
+ * Các trường cũ (`status`, `completedAt`, `correct`, `total`) suy ra từ bài nộp để mọi màn hình
+ * nói cùng một điều (issue #496). Phiên tự học ngoài bài giao không còn được tính là đã làm.
+ */
+const legacyFields = (progress: ProgressStatus, submission: Submission | null) => ({
+  status: legacyStatus(progress),
+  completedAt: submission?.submittedAt ?? null,
+  correct: null,
+  total: null,
+});
+
+/** Điểm trung bình phần trăm, làm tròn một chữ số, `null` khi chưa có điểm nào. */
+export function averageOf(scores: readonly (number | null)[]): number | null {
+  const graded = scores.filter((score): score is number => score !== null);
+  return graded.length
+    ? Math.round((graded.reduce((sum, score) => sum + score, 0) / graded.length) * 10) / 10
+    : null;
+}
 
 @Injectable()
 export class ClassResultsService {
@@ -87,79 +63,62 @@ export class ClassResultsService {
     return target;
   }
 
-  /** Trạng thái theo bài nộp và điểm từng chế độ của mỗi học sinh. */
-  private async submissionResults(
-    assignmentId: string,
-    target: AssignmentTarget,
-    userIds: string[],
-    now: Date,
-  ) {
+  /** Học sinh phải làm bài này (`mustDo`), ai vào lớp trước đứng trước, kèm trạng thái bài nộp. */
+  private async rows(classId: string, target: AssignmentTarget, now: Date) {
+    const members = await this.results.findMembers(classId);
     const { modes, submissions, sessions } = await this.results.findSubmissionData(
-      assignmentId,
-      userIds,
+      target.id,
+      members.map(({ userId }) => userId),
     );
     const dueAt = target.dueAt?.toISOString() ?? null;
-    return new Map(
-      userIds.map((userId) => {
-        const found = submissions.find((item) => item.userId === userId);
-        const submission = found
-          ? { submittedAt: found.submittedAt.toISOString(), score: found.score, late: found.late }
-          : null;
-        const modeScores = modeProgress(
-          modes,
-          sessions.filter((session) => session.userId === userId),
-        );
-        const done = modeScores.filter((item) => item.done).length;
-        return [
-          userId,
-          { progressStatus: progressStatus(submission, done, dueAt, now), submission, modeScores },
-        ] as const;
-      }),
-    );
+    return members.flatMap((member) => {
+      const found = submissions.find((item) => item.userId === member.userId);
+      if (!mustDo(member.joinedAt, target.dueAt, Boolean(found))) return [];
+      const submission = found ? toSubmission(found) : null;
+      const modeScores = modeProgress(
+        modes,
+        sessions.filter((session) => session.userId === member.userId),
+      );
+      const done = modeScores.filter((item) => item.done).length;
+      const status = progressStatus(submission, done, dueAt, now);
+      return [
+        {
+          userId: member.userId,
+          displayName: member.displayName,
+          ...legacyFields(status, submission),
+          progressStatus: status,
+          submission,
+          modeScores,
+        },
+      ];
+    });
   }
 
-  /** Số liệu cả lớp của một bài giao, chỉ tính học sinh hiện còn trong lớp. */
+  /** Số liệu cả lớp của một bài giao, mẫu số là học sinh phải làm bài. */
   async summary(classId: string, assignmentId: string, now = new Date()) {
     const target = await this.target(classId, assignmentId);
-    const { items: members } = await this.results.findMembers(classId);
-    const userIds = members.map(({ userId }) => userId);
-    const byUser = await this.submissionResults(assignmentId, target, userIds, now);
-    const count = (status: string) =>
-      [...byUser.values()].filter((item) => item.progressStatus === status).length;
-    const [sessions, hardCards] = await Promise.all([
-      this.results.findFinishedSessions(
-        members.map(({ userId }) => userId),
-        [target],
-      ),
+    const [rows, hardCards] = await Promise.all([
+      this.rows(classId, target, now),
       this.results.findHardCards(classId, target),
     ]);
-    const scores = members.map(({ userId }) =>
-      scoreFor(
-        sessions.filter((session) => session.userId === userId),
-        target,
-        now,
-      ),
-    );
-    const done = scores.filter(({ status }) => status === 'done');
-    const averageScore = done.length
-      ? Math.round((done.reduce((sum, score) => sum + percent(score), 0) / done.length) * 10) / 10
-      : null;
+    const count = (status: ProgressStatus) =>
+      rows.filter(({ progressStatus }) => progressStatus === status).length;
+    const submittedCount = count('submitted');
+    const lateCount = count('late');
+    const missedCount = count('missed');
     return ok({
-      memberCount: members.length,
-      doneCount: done.length,
-      overdueCount: scores.filter(({ status }) => status === 'overdue').length,
-      submittedCount: count('submitted'),
-      lateCount: count('late'),
-      missedCount: count('missed'),
-      averageScore,
+      memberCount: rows.length,
+      doneCount: submittedCount + lateCount,
+      overdueCount: missedCount,
+      submittedCount,
+      lateCount,
+      missedCount,
+      averageScore: averageOf(rows.map(({ submission }) => submission?.score ?? null)),
       hardCards,
     });
   }
 
-  /**
-   * Kết quả từng học sinh của một bài giao, theo thứ tự vào lớp. Lọc theo trạng thái bài nộp nên
-   * tính cho cả lớp rồi mới cắt trang.
-   */
+  /** Kết quả từng học sinh của một bài giao. Lọc theo trạng thái nên tính cả lớp rồi mới cắt trang. */
   async assignmentResults(
     classId: string,
     assignmentId: string,
@@ -167,35 +126,17 @@ export class ClassResultsService {
     now = new Date(),
   ) {
     const target = await this.target(classId, assignmentId);
-    const { items: members } = await this.results.findMembers(classId);
-    const userIds = members.map(({ userId }) => userId);
-    const [sessions, byUser] = await Promise.all([
-      this.results.findFinishedSessions(userIds, [target]),
-      this.submissionResults(assignmentId, target, userIds, now),
-    ]);
-    const rows = members
-      .map((member) => {
-        const extra = byUser.get(member.userId);
-        return {
-          ...member,
-          ...scoreFor(
-            sessions.filter((session) => session.userId === member.userId),
-            target,
-            now,
-          ),
-          progressStatus: extra?.progressStatus ?? ('todo' as const),
-          submission: extra?.submission ?? null,
-          modeScores: extra?.modeScores ?? [],
-        };
-      })
-      .filter((row) => !query.status || row.progressStatus === query.status);
+    const rows = (await this.rows(classId, target, now)).filter(
+      (row) => !query.status || row.progressStatus === query.status,
+    );
     const start = (query.page - 1) * query.limit;
     return paginated(rows.slice(start, start + query.limit), rows.length, query);
   }
 
-  /** Kết quả của một học sinh qua các bài giao của lớp, hạn gần nhất trước. */
+  /** Kết quả của một học sinh qua các bài em phải làm, hạn gần nhất trước. */
   async memberResults(classId: string, userId: string, query: Pagination, now = new Date()) {
-    if (!(await this.results.isMember(classId, userId))) {
+    const joinedAt = await this.results.findMember(classId, userId);
+    if (!joinedAt) {
       throw new AppError(
         ERROR_CODES.CLASS_MEMBER_NOT_FOUND,
         'Học sinh không ở trong lớp',
@@ -206,15 +147,21 @@ export class ClassResultsService {
       classId,
       { ...query, status: 'all', sort: 'due' },
       now,
+      { userId, joinedAt },
     );
-    const { total } = found;
-    const items = found.items.map(({ submittedCount: _s, memberCount: _m, ...item }) => item);
-    const targets = items.map(toTarget);
-    const sessions = await this.results.findFinishedSessions([userId], targets);
-    const data = items.map((item, index) => ({
-      ...item,
-      ...scoreFor(sessions, targets[index] ?? toTarget(item), now),
-    }));
-    return paginated(data, total, query);
+    const { submissions, sessions } = await this.results.findMemberWork(
+      userId,
+      found.items.map(({ id }) => id),
+    );
+    const data = found.items.map(({ submittedCount: _s, memberCount: _m, ...item }) => {
+      const stored = submissions.find(({ assignmentId }) => assignmentId === item.id);
+      const submission = stored ? toSubmission(stored) : null;
+      const done = new Set(
+        sessions.filter(({ assignmentId }) => assignmentId === item.id).map(({ mode }) => mode),
+      ).size;
+      const status = progressStatus(submission, done, item.dueAt, now);
+      return { ...item, ...legacyFields(status, submission), progressStatus: status, submission };
+    });
+    return paginated(data, found.total, query);
   }
 }

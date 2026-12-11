@@ -1,24 +1,15 @@
 import { Injectable } from '@nestjs/common';
-import type { Pagination, StudyMode } from '@vocab/shared';
+import type { StudyMode } from '@vocab/shared';
 import { BaseRepository } from '../../common/base/base.repository';
-import { toSkipTake } from '../../common/base/pagination';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
 /** Phần của bài giao cần để tính kết quả. */
 export interface AssignmentTarget {
+  id: string;
   setId: string;
   mode: StudyMode;
   dueAt: Date | null;
   createdAt: Date;
-}
-
-export interface FinishedSession {
-  userId: string;
-  setId: string;
-  mode: StudyMode;
-  finishedAt: Date;
-  correct: number;
-  total: number;
 }
 
 const HARD_CARD_LIMIT = 5;
@@ -33,7 +24,7 @@ export class ClassResultsRepository extends BaseRepository {
   findAssignment(classId: string, id: string): Promise<AssignmentTarget | null> {
     return this.prisma.assignment.findFirst({
       where: { id, classId, set: { deletedAt: null } },
-      select: { setId: true, mode: true, dueAt: true, createdAt: true },
+      select: { id: true, setId: true, mode: true, dueAt: true, createdAt: true },
     });
   }
 
@@ -60,67 +51,54 @@ export class ClassResultsRepository extends BaseRepository {
     };
   }
 
-  isMember(classId: string, userId: string) {
-    return this.prisma.classMember.count({ where: { classId, userId } }).then((count) => count > 0);
-  }
-
-  /** Học sinh hiện còn trong lớp, ai vào trước đứng trước. Học sinh đã rời lớp không còn ở đây. */
-  async findMembers(classId: string, query?: Pagination) {
-    const where = { classId };
-    const [rows, total] = await Promise.all([
-      this.prisma.classMember.findMany({
-        where,
-        select: { userId: true, user: { select: { displayName: true } } },
-        orderBy: [{ joinedAt: 'asc' }, { userId: 'asc' }],
-        ...(query ? toSkipTake(query) : {}),
-      }),
-      this.prisma.classMember.count({ where }),
-    ]);
-    return {
-      items: rows.map(({ userId, user }) => ({ userId, displayName: user.displayName })),
-      total,
-    };
-  }
-
-  /** Phiên học xong đúng bộ và chế độ, tính từ lúc giao, của các học sinh cần xem. */
-  async findFinishedSessions(
-    userIds: readonly string[],
-    targets: readonly AssignmentTarget[],
-  ): Promise<FinishedSession[]> {
-    if (!userIds.length || !targets.length) return [];
-    const rows = await this.prisma.studySession.findMany({
-      where: {
-        userId: { in: [...userIds] },
-        OR: targets.map(({ setId, mode, createdAt }) => ({
-          setId,
-          mode,
-          finishedAt: { gte: createdAt },
-        })),
-      },
-      select: {
-        userId: true,
-        setId: true,
-        mode: true,
-        finishedAt: true,
-        correct: true,
-        total: true,
-      },
-      orderBy: { finishedAt: 'asc' },
+  /** Ngày vào lớp của học sinh, `null` khi em không ở trong lớp. */
+  async findMember(classId: string, userId: string) {
+    const row = await this.prisma.classMember.findUnique({
+      where: { classId_userId: { classId, userId } },
+      select: { joinedAt: true },
     });
-    return rows.flatMap(({ finishedAt, ...row }) => (finishedAt ? [{ ...row, finishedAt }] : []));
+    return row?.joinedAt ?? null;
   }
 
-  /** Thẻ học sinh hiện trong lớp trả lời sai nhiều nhất ở các phiên của bài giao. */
-  async findHardCards(classId: string, { setId, mode, createdAt }: AssignmentTarget) {
+  /**
+   * Học sinh hiện còn trong lớp (tài khoản chưa xoá), ai vào trước đứng trước. Học sinh đã rời
+   * lớp không còn ở đây.
+   */
+  async findMembers(classId: string) {
+    const rows = await this.prisma.classMember.findMany({
+      where: { classId, user: { deletedAt: null } },
+      select: { userId: true, joinedAt: true, user: { select: { displayName: true } } },
+      orderBy: [{ joinedAt: 'asc' }, { userId: 'asc' }],
+    });
+    return rows.map(({ userId, joinedAt, user }) => ({
+      userId,
+      joinedAt,
+      displayName: user.displayName,
+    }));
+  }
+
+  /** Bài nộp và chế độ đã học xong qua bài của một học sinh ở các bài giao. */
+  async findMemberWork(userId: string, assignmentIds: string[]) {
+    if (!assignmentIds.length) return { submissions: [], sessions: [] };
+    const [submissions, sessions] = await Promise.all([
+      this.prisma.assignmentSubmission.findMany({
+        where: { userId, assignmentId: { in: assignmentIds } },
+        select: { assignmentId: true, submittedAt: true, score: true, late: true },
+      }),
+      this.prisma.studySession.findMany({
+        where: { userId, assignmentId: { in: assignmentIds }, finishedAt: { not: null } },
+        select: { assignmentId: true, mode: true },
+      }),
+    ]);
+    return { submissions, sessions };
+  }
+
+  /** Thẻ học sinh hiện trong lớp trả lời sai nhiều nhất ở các phiên làm bài giao, mọi chế độ. */
+  async findHardCards(classId: string, { id }: AssignmentTarget) {
     const grouped = await this.prisma.attempt.groupBy({
       by: ['cardId', 'isCorrect'],
       where: {
-        session: {
-          setId,
-          mode,
-          finishedAt: { gte: createdAt },
-          user: { classMembers: { some: { classId } } },
-        },
+        session: { assignmentId: id, user: { classMembers: { some: { classId } } } },
       },
       _count: { _all: true },
     });

@@ -5,6 +5,7 @@ import type { Prisma } from '../../generated/prisma/client';
 import { BaseRepository } from '../../common/base/base.repository';
 import { toSkipTake } from '../../common/base/pagination';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
+import { mustDo } from './assignment-rules';
 
 /** Lỗi trùng khoá chính của Prisma: hai yêu cầu nộp bài đến cùng lúc. */
 function isUniqueViolation(error: unknown): boolean {
@@ -83,15 +84,30 @@ export class AssignmentsRepository extends BaseRepository {
 
   /**
    * Bài đã giao của lớp (việc 5.32): lọc còn hạn hoặc đã hết hạn, tìm theo tên bộ, kèm số học
-   * sinh hiện trong lớp đã nộp và số bài từng tab sau khi tìm.
+   * sinh đã nộp trên số học sinh phải làm (xem `mustDo`) và số bài từng tab sau khi tìm.
+   * `member` chỉ lấy bài em đó phải làm: bỏ bài hết hạn trước khi em vào lớp mà em không nộp.
    */
-  async findByClass(classId: string, query: AssignmentListQuery, now: Date) {
+  async findByClass(
+    classId: string,
+    query: AssignmentListQuery,
+    now: Date,
+    member?: { userId: string; joinedAt: Date },
+  ) {
     const base: Prisma.AssignmentWhereInput = {
       classId,
       set: {
         deletedAt: null,
         ...(query.q ? { titleSearch: { contains: normalizeSearch(query.q) } } : {}),
       },
+      ...(member
+        ? {
+            OR: [
+              { dueAt: null },
+              { dueAt: { gte: member.joinedAt } },
+              { submissions: { some: { userId: member.userId } } },
+            ],
+          }
+        : {}),
     };
     const open: Prisma.AssignmentWhereInput = { OR: [{ dueAt: null }, { dueAt: { gte: now } }] };
     const closed: Prisma.AssignmentWhereInput = { dueAt: { lt: now } };
@@ -101,29 +117,43 @@ export class AssignmentsRepository extends BaseRepository {
       query.sort === '-createdAt'
         ? [{ createdAt: 'desc' }, { id: 'asc' }]
         : [{ dueAt: { sort: 'asc', nulls: 'last' } }, { createdAt: 'desc' }, { id: 'asc' }];
-    const [rows, total, openCount, closedCount, memberCount] = await Promise.all([
+    const [rows, total, openCount, closedCount, members] = await Promise.all([
       this.prisma.assignment.findMany({
         where,
-        select: {
-          ...ASSIGNMENT_SELECT,
-          _count: {
-            select: { submissions: { where: { user: { classMembers: { some: { classId } } } } } },
-          },
-        },
+        select: ASSIGNMENT_SELECT,
         orderBy,
         ...toSkipTake(query),
       }),
       this.prisma.assignment.count({ where }),
       this.prisma.assignment.count({ where: { AND: [base, open] } }),
       this.prisma.assignment.count({ where: { AND: [base, closed] } }),
-      this.prisma.classMember.count({ where: { classId } }),
+      this.prisma.classMember.findMany({
+        where: { classId, user: { deletedAt: null } },
+        select: { userId: true, joinedAt: true },
+      }),
     ]);
+    const handedIn = rows.length
+      ? await this.prisma.assignmentSubmission.findMany({
+          where: {
+            assignmentId: { in: rows.map(({ id }) => id) },
+            userId: { in: members.map(({ userId }) => userId) },
+          },
+          select: { assignmentId: true, userId: true },
+        })
+      : [];
+    const submitted = new Set(handedIn.map((item) => `${item.assignmentId}:${item.userId}`));
     return {
-      items: rows.map(({ _count, ...row }) => ({
-        ...toAssignment(row),
-        submittedCount: _count.submissions,
-        memberCount,
-      })),
+      items: rows.map((row) => {
+        const done = (userId: string) => submitted.has(`${row.id}:${userId}`);
+        const roster = members.filter(({ userId, joinedAt }) =>
+          mustDo(joinedAt, row.dueAt, done(userId)),
+        );
+        return {
+          ...toAssignment(row),
+          submittedCount: roster.filter(({ userId }) => done(userId)).length,
+          memberCount: roster.length,
+        };
+      }),
       total,
       counts: { open: openCount, closed: closedCount, all: openCount + closedCount },
     };
@@ -136,8 +166,8 @@ export class AssignmentsRepository extends BaseRepository {
   }
 
   /**
-   * Bài giao của các lớp người học đã tham gia, lớp chưa lưu trữ và bộ chưa xoá.
-   * Kèm lần học xong đầu tiên đúng bộ và chế độ, tính từ lúc giao.
+   * Bài giao của các lớp người học đã tham gia, lớp chưa lưu trữ và bộ chưa xoá, chỉ bài em phải
+   * làm (`mustDo`). Kèm bài nộp và số chế độ đã học xong qua bài.
    */
   async findForMember(userId: string) {
     const where = {
@@ -147,7 +177,12 @@ export class AssignmentsRepository extends BaseRepository {
     // Lấy hết (tối đa MEMBER_ASSIGNMENT_LIMIT) để sắp theo trạng thái rồi mới cắt trang ở service.
     const rows = await this.prisma.assignment.findMany({
       where,
-      select: { ...ASSIGNMENT_SELECT, class: { select: { name: true } } },
+      select: {
+        ...ASSIGNMENT_SELECT,
+        class: {
+          select: { name: true, members: { where: { userId }, select: { joinedAt: true } } },
+        },
+      },
       orderBy: [{ dueAt: { sort: 'asc', nulls: 'last' } }, { createdAt: 'desc' }, { id: 'asc' }],
       take: MEMBER_ASSIGNMENT_LIMIT,
     });
@@ -156,7 +191,7 @@ export class AssignmentsRepository extends BaseRepository {
       ? await Promise.all([
           this.prisma.assignmentSubmission.findMany({
             where: { userId, assignmentId: { in: ids } },
-            select: { assignmentId: true, late: true },
+            select: { assignmentId: true, submittedAt: true, late: true },
           }),
           this.prisma.studySession.findMany({
             where: { userId, assignmentId: { in: ids }, finishedAt: { not: null } },
@@ -164,39 +199,21 @@ export class AssignmentsRepository extends BaseRepository {
           }),
         ])
       : [[], []];
-    const sessions = rows.length
-      ? await this.prisma.studySession.findMany({
-          where: {
-            userId,
-            OR: rows.map(({ setId, mode, createdAt }) => ({
-              setId,
-              mode,
-              finishedAt: { gte: createdAt },
-            })),
-          },
-          select: { setId: true, mode: true, finishedAt: true },
-          orderBy: { finishedAt: 'asc' },
-        })
-      : [];
-    const items = rows.map(({ class: klass, ...row }) => {
-      const finished = sessions.find(
-        (session) =>
-          session.setId === row.setId &&
-          session.mode === row.mode &&
-          session.finishedAt !== null &&
-          session.finishedAt >= row.createdAt,
-      );
-      return {
-        ...toAssignment(row),
-        className: klass.name,
-        completedAt: finished?.finishedAt?.toISOString() ?? null,
-        submission: submissions.find(({ assignmentId }) => assignmentId === row.id) ?? null,
-        doneModes: new Set(
-          linked.filter(({ assignmentId }) => assignmentId === row.id).map(({ mode }) => mode),
-        ).size,
-      };
+    return rows.flatMap(({ class: klass, ...row }) => {
+      const submission = submissions.find(({ assignmentId }) => assignmentId === row.id) ?? null;
+      const joinedAt = klass.members[0]?.joinedAt;
+      if (joinedAt && !mustDo(joinedAt, row.dueAt, submission !== null)) return [];
+      return [
+        {
+          ...toAssignment(row),
+          className: klass.name,
+          submission,
+          doneModes: new Set(
+            linked.filter(({ assignmentId }) => assignmentId === row.id).map(({ mode }) => mode),
+          ).size,
+        },
+      ];
     });
-    return items;
   }
 
   /** Bài giao của lớp người này đang ở (lớp chưa lưu trữ, bộ chưa xoá). */

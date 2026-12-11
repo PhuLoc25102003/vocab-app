@@ -41,5 +41,17 @@ export function StatusLabel({ status }: { status: AssignmentStatus }) {
   );
 }
 
+/** Nhãn trạng thái theo bài nộp, dùng chung cho mọi màn hình của giáo viên. */
+export function ProgressLabel({ status }: { status: ProgressStatus }) {
+  const { t } = useTranslation('classes');
+  const { label, icon: Icon, className } = PROGRESS_STATUS[status];
+  return (
+    <span className={cn('flex items-center gap-1 font-medium', className)}>
+      <Icon aria-hidden className="size-4 shrink-0" />
+      {t(label)}
+    </span>
+  );
+}
+
 export const percent = (correct: number, total: number) =>
   total > 0 ? Math.round((correct / total) * 100) : 0;

@@ -311,7 +311,10 @@ export const submissionSchema = z.object({
 });
 export type Submission = z.infer<typeof submissionSchema>;
 
-/** Điểm của lần học tốt nhất sau khi giao, `null` khi chưa làm. */
+/**
+ * Trường cũ, nay suy ra từ bài nộp (issue #496): `status` theo `progressStatus`, `completedAt` là
+ * lúc nộp, `correct` và `total` luôn `null`. Code mới dùng `progressStatus` và `submission`.
+ */
 const resultScoreShape = {
   status: assignmentStatusSchema,
   completedAt: z.string().nullable(),
@@ -352,6 +355,7 @@ export const hardCardSchema = z.object({
 });
 export type HardCard = z.infer<typeof hardCardSchema>;
 
+/** Mẫu số là học sinh phải làm bài: không tính em vào lớp sau hạn mà không nộp. */
 export const assignmentSummarySchema = z.object({
   memberCount: z.number().int(),
   doneCount: z.number().int(),
@@ -360,7 +364,7 @@ export const assignmentSummarySchema = z.object({
   submittedCount: z.number().int(),
   lateCount: z.number().int(),
   missedCount: z.number().int(),
-  /** Điểm trung bình theo phần trăm của học sinh đã làm, `null` khi chưa ai làm. */
+  /** Trung bình điểm bài nộp có chấm điểm, `null` khi chưa có. */
   averageScore: z.number().nullable(),
   /** Tối đa 5 thẻ cả lớp sai nhiều nhất, thẻ chưa ai sai không có ở đây. */
   hardCards: z.array(hardCardSchema),
@@ -371,7 +375,12 @@ export const assignmentSummaryResponseSchema = z.object({ data: assignmentSummar
 
 export const memberResultListQuerySchema = paginationSchema;
 
-export const memberResultSchema = assignmentSchema.extend(resultScoreShape);
+/** Một bài em phải làm: bài hết hạn trước khi em vào lớp mà em không nộp thì không có ở đây. */
+export const memberResultSchema = assignmentSchema.extend({
+  ...resultScoreShape,
+  progressStatus: progressStatusSchema,
+  submission: submissionSchema.nullable(),
+});
 export type MemberResult = z.infer<typeof memberResultSchema>;
 
 export const memberResultListSchema = z.object({

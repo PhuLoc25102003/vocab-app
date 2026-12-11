@@ -22,7 +22,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { HttpError } from '@/lib/http';
 import { classKeys, getMember, listMemberResults } from '../api';
 import { formatDate, formatDateTime } from '../format';
-import { percent, StatusLabel } from './status-label';
+import { ProgressLabel } from './status-label';
 import { useTranslation } from 'react-i18next';
 
 export const MEMBER_RESULTS_PAGE_SIZE = 10;
@@ -52,7 +52,7 @@ function ResultRow({ classId, row }: { classId: string; row: MemberResult }) {
       </DataTableCell>
 
       <DataTableCell className="flex items-center">
-        <StatusLabel status={row.status} />
+        <ProgressLabel status={row.progressStatus} />
       </DataTableCell>
 
       <DataTableCell className="text-small text-text-muted">
@@ -62,9 +62,7 @@ function ResultRow({ classId, row }: { classId: string; row: MemberResult }) {
       </DataTableCell>
 
       <DataTableCell align="right" className="text-small font-medium tabular-nums text-text-muted">
-        {row.correct !== null && row.total !== null
-          ? `${row.correct}/${row.total} (${percent(row.correct, row.total)}%)`
-          : t('memberResults.noScore')}
+        {row.submission?.score != null ? `${row.submission.score}%` : t('memberResults.noScore')}
       </DataTableCell>
     </DataTableRow>
   );
