@@ -18,15 +18,16 @@ export function StatTile({
   iconBg?: string;
 }) {
   return (
+    // `dt` và `dd` là con trực tiếp của nhóm để đúng cấu trúc `dl`; icon nằm trong `dt`.
     <div className="glass-surface flex flex-col gap-1.5 rounded-xl border border-border p-3.5">
-      <div className="flex items-center justify-between gap-2">
-        <dt className="text-small font-medium text-text-muted">{label}</dt>
+      <dt className="flex items-center justify-between gap-2 text-small font-medium text-text-muted">
+        <span>{label}</span>
         {Icon ? (
           <span aria-hidden className={cn('shrink-0 rounded-md p-1', iconBg)}>
             <Icon className={cn('size-4', tone)} />
           </span>
         ) : null}
-      </div>
+      </dt>
       <dd className={cn('text-h2 font-bold tabular-nums', tone)}>{value}</dd>
       {note ? <dd className="text-small text-text-muted">{note}</dd> : null}
     </div>

@@ -82,8 +82,10 @@ export function DashboardScreen() {
   if (user?.role === 'TEACHER') {
     return (
       <div className="flex flex-col gap-8">
-        {/* Trang của giáo viên chỉ nói về lớp; việc học của chính mình gập lại bên dưới. */}
+        {/* Trang của giáo viên nói về lớp trước. Thẻ đến hạn ôn chỉ hiện khi có việc cần làm ngay;
+            XP, xếp hạng và thống kê của chính mình gập lại bên dưới. */}
         <TeacherOverview />
+        <DueReviewBanner />
         <details className="group rounded-xl border border-border bg-surface p-4 shadow-sm transition-colors duration-fast hover:border-primary/50 sm:p-5">
           <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 select-none">
             <div className="flex items-center gap-3">
@@ -110,7 +112,6 @@ export function DashboardScreen() {
             </div>
           </summary>
           <div className="mt-6 flex flex-col gap-6 border-t border-border pt-6">
-            <DueReviewBanner />
             <MotivationRow />
             <WeeklySummary />
             <StatsOverview showDueBanner={false} />

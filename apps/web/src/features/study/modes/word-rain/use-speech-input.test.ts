@@ -42,8 +42,9 @@ describe('useSpeechInput', () => {
     const { onTranscripts, result, unmount } = setup();
 
     await waitFor(() => expect(onTranscripts).toHaveBeenCalledWith(['apple']), { timeout: 3000 });
+    // `heard` cập nhật ở lần render sau, máy chậm có thể chưa kịp render khi `onTranscripts` chạy.
+    await waitFor(() => expect(result.current.heard).toBe('apple'));
     expect(result.current.error).toBeNull();
-    expect(result.current.heard).toBe('apple');
     unmount();
   });
 

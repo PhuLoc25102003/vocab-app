@@ -143,11 +143,20 @@ test('giáo viên tạo lớp và giao bài, học sinh vào lớp bằng mã, l
   await expect(results).toContainText('Trắc nghiệm 100%');
   await results.getByRole('link', { name: 'An' }).click();
   await teacher.waitForURL('**/members/*');
-  await expect(teacher.getByText('Đã làm 1/1 bài.')).toBeVisible();
+  // Hồ sơ học sinh (issue #496): ô "Bài đã nộp" 1/1 và bài nằm ở nhóm Đã nộp.
+  await expect(teacher.getByRole('heading', { name: 'An' })).toBeVisible();
+  await expect(teacher.getByText('Bài đã nộp')).toBeVisible();
+  await expect(teacher.getByRole('definition').filter({ hasText: /^1\/1$/ })).toBeVisible();
+  await expect(teacher.getByRole('link', { name: /Đã nộp \(1\)/ })).toBeVisible();
 
   // Các trang lớp học đạt accessibility ở light và dark 360 px.
   const issues: string[] = [];
-  const teacherPaths = ['/classes', classPath, new URL(teacher.url()).pathname];
+  const teacherPaths = [
+    '/classes',
+    classPath,
+    `${classPath}?tab=progress`,
+    new URL(teacher.url()).pathname,
+  ];
   for (const view of AUDIT_VIEWS) {
     await applyAuditView(teacher, view);
     for (const path of teacherPaths) {
