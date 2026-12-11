@@ -49,6 +49,7 @@ import { classKeys, getClass, regenerateJoinCode, updateClass } from '../api';
 import { formatDate } from '../format';
 import { type AssignmentsView, ClassAssignments } from './class-assignments';
 import { ClassLeaderboard } from './class-leaderboard';
+import { ClassProgress } from './class-progress';
 import { ClassMembers } from './class-members';
 import { useTranslation } from 'react-i18next';
 
@@ -324,7 +325,7 @@ function ClassHeader({ klass }: { klass: Class }) {
   );
 }
 
-type ClassTab = 'assignments' | 'students' | 'leaderboard';
+type ClassTab = 'assignments' | 'progress' | 'students' | 'leaderboard';
 
 function TabLink({ href, current, children }: { href: Route; current: boolean; children: string }) {
   return (
@@ -353,7 +354,9 @@ export function ClassDetail({ id }: { id: string }) {
   };
   const requestedTab = searchParams.get('tab');
   const tab: ClassTab =
-    requestedTab === 'students' || requestedTab === 'leaderboard' ? requestedTab : 'assignments';
+    requestedTab === 'students' || requestedTab === 'leaderboard' || requestedTab === 'progress'
+      ? requestedTab
+      : 'assignments';
   const memberQuery = (searchParams.get('q') ?? '').slice(0, CLASS_MEMBER_SEARCH_MAX_LENGTH);
   const memberSort = classMemberListQuerySchema.shape.sort.parse(
     searchParams.get('sort') ?? undefined,
@@ -421,6 +424,9 @@ export function ClassDetail({ id }: { id: string }) {
           <TabLink href={classHref({ tab: 'assignments' })} current={tab === 'assignments'}>
             {t('detail.assignmentsTab')}
           </TabLink>
+          <TabLink href={classHref({ tab: 'progress' })} current={tab === 'progress'}>
+            {t('detail.progressTab')}
+          </TabLink>
           <TabLink href={classHref({ tab: 'students' })} current={tab === 'students'}>
             {t('detail.studentsTab', { count: klass.data.memberCount })}
           </TabLink>
@@ -431,6 +437,8 @@ export function ClassDetail({ id }: { id: string }) {
       </nav>
       {tab === 'leaderboard' ? (
         <ClassLeaderboard klass={klass.data} />
+      ) : tab === 'progress' ? (
+        <ClassProgress classId={klass.data.id} />
       ) : tab === 'assignments' ? (
         <ClassAssignments
           classId={klass.data.id}

@@ -331,7 +331,8 @@
     "leaderboardSwitch": "Hiện bảng xếp hạng cho học sinh",
     "leaderboardSwitchHint": "Tắt nếu bạn không muốn học sinh so sánh XP với nhau. Bạn vẫn xem được.",
     "leaderboardSaved": "Đã lưu cài đặt bảng xếp hạng",
-    "leaderboardSaveFailed": "Không lưu được, thử lại nhé"
+    "leaderboardSaveFailed": "Không lưu được, thử lại nhé",
+    "progressTab": "Tiến độ"
   },
   "members": {
     "sort": {
@@ -440,5 +441,35 @@
     "noHard": "Em chưa có từ nào hay sai trong các bộ đã giao.",
     "lapses_one": "Sai {{count}} lần",
     "lapses_other": "Sai {{count}} lần"
+  },
+  "classProgress": {
+    "loading": "Đang tải tiến độ lớp",
+    "failed": "Không tải được tiến độ lớp",
+    "noStudents": "Lớp chưa có học sinh",
+    "noStudentsHint": "Gửi mã lớp để học sinh tham gia, tiến độ sẽ hiện ở đây.",
+    "needsTitle": "Cần nhắc",
+    "allGood": "Cả lớp đang làm bài đều, chưa em nào cần nhắc.",
+    "remind": "Nhắc",
+    "remindOne": "Nhắc {{name}} làm bài",
+    "remindAll_one": "Nhắc {{count}} em",
+    "remindAll_other": "Nhắc cả {{count}} em",
+    "reminded_one": "Đã nhắc {{count}} em",
+    "reminded_other": "Đã nhắc {{count}} em",
+    "nothingToRemind": "Không gửi thêm: các em vừa được nhắc trong 12 giờ qua hoặc đã xong bài.",
+    "remindFailed": "Không gửi được lời nhắc. Kiểm tra mạng rồi thử lại.",
+    "remindedAt": "Đã nhắc lúc {{date}}",
+    "noOpenWork": "Em không còn bài nào để nhắc",
+    "cooldown": "Mỗi em chỉ nhắc một lần trong {{hours}} giờ",
+    "reasons": {
+      "missed": "Bỏ lỡ bài",
+      "dueSoon": "Bài sắp hết hạn",
+      "inactive": "{{days}} ngày chưa học"
+    },
+    "matrixTitle": "Bảng tiến độ",
+    "matrixCaption": "Trạng thái từng học sinh ở các bài gần nhất",
+    "student": "Học sinh",
+    "noDue": "Không hạn",
+    "notRequired": "Không phải làm",
+    "noAssignments": "Lớp chưa có bài giao. Giao bài ở tab Bài tập để theo dõi tiến độ."
   }
 }

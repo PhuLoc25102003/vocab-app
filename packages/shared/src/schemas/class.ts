@@ -515,3 +515,65 @@ export const memberInsightsSchema = z.object({
 });
 export type MemberInsights = z.infer<typeof memberInsightsSchema>;
 export const memberInsightsResponseSchema = z.object({ data: memberInsightsSchema });
+
+/** Bảng tiến độ lớp và nhắc học sinh (issue #496). */
+export const CLASS_PROGRESS_RULES = {
+  /** Số bài gần nhất hiện thành cột trong bảng học sinh × bài. */
+  columns: 8,
+  /** Không học quá chừng này ngày thì cần nhắc. */
+  inactiveDays: 7,
+  /** Bài còn hạn trong chừng này giờ mà chưa nộp thì cần nhắc. */
+  dueSoonHours: 48,
+  /** Một học sinh chỉ nhận một lời nhắc của lớp trong khoảng này. */
+  reminderCooldownHours: 12,
+  /** Tối đa số học sinh trong một lần nhắc. */
+  maxReminders: 100,
+} as const;
+
+export const REMINDER_REASONS = ['missed', 'dueSoon', 'inactive'] as const;
+export type ReminderReason = (typeof REMINDER_REASONS)[number];
+
+export const classProgressSchema = z.object({
+  assignments: z.array(
+    z.object({ id: z.string(), setTitle: z.string(), dueAt: z.string().nullable() }),
+  ),
+  students: z.array(
+    z.object({
+      userId: z.string(),
+      displayName: z.string(),
+      lastStudiedAt: z.string().nullable(),
+      /** Mỗi cột một ô theo thứ tự `assignments`; `status` là `null` khi em không phải làm bài đó. */
+      cells: z.array(
+        z.object({
+          assignmentId: z.string(),
+          status: progressStatusSchema.nullable(),
+          score: z.number().int().nullable(),
+        }),
+      ),
+      /** Bài em còn phải làm trong các cột: chưa nộp, kể cả bỏ lỡ. */
+      openCount: z.number().int(),
+      reasons: z.array(z.enum(REMINDER_REASONS)),
+      lastRemindedAt: z.string().nullable(),
+    }),
+  ),
+});
+export type ClassProgress = z.infer<typeof classProgressSchema>;
+export type ClassProgressStudent = ClassProgress['students'][number];
+export const classProgressResponseSchema = z.object({ data: classProgressSchema });
+
+export const sendRemindersSchema = z.object({
+  userIds: z
+    .array(z.string().min(1).max(64))
+    .min(1, vm('required', { field: 'userIds' }))
+    .max(CLASS_PROGRESS_RULES.maxReminders),
+});
+export type SendRemindersInput = z.infer<typeof sendRemindersSchema>;
+
+export const remindersResultSchema = z.object({
+  /** Số học sinh đã nhận lời nhắc. */
+  sent: z.number().int(),
+  /** Đã được nhắc trong `reminderCooldownHours` giờ qua hoặc không còn bài để nhắc. */
+  skipped: z.number().int(),
+});
+export type RemindersResult = z.infer<typeof remindersResultSchema>;
+export const remindersResultResponseSchema = z.object({ data: remindersResultSchema });

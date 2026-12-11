@@ -12,6 +12,8 @@ export const NOTIFICATION_TYPES = [
   'BADGE_EARNED',
   /** Đã dùng thẻ giữ chuỗi. `data`: `day`. */
   'STREAK_FROZEN',
+  /** Giáo viên nhắc làm bài (issue #496). `data`: `teacherName`, `className`, `count` bài chưa nộp. */
+  'TEACHER_REMINDER',
 ] as const;
 export const notificationTypeSchema = z.enum(NOTIFICATION_TYPES);
 export type NotificationType = z.infer<typeof notificationTypeSchema>;
@@ -51,6 +53,7 @@ export const NOTIFICATION_RETENTION_DAYS = 90;
 
 /** Loại thông báo được gửi thêm qua Web Push, theo thứ tự ưu tiên khi một người có nhiều nhắc. */
 export const PUSH_NOTIFICATION_TYPES = [
+  'TEACHER_REMINDER',
   'ASSIGNMENT_DUE',
   'ASSIGNMENT_NEW',
   'REVIEW_DUE',

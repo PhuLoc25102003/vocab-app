@@ -5,6 +5,8 @@ import { AssignmentsService } from './assignments.service';
 import { ClassMembersRepository } from './class-members.repository';
 import { ClassMembersService } from './class-members.service';
 import { ClassMembershipController } from './class-membership.controller';
+import { ClassProgressRepository } from './class-progress.repository';
+import { ClassProgressService } from './class-progress.service';
 import { ClassResultsRepository } from './class-results.repository';
 import { ClassResultsService } from './class-results.service';
 import { ClassesController } from './classes.controller';
@@ -26,6 +28,8 @@ import { TeacherOverviewService } from './teacher-overview.service';
     AssignmentsRepository,
     ClassResultsService,
     ClassResultsRepository,
+    ClassProgressService,
+    ClassProgressRepository,
     TeacherOverviewService,
     TeacherOverviewRepository,
   ],

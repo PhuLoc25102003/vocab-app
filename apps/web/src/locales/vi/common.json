@@ -250,7 +250,8 @@
       "BADGE_EARNED": "Bạn vừa nhận huy hiệu {{badge}}",
       "STREAK_FROZEN": "Bạn chưa học ngày {{day}} nên app đã tự dùng 1 thẻ giữ chuỗi. Chuỗi vẫn còn, xem số thẻ còn lại ở Tổng quan",
       "REVIEW_DUE_streak": "Chuỗi {{streakDays}} ngày sắp mất! Còn {{count}} thẻ cần ôn",
-      "REVIEW_DUE_streakOnly": "Chuỗi {{streakDays}} ngày sắp mất! Học một phiên để giữ chuỗi"
+      "REVIEW_DUE_streakOnly": "Chuỗi {{streakDays}} ngày sắp mất! Học một phiên để giữ chuỗi",
+      "TEACHER_REMINDER": "{{teacherName}} nhắc bạn: lớp {{className}} còn {{count}} bài chưa nộp"
     }
   },
   "push": {
