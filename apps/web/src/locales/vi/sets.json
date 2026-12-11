@@ -46,6 +46,10 @@
       "label": "Luyện nói",
       "hint": "Đọc to từ, máy nhận giọng nói"
     },
+    "sentence": {
+      "label": "Đặt câu",
+      "hint": "Tự viết câu với từ, AI chấm và sửa"
+    },
     "word_rain": {
       "label": "Mưa từ",
       "hint": "Bắn hạ nghĩa đang rơi bằng cách gõ hoặc nói từ"

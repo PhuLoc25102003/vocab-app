@@ -34,6 +34,7 @@ describe('StudyModeGrid', () => {
       '/sets/s1/study/dictation',
       '/sets/s1/study/cloze',
       '/sets/s1/study/speak',
+      '/sets/s1/study/sentence',
       '/sets/s1/study/test',
       '/sets/s1/study/word_rain',
     ]);
