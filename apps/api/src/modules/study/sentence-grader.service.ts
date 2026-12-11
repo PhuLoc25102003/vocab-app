@@ -12,6 +12,11 @@ const DAY_MS = 24 * 60 * MINUTE_MS;
 const PER_MINUTE = 2;
 const TEXT_MAX = 300;
 
+/** Kho đếm trả lại được lượt, như `SharedThrottlerStorage`. */
+interface RefundableStorage {
+  decrement(key: string, throttlerName: string): Promise<void>;
+}
+
 export interface SentenceItem {
   term: string;
   meaning: string;
@@ -148,9 +153,24 @@ export class SentenceGraderService {
       raw = null;
     }
     const parsed = parseGrades(raw, items.length);
+    // AI không chấm được câu nào thì trả lại lượt, học sinh nộp lại vẫn được chấm.
+    const failed = parsed.every((grade) => grade === null);
+    if (failed) await this.refund(userId);
     return {
       grades: parsed.map((grade) => grade ?? ungraded('AI chưa chấm được câu này.')),
-      remainingToday,
+      remainingToday: failed ? remainingToday + 1 : remainingToday,
     };
+  }
+
+  /** Trả lượt trong ngày của người học và của cả app. Kho không có hàm trừ thì bỏ qua. */
+  private async refund(userId: string): Promise<void> {
+    const storage = this.storage as ThrottlerStorage & Partial<RefundableStorage>;
+    if (!storage.decrement) return;
+    try {
+      await storage.decrement(`ai:sentence:day:${userId}`, 'ai');
+      await storage.decrement('ai:sentence:app', 'ai');
+    } catch (error) {
+      this.logger.warn(`Không trả lại được lượt AI chấm câu cho ${userId}: ${String(error)}`);
+    }
   }
 }

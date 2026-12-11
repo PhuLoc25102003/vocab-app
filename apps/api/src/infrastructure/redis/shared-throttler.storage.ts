@@ -7,6 +7,12 @@ type ThrottlerStorageRecord = Awaited<ReturnType<ThrottlerStorage['increment']>>
 const KEY_PREFIX = 'rl';
 const ERROR_LOG_INTERVAL_MS = 60_000;
 
+/** Phần bên trong của `ThrottlerStorageService` mà `decrementLocal` cần. */
+interface LocalInternals {
+  storage: Map<string, { totalHits: Map<string, number> }>;
+  hitExpirations: Map<string, Map<string, number[]>>;
+}
+
 const seconds = (ms: number) => Math.max(0, Math.ceil(ms / 1000));
 
 /**
@@ -36,6 +42,29 @@ export class SharedThrottlerStorage implements ThrottlerStorage, OnApplicationSh
     } catch (error) {
       this.logError(error);
       return this.local.increment(key, ttl, limit, blockDuration, throttlerName);
+    }
+  }
+
+  /**
+   * Trả lại một lượt đã đếm trong cửa sổ hiện tại, ví dụ khi việc được tính lượt thất bại.
+   * Cửa sổ đã hết hạn thì bỏ qua. Lỗi Redis chỉ ghi log, người dùng mất một lượt.
+   */
+  async decrement(key: string, throttlerName: string): Promise<void> {
+    if (!this.redis) {
+      this.decrementLocal(key, throttlerName);
+      return;
+    }
+    const hitsKey = `${KEY_PREFIX}:${throttlerName}:${key}`;
+    try {
+      const [hitsLeft, hits] = (await this.redis.exec([
+        ['PTTL', hitsKey],
+        ['GET', hitsKey],
+      ])) as [number, string | null];
+      if (hitsLeft > 0 && Number(hits) > 0) {
+        await this.redis.exec([['DECR', hitsKey]]);
+      }
+    } catch (error) {
+      this.logError(error);
     }
   }
 
@@ -73,6 +102,16 @@ export class SharedThrottlerStorage implements ThrottlerStorage, OnApplicationSh
     }
     await redis.exec([['SET', blockKey, '1', 'PX', blockDuration, 'NX']]);
     return { ...record, isBlocked: true, timeToBlockExpire: seconds(blockDuration) };
+  }
+
+  /** Bộ đếm trong bộ nhớ của `@nestjs/throttler` không có hàm trừ nên bỏ lần đếm mới nhất. */
+  private decrementLocal(key: string, throttlerName: string): void {
+    const internals = this.local as unknown as LocalInternals;
+    const hits = internals.hitExpirations.get(key)?.get(throttlerName);
+    const record = internals.storage.get(key);
+    if (!hits?.length || !record) return;
+    hits.pop();
+    record.totalHits.set(throttlerName, hits.length);
   }
 
   /** Mỗi phút ghi tối đa một dòng để Redis sập không làm ngập log. */

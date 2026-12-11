@@ -7,17 +7,32 @@ export interface CardWriter {
 
 export const CARD_WRITER = Symbol('CARD_WRITER');
 
-/** Lỗi từ dịch vụ AI. `rateLimited` là gói miễn phí đang hết lượt theo phút hoặc theo ngày. */
+/**
+ * Lỗi từ dịch vụ AI. `rateLimited` là gói miễn phí đang hết lượt theo phút hoặc theo ngày,
+ * `retryable` là lỗi tạm (mạng, máy chủ quá tải) nên gọi lại.
+ */
 export class CardWriterError extends Error {
   constructor(
     message: string,
     readonly rateLimited = false,
+    readonly retryable = false,
   ) {
     super(message);
   }
 }
 
 const TIMEOUT_MS = 30_000;
+/**
+ * Nghỉ trước mỗi lần thử lại. Gemini gói miễn phí hay trả 503 "high demand" trong vài giây,
+ * gọi lại ngay sau đó thường được.
+ */
+export const RETRY_DELAYS_MS = [1_000, 2_000];
+
+const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+
+/** Lỗi phía Gemini có thể tự hết khi gọi lại: máy chủ quá tải hoặc lỗi tạm. 429 là hết lượt. */
+const isTransient = (status: number) =>
+  status === 500 || status === 502 || status === 503 || status === 504;
 
 /** Định dạng trả về, Gemini bắt buộc tuân theo nên không phải đoán JSON từ chữ. */
 const RESPONSE_SCHEMA = {
@@ -73,6 +88,7 @@ export class GeminiCardWriter implements CardWriter {
     private readonly apiKey: string,
     private readonly model: string,
     baseUrl = DEFAULT_GEMINI_BASE_URL,
+    private readonly retryDelaysMs: readonly number[] = RETRY_DELAYS_MS,
   ) {
     this.baseUrl = baseUrl.replace(/\/+$/, '');
   }
@@ -85,7 +101,23 @@ export class GeminiCardWriter implements CardWriter {
     return this.generate(prompt, GRADE_SCHEMA);
   }
 
+  /** Gọi lại khi lỗi mạng hoặc Gemini quá tải. Hết 30 giây chờ thì không gọi lại để học sinh khỏi đợi lâu. */
   private async generate(
+    prompt: { system: string; user: string },
+    responseSchema: object,
+  ): Promise<unknown> {
+    for (const delay of this.retryDelaysMs) {
+      try {
+        return await this.generateOnce(prompt, responseSchema);
+      } catch (error) {
+        if (!(error instanceof CardWriterError) || !error.retryable) throw error;
+      }
+      await sleep(delay);
+    }
+    return this.generateOnce(prompt, responseSchema);
+  }
+
+  private async generateOnce(
     { system, user }: { system: string; user: string },
     responseSchema: object,
   ): Promise<unknown> {
@@ -111,13 +143,15 @@ export class GeminiCardWriter implements CardWriter {
         },
       );
     } catch (error) {
-      throw new CardWriterError(`Không gọi được Gemini: ${String(error)}`);
+      const timedOut = error instanceof Error && error.name === 'TimeoutError';
+      throw new CardWriterError(`Không gọi được Gemini: ${String(error)}`, false, !timedOut);
     }
     if (!response.ok) {
       const detail = await response.text().catch(() => '');
       throw new CardWriterError(
         `Gemini trả ${response.status}${detail ? `: ${detail.slice(0, 500)}` : ''}`,
         response.status === 429,
+        isTransient(response.status),
       );
     }
     const body = (await response.json()) as {
