@@ -41,6 +41,8 @@ export const aiConfigResponseSchema = z.object({
     fillCards: z.boolean(),
     /** Số lượt mỗi ngày của một người. */
     dailyLimit: z.number(),
+    /** Lượt AI chấm câu mỗi ngày (5 câu/lượt) ở chế độ Đặt câu, 0 khi chưa bật. */
+    sentenceBatches: z.number().default(0),
   }),
 });
 export type AiConfig = z.infer<typeof aiConfigResponseSchema>['data'];

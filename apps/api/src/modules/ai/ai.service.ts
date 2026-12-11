@@ -84,7 +84,11 @@ export class AiService {
   }
 
   getConfig() {
-    return ok({ fillCards: this.writer !== null, dailyLimit: this.dailyLimit });
+    const sentenceBatches =
+      this.writer?.gradeSentences && this.config.get('AI_SENTENCE_DAILY_LIMIT', { infer: true }) > 0
+        ? this.config.get('AI_SENTENCE_BATCHES_PER_USER', { infer: true })
+        : 0;
+    return ok({ fillCards: this.writer !== null, dailyLimit: this.dailyLimit, sentenceBatches });
   }
 
   async fillCards(userId: string, input: AiFillCardsInput) {

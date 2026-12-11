@@ -1,6 +1,8 @@
 /** Viết thẻ từ vựng bằng một mô hình AI. Trả JSON thô, service tự kiểm tra lại từng thẻ. */
 export interface CardWriter {
   writeCards(prompt: { system: string; user: string }): Promise<unknown>;
+  /** Chấm câu chế độ Đặt câu. Không có thì service chỉ lọc bằng code. */
+  gradeSentences?(prompt: { system: string; user: string }): Promise<unknown>;
 }
 
 export const CARD_WRITER = Symbol('CARD_WRITER');
@@ -39,6 +41,28 @@ const RESPONSE_SCHEMA = {
   required: ['cards'],
 };
 
+/** Kết quả chấm câu, mỗi câu một mục, giữ ngắn để tốn ít token đầu ra. */
+const GRADE_SCHEMA = {
+  type: 'OBJECT',
+  properties: {
+    results: {
+      type: 'ARRAY',
+      items: {
+        type: 'OBJECT',
+        properties: {
+          id: { type: 'STRING' },
+          score: { type: 'INTEGER' },
+          corrected: { type: 'STRING' },
+          comment: { type: 'STRING' },
+        },
+        required: ['id', 'score', 'corrected', 'comment'],
+        propertyOrdering: ['id', 'score', 'corrected', 'comment'],
+      },
+    },
+  },
+  required: ['results'],
+};
+
 export const DEFAULT_GEMINI_BASE_URL = 'https://generativelanguage.googleapis.com';
 
 /** Gemini API gói miễn phí (Google AI Studio). */
@@ -53,7 +77,18 @@ export class GeminiCardWriter implements CardWriter {
     this.baseUrl = baseUrl.replace(/\/+$/, '');
   }
 
-  async writeCards({ system, user }: { system: string; user: string }): Promise<unknown> {
+  writeCards(prompt: { system: string; user: string }): Promise<unknown> {
+    return this.generate(prompt, RESPONSE_SCHEMA);
+  }
+
+  gradeSentences(prompt: { system: string; user: string }): Promise<unknown> {
+    return this.generate(prompt, GRADE_SCHEMA);
+  }
+
+  private async generate(
+    { system, user }: { system: string; user: string },
+    responseSchema: object,
+  ): Promise<unknown> {
     let response: Response;
     try {
       response = await fetch(
@@ -69,7 +104,7 @@ export class GeminiCardWriter implements CardWriter {
               responseMimeType: 'application/json',
               // Không đặt `thinkingConfig`: mỗi đời model nhận tham số khác nhau (`thinkingBudget: 0`
               // bị model mới từ chối), để mặc định thì model nào cũng chạy.
-              responseSchema: RESPONSE_SCHEMA,
+              responseSchema,
             },
           }),
           signal: AbortSignal.timeout(TIMEOUT_MS),

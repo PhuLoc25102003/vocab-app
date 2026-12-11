@@ -61,7 +61,7 @@ describe('AI fill cards', () => {
       .get('/api/v1/ai/config')
       .set('Authorization', `Bearer ${token}`)
       .expect(200);
-    expect(config.body.data).toEqual({ fillCards: false, dailyLimit: 20 });
+    expect(config.body.data).toEqual({ fillCards: false, dailyLimit: 20, sentenceBatches: 0 });
     const { body } = await fill(disabled, valid).expect(503);
     expect(body.error.code).toBe(ERROR_CODES.AI_DISABLED);
   });

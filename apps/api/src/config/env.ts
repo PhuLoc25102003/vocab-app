@@ -87,6 +87,10 @@ const envSchema = z.object({
     .default(''),
   /** Số lượt "Điền bằng AI" mỗi ngày của một người, để gói miễn phí đủ cho mọi người. */
   AI_DAILY_LIMIT_PER_USER: z.coerce.number().int().min(1).default(20),
+  /** Số lượt AI chấm câu (mỗi lượt tối đa 5 câu) mỗi ngày của một người, chế độ Đặt câu. */
+  AI_SENTENCE_BATCHES_PER_USER: z.coerce.number().int().min(0).default(4),
+  /** Tổng lượt AI chấm câu mỗi ngày của cả app, chừa phần còn lại của gói miễn phí cho điền thẻ. */
+  AI_SENTENCE_DAILY_LIMIT: z.coerce.number().int().min(0).default(600),
   /** Khoá API Pixabay để tìm ảnh trực tuyến cho thẻ. */
   PIXABAY_API_KEY: z.string().trim().default(''),
   /**
