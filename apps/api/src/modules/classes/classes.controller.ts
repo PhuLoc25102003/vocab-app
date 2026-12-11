@@ -30,6 +30,8 @@ import {
   type ClassMemberListQuery,
   type Pagination,
   type UpdateClassInput,
+  reportRangeQuerySchema,
+  type ReportRangeQuery,
 } from '@vocab/shared';
 import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
 import { CheckOwnership } from '../../common/decorators/check-ownership.decorator';
@@ -198,10 +200,14 @@ export class ClassesController {
   @Get(':id/members/:userId/insights')
   @CheckOwnership('class')
   @ApiOperation({
-    summary: 'Hồ sơ học sinh: độ thuộc từ các bộ đã giao, mức chăm chỉ 7 ngày, điểm, từ hay sai',
+    summary: 'Hồ sơ học sinh: độ thuộc từ các bộ đã giao, mức chăm chỉ 7 hoặc 30 ngày, điểm',
   })
-  memberInsights(@Param('id') id: string, @Param('userId') userId: string) {
-    return this.results.memberInsights(id, userId);
+  memberInsights(
+    @Param('id') id: string,
+    @Param('userId') userId: string,
+    @Query(new ZodValidationPipe(reportRangeQuerySchema)) { days }: ReportRangeQuery,
+  ) {
+    return this.results.memberInsights(id, userId, days);
   }
 
   @Get(':id/progress')

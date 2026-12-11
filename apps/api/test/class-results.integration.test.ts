@@ -317,6 +317,9 @@ describe('kết quả lớp', () => {
     });
     expect(response.body.data.activity).toMatchObject({ activeDays: 1, answers: 2 });
     expect(response.body.data.scores).toEqual([expect.objectContaining({ score: 75 })]);
+    const month = await get(`/classes/${classId}/members/${an.id}/insights?days=30`).expect(200);
+    expect(month.body.data.activity.days).toHaveLength(30);
+    await get(`/classes/${classId}/members/${an.id}/insights?days=14`).expect(400);
     await get(`/classes/${classId}/members/${an.id}/insights`, otherTeacher.token).expect(403);
     await get(`/classes/${classId}/members/${an.id}/insights`, an.token).expect(403);
     const outsider = await get(`/classes/${classId}/members/${teacher.id}/insights`).expect(404);

@@ -4,6 +4,7 @@ import {
   ERROR_CODES,
   isHardWord,
   MEMBER_INSIGHT_LIMITS,
+  type ReportRange,
   startOfStudyDay,
   toStudyDay,
   type AssignmentResultListQuery,
@@ -71,12 +72,16 @@ export interface InsightInput {
   }[];
 }
 
-/** Ngày bắt đầu khung 7 ngày học (giờ Việt Nam) tính tới hôm nay. */
-export const insightSince = (now: Date) =>
-  new Date(startOfStudyDay(now).getTime() - (MEMBER_INSIGHT_LIMITS.days - 1) * DAY_MS);
+/** Ngày bắt đầu khung `days` ngày học (giờ Việt Nam) tính tới hôm nay. */
+export const insightSince = (now: Date, days: number = MEMBER_INSIGHT_LIMITS.days) =>
+  new Date(startOfStudyDay(now).getTime() - (days - 1) * DAY_MS);
 
 /** Hồ sơ học sinh (issue #496): độ thuộc từ, mức chăm chỉ 7 ngày, xu hướng điểm, từ hay sai. */
-export function buildMemberInsights(input: InsightInput, now = new Date()): MemberInsights {
+export function buildMemberInsights(
+  input: InsightInput,
+  now = new Date(),
+  range: number = MEMBER_INSIGHT_LIMITS.days,
+): MemberInsights {
   const words = { total: input.cards.length, mastered: 0, learning: 0, hard: 0, notStarted: 0 };
   const hardWords: MemberInsights['hardWords'] = [];
   for (const card of input.cards) {
@@ -94,7 +99,7 @@ export function buildMemberInsights(input: InsightInput, now = new Date()): Memb
     } else words.learning += 1;
   }
 
-  const since = insightSince(now);
+  const since = insightSince(now, range);
   const perDay = new Map<string, number>();
   let ms = 0;
   for (const { createdAt, timeMs } of input.attempts) {
@@ -102,7 +107,7 @@ export function buildMemberInsights(input: InsightInput, now = new Date()): Memb
     perDay.set(day, (perDay.get(day) ?? 0) + 1);
     ms += Math.min(Math.max(timeMs, 0), MINUTE_MS);
   }
-  const days = Array.from({ length: MEMBER_INSIGHT_LIMITS.days }, (_, index) => {
+  const days = Array.from({ length: range }, (_, index) => {
     const day = toStudyDay(new Date(since.getTime() + index * DAY_MS));
     return { day, answers: perDay.get(day) ?? 0 };
   });
@@ -238,15 +243,15 @@ export class ClassResultsService {
     return joinedAt;
   }
 
-  async memberInsights(classId: string, userId: string, now = new Date()) {
+  async memberInsights(classId: string, userId: string, days: ReportRange = 7, now = new Date()) {
     await this.joinedAt(classId, userId);
     const data = await this.results.findInsightData(
       classId,
       userId,
-      insightSince(now),
+      insightSince(now, days),
       MEMBER_INSIGHT_LIMITS.scores,
     );
-    return ok(buildMemberInsights(data, now));
+    return ok(buildMemberInsights(data, now, days));
   }
 
   /** Kết quả của một học sinh qua các bài em phải làm, hạn gần nhất trước. */

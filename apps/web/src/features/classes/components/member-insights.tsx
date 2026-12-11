@@ -75,14 +75,22 @@ function ActivityDays({ days }: { days: Insights['activity']['days'] }) {
   const { t } = useTranslation(['classes', 'common']);
   const weekdays = t('common:calendar.weekdays').split(',');
   const top = Math.max(1, ...days.map(({ answers }) => answers));
+  // 30 ngày: cột mảnh, chỉ ghi nhãn thứ Hai để không chen chữ trên màn 360 px.
+  const dense = days.length > 7;
   return (
-    <ul className="grid grid-cols-7 items-end gap-1.5" aria-label={t('profile.daysList')}>
+    <ul
+      className={cn('grid items-end', dense ? 'gap-0.5' : 'grid-cols-7 gap-1.5')}
+      style={dense ? { gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` } : undefined}
+      aria-label={t('profile.daysList')}
+    >
       {days.map(({ day, answers }) => {
-        const weekday = weekdays[(new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7] ?? day;
+        const index = (new Date(`${day}T00:00:00Z`).getUTCDay() + 6) % 7;
+        const weekday = weekdays[index] ?? day;
+        const label = dense ? (index === 0 ? day.slice(8) + '/' + day.slice(5, 7) : '') : weekday;
         return (
           <li key={day} className="flex flex-col items-center gap-1">
             <span className="text-tiny tabular-nums text-text-muted" aria-hidden>
-              {answers || ''}
+              {dense ? '' : answers || ''}
             </span>
             <span aria-hidden className="flex h-16 w-full items-end rounded-sm bg-bg">
               <span
@@ -90,8 +98,8 @@ function ActivityDays({ days }: { days: Insights['activity']['days'] }) {
                 style={{ height: `${answers ? Math.max(8, (answers * 100) / top) : 0}%` }}
               />
             </span>
-            <span className="text-tiny text-text-muted" aria-hidden>
-              {weekday}
+            <span className="h-4 text-tiny whitespace-nowrap text-text-muted" aria-hidden>
+              {label}
             </span>
             <span className="sr-only">
               {t('profile.dayAnswers', { day: weekday, count: answers })}
@@ -150,8 +158,12 @@ export function MemberInsights({
         />
         <StatTile
           label={t('profile.activeDays')}
-          value={`${activity.activeDays}/7`}
-          note={t('profile.activityNote', { minutes: activity.minutes, answers: activity.answers })}
+          value={`${activity.activeDays}/${activity.days.length}`}
+          note={t('profile.activityNote', {
+            days: activity.days.length,
+            minutes: activity.minutes,
+            answers: activity.answers,
+          })}
           icon={CalendarDays}
           tone={activity.activeDays === 0 ? 'text-danger' : 'text-primary'}
           iconBg={activity.activeDays === 0 ? 'bg-danger-soft' : 'bg-primary-soft'}
@@ -176,7 +188,7 @@ export function MemberInsights({
         <Panel title={t('profile.wordsTitle')}>
           <WordMastery words={words} />
         </Panel>
-        <Panel title={t('profile.daysTitle')}>
+        <Panel title={t('profile.daysTitle', { days: activity.days.length })}>
           <ActivityDays days={activity.days} />
         </Panel>
         <Panel title={t('profile.scoresTitle')}>

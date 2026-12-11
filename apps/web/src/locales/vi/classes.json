@@ -417,7 +417,7 @@
     "mastered": "Từ đã thuộc",
     "hardCount": "{{count}} từ hay sai",
     "activeDays": "Ngày học",
-    "activityNote": "7 ngày qua · {{minutes}} phút · {{answers}} câu",
+    "activityNote": "{{days}} ngày qua · {{minutes}} phút · {{answers}} câu",
     "handedIn": "Bài đã nộp",
     "handedInNote": "{{late}} trễ · {{missed}} bỏ lỡ",
     "average": "Điểm TB",
@@ -431,7 +431,7 @@
       "hard": "Hay sai",
       "notStarted": "Chưa học"
     },
-    "daysTitle": "7 ngày qua",
+    "daysTitle": "{{days}} ngày qua",
     "daysList": "Số câu trả lời mỗi ngày",
     "dayAnswers_one": "{{day}}: {{count}} câu",
     "dayAnswers_other": "{{day}}: {{count}} câu",
@@ -474,5 +474,10 @@
     "noDue": "Không hạn",
     "notRequired": "Không phải làm",
     "noAssignments": "Lớp chưa có bài giao. Giao bài ở tab Bài tập để theo dõi tiến độ."
+  },
+  "range": {
+    "label": "Khoảng thời gian",
+    "days_one": "{{count}} ngày",
+    "days_other": "{{count}} ngày"
   }
 }

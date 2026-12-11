@@ -51,6 +51,7 @@ import {
   type TeacherOverview,
   type SetOption,
   type UpdateClassInput,
+  type ReportRange,
 } from '@vocab/shared';
 import { http } from '@/lib/http';
 
@@ -77,8 +78,8 @@ export const classKeys = {
   joinedOptions: ['classes', 'joined', 'options'] as const,
   member: (id: string, userId: string) => ['classes', 'member', id, userId] as const,
   progress: (id: string) => ['classes', 'progress', id] as const,
-  memberInsights: (id: string, userId: string) =>
-    ['classes', 'member-insights', id, userId] as const,
+  memberInsights: (id: string, userId: string, days: ReportRange = 7) =>
+    ['classes', 'member-insights', id, userId, days] as const,
   memberResults: (id: string, userId: string) => ['classes', 'member-results', id, userId] as const,
   myAssignments: ['classes', 'my-assignments'] as const,
   teacherOverview: ['classes', 'teacher-overview'] as const,
@@ -319,9 +320,13 @@ export async function sendReminders(id: string, userIds: string[]): Promise<Remi
 }
 
 /** Hồ sơ học sinh cho giáo viên: độ thuộc từ, mức chăm chỉ, điểm gần đây, từ hay sai. */
-export async function getMemberInsights(id: string, userId: string): Promise<MemberInsights> {
+export async function getMemberInsights(
+  id: string,
+  userId: string,
+  days: ReportRange = 7,
+): Promise<MemberInsights> {
   return memberInsightsResponseSchema.parse(
-    await http(`${classPath(id)}/members/${encodeURIComponent(userId)}/insights`),
+    await http(`${classPath(id)}/members/${encodeURIComponent(userId)}/insights?days=${days}`),
   ).data;
 }
 

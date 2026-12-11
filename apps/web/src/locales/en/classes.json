@@ -417,7 +417,7 @@
     "mastered": "Words mastered",
     "hardCount": "{{count}} hard words",
     "activeDays": "Study days",
-    "activityNote": "Last 7 days · {{minutes}} min · {{answers}} answers",
+    "activityNote": "Last {{days}} days · {{minutes}} min · {{answers}} answers",
     "handedIn": "Handed in",
     "handedInNote": "{{late}} late · {{missed}} missed",
     "average": "Avg. score",
@@ -431,7 +431,7 @@
       "hard": "Hard",
       "notStarted": "Not started"
     },
-    "daysTitle": "Last 7 days",
+    "daysTitle": "Last {{days}} days",
     "daysList": "Answers per day",
     "dayAnswers_one": "{{day}}: {{count}} answer",
     "dayAnswers_other": "{{day}}: {{count}} answers",
@@ -474,5 +474,10 @@
     "noDue": "No due date",
     "notRequired": "Not required",
     "noAssignments": "No assignments yet. Assign a set in the Assignments tab to track progress."
+  },
+  "range": {
+    "label": "Time range",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days"
   }
 }
