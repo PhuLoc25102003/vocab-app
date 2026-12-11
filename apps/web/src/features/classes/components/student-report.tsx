@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { summarizeClassReport, type ClassReport, type MemberInsights } from '@vocab/shared';
 import type { Route } from 'next';
 import { useSearchParams } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BackLink } from '@/components/common/back-link';
 import { EmptyState } from '@/components/common/empty-state';
@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
 import { classKeys, getClassReport, getMemberInsights } from '../api';
 import { formatDate } from '../format';
 import { studentConclusion } from '../report-text';
+import { slugify } from '../report-xlsx';
 import { ReportFooter, ReportHeading, ReportToolbar } from './class-report';
 import { RangeSwitch, readRange } from './range-switch';
 import { dayAt, DayLegend, usePrintLight } from './report-parts';
@@ -40,8 +41,8 @@ function Compare({
   const { t } = useTranslation('classes');
   const top = Math.max(1, max, mine, median);
   const bar = (value: number, tone: string, who: string) => (
-    <div className="grid grid-cols-[4.5rem_1fr_3.5rem] items-center gap-2 text-small">
-      <span className="text-text-muted">{who}</span>
+    <div className="grid grid-cols-[6.5rem_1fr_3.5rem] items-center gap-2 text-small">
+      <span className="whitespace-nowrap text-text-muted">{who}</span>
       <span aria-hidden className="block h-3 overflow-hidden rounded-sm border border-border">
         <span
           className={cn('block h-full', tone)}
@@ -153,7 +154,7 @@ function StudentReportBody({
   });
 
   return (
-    <article className="mx-auto flex w-full max-w-[800px] flex-col gap-5 print:max-w-none print:gap-3">
+    <article className="flex flex-col gap-5 print:gap-3">
       <ReportHeading
         eyebrow={t('studentReport.eyebrow')}
         title={student.displayName}
@@ -296,6 +297,8 @@ export function StudentReportView({ classId, userId }: { classId: string; userId
     queryFn: () => getMemberInsights(classId, userId, days),
   });
   const base = `/classes/${classId}/members/${userId}`;
+  const pdfTarget = useRef<HTMLDivElement>(null);
+  const student = report.data?.students.find((item) => item.userId === userId);
 
   let body;
   if (report.isPending) {
@@ -318,11 +321,16 @@ export function StudentReportView({ classId, userId }: { classId: string; userId
         />
       );
   } else {
-    body = <StudentReportBody report={report.data} userId={userId} insights={insights.data} />;
+    body = (
+      <div ref={pdfTarget}>
+        <StudentReportBody report={report.data} userId={userId} insights={insights.data} />
+      </div>
+    );
   }
 
+  // Nút quay lại, thanh công cụ và báo cáo cùng một khung A4 để thẳng hàng.
   return (
-    <>
+    <div className="mx-auto flex w-full max-w-[800px] flex-col gap-4 print:max-w-none">
       <div className="print:hidden">
         <BackLink href={base} label={t('studentReport.back')} />
       </div>
@@ -333,8 +341,17 @@ export function StudentReportView({ classId, userId }: { classId: string; userId
             hrefFor={(next) => `${base}/report${next === 30 ? '?days=30' : ''}` as Route}
           />
         }
+        pdf={
+          student && insights.isSuccess && report.data
+            ? {
+                target: pdfTarget,
+                fileName: `bao-cao-${slugify(student.displayName)}-${report.data.to}`,
+                width: 800,
+              }
+            : null
+        }
       />
       {body}
-    </>
+    </div>
   );
 }

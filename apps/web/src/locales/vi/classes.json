@@ -489,7 +489,7 @@
     "notFoundHint": "Lớp đã bị xoá hoặc bạn không phải giáo viên của lớp.",
     "noStudentsHint": "Gửi mã lớp cho học sinh. Khi các em vào lớp và học, báo cáo sẽ có số liệu.",
     "excel": "Xuất Excel",
-    "print": "In / Lưu PDF",
+    "print": "In",
     "teacher": "Giáo viên: {{name}}",
     "range_one": "{{from}} – {{to}} ({{count}} ngày)",
     "range_other": "{{from}} – {{to}} ({{count}} ngày)",
@@ -560,7 +560,9 @@
       "attention": "Em cần học đều hơn và làm đủ bài được giao.",
       "ok": "Em học khá đều, có thể học thêm vài ngày mỗi tuần.",
       "good": "Em học đều và theo kịp các bạn."
-    }
+    },
+    "pdf": "Tải PDF",
+    "pdfFailed": "Chưa tạo được file PDF. Hãy thử lại hoặc dùng nút In."
   },
   "studentReport": {
     "open": "Báo cáo cho phụ huynh",
@@ -571,12 +573,12 @@
     "summary": "Tóm tắt",
     "compareTitle": "So với cả lớp",
     "me": "Em",
-    "classMedian": "Lớp",
-    "compareSr": "Em {{mine}}, lớp trung vị {{median}}",
-    "medianHint": "\"Lớp\" là trung vị: một nửa lớp cao hơn, một nửa thấp hơn.",
+    "classMedian": "Trung vị lớp",
+    "compareSr": "Em {{mine}}, trung vị lớp {{median}}",
+    "medianHint": "\"Trung vị lớp\" là mức ở giữa lớp: một nửa lớp cao hơn, một nửa thấp hơn. Không phải điểm trung bình.",
     "metric": {
       "days": "Số ngày học",
-      "answers": "Số câu đã làm",
+      "answers": "Số câu trả lời",
       "mastered": "Từ đã thuộc"
     },
     "unit": {

@@ -616,7 +616,7 @@ Thiết kế ở mục "5a. Danh sách lớn" của `docs/use-cases/06-vai-tro-v
 - [x] **7.66** Mail báo cáo lớp tuần cho giáo viên (`ReminderKind.TEACHER_WEEKLY_REPORT`, migration `add_teacher_weekly_report`) (issue #501).
 - [x] **7.67** Đo đợt thử giáo viên (issue #501): bảng `UsageEvent` (migration `add_usage_events`), `POST /usage-events`, `adminStats.usage` và khung "Giáo viên dùng thử" ở trang admin.
 - [x] **7.68** Chế độ Đặt câu có AI chấm (issue #501): `StudyMode.SENTENCE`, `Attempt.feedback` (migration `add_sentence_mode`), lọc bằng code trước khi gọi Gemini, chấm 5 câu một lượt, hạn mức 4 lượt/người/ngày và 600 lượt/app/ngày, giáo viên xem câu học sinh viết trong bài giao. Spec `docs/superpowers/specs/2026-12-11-sentence-mode-design.md`.
-- [x] **7.69** Chặn câu nhập bậy ở Đặt câu (lặp từ, gõ bừa, trùng câu, dùng lại kết quả chấm cũ); favicon trên tab trình duyệt; SEO: `robots.txt`, `sitemap.xml` (kèm bộ từ công khai), metadata Open Graph, `NEXT_PUBLIC_SITE_URL` cho tên miền riêng, trang sau đăng nhập `noindex`.
+- [x] **7.69** Chặn câu nhập bậy ở Đặt câu (lặp từ, gõ bừa, trùng câu, dùng lại kết quả chấm cũ); favicon trên tab trình duyệt; SEO: `robots.txt`, `sitemap.xml` (kèm bộ từ công khai), metadata Open Graph, `NEXT_PUBLIC_SITE_URL` cho tên miền riêng, trang sau đăng nhập `noindex`. Báo cáo: nhãn "Trung vị lớp" thay cho "Lớp", bản in luôn nền trắng chữ đen (theme tối chỉ áp dụng trên màn hình), tách nút In và Tải PDF (`html2canvas-pro`, `jspdf`, chỉ tải khi bấm).
 
 ## Quyết định cần chốt
 

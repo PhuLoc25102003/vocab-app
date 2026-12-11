@@ -10,11 +10,13 @@ import {
   ClipboardCheck,
   FileSpreadsheet,
   Printer,
+  FileDown,
 } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode, type RefObject } from 'react';
+import { toast } from 'sonner';
 import { useTranslation } from 'react-i18next';
 import { BackLink } from '@/components/common/back-link';
 import { EmptyState } from '@/components/common/empty-state';
@@ -28,7 +30,8 @@ import { cn } from '@/lib/utils';
 import { classKeys, getClassReport } from '../api';
 import { formatDate } from '../format';
 import { attentionText } from '../report-text';
-import { downloadClassReport } from '../report-xlsx';
+import { downloadReportPdf } from '../report-pdf';
+import { downloadClassReport, slugify } from '../report-xlsx';
 import { RangeSwitch, readRange } from './range-switch';
 import { DayLegend, DayStrip, Meter, usePrintLight } from './report-parts';
 import { StatTile } from './stat-tile';
@@ -65,12 +68,29 @@ export function ReportToolbar({
   range,
   onExcel,
   exporting,
+  pdf,
 }: {
   range: ReactNode;
   onExcel?: () => void;
   exporting?: boolean;
+  /** Phần báo cáo cần chụp và tên file; chưa có dữ liệu thì ẩn nút. */
+  pdf?: { target: RefObject<HTMLElement | null>; fileName: string; width?: number } | null;
 }) {
   const { t } = useTranslation('classes');
+  const [saving, setSaving] = useState(false);
+  const savePdf = async () => {
+    const element = pdf?.target.current;
+    if (!element || !pdf) return;
+    setSaving(true);
+    trackUsage('PRINT_REPORT');
+    try {
+      await downloadReportPdf(element, pdf.fileName, pdf.width);
+    } catch {
+      toast.error(t('report.pdfFailed'));
+    } finally {
+      setSaving(false);
+    }
+  };
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 print:hidden">
       {range}
@@ -82,6 +102,7 @@ export function ReportToolbar({
           </Button>
         ) : null}
         <Button
+          variant="secondary"
           onClick={() => {
             trackUsage('PRINT_REPORT');
             window.print();
@@ -90,6 +111,12 @@ export function ReportToolbar({
           <Printer aria-hidden className="size-4" />
           {t('report.print')}
         </Button>
+        {pdf ? (
+          <Button onClick={() => void savePdf()} loading={saving}>
+            <FileDown aria-hidden className="size-4" />
+            {t('report.pdf')}
+          </Button>
+        ) : null}
       </div>
     </div>
   );
@@ -352,6 +379,7 @@ export function ClassReportView({ classId }: { classId: string }) {
   const days = readRange(searchParams?.get('days'));
   const [exporting, setExporting] = useState(false);
   usePrintLight();
+  const pdfTarget = useRef<HTMLDivElement>(null);
   const report = useQuery({
     queryKey: classKeys.report(classId, days),
     queryFn: () => getClassReport(classId, days),
@@ -371,6 +399,14 @@ export function ClassReportView({ classId }: { classId: string }) {
         />
       }
       exporting={exporting}
+      pdf={
+        report.isSuccess && report.data.students.length > 0
+          ? {
+              target: pdfTarget,
+              fileName: `bao-cao-${slugify(report.data.className)}-${report.data.to}`,
+            }
+          : null
+      }
       onExcel={
         report.isSuccess
           ? () => {
@@ -408,7 +444,11 @@ export function ClassReportView({ classId }: { classId: string }) {
       <EmptyState title={t('classProgress.noStudents')} description={t('report.noStudentsHint')} />
     );
   } else {
-    body = <ReportBody classId={classId} report={report.data} />;
+    body = (
+      <div ref={pdfTarget}>
+        <ReportBody classId={classId} report={report.data} />
+      </div>
+    );
   }
 
   return (

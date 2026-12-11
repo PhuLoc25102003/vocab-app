@@ -1,6 +1,13 @@
 @import 'tailwindcss';
 
-@custom-variant dark (&:where(.dark, .dark *));
+/* Theme tối chỉ dùng trên màn hình: in ra luôn nền trắng chữ đen để đỡ tốn mực. */
+@custom-variant dark {
+  @media screen {
+    &:where(.dark, .dark *) {
+      @slot;
+    }
+  }
+}
 
 /* Light: Kính khoáng sáng (nền đá khoáng thanh + xanh mực coban) */
 :root {
@@ -98,48 +105,50 @@
 }
 
 /* Dark: Graphite Glass (than chì trầm + xanh coban sáng) */
-.dark {
-  --bg: #0b0e14;
-  --surface: rgb(20 25 35 / 0.72);
-  --surface-overlay: rgb(22 27 38 / 0.64);
-  --border: rgb(255 255 255 / 0.1);
-  --border-strong: rgb(255 255 255 / 0.18);
-  --rule: rgb(148 163 184 / 0.12);
-  --text: #f1f5f9;
-  --text-muted: #94a3b8;
-  --primary: #60a5fa;
-  --primary-hover: #93c5fd;
-  --primary-fg: #0b0e14;
-  --primary-soft: rgb(96 165 250 / 0.15);
-  --board-fg: #f0fdfa;
-  --board-muted: #99f6e4;
-  --danger: #fb7185;
-  --danger-mark: #fb7185;
-  --danger-soft: rgb(251 113 133 / 0.16);
-  --success: #34d399;
-  --success-mark: #34d399;
-  --success-soft: rgb(52 211 153 / 0.16);
-  --focus: #60a5fa;
-  --stage-card: #161a23;
-  --overlay: rgb(2 6 23 / 0.45);
-  --game-sky-top: #04070f;
-  --game-sky-bottom: #0f1f42;
-  --game-panel: rgb(6 10 22 / 0.86);
+@media screen {
+  .dark {
+    --bg: #0b0e14;
+    --surface: rgb(20 25 35 / 0.72);
+    --surface-overlay: rgb(22 27 38 / 0.64);
+    --border: rgb(255 255 255 / 0.1);
+    --border-strong: rgb(255 255 255 / 0.18);
+    --rule: rgb(148 163 184 / 0.12);
+    --text: #f1f5f9;
+    --text-muted: #94a3b8;
+    --primary: #60a5fa;
+    --primary-hover: #93c5fd;
+    --primary-fg: #0b0e14;
+    --primary-soft: rgb(96 165 250 / 0.15);
+    --board-fg: #f0fdfa;
+    --board-muted: #99f6e4;
+    --danger: #fb7185;
+    --danger-mark: #fb7185;
+    --danger-soft: rgb(251 113 133 / 0.16);
+    --success: #34d399;
+    --success-mark: #34d399;
+    --success-soft: rgb(52 211 153 / 0.16);
+    --focus: #60a5fa;
+    --stage-card: #161a23;
+    --overlay: rgb(2 6 23 / 0.45);
+    --game-sky-top: #04070f;
+    --game-sky-bottom: #0f1f42;
+    --game-panel: rgb(6 10 22 / 0.86);
 
-  --glass-highlight: rgb(255 255 255 / 0.28);
-  --glass-rim: rgb(255 255 255 / 0.14);
-  --glass-rim-dim: rgb(255 255 255 / 0.06);
-  --glass-edge-bottom: rgb(255 255 255 / 0.1);
-  --glass-ring: rgb(0 0 0 / 0.36);
-  --glass-thickness: rgb(255 255 255 / 0.07);
-  --glass-sheen: rgb(255 255 255 / 0.08);
-  --glass-hairline: rgb(0 0 0 / 0.5);
-  --glass-drop: rgb(0 0 0 / 0.55);
-  --glass-drop-near: rgb(0 0 0 / 0.3);
-  --glass-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.011' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 .85 0 .85 0 .85 0 .85 0 .85 0 .85 0 .85 0 .85 0 .85 0 .85 0'/%3E%3C/feComponentTransfer%3E%3CfeGaussianBlur stdDeviation='1.5'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23w)' opacity='.09'/%3E%3C/svg%3E");
-  --elevation-raised:
-    inset 0 1px 0 0 rgb(255 255 255 / 0.1), 0 20px 44px -8px rgb(0 0 0 / 0.55),
-    0 0 0 1px var(--border);
+    --glass-highlight: rgb(255 255 255 / 0.28);
+    --glass-rim: rgb(255 255 255 / 0.14);
+    --glass-rim-dim: rgb(255 255 255 / 0.06);
+    --glass-edge-bottom: rgb(255 255 255 / 0.1);
+    --glass-ring: rgb(0 0 0 / 0.36);
+    --glass-thickness: rgb(255 255 255 / 0.07);
+    --glass-sheen: rgb(255 255 255 / 0.08);
+    --glass-hairline: rgb(0 0 0 / 0.5);
+    --glass-drop: rgb(0 0 0 / 0.55);
+    --glass-drop-near: rgb(0 0 0 / 0.3);
+    --glass-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.011' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 .85 0 .85 0 .85 0 .85 0 .85 0 .85 0 .85 0 .85 0 .85 0 .85 0'/%3E%3C/feComponentTransfer%3E%3CfeGaussianBlur stdDeviation='1.5'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23w)' opacity='.09'/%3E%3C/svg%3E");
+    --elevation-raised:
+      inset 0 1px 0 0 rgb(255 255 255 / 0.1), 0 20px 44px -8px rgb(0 0 0 / 0.55),
+      0 0 0 1px var(--border);
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -261,8 +270,10 @@
     color-scheme: light;
   }
 
-  html.dark {
-    color-scheme: dark;
+  @media screen {
+    html.dark {
+      color-scheme: dark;
+    }
   }
 
   body {

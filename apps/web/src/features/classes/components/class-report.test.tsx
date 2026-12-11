@@ -49,8 +49,10 @@ describe('báo cáo lớp và từng em (issue #501)', () => {
   it('nút In gọi hộp thoại in của trình duyệt', async () => {
     const print = vi.spyOn(window, 'print').mockImplementation(() => undefined);
     wrap(<ClassReportView classId="c1" />);
-    await userEvent.click(await screen.findByRole('button', { name: 'In / Lưu PDF' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'In' }));
     expect(print).toHaveBeenCalled();
+    // Tải PDF là nút riêng, không mở hộp thoại in.
+    expect(screen.getByRole('button', { name: 'Tải PDF' })).toBeInTheDocument();
   });
 
   it('chọn 30 ngày qua URL thì tải báo cáo 30 ngày', async () => {
