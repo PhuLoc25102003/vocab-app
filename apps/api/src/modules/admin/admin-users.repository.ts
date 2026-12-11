@@ -211,6 +211,8 @@ export class AdminUsersRepository extends BaseRepository {
         lockReason: u.lockReason,
         lockedById: u.lockedById,
         isOnline: !u.lockedAt && this.presence.isOnline(u.id),
+        // Service đánh dấu theo `SUPER_ADMIN_EMAILS`.
+        isSuperAdmin: false,
         lastActiveAt: this.lastActiveAt(u.id, u.lastSeenAt, u.studySessions[0]?.startedAt),
         recentSets,
       };
@@ -237,6 +239,7 @@ export class AdminUsersRepository extends BaseRepository {
     return {
       ...user,
       isOnline: !u.lockedAt && this.presence.isOnline(u.id),
+      isSuperAdmin: false,
       lastActiveAt: this.lastActiveAt(u.id, lastSeenAt),
       recentSets: [],
     };
@@ -283,6 +286,21 @@ export class AdminUsersRepository extends BaseRepository {
     if (count === 0) return null;
     const raw = await this.prisma.user.findUnique({ where: { id }, select: ADMIN_USER_SELECT });
     return this.mapSingleUser(raw);
+  }
+
+  /** Email của tài khoản còn hoạt động, `null` nếu không có. */
+  async findEmail(id: string): Promise<string | null> {
+    const user = await this.prisma.user.findFirst({
+      where: { id, deletedAt: null },
+      select: { email: true },
+    });
+    return user?.email ?? null;
+  }
+
+  /** Xoá hẳn. Dữ liệu liên quan bị xoá theo `onDelete: Cascade`. Trả `false` nếu không có. */
+  async delete(id: string): Promise<boolean> {
+    const { count } = await this.prisma.user.deleteMany({ where: { id } });
+    return count > 0;
   }
 
   async setRole(id: string, role: Role): Promise<AdminUser | null> {

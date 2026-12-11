@@ -4,7 +4,7 @@ import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HttpError } from '@/lib/http';
-import { listAdminUsers, lockUser, setUserRole, unlockUser } from '../api';
+import { deleteUser, listAdminUsers, lockUser, setUserRole, unlockUser } from '../api';
 import { AdminUsers } from './admin-users';
 
 const navigation = vi.hoisted(() => ({ params: new URLSearchParams(), push: vi.fn() }));
@@ -18,6 +18,7 @@ vi.mock('../api', async (importOriginal) => ({
   lockUser: vi.fn(),
   unlockUser: vi.fn(),
   setUserRole: vi.fn(),
+  deleteUser: vi.fn(),
 }));
 
 const realtime = vi.hoisted(() => ({ listener: null as ((event: RealtimeEvent) => void) | null }));
@@ -38,6 +39,7 @@ const user = (overrides: Partial<AdminUser>): AdminUser => ({
   lockReason: null,
   lockedById: null,
   isOnline: false,
+  isSuperAdmin: false,
   lastActiveAt: null,
   recentSets: [],
   ...overrides,
@@ -152,7 +154,7 @@ describe('AdminUsers', () => {
     expect(await screen.findByText('Bạn không có quyền xem trang này')).toBeInTheDocument();
   });
 
-  it('ADMIN đổi vai trò thành giáo viên ngay trên dòng người dùng', async () => {
+  it('đổi vai trò phải xác nhận, huỷ thì không gửi', async () => {
     vi.mocked(listAdminUsers).mockResolvedValue(page([user({})]));
     vi.mocked(setUserRole).mockResolvedValue(user({ role: 'TEACHER' }));
     renderPage();
@@ -160,8 +162,63 @@ describe('AdminUsers', () => {
     const select = await screen.findByRole('combobox', { name: 'Vai trò của hoc@example.com' });
     expect(select).toHaveValue('STUDENT');
     await userEvent.selectOptions(select, 'TEACHER');
+    const dialog = await screen.findByRole('dialog', { name: 'Đổi vai trò của hoc@example.com?' });
+    expect(dialog).toHaveTextContent('Từ Học sinh thành Giáo viên');
+    await userEvent.click(screen.getByRole('button', { name: 'Huỷ' }));
+    expect(setUserRole).not.toHaveBeenCalled();
+    expect(select).toHaveValue('STUDENT');
 
+    await userEvent.selectOptions(select, 'TEACHER');
+    await userEvent.click(await screen.findByRole('button', { name: 'Đổi thành Giáo viên' }));
     await waitFor(() => expect(setUserRole).toHaveBeenCalledWith('u1', 'TEACHER'));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+  });
+
+  it('cấp quyền quản trị thì cảnh báo rõ quyền của quản trị viên', async () => {
+    vi.mocked(listAdminUsers).mockResolvedValue(page([user({})]));
+    renderPage();
+
+    await userEvent.selectOptions(
+      await screen.findByRole('combobox', { name: 'Vai trò của hoc@example.com' }),
+      'ADMIN',
+    );
+    expect(await screen.findByRole('dialog')).toHaveTextContent('trừ super admin');
+  });
+
+  it('super admin có nhãn riêng và không có thao tác nào', async () => {
+    vi.mocked(listAdminUsers).mockResolvedValue(
+      page([user({ id: 'a1', email: 'chu@example.com', role: 'ADMIN', isSuperAdmin: true })]),
+    );
+    renderPage();
+
+    expect(await screen.findByText('Super admin')).toBeVisible();
+    expect(
+      screen.queryByRole('combobox', { name: 'Vai trò của chu@example.com' }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: 'Xoá hẳn chu@example.com' }),
+    ).not.toBeInTheDocument();
+  });
+
+  it('xoá hẳn tài khoản phải gõ lại đúng email', async () => {
+    vi.mocked(listAdminUsers).mockResolvedValue(page([user({})]));
+    vi.mocked(deleteUser).mockResolvedValue(undefined);
+    renderPage();
+
+    await userEvent.click(await screen.findByRole('button', { name: 'Xoá hẳn hoc@example.com' }));
+    const dialog = await screen.findByRole('dialog', {
+      name: 'Xoá hẳn tài khoản hoc@example.com?',
+    });
+    const field = screen.getByLabelText('Gõ lại email để xác nhận');
+    await userEvent.type(field, 'sai@example.com');
+    await userEvent.click(screen.getByRole('button', { name: 'Xoá hẳn' }));
+    expect(dialog).toHaveTextContent('Email chưa khớp');
+    expect(deleteUser).not.toHaveBeenCalled();
+
+    await userEvent.clear(field);
+    await userEvent.type(field, 'HOC@example.com');
+    await userEvent.click(screen.getByRole('button', { name: 'Xoá hẳn' }));
+    await waitFor(() => expect(deleteUser).toHaveBeenCalledWith('u1'));
   });
 
   it('báo lỗi khi máy chủ từ chối đổi vai trò', async () => {
@@ -176,7 +233,11 @@ describe('AdminUsers', () => {
       'STUDENT',
     );
 
+    await userEvent.click(await screen.findByRole('button', { name: 'Đổi thành Học sinh' }));
+
     await waitFor(() => expect(setUserRole).toHaveBeenCalledWith('u1', 'STUDENT'));
+    // Lỗi hiện ngay trong hộp thoại, hộp vẫn mở để người dùng đọc.
+    expect(await screen.findByRole('dialog')).toHaveTextContent(/đổi vai trò của (chính )?mình/);
   });
 
   it('hiển thị trạng thái online và mở xem các bộ từ học gần đây', async () => {

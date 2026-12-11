@@ -87,6 +87,10 @@ DATABASE_URL="postgresql://..." npm run user:set-role -w @vocab/api -- ban@examp
 
 API đọc vai trò từ database ở mỗi request nên quyền mới có hiệu lực ngay, chỉ cần tải lại trang web.
 
+### Super admin (issue #498)
+
+Render, Environment: đặt `SUPER_ADMIN_EMAILS` là email của chủ hệ thống, nhiều email cách nhau bằng dấu phẩy, rồi deploy lại API. Tài khoản đó phải là `ADMIN` (cấp bằng lệnh ở trên). Trên trang quản trị không ai đổi vai trò, khoá hay xoá được các tài khoản này; admin khác vẫn đổi được vai trò của mọi người còn lại. Để trống thì không có super admin. Biến chỉ đổi được ở Render, nên ai không có quyền vào Render không tự phong mình được.
+
 ## Gắn nhãn bộ từ và thêm bộ chủ đề (việc 7.54)
 
 Sau khi deploy migration `add_set_catalog`, chạy lệnh sau một lần để gắn lớp, chủ đề, sách cho bộ của ADMIN (suy từ tên bộ) và tạo 24 bộ chủ đề, 4 bộ dịp lễ công khai. Mặc định chỉ chạy thử và in số bộ sẽ đổi, thêm `--write` để ghi:

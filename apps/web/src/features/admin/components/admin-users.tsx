@@ -15,7 +15,16 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { BookOpen, GraduationCap, Lock, ShieldCheck, Unlock, User } from 'lucide-react';
+import {
+  BookOpen,
+  Crown,
+  GraduationCap,
+  Lock,
+  ShieldCheck,
+  Trash2,
+  Unlock,
+  User,
+} from 'lucide-react';
 import { DataTableContainer, DataTableHeader, DataTableRow } from '@/components/common/data-table';
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
@@ -38,11 +47,11 @@ import {
   adminKeys,
   ADMIN_USERS_PAGE_SIZE,
   listAdminUsers,
-  setUserRole,
   unlockUser,
   type AdminUsersView,
 } from '../api';
 import { LockDialog } from './lock-dialog';
+import { DeleteUserDialog, RoleChangeDialog } from './user-action-dialogs';
 import { UserActivityDialog, useTimeAgo, type ActivityTab } from './user-activity-dialog';
 
 const STATUS_TABS = [undefined, 'online', 'active', 'locked'] as const;
@@ -79,7 +88,7 @@ function readView(params: URLSearchParams): AdminUsersView {
 }
 
 const USER_GRID =
-  'minmax(200px, 1.4fr) minmax(140px, 1fr) minmax(130px, 0.9fr) minmax(110px, 0.8fr) minmax(220px, 1.5fr)';
+  'minmax(200px, 1.4fr) minmax(140px, 1fr) minmax(130px, 0.9fr) minmax(110px, 0.8fr) minmax(300px, 1.5fr)';
 
 function RoleBadge({ role }: { role: Role }) {
   const { t } = useTranslation('admin');
@@ -121,14 +130,9 @@ function UserRow({ user }: { user: AdminUser }) {
     },
     onError: (error) => toast.error(formErrorMessage(error)),
   });
-  const changeRole = useMutation({
-    mutationFn: (role: Role) => setUserRole(user.id, role),
-    onSuccess: async (updated) => {
-      await queryClient.invalidateQueries({ queryKey: adminKeys.users });
-      toast.success(t('roleChanged', { email: updated.email, role: t(`roles.${updated.role}`) }));
-    },
-    onError: (error) => toast.error(formErrorMessage(error)),
-  });
+  // Vai trò đang chờ xác nhận; đổi chỉ gửi đi sau khi bấm xác nhận trong hộp thoại.
+  const [pendingRole, setPendingRole] = useState<Role | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const initial = user.displayName.trim().charAt(0).toLocaleUpperCase('vi') || '?';
   const locked = user.lockedAt !== null;
 
@@ -229,57 +233,87 @@ function UserRow({ user }: { user: AdminUser }) {
       </div>
 
       {/* Cột 4: Vai trò (Badge trực quan) */}
-      <div className="min-w-0">
+      <div className="flex min-w-0 flex-wrap items-center gap-1.5">
         <RoleBadge role={user.role} />
+        {user.isSuperAdmin ? (
+          <span
+            className="inline-flex items-center gap-1 rounded-full bg-highlight px-2 py-0.5 text-tiny font-semibold text-highlight-fg"
+            title={t('superAdminHint')}
+          >
+            <Crown aria-hidden className="size-3.5 shrink-0" />
+            {t('superAdmin')}
+          </span>
+        ) : null}
       </div>
 
-      {/* Cột 5: Thao tác (Đổi vai trò + Khoá / Mở khoá, căn phải) */}
-      <div className="flex items-center justify-end gap-2">
-        <div className="w-32 sm:w-36 shrink-0">
-          <Select
-            aria-label={t('roleOf', { email: user.email })}
-            value={user.role}
-            disabled={changeRole.isPending}
-            className="h-9 text-small w-full"
-            onChange={(event) => {
-              const role = roleSchema.safeParse(event.target.value);
-              if (role.success && role.data !== user.role) changeRole.mutate(role.data);
-            }}
+      {/* Cột 5: Thao tác (Đổi vai trò, Khoá / Mở khoá, Xoá, căn phải). Super admin không có thao tác. */}
+      {user.isSuperAdmin ? (
+        <p className="text-right text-tiny text-text-muted">{t('superAdminHint')}</p>
+      ) : (
+        <div className="flex items-center justify-end gap-2">
+          <div className="w-32 sm:w-36 shrink-0">
+            <Select
+              aria-label={t('roleOf', { email: user.email })}
+              value={user.role}
+              className="h-9 text-small w-full"
+              onChange={(event) => {
+                const role = roleSchema.safeParse(event.target.value);
+                if (role.success && role.data !== user.role) setPendingRole(role.data);
+              }}
+            >
+              {roleSchema.options.map((role) => (
+                <option key={role} value={role}>
+                  {t(`roles.${role}`)}
+                </option>
+              ))}
+            </Select>
+          </div>
+
+          {user.role === 'ADMIN' ? (
+            <div className="w-24 shrink-0" />
+          ) : locked ? (
+            <Button
+              variant="secondary"
+              className="w-24 gap-1.5 text-small whitespace-nowrap h-9 px-3 shrink-0"
+              loading={unlock.isPending}
+              aria-label={t('unlockLabel', { email: user.email })}
+              onClick={() => unlock.mutate()}
+            >
+              <Unlock aria-hidden className="size-4 shrink-0 text-success" />
+              {t('unlock')}
+            </Button>
+          ) : (
+            <Button
+              variant="secondary"
+              className="w-24 gap-1.5 text-small whitespace-nowrap h-9 px-3 shrink-0"
+              aria-label={t('lockLabel', { email: user.email })}
+              onClick={() => setLocking(true)}
+            >
+              <Lock aria-hidden className="size-4 shrink-0 text-danger" />
+              {t('lock.button')}
+            </Button>
+          )}
+
+          <Button
+            variant="secondary"
+            size="icon"
+            className="size-9 shrink-0"
+            aria-label={t('remove.label', { email: user.email })}
+            title={t('remove.label', { email: user.email })}
+            onClick={() => setDeleting(true)}
           >
-            {roleSchema.options.map((role) => (
-              <option key={role} value={role}>
-                {t(`roles.${role}`)}
-              </option>
-            ))}
-          </Select>
+            <Trash2 aria-hidden className="size-4 text-danger" />
+          </Button>
         </div>
-
-        {user.role === 'ADMIN' ? (
-          <div className="w-24 shrink-0" />
-        ) : locked ? (
-          <Button
-            variant="secondary"
-            className="w-24 gap-1.5 text-small whitespace-nowrap h-9 px-3 shrink-0"
-            loading={unlock.isPending}
-            aria-label={t('unlockLabel', { email: user.email })}
-            onClick={() => unlock.mutate()}
-          >
-            <Unlock aria-hidden className="size-4 shrink-0 text-success" />
-            {t('unlock')}
-          </Button>
-        ) : (
-          <Button
-            variant="secondary"
-            className="w-24 gap-1.5 text-small whitespace-nowrap h-9 px-3 shrink-0"
-            aria-label={t('lockLabel', { email: user.email })}
-            onClick={() => setLocking(true)}
-          >
-            <Lock aria-hidden className="size-4 shrink-0 text-danger" />
-            {t('lock.button')}
-          </Button>
-        )}
-      </div>
+      )}
       <LockDialog user={user} open={locking && !locked} onOpenChange={setLocking} />
+      <RoleChangeDialog user={user} role={pendingRole} onClose={() => setPendingRole(null)} />
+      <DeleteUserDialog
+        key={deleting ? 'open' : 'closed'}
+        user={user}
+        open={deleting}
+        onOpenChange={setDeleting}
+      />
     </DataTableRow>
   );
 }
@@ -374,7 +408,7 @@ export function AdminUsers() {
     );
   } else {
     body = (
-      <DataTableContainer minWidth="min-w-[900px]">
+      <DataTableContainer minWidth="min-w-[980px]">
         <DataTableHeader
           gridTemplateColumns={USER_GRID}
           columns={[

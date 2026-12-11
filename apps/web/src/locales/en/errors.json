@@ -10,6 +10,8 @@
     "USER_NOT_FOUND": "User not found.",
     "CANNOT_LOCK_SELF": "You cannot lock your own account.",
     "CANNOT_CHANGE_OWN_ROLE": "You cannot change your own role.",
+    "CANNOT_DELETE_SELF": "You cannot delete your own account from the admin page.",
+    "SUPER_ADMIN_PROTECTED": "The super admin account cannot be changed, locked or deleted.",
     "WRONG_PASSWORD": "The current password is incorrect.",
     "TOKEN_EXPIRED": "Your session has expired. Please sign in again.",
     "REFRESH_TOKEN_INVALID": "Your session has expired. Please sign in again.",

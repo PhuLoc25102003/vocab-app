@@ -89,6 +89,11 @@ const envSchema = z.object({
   AI_DAILY_LIMIT_PER_USER: z.coerce.number().int().min(1).default(20),
   /** Khoá API Pixabay để tìm ảnh trực tuyến cho thẻ. */
   PIXABAY_API_KEY: z.string().trim().default(''),
+  /**
+   * Email của super admin, cách nhau bằng dấu phẩy. Không ai đổi vai trò, khoá hay xoá được các
+   * tài khoản này qua trang quản trị. Để trống thì không có super admin.
+   */
+  SUPER_ADMIN_EMAILS: z.string().trim().default(''),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 
