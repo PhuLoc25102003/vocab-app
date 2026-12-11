@@ -372,5 +372,24 @@
     "alt": "Ảnh bìa của bộ từ",
     "search": "Tìm ảnh bìa",
     "remove": "Gỡ ảnh bìa"
+  },
+  "learners": {
+    "title": "Người đã học bộ này",
+    "loading": "Đang đếm người học",
+    "failed": "Chưa đếm được người học.",
+    "retry": "Thử lại",
+    "none": "Chưa ai học bộ này trong 30 ngày. Gửi link cho học sinh để bắt đầu.",
+    "summary_one": "{{count}} người đã học trong 30 ngày",
+    "summary_other": "{{count}} người đã học trong 30 ngày",
+    "active": "{{count}} người học trong 7 ngày gần nhất",
+    "outside": "{{count}} người chưa ở lớp nào của bạn, nên bạn chưa biết đó là ai.",
+    "allInClass": "Tất cả đều đang ở lớp của bạn.",
+    "toClasses": "Tạo lớp để xem từng em",
+    "becomeTeacher": "Bật tài khoản giáo viên để xem từng em"
+  },
+  "invite": {
+    "text": "{{teacherName}} có lớp trên app. Xin mã lớp để thầy cô thấy tiến độ của bạn.",
+    "join": "Nhập mã lớp",
+    "dismiss": "Ẩn lời mời"
   }
 }

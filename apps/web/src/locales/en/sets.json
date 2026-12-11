@@ -372,5 +372,24 @@
     "alt": "Set cover image",
     "search": "Find a cover",
     "remove": "Remove cover"
+  },
+  "learners": {
+    "title": "People who studied this set",
+    "loading": "Counting learners",
+    "failed": "Could not count learners.",
+    "retry": "Try again",
+    "none": "No one has studied this set in 30 days. Send the link to your students to start.",
+    "summary_one": "{{count}} person studied it in 30 days",
+    "summary_other": "{{count}} people studied it in 30 days",
+    "active": "{{count}} studied in the last 7 days",
+    "outside": "{{count}} are not in any of your classes, so you cannot see who they are.",
+    "allInClass": "All of them are in your classes.",
+    "toClasses": "Create a class to see each student",
+    "becomeTeacher": "Turn on a teacher account to see each student"
+  },
+  "invite": {
+    "text": "{{teacherName}} has a class on the app. Ask for the class code so they can see your progress.",
+    "join": "Enter class code",
+    "dismiss": "Hide invite"
   }
 }

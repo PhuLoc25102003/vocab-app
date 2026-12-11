@@ -18,6 +18,10 @@ import {
   type SetList,
   type SetSummary,
   type UpdateSetDto,
+  setLearnersResponseSchema,
+  setTeacherInviteResponseSchema,
+  type SetLearners,
+  type SetTeacherInvite,
 } from '@vocab/shared';
 import { http, type HttpOptions } from '@/lib/http';
 
@@ -136,4 +140,16 @@ export async function fillCardsWithAi(input: AiFillCardsInput) {
   return aiFillCardsResponseSchema.parse(
     await http('/ai/cards', { method: 'POST', body: JSON.stringify(input) }),
   ).data;
+}
+
+/** Số người đã học bộ từ của tôi, không có tên (chỉ chủ bộ từ gọi được). */
+export async function getSetLearners(id: string): Promise<SetLearners> {
+  const body = await http(`/sets/${encodeURIComponent(id)}/learners`);
+  return setLearnersResponseSchema.parse(body).data;
+}
+
+/** Tên giáo viên chủ bộ từ để mời vào lớp; `null` khi không cần mời. */
+export async function getSetTeacherInvite(id: string): Promise<SetTeacherInvite> {
+  const body = await http(`/sets/${encodeURIComponent(id)}/teacher-invite`);
+  return setTeacherInviteResponseSchema.parse(body).data;
 }

@@ -147,6 +147,8 @@ Lỗi (do `AllExceptionsFilter` trả về):
 
 ## Tài khoản
 
+- `GET /sets/:id/learners` (issue #501, chủ bộ từ, `@CheckOwnership('set')`): `{ data: { learners30d, active7d, inMyClasses, notInMyClasses } }`, đếm người có tài khoản có phiên học bộ này trong 30 ngày, bỏ chủ bộ từ; `inMyClasses` là người đang ở lớp chưa lưu trữ của chủ bộ từ. Không trả tên.
+- `GET /sets/:id/teacher-invite` (issue #501, đã đăng nhập): `{ data: { teacherName } | null }`. Có tên khi bộ từ `PUBLIC` hoặc `CLASS`, chưa bị ẩn, chủ là `TEACHER`/`ADMIN` có lớp đang mở, và người xem chưa ở lớp nào của chủ. Không bao giờ trả mã lớp.
 - `POST /users/me/teacher` (issue #501): `STUDENT` thành `TEACHER` ngay, không cần ADMIN duyệt; `TEACHER`, `ADMIN` giữ nguyên. Trả 200 `{ data: { user } }` như `PATCH /users/me`. Không có đường tự hạ quyền.
 - `GET /users/me` trả `{ "data": { "user": { id, email, displayName, role, avatarUrl, hasPassword, hasCustomAvatar, grade } } }`. `grade` là lớp người học chọn, `null` khi chưa chọn.
 - `avatarUrl` của người dùng (cả trong `login`, `google`, `refresh`) là ảnh tự tải, không có thì ảnh Google, không có cả hai là `null`. Ảnh Google lấy từ `picture` của ID token mỗi lần đăng nhập Google, chỉ nhận địa chỉ `https://`.

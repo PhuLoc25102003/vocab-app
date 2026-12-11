@@ -10,6 +10,8 @@ import { useAuthStore } from '@/features/auth/store';
 import { SetFolderPicker } from '@/features/folders/components/set-folder-picker';
 import { SetDetail } from '@/features/sets/components/set-detail';
 import { SetDetailActions } from '@/features/sets/components/set-menu';
+import { SetLearners } from '@/features/sets/components/set-learners';
+import { TeacherClassInvite } from '@/features/sets/components/teacher-class-invite';
 import { CardMasteryBadge } from '@/features/stats/components/card-mastery';
 import { SetProgressSummary } from '@/features/stats/components/set-progress';
 import type { SetDetail as SetDetailData } from '@vocab/shared';
@@ -73,7 +75,18 @@ export function SetDetailScreen({ id }: { id: string }) {
           </Can>
         ) : null
       }
-      renderProgress={(set) => <SetProgressSummary setId={set.id} />}
+      renderProgress={(set) => (
+        <>
+          <SetProgressSummary setId={set.id} />
+          {user?.id === set.ownerId ? (
+            set.visibility === 'PRIVATE' ? null : (
+              <SetLearners setId={set.id} isTeacher={user.role !== 'STUDENT'} />
+            )
+          ) : user ? (
+            <TeacherClassInvite setId={set.id} />
+          ) : null}
+        </>
+      )}
       renderCardExtra={(cardId) => <CardMasteryBadge setId={id} cardId={cardId} />}
       renderActions={(set) => <DetailActions set={set} />}
     />
