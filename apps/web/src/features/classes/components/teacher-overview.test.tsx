@@ -113,4 +113,29 @@ describe('TeacherOverview', () => {
     expect(screen.getByRole('button', { name: 'Tạo lớp' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Giao bài' })).not.toBeInTheDocument();
   });
+
+  it('có lớp nhưng chưa có học sinh: bước 1 có dấu tích, khung vẫn hiện', async () => {
+    vi.mocked(getTeacherOverview).mockResolvedValue({
+      ...overview,
+      classCount: 1,
+      studentCount: 0,
+      openAssignmentCount: 0,
+    });
+    renderOverview();
+
+    const steps = await screen.findByRole('region', { name: 'Bắt đầu dạy trong 3 bước' });
+    expect(within(steps).getAllByText('Đã xong')).toHaveLength(1);
+    expect(within(steps).getByRole('link', { name: 'Xem mã lớp' })).toHaveAttribute(
+      'href',
+      '/classes',
+    );
+  });
+
+  it('đủ lớp, học sinh và bài thì không còn khung bắt đầu, có dòng thử nghiệm', async () => {
+    vi.mocked(getTeacherOverview).mockResolvedValue(overview);
+    renderOverview();
+
+    expect(await screen.findByText(/Đang thử nghiệm: miễn phí toàn bộ/)).toBeVisible();
+    expect(screen.queryByText('Bắt đầu dạy trong 3 bước')).not.toBeInTheDocument();
+  });
 });

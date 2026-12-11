@@ -3,6 +3,7 @@
 import { useQuery } from '@tanstack/react-query';
 import type { OverviewAssignment, TeacherOverview as Overview } from '@vocab/shared';
 import {
+  Check,
   CheckCircle2,
   CircleCheck,
   ClipboardList,
@@ -18,6 +19,7 @@ import { useState, type ReactNode } from 'react';
 import { ErrorState } from '@/components/common/error-state';
 import { LoadingState } from '@/components/common/loading-state';
 import { PageHeader } from '@/components/common/page-header';
+import { TrialNotice } from '@/components/common/trial-notice';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -153,32 +155,102 @@ function Attention({ attention }: { attention: Overview['attention'] }) {
   );
 }
 
-function EmptyClasses({ onCreate }: { onCreate: () => void }) {
+interface StartProgress {
+  classCount: number;
+  studentCount: number;
+  openAssignmentCount: number;
+}
+
+/** Ba bước bắt đầu đã xong chưa: tạo lớp, có học sinh vào lớp, có bài đang giao. */
+export function startSteps({ classCount, studentCount, openAssignmentCount }: StartProgress) {
+  return [classCount > 0, studentCount > 0, openAssignmentCount > 0] as const;
+}
+
+/**
+ * Ba bước bắt đầu có dấu tích, hiện tới khi xong cả ba. Mỗi bước chưa xong có một nút làm ngay;
+ * chỉ bước đầu tiên chưa xong được nhấn mạnh để giáo viên biết làm gì tiếp.
+ */
+function GettingStarted({
+  progress,
+  onCreate,
+  onAssign,
+}: {
+  progress: StartProgress;
+  onCreate: () => void;
+  onAssign: () => void;
+}) {
   const { t } = useTranslation('classes');
-  const steps = [t('overview.step1'), t('overview.step2'), t('overview.step3')];
+  const done = startSteps(progress);
+  const next = done.indexOf(false);
+  const steps: { label: string; action: ReactNode }[] = [
+    {
+      label: t('overview.step1'),
+      action: (
+        <Button variant={next === 0 ? 'primary' : 'secondary'} onClick={onCreate}>
+          <Plus aria-hidden className="size-4" />
+          {t('overview.createFirst')}
+        </Button>
+      ),
+    },
+    {
+      label: t('overview.step2'),
+      action: (
+        <Button asChild variant={next === 1 ? 'primary' : 'secondary'}>
+          <Link href="/classes">
+            <Users aria-hidden className="size-4" />
+            {t('overview.seeCode')}
+          </Link>
+        </Button>
+      ),
+    },
+    {
+      label: t('overview.step3'),
+      action: (
+        <Button variant={next === 2 ? 'primary' : 'secondary'} onClick={onAssign}>
+          <Send aria-hidden className="size-4" />
+          {t('overview.assignFirst')}
+        </Button>
+      ),
+    },
+  ];
   return (
     <section
-      aria-label={t('overview.startLabel')}
-      className="glass-surface flex flex-col gap-4 rounded-xl border border-border p-6"
+      aria-labelledby="start-heading"
+      className="glass-surface flex flex-col gap-4 rounded-xl border border-border p-4 sm:p-6"
     >
-      <h2 className="text-h3 font-semibold text-text">{t('overview.startTitle')}</h2>
-      <ol className="flex flex-col gap-3">
+      <h2 id="start-heading" className="text-h3 font-semibold text-text">
+        {t('overview.startTitle')}
+      </h2>
+      <ol className="flex flex-col divide-y divide-border">
         {steps.map((step, index) => (
-          <li key={step} className="flex items-start gap-3">
-            <span
-              aria-hidden
-              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft font-semibold text-primary tabular-nums"
-            >
-              {index + 1}
-            </span>
-            <span className="pt-1">{step}</span>
+          <li
+            key={step.label}
+            className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center"
+          >
+            <div className="flex min-w-0 flex-1 items-start gap-3">
+              {done[index] ? (
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-success-soft text-success">
+                  <Check aria-hidden className="size-4" />
+                  <span className="sr-only">{t('overview.stepDone')}</span>
+                </span>
+              ) : (
+                <span
+                  aria-hidden
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft font-semibold text-primary tabular-nums"
+                >
+                  {index + 1}
+                </span>
+              )}
+              <span className={cn('pt-1', done[index] && 'text-text-muted line-through')}>
+                {step.label}
+              </span>
+            </div>
+            {done[index] || (index > 0 && !done[0]) ? null : (
+              <div className="shrink-0 pl-11 sm:pl-0">{step.action}</div>
+            )}
           </li>
         ))}
       </ol>
-      <Button className="self-start" onClick={onCreate}>
-        <Plus aria-hidden className="size-4" />
-        {t('overview.createFirst')}
-      </Button>
     </section>
   );
 }
@@ -257,7 +329,12 @@ export function TeacherOverview() {
     return (
       <>
         {header}
-        <EmptyClasses onCreate={() => setDialog('create')} />
+        <TrialNotice />
+        <GettingStarted
+          progress={data}
+          onCreate={() => setDialog('create')}
+          onAssign={() => setDialog('assign')}
+        />
         {dialogs}
       </>
     );
@@ -266,6 +343,14 @@ export function TeacherOverview() {
   return (
     <>
       {header}
+      <TrialNotice />
+      {startSteps(data).every(Boolean) ? null : (
+        <GettingStarted
+          progress={data}
+          onCreate={() => setDialog('create')}
+          onAssign={() => setDialog('assign')}
+        />
+      )}
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Tile
           label={t('overview.classes')}

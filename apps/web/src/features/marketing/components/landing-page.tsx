@@ -28,6 +28,7 @@ import { useEffect, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BRAND_NAME } from '@/components/common/logo';
 import { SessionLink } from '@/components/common/session-link';
+import { TrialNotice } from '@/components/common/trial-notice';
 import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 import { useScrollMotion } from '../hooks/use-scroll-motion';
@@ -176,6 +177,7 @@ function Hero() {
               <Link href="/classes?teacher=1">{t('hero.teachers')}</Link>
             </Button>
           </div>
+          <TrialNotice className="max-w-xl text-left" />
           <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-small">
             {HIGHLIGHTS.map((item) => (
               <li key={item} className="flex items-center gap-2">

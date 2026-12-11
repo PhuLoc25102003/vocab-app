@@ -66,7 +66,10 @@
     "noUpcoming": "Không có bài nào sắp đến hạn.",
     "recent": "Bài vừa nộp",
     "noRecent": "Chưa có học sinh nào nộp bài.",
-    "late": " · trễ"
+    "late": " · trễ",
+    "stepDone": "Đã xong",
+    "seeCode": "Xem mã lớp",
+    "assignFirst": "Giao bộ từ"
   },
   "teacher": {
     "sortCreated": "Mới tạo trước",
