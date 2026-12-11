@@ -63,5 +63,16 @@
     "option": "Grade {{grade}}",
     "saved": "Saved your grade",
     "failed": "Couldn't save your grade. Check your connection and try again."
+  },
+  "becomeTeacher": {
+    "cardTitle": "Are you a teacher?",
+    "cardDescription": "Create classes, assign sets and see each student's progress. Free.",
+    "button": "Turn on teacher account",
+    "confirmTitle": "Turn on a teacher account?",
+    "confirmDescription": "You can create classes and assign sets. You can still study as before.",
+    "confirm": "Turn on",
+    "done": "Teacher account turned on",
+    "section": "Teacher account",
+    "sectionHint": "For teachers who want to create classes, assign sets and follow students."
   }
 }

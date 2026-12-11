@@ -172,6 +172,9 @@ function Hero() {
             <Button asChild variant="secondary">
               <Link href="/explore">{t('hero.explore')}</Link>
             </Button>
+            <Button asChild variant="ghost">
+              <Link href="/classes?teacher=1">{t('hero.teachers')}</Link>
+            </Button>
           </div>
           <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-small">
             {HIGHLIGHTS.map((item) => (

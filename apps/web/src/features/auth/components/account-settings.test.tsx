@@ -134,6 +134,19 @@ describe('AccountSettings', () => {
     await waitFor(() => expect(useAuthStore.getState().status).toBe('signed-out'));
   });
 
+  it('học sinh thấy mục bật tài khoản giáo viên, giáo viên thì không', async () => {
+    await renderSettings();
+    expect(screen.getByRole('button', { name: 'Bật tài khoản giáo viên' })).toBeVisible();
+  });
+
+  it('giáo viên không thấy mục bật tài khoản giáo viên', async () => {
+    useAuthStore.getState().setSession({ user: { ...user, role: 'TEACHER' }, accessToken: 't' });
+    await renderSettings({ ...account, role: 'TEACHER' });
+    expect(
+      screen.queryByRole('button', { name: 'Bật tài khoản giáo viên' }),
+    ).not.toBeInTheDocument();
+  });
+
   it('cho thử lại khi không tải được', async () => {
     vi.mocked(getAccount).mockRejectedValueOnce(new Error('offline'));
     vi.mocked(getAccount).mockResolvedValue(account);

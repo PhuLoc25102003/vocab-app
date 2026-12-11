@@ -63,6 +63,12 @@ async function updateAccount(input: object) {
   return updateAccountResponseSchema.parse(body).data;
 }
 
+/** Học sinh tự bật tài khoản giáo viên; giáo viên, ADMIN giữ nguyên vai trò. */
+export async function becomeTeacher(): Promise<AuthUser> {
+  const body = await http('/users/me/teacher', { method: 'POST' });
+  return updateAccountResponseSchema.parse(body).data.user;
+}
+
 export async function changeDisplayName(displayName: string): Promise<{ user: AuthUser }> {
   const { user } = await updateAccount({ displayName });
   return { user };

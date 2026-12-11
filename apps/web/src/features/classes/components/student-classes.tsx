@@ -18,7 +18,7 @@ import {
 import { LogIn, LogOut } from 'lucide-react';
 import type { Route } from 'next';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
@@ -432,7 +432,8 @@ function JoinedClasses({ view }: { view: ClassesView }) {
   );
 }
 
-export function StudentClasses() {
+/** `intro` hiện ngay dưới tiêu đề, ví dụ khung mời bật tài khoản giáo viên do trang truyền vào. */
+export function StudentClasses({ intro }: { intro?: ReactNode } = {}) {
   const { t } = useTranslation('classes');
   const [joining, setJoining] = useState(false);
   const view = readView(useSearchParams());
@@ -448,6 +449,7 @@ export function StudentClasses() {
         }
       />
       <JoinDialog open={joining} onOpenChange={setJoining} />
+      {intro}
       <MyAssignments view={view} />
       <JoinedClasses view={view} />
     </>
