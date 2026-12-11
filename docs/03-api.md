@@ -20,6 +20,7 @@ Nguồn: tách từ `spec-source.md`, đã đối chiếu với code. REST, ti�
 | GET    | /users/me                                      | Đã đăng nhập                | Thông tin tài khoản                                        |
 | PATCH  | /users/me                                      | Đã đăng nhập                | Sửa tên, ảnh đại diện, mật khẩu                            |
 | DELETE | /users/me                                      | Đã đăng nhập                | Xoá hẳn tài khoản và dữ liệu                               |
+| POST   | /users/me/teacher                              | Đã đăng nhập                | Học sinh tự bật tài khoản giáo viên                        |
 | GET    | /sets                                          | Đã đăng nhập                | Bộ từ của tôi, phân trang                                  |
 | GET    | /sets/options                                  | Đã đăng nhập                | Danh sách gọn bộ từ của tôi để chọn (không phân trang)     |
 | GET    | /sets/public                                   | Công khai                   | Tìm bộ từ công khai                                        |
@@ -146,6 +147,7 @@ Lỗi (do `AllExceptionsFilter` trả về):
 
 ## Tài khoản
 
+- `POST /users/me/teacher` (issue #501): `STUDENT` thành `TEACHER` ngay, không cần ADMIN duyệt; `TEACHER`, `ADMIN` giữ nguyên. Trả 200 `{ data: { user } }` như `PATCH /users/me`. Không có đường tự hạ quyền.
 - `GET /users/me` trả `{ "data": { "user": { id, email, displayName, role, avatarUrl, hasPassword, hasCustomAvatar, grade } } }`. `grade` là lớp người học chọn, `null` khi chưa chọn.
 - `avatarUrl` của người dùng (cả trong `login`, `google`, `refresh`) là ảnh tự tải, không có thì ảnh Google, không có cả hai là `null`. Ảnh Google lấy từ `picture` của ID token mỗi lần đăng nhập Google, chỉ nhận địa chỉ `https://`.
 - `PATCH /users/me` nhận `displayName`, `avatarUrl` (`null` gỡ ảnh tự tải), `grade` (1 đến 12, `null` bỏ chọn), hoặc `currentPassword` cùng `newPassword`. `avatarUrl` phải bắt đầu bằng `https://res.cloudinary.com/${CLOUDINARY_CLOUD_NAME}/image/upload/cards/<id người dùng>/`, sai trả 400 `CARD_IMAGE_INVALID`. Khi đổi mật khẩu, mọi phiên cũ kết thúc, response có thêm `accessToken` và cookie refresh mới cho thiết bị đang dùng. Sai mật khẩu hiện tại trả 422 `WRONG_PASSWORD`.

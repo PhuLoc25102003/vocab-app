@@ -59,6 +59,13 @@ export class UsersService {
     };
   }
 
+  /** Học sinh tự bật tài khoản giáo viên, không cần ADMIN duyệt. Giáo viên, ADMIN giữ nguyên. */
+  async becomeTeacher(userId: string) {
+    const account = await this.users.promoteToTeacher(userId);
+    if (!account) throw unauthorizedError();
+    return ok({ user: toAuthUser(account) });
+  }
+
   async deleteMe(userId: string, { password }: DeleteAccountInput): Promise<void> {
     const account = await this.requireAccount(userId);
     // Tài khoản chỉ đăng nhập bằng Google không có mật khẩu để xác nhận.

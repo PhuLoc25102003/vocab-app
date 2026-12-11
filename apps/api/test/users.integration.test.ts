@@ -233,4 +233,37 @@ describe('tài khoản', () => {
       expect(await prisma.user.count()).toBe(0);
     });
   });
+
+  describe('tự bật tài khoản giáo viên', () => {
+    const teacher = (token = accessToken) =>
+      server().post('/api/v1/users/me/teacher').set('Authorization', `Bearer ${token}`);
+
+    it('học sinh tự bật tài khoản giáo viên và tạo lớp được ngay', async () => {
+      await server()
+        .post('/api/v1/classes')
+        .set('Authorization', `Bearer ${accessToken}`)
+        .send({ name: 'Lớp 6A' })
+        .expect(403);
+      const { body } = await teacher().expect(200);
+      expect(body.data.user).toMatchObject({ email: account.email, role: 'TEACHER' });
+      await server()
+        .post('/api/v1/classes')
+        .set('Authorization', `Bearer ${accessToken}`)
+        .send({ name: 'Lớp 6A' })
+        .expect(201);
+    });
+
+    it('giáo viên và ADMIN bấm lại thì giữ nguyên vai trò', async () => {
+      await teacher().expect(200);
+      const again = await teacher().expect(200);
+      expect(again.body.data.user.role).toBe('TEACHER');
+      await prisma.user.update({ where: { email: account.email }, data: { role: 'ADMIN' } });
+      const admin = await teacher().expect(200);
+      expect(admin.body.data.user.role).toBe('ADMIN');
+    });
+
+    it('chưa đăng nhập trả 401', async () => {
+      await server().post('/api/v1/users/me/teacher').expect(401);
+    });
+  });
 });

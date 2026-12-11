@@ -172,6 +172,18 @@ export class UsersRepository extends BaseRepository {
     return this.prisma.user.findUnique({ where: { email }, select: ACCOUNT_SELECT });
   }
 
+  /**
+   * Học sinh tự bật tài khoản giáo viên. Chỉ đổi `STUDENT` thành `TEACHER`, vai trò khác giữ nguyên.
+   * Trả tài khoản sau khi đổi, `null` nếu không có.
+   */
+  async promoteToTeacher(id: string): Promise<Account | null> {
+    await this.prisma.user.updateMany({
+      where: { id, deletedAt: null, role: 'STUDENT' },
+      data: { role: 'TEACHER' },
+    });
+    return this.prisma.user.findFirst({ where: { id, deletedAt: null }, select: ACCOUNT_SELECT });
+  }
+
   /** Xoá hẳn. Dữ liệu liên quan bị xoá theo `onDelete: Cascade`. */
   async delete(id: string): Promise<void> {
     await this.prisma.user.delete({ where: { id }, select: { id: true } });
