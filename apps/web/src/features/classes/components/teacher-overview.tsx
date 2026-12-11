@@ -28,6 +28,9 @@ import { AssignDialog } from './assign-dialog';
 import { CreateClassDialog } from './teacher-classes';
 import { useTranslation } from 'react-i18next';
 
+/** Tổng quan chỉ cần vài bài nộp mới nhất; chi tiết xem ở trang lớp. */
+const RECENT_VISIBLE = 5;
+
 function Tile({
   label,
   value,
@@ -334,7 +337,7 @@ export function TeacherOverview() {
           <p className="text-text-muted">{t('overview.noRecent')}</p>
         ) : (
           <ul className="flex flex-col">
-            {data.recentSubmissions.map((item) => (
+            {data.recentSubmissions.slice(0, RECENT_VISIBLE).map((item) => (
               // Cùng kiểu dòng với "Sắp đến hạn": cả dòng là liên kết, chữ chính trên, phụ dưới.
               <li
                 key={`${item.assignmentId}:${item.userId}`}
