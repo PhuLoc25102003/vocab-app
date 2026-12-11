@@ -63,5 +63,16 @@
     "option": "Lớp {{grade}}",
     "saved": "Đã lưu lớp đang học",
     "failed": "Chưa lưu được lớp. Kiểm tra mạng rồi thử lại."
+  },
+  "becomeTeacher": {
+    "cardTitle": "Bạn là giáo viên?",
+    "cardDescription": "Tạo lớp, giao bài và xem tiến độ từng em. Miễn phí.",
+    "button": "Bật tài khoản giáo viên",
+    "confirmTitle": "Bật tài khoản giáo viên?",
+    "confirmDescription": "Bạn tạo được lớp và giao bài. Bạn vẫn học như cũ.",
+    "confirm": "Bật",
+    "done": "Đã bật tài khoản giáo viên",
+    "section": "Tài khoản giáo viên",
+    "sectionHint": "Dành cho thầy cô muốn tạo lớp, giao bài và theo dõi học sinh."
   }
 }

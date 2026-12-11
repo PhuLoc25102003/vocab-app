@@ -374,6 +374,14 @@ Mọi thay đổi theo kiểu thêm (quy tắc 13).
 | `GET /admin/stats` mở rộng và `GET /admin/stats/daily?days=30` | Tăng trưởng, hoạt động, vai trò, hàng chờ rà                                                               |
 | `POST /admin/classes/:id/members` (7.14)                       | ADMIN xếp học sinh vào lớp; lỗi `CLASS_ARCHIVED`, `USER_NOT_STUDENT`                                       |
 
+## 6b. Đợt thử giáo viên và báo cáo (issue #501)
+
+- Học sinh tự bật tài khoản giáo viên, không cần admin. Giáo viên mới thấy ba bước bắt đầu.
+- Bộ từ chia sẻ là cầu nối: chủ bộ thấy bao nhiêu người đã học và bao nhiêu em chưa ở lớp, người học thấy lời mời xin mã lớp.
+- Báo cáo là bằng chứng học tập: khi phụ huynh hỏi vì sao con kém, giáo viên mở báo cáo từng em, thấy em học bao nhiêu ngày so với trung vị lớp, bài nào bỏ lỡ, từ nào hay sai, rồi in hoặc lưu PDF gửi phụ huynh.
+- Cần chú ý khi: bỏ lỡ ít nhất 1 bài đã tới hạn, số ngày học dưới một nửa mức của lớp (tính trên số ngày đã ở lớp, chỉ xét khi lớp học ít nhất 1 ngày trong khoảng đó), hoặc 7 ngày gần nhất không học.
+- Mỗi tối Chủ nhật giáo viên nhận mail tóm tắt từng lớp. Admin xem khung "Giáo viên dùng thử" để biết có ai dùng các tính năng sẽ thu phí.
+
 ## 7. Cách test chung
 
 - Unit: tính trạng thái bài (Chưa làm, Đang làm, Đã nộp, Nộp trễ, Bỏ lỡ) theo giờ Việt Nam, điểm bài, quy tắc vào lớp sau hạn.

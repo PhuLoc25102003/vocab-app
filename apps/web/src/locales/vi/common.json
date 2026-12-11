@@ -197,7 +197,9 @@
     "adminClasses": "Lớp học & Học sinh",
     "adminClassesDescription": "Quản lý toàn bộ lớp học của từng giáo viên và học sinh chưa tham gia lớp.",
     "leaderboard": "Xếp hạng",
-    "weeklyReport": "Báo cáo tuần"
+    "weeklyReport": "Báo cáo tuần",
+    "classReport": "Báo cáo lớp",
+    "studentReport": "Báo cáo học sinh"
   },
   "session": {
     "login": "Đăng nhập",
@@ -292,5 +294,6 @@
     "done": "Đã huỷ nhận mail nhắc học. Bạn có thể bật lại ở trang Tài khoản.",
     "missing": "Liên kết thiếu mã. Hãy mở lại liên kết trong mail, hoặc tắt mail ở trang Tài khoản.",
     "goHome": "Về trang chủ"
-  }
+  },
+  "trialNotice": "Đang thử nghiệm: miễn phí toàn bộ. Sau đó vẫn có gói miễn phí, người dùng sớm được ưu đãi."
 }

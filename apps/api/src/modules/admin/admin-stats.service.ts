@@ -7,6 +7,7 @@ export class AdminStatsService {
   constructor(private readonly stats: AdminStatsRepository) {}
 
   async overview() {
-    return ok(await this.stats.count());
+    const [stats, usage] = await Promise.all([this.stats.count(), this.stats.usage()]);
+    return ok({ ...stats, usage });
   }
 }

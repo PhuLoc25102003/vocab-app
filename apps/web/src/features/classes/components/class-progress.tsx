@@ -7,7 +7,7 @@ import {
   type ClassProgressStudent,
   type ProgressStatus,
 } from '@vocab/shared';
-import { BellRing, CircleCheck, Minus } from 'lucide-react';
+import { BellRing, CircleCheck, FileBarChart, Minus } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
@@ -311,7 +311,15 @@ export function ClassProgress({ classId }: { classId: string }) {
         aria-label={t('classProgress.matrixTitle')}
         className="glass-surface flex min-w-0 flex-col gap-3 rounded-xl border border-border p-4 sm:p-5"
       >
-        <h2 className="text-h3">{t('classProgress.matrixTitle')}</h2>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="text-h3">{t('classProgress.matrixTitle')}</h2>
+          <Button asChild variant="secondary">
+            <Link href={`/classes/${classId}/report` as Route}>
+              <FileBarChart aria-hidden className="size-4" />
+              {t('report.open')}
+            </Link>
+          </Button>
+        </div>
         <Matrix classId={classId} data={progress.data} />
         <Legend />
       </section>

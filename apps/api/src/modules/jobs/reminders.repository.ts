@@ -11,6 +11,15 @@ export interface DailyCandidate {
   dueCards: number;
 }
 
+export interface TeacherWeeklyTarget {
+  id: string;
+  email: string;
+  displayName: string;
+  locale: string;
+  notificationPrefs: unknown;
+  classIds: string[];
+}
+
 export interface WeeklyTarget {
   id: string;
   role: 'STUDENT' | 'TEACHER' | 'ADMIN';
@@ -108,6 +117,27 @@ export class RemindersRepository extends BaseRepository {
       LIMIT ${REMINDER_BATCH}::int`;
   }
 
+  /**
+   * Giáo viên nhận mail báo cáo lớp tuần (issue #501): còn hoạt động, chưa nhận mail của tuần
+   * `week`, có lớp chưa lưu trữ với ít nhất một học sinh. `classIds` là các lớp đó, cũ trước.
+   */
+  findTeacherWeeklyTargets(week: string) {
+    return this.prisma.$queryRaw<TeacherWeeklyTarget[]>`
+      SELECT u.id, u.email, u."displayName", u.locale, u."notificationPrefs",
+        array_agg(c.id ORDER BY c."createdAt") AS "classIds"
+      FROM "User" u
+      JOIN "Class" c ON c."teacherId" = u.id AND c."archivedAt" IS NULL
+      WHERE u."lockedAt" IS NULL AND u."deletedAt" IS NULL
+        AND u.role IN ('TEACHER', 'ADMIN')
+        AND EXISTS (SELECT 1 FROM "ClassMember" m WHERE m."classId" = c.id)
+        AND NOT EXISTS (
+          SELECT 1 FROM "ReminderLog" r
+          WHERE r."userId" = u.id AND r.kind = 'TEACHER_WEEKLY_REPORT' AND r.key = ${week}
+        )
+      GROUP BY u.id
+      LIMIT ${REMINDER_BATCH}::int`;
+  }
+
   /** Người nhận mail: email, tên, ngôn ngữ, cài đặt nhắc và có Web Push không. */
   findMailTargets(userIds: readonly string[]) {
     return this.prisma.user.findMany({
@@ -134,7 +164,7 @@ export class RemindersRepository extends BaseRepository {
   async logReminders(
     rows: readonly {
       userId: string;
-      kind: 'DAILY' | 'ASSIGNMENT_DUE' | 'WEEKLY_REPORT';
+      kind: 'DAILY' | 'ASSIGNMENT_DUE' | 'WEEKLY_REPORT' | 'TEACHER_WEEKLY_REPORT';
       key: string;
     }[],
   ) {

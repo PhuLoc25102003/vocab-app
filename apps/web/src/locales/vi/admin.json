@@ -35,7 +35,8 @@
     "todo": "Cần xử lý",
     "roles": "Vai trò",
     "newUsers": "Người dùng mới",
-    "newPublic": "Bộ công khai mới"
+    "newPublic": "Bộ công khai mới",
+    "trial": "Giáo viên dùng thử"
   },
   "charts": {
     "signups": "Đăng ký mới",
@@ -158,7 +159,6 @@
     "reason": "Lý do ẩn"
   },
   "locked": "Đã khoá",
-  "active": "Đang hoạt động",
   "tabs": {
     "users": "Người dùng",
     "usersMobile": "Người dùng",
@@ -305,5 +305,21 @@
     },
     "noTeacherMatch": "Không tìm thấy giáo viên hoặc lớp học nào khớp với từ khoá.",
     "noUnassignedMatch": "Không tìm thấy học sinh nào khớp với bộ lọc."
+  },
+  "trial": {
+    "caption": "Số lần dùng các tính năng sẽ thu phí trong 30 ngày",
+    "teachers": "Giáo viên",
+    "twoClasses": "Có từ 2 lớp",
+    "classSize": "Sĩ số trung vị",
+    "feature": "Tính năng (30 ngày)",
+    "count": "Lần dùng",
+    "users": "Số người",
+    "events": {
+      "BECOME_TEACHER": "Bật tài khoản giáo viên",
+      "EXPORT_XLSX": "Xuất báo cáo Excel",
+      "PRINT_REPORT": "In báo cáo",
+      "SEND_REMINDER": "Gửi lời nhắc học sinh",
+      "VIEW_SET_LEARNERS": "Thấy người học ngoài lớp"
+    }
   }
 }

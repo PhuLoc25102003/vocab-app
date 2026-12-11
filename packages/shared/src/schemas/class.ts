@@ -473,6 +473,16 @@ export const classOptionListResponseSchema = z.object({ data: z.array(classOptio
 /** Số từ dùng trong hồ sơ học sinh: chỉ thẻ của các bộ đã giao cho lớp (issue #496). */
 export const MEMBER_INSIGHT_LIMITS = { scores: 6, hardWords: 5, days: 7 } as const;
 
+/** Khoảng ngày xem hồ sơ và báo cáo (issue #501): 7 hoặc 30 ngày học gần nhất. */
+export const REPORT_RANGES = [7, 30] as const;
+export type ReportRange = (typeof REPORT_RANGES)[number];
+export const reportRangeSchema = z.coerce
+  .number()
+  .pipe(z.union([z.literal(7), z.literal(30)]))
+  .default(7);
+export const reportRangeQuerySchema = z.object({ days: reportRangeSchema });
+export type ReportRangeQuery = z.infer<typeof reportRangeQuerySchema>;
+
 /**
  * Hồ sơ học sinh cho giáo viên: em thuộc bao nhiêu từ của các bộ đã giao, em có chăm học không,
  * điểm đang lên hay xuống, em hay sai từ nào. `words` cộng lại bằng `total`.
@@ -486,7 +496,7 @@ export const memberInsightsSchema = z.object({
     notStarted: z.number().int(),
   }),
   activity: z.object({
-    /** 7 ngày học gần nhất (giờ Việt Nam), cũ trước, mới nhất là hôm nay. */
+    /** 7 hoặc 30 ngày học gần nhất (giờ Việt Nam), cũ trước, mới nhất là hôm nay. */
     days: z.array(z.object({ day: z.string(), answers: z.number().int() })),
     activeDays: z.number().int(),
     answers: z.number().int(),

@@ -342,3 +342,22 @@ export const setOptionSchema = z.object({
 });
 export type SetOption = z.infer<typeof setOptionSchema>;
 export const setOptionListResponseSchema = z.object({ data: z.array(setOptionSchema) });
+
+/** Người đã học một bộ từ chia sẻ, chỉ đếm, không có tên (issue #501). Chủ bộ từ không tính. */
+export const SET_LEARNER_WINDOW_DAYS = 30;
+export const setLearnersSchema = z.object({
+  /** Người có tài khoản đã học bộ này trong 30 ngày. */
+  learners30d: z.number().int(),
+  /** Trong số đó, người có học trong 7 ngày gần nhất. */
+  active7d: z.number().int(),
+  /** Đang là học sinh một lớp của chủ bộ từ. */
+  inMyClasses: z.number().int(),
+  notInMyClasses: z.number().int(),
+});
+export type SetLearners = z.infer<typeof setLearnersSchema>;
+export const setLearnersResponseSchema = z.object({ data: setLearnersSchema });
+
+/** Lời mời vào lớp khi học bộ từ của một giáo viên có lớp. Không bao giờ chứa mã lớp. */
+export const setTeacherInviteSchema = z.object({ teacherName: z.string() }).nullable();
+export type SetTeacherInvite = z.infer<typeof setTeacherInviteSchema>;
+export const setTeacherInviteResponseSchema = z.object({ data: setTeacherInviteSchema });

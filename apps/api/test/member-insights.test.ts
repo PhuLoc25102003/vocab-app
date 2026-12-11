@@ -63,6 +63,23 @@ describe('hồ sơ học sinh (issue #496)', () => {
     expect(result.activity.lastStudiedAt).toBe('2026-12-11T01:00:00.000Z');
   });
 
+  it('khoảng 30 ngày trả đủ 30 ngày, cũ nhất trước (issue #501)', () => {
+    const result = buildMemberInsights(
+      {
+        cards: [],
+        attempts: [{ createdAt: new Date('2026-11-12T03:00:00.000Z'), timeMs: 10_000 }],
+        lastStudiedAt: null,
+        submissions: [],
+      },
+      NOW,
+      30,
+    );
+    expect(result.activity.days).toHaveLength(30);
+    expect(result.activity.days[0]).toEqual({ day: '2026-11-12', answers: 1 });
+    expect(result.activity.days.at(-1)?.day).toBe('2026-12-11');
+    expect(result.activity.activeDays).toBe(1);
+  });
+
   it('điểm bài nộp xếp cũ trước, bỏ bài không chấm điểm', () => {
     const result = buildMemberInsights(
       {

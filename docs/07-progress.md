@@ -25,8 +25,8 @@ Tỉ lệ tính theo số đầu việc, không phản ánh khối lượng củ
 | 4. Luyện nói và offline | Luyện phát âm, học khi mất mạng            |       6 |       6 | Xong       |
 | 5. Vai trò và lớp học   | Tổng quan theo vai trò, giao và nộp bài    |      39 |      39 | Xong       |
 | 6. Đa ngôn ngữ          | Toàn bộ giao diện tiếng Việt và tiếng Anh  |      22 |      22 | Xong       |
-| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      63 |      63 | Xong       |
-| **Toàn dự án**          |                                            | **250** | **254** | **98%**    |
+| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      70 |      70 | Xong       |
+| **Toàn dự án**          |                                            | **257** | **261** | **98%**    |
 
 ## Cách cập nhật
 
@@ -608,6 +608,13 @@ Thiết kế ở mục "5a. Danh sách lớn" của `docs/use-cases/06-vai-tro-v
 - [x] **7.25** Vercel không bỏ sót bản build khi merge kiểu rebase: `vercel-ignore-build.sh` so với bản deploy thành công gần nhất (`VERCEL_GIT_PREVIOUS_SHA`) thay vì chỉ commit cuối; trước đó merge #446 không tạo bản Preview vì commit cuối chỉ đổi test của API.
 - [x] **7.59** Giáo viên quản lý học sinh (issue #496): một cách tính trạng thái bài cho mọi màn hình (theo bài nộp và ngày vào lớp, tự học ngoài bài không tính là đã làm, điểm trung bình theo điểm bài nộp); Tổng quan giáo viên chỉ nói về lớp; hồ sơ học sinh có độ thuộc từ các bộ đã giao, 7 ngày học, điểm gần đây, từ hay sai (`GET /classes/:id/members/:userId/insights`); tab Tiến độ của lớp có danh sách cần nhắc kèm nút nhắc (thông báo `TEACHER_REMINDER`, Web Push, 12 giờ một lần) và bảng học sinh × 8 bài gần nhất (`GET /classes/:id/progress`, `POST /classes/:id/reminders`) (#497).
 - [x] **7.60** Quản trị người dùng (issue #498): super admin theo cột `User.isSuperAdmin` (đặt bằng SQL) hoặc biến `SUPER_ADMIN_EMAILS` của API, không ai đổi vai trò, khoá hay xoá được (403 `SUPER_ADMIN_PROTECTED`), admin khác vẫn đổi được vai trò của mọi người còn lại; xoá hẳn tài khoản rác `DELETE /admin/users/:id` (dữ liệu xoá theo cascade, bắt gõ lại email); đổi vai trò qua hộp xác nhận, cấp ADMIN có cảnh báo riêng.
+- [x] **7.61** Học sinh tự bật tài khoản giáo viên (issue #501): `POST /users/me/teacher`, nút ở Cài đặt, trang Lớp (`/classes?teacher=1`) và trang chủ ("Dành cho giáo viên").
+- [x] **7.62** Giáo viên mới có ba bước bắt đầu (tạo lớp, học sinh vào lớp, giao bộ từ) và dòng thông báo đang thử nghiệm miễn phí ở Tổng quan và trang chủ (issue #501).
+- [x] **7.63** Chủ bộ từ chia sẻ thấy số người đã học trong 30 ngày, bao nhiêu em chưa ở lớp nào của mình (`GET /sets/:id/learners`); người học bộ của giáo viên có lớp thấy lời mời xin mã lớp (`GET /sets/:id/teacher-invite`, không trả mã lớp) (issue #501).
+- [x] **7.64** Hồ sơ học sinh xem 7 hoặc 30 ngày (`?days=7|30`) (issue #501).
+- [x] **7.65** Báo cáo lớp và báo cáo từng em (issue #501): `GET /classes/:id/report?days=`, `summarizeClassReport` ở shared (trung vị lớp, lý do cần chú ý, chỉ tính từ ngày vào lớp); trang `/classes/:id/report` và `/classes/:id/members/:userId/report` in A4 nền trắng; xuất Excel hai sheet.
+- [x] **7.66** Mail báo cáo lớp tuần cho giáo viên (`ReminderKind.TEACHER_WEEKLY_REPORT`, migration `add_teacher_weekly_report`) (issue #501).
+- [x] **7.67** Đo đợt thử giáo viên (issue #501): bảng `UsageEvent` (migration `add_usage_events`), `POST /usage-events`, `adminStats.usage` và khung "Giáo viên dùng thử" ở trang admin.
 
 ## Quyết định cần chốt
 

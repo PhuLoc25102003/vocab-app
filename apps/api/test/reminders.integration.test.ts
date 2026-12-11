@@ -118,7 +118,13 @@ describe('POST /internal/jobs/daily-reminders', () => {
     await dueCards(doneToday, 12);
 
     const { body } = await run().expect(200);
-    expect(body.data).toEqual({ daily: 2, assignments: 0, emails: 2, weeklyEmails: 0 });
+    expect(body.data).toEqual({
+      daily: 2,
+      assignments: 0,
+      emails: 2,
+      weeklyEmails: 0,
+      teacherEmails: 0,
+    });
 
     const notes = await prisma.notification.findMany({ select: { userId: true, data: true } });
     expect(notes).toEqual(
@@ -135,6 +141,7 @@ describe('POST /internal/jobs/daily-reminders', () => {
       assignments: 0,
       emails: 0,
       weeklyEmails: 0,
+      teacherEmails: 0,
     });
   });
 
@@ -148,6 +155,7 @@ describe('POST /internal/jobs/daily-reminders', () => {
       assignments: 0,
       emails: 0,
       weeklyEmails: 0,
+      teacherEmails: 0,
     });
     expect(await prisma.reminderLog.count()).toBe(0);
 
@@ -157,6 +165,7 @@ describe('POST /internal/jobs/daily-reminders', () => {
       assignments: 0,
       emails: 1,
       weeklyEmails: 0,
+      teacherEmails: 0,
     });
   });
 
@@ -196,6 +205,7 @@ describe('POST /internal/jobs/daily-reminders', () => {
       assignments: 1,
       emails: 1,
       weeklyEmails: 0,
+      teacherEmails: 0,
     });
     const note = await prisma.notification.findFirstOrThrow({ where: { userId: waiting } });
     expect(note).toMatchObject({
@@ -284,5 +294,58 @@ describe('POST /internal/jobs/daily-reminders', () => {
     // Thứ Hai chạy lại không gửi trùng tuần đó.
     vi.setSystemTime(studyDayAt(20, '2026-11-30'));
     expect((await run().expect(200)).body.data.weeklyEmails).toBe(0);
+  });
+
+  it('tối Chủ nhật gửi giáo viên mail báo cáo lớp có em cần chú ý, một lần mỗi tuần (issue #501)', async () => {
+    vi.setSystemTime(studyDayAt(20, '2026-11-29'));
+    const klass = await prisma.class.create({
+      data: { teacherId, name: 'Lớp 6A', joinCode: 'TWR001' },
+    });
+    const an = await createUser('an');
+    const binh = await createUser('binh');
+    await prisma.classMember.createMany({
+      data: [
+        { classId: klass.id, userId: an, joinedAt: daysAgo(30) },
+        { classId: klass.id, userId: binh, joinedAt: daysAgo(30) },
+      ],
+    });
+    const studied = await prisma.studySession.create({
+      data: { userId: an, setId, mode: 'FLASHCARD', startedAt: daysAgo(1) },
+    });
+    await prisma.attempt.create({
+      data: {
+        sessionId: studied.id,
+        cardId: cardIds[0]!,
+        answer: 'known',
+        isCorrect: true,
+        timeMs: 1,
+        createdAt: daysAgo(1),
+      },
+    });
+    const task = await prisma.assignment.create({
+      data: { classId: klass.id, setId, mode: 'FLASHCARD', dueAt: daysAgo(2) },
+    });
+    await prisma.assignmentSubmission.create({
+      data: { assignmentId: task.id, userId: an, submittedAt: daysAgo(3), score: 80 },
+    });
+    // Lớp không có học sinh thì không tính.
+    const lonely = (
+      await prisma.user.create({
+        data: { email: 'lonely@example.com', displayName: 'lonely', role: 'TEACHER' },
+      })
+    ).id;
+    await prisma.class.create({ data: { teacherId: lonely, name: 'Trống', joinCode: 'TWR002' } });
+
+    const { body } = await run().expect(200);
+    expect(body.data.teacherEmails).toBe(1);
+    const mail = mailer.sent.find(({ to }) => to === 'teacher@example.com');
+    expect(mail?.subject).toBe('📋 1 học sinh cần chú ý tuần này');
+    expect(mail?.text).toContain('Lớp 6A: Nộp 50% bài');
+    expect(mail?.text).toContain('binh (bỏ lỡ 1/1 bài');
+    expect(mail?.text).toContain(`/classes/${klass.id}/report`);
+    expect(mailer.sent.some(({ to }) => to === 'lonely@example.com')).toBe(false);
+
+    vi.setSystemTime(studyDayAt(20, '2026-11-30'));
+    expect((await run().expect(200)).body.data.teacherEmails).toBe(0);
   });
 });

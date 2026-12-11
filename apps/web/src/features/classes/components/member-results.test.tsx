@@ -138,6 +138,19 @@ describe('MemberResults', () => {
     expect(items[0]).toHaveTextContent('Unit 2');
   });
 
+  it('chọn 30 ngày qua URL thì tải hồ sơ 30 ngày, nút 7 ngày bỏ tham số', async () => {
+    navigation.params = new URLSearchParams('days=30');
+    renderPage();
+
+    const current = await screen.findByRole('link', { name: '30 ngày' });
+    expect(current).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByRole('link', { name: '7 ngày' })).toHaveAttribute(
+      'href',
+      '/classes/c1/members/u1',
+    );
+    expect(getMemberInsights).toHaveBeenCalledWith('c1', 'u1', 30);
+  });
+
   it('tìm kiếm bài đã giao theo tên bộ từ', async () => {
     renderPage();
 

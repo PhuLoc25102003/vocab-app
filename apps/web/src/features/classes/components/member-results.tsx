@@ -12,11 +12,14 @@ import { ErrorState } from '@/components/common/error-state';
 import { LoadingState } from '@/components/common/loading-state';
 import { ListNoMatch, ListPager, ListPanel, ListToolbar } from '@/components/common/list-panel';
 import { PageHeader } from '@/components/common/page-header';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { FileText } from 'lucide-react';
 import { HttpError } from '@/lib/http';
 import { classKeys, getMember, getMemberInsights, listMemberResults } from '../api';
 import { formatDate, formatDateTime } from '../format';
 import { MemberInsights } from './member-insights';
+import { RangeSwitch, readRange } from './range-switch';
 import { ProgressLabel } from './status-label';
 import { useTranslation } from 'react-i18next';
 
@@ -78,9 +81,10 @@ export function MemberResults({ classId, userId }: { classId: string; userId: st
     queryKey: classKeys.memberResults(classId, userId),
     queryFn: () => listMemberResults(classId, userId),
   });
+  const days = readRange(searchParams?.get('days'));
   const insights = useQuery({
-    queryKey: classKeys.memberInsights(classId, userId),
-    queryFn: () => getMemberInsights(classId, userId),
+    queryKey: classKeys.memberInsights(classId, userId, days),
+    queryFn: () => getMemberInsights(classId, userId, days),
   });
 
   const base = `/classes/${classId}/members/${userId}`;
@@ -98,6 +102,7 @@ export function MemberResults({ classId, userId }: { classId: string; userId: st
     if (nextStatus) params.set('status', nextStatus);
     if (nextQ) params.set('q', nextQ);
     if (nextPage > 1) params.set('page', String(nextPage));
+    if (days !== 7) params.set('days', String(days));
     const query = params.toString();
     return `${base}${query ? `?${query}` : ''}` as Route;
   };
@@ -214,6 +219,26 @@ export function MemberResults({ classId, userId }: { classId: string; userId: st
                   : t('profile.neverStudied')
               }`
             : joined
+        }
+        actions={
+          <div className="flex flex-wrap items-center gap-2">
+            <Button asChild variant="secondary">
+              <Link href={`${base}/report${days === 30 ? '?days=30' : ''}` as Route}>
+                <FileText aria-hidden className="size-4" />
+                {t('studentReport.open')}
+              </Link>
+            </Button>
+            <RangeSwitch
+              value={days}
+              hrefFor={(next) => {
+                const params = new URLSearchParams(searchParams?.toString() ?? '');
+                if (next === 7) params.delete('days');
+                else params.set('days', String(next));
+                const query = params.toString();
+                return `${base}${query ? `?${query}` : ''}` as Route;
+              }}
+            />
+          </div>
         }
       />
       {insightContent}

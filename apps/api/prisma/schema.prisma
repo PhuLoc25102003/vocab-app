@@ -105,6 +105,7 @@ model User {
   pushSubscriptions   PushSubscription[]
   emailLogs           EmailLog[]
   gameHighScores      GameHighScore[]
+  usageEvents         UsageEvent[]
 }
 
 model RefreshSession {
@@ -333,6 +334,8 @@ enum ReminderKind {
   ASSIGNMENT_DUE
   /// Mail báo cáo tuần, một lần mỗi tuần; `key` là thứ Hai của tuần được báo cáo (YYYY-MM-DD).
   WEEKLY_REPORT
+  /// Mail báo cáo lớp tuần cho giáo viên (issue #501); `key` là thứ Hai của tuần được báo cáo.
+  TEACHER_WEEKLY_REPORT
 }
 
 /// Đã nhắc ai, việc gì, để job chạy lại không gửi trùng.
@@ -477,5 +480,27 @@ model AssignmentSubmission {
   user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([assignmentId, userId])
+  @@index([userId])
+}
+
+/// Loại sự kiện sử dụng đo trong đợt thử của giáo viên (issue #501).
+enum UsageEventType {
+  BECOME_TEACHER
+  EXPORT_XLSX
+  PRINT_REPORT
+  SEND_REMINDER
+  VIEW_SET_LEARNERS
+}
+
+/// Mỗi lần dùng một tính năng sẽ thu phí, để biết có ai dùng trước khi làm gói (issue #501).
+model UsageEvent {
+  id        String         @id @default(cuid())
+  userId    String
+  type      UsageEventType
+  createdAt DateTime       @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([type, createdAt])
   @@index([userId])
 }

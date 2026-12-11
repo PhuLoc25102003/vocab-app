@@ -197,7 +197,9 @@
     "adminClasses": "Classes & Students",
     "adminClassesDescription": "Manage all classes by teacher and unassigned students.",
     "leaderboard": "Leaderboard",
-    "weeklyReport": "Weekly report"
+    "weeklyReport": "Weekly report",
+    "classReport": "Class report",
+    "studentReport": "Student report"
   },
   "session": {
     "login": "Sign in",
@@ -292,5 +294,6 @@
     "done": "You're unsubscribed. You can turn reminders back on in Account.",
     "missing": "This link is missing its code. Open the link from the email again, or turn emails off in Account.",
     "goHome": "Go to home page"
-  }
+  },
+  "trialNotice": "In trial: everything is free. A free plan stays afterwards, and early users get a discount."
 }

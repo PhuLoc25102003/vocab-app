@@ -66,7 +66,10 @@
     "noUpcoming": "Không có bài nào sắp đến hạn.",
     "recent": "Bài vừa nộp",
     "noRecent": "Chưa có học sinh nào nộp bài.",
-    "late": " · trễ"
+    "late": " · trễ",
+    "stepDone": "Đã xong",
+    "seeCode": "Xem mã lớp",
+    "assignFirst": "Giao bộ từ"
   },
   "teacher": {
     "sortCreated": "Mới tạo trước",
@@ -414,7 +417,7 @@
     "mastered": "Từ đã thuộc",
     "hardCount": "{{count}} từ hay sai",
     "activeDays": "Ngày học",
-    "activityNote": "7 ngày qua · {{minutes}} phút · {{answers}} câu",
+    "activityNote": "{{days}} ngày qua · {{minutes}} phút · {{answers}} câu",
     "handedIn": "Bài đã nộp",
     "handedInNote": "{{late}} trễ · {{missed}} bỏ lỡ",
     "average": "Điểm TB",
@@ -428,7 +431,7 @@
       "hard": "Hay sai",
       "notStarted": "Chưa học"
     },
-    "daysTitle": "7 ngày qua",
+    "daysTitle": "{{days}} ngày qua",
     "daysList": "Số câu trả lời mỗi ngày",
     "dayAnswers_one": "{{day}}: {{count}} câu",
     "dayAnswers_other": "{{day}}: {{count}} câu",
@@ -471,5 +474,132 @@
     "noDue": "Không hạn",
     "notRequired": "Không phải làm",
     "noAssignments": "Lớp chưa có bài giao. Giao bài ở tab Bài tập để theo dõi tiến độ."
+  },
+  "range": {
+    "label": "Khoảng thời gian",
+    "days_one": "{{count}} ngày",
+    "days_other": "{{count}} ngày"
+  },
+  "report": {
+    "open": "Báo cáo",
+    "eyebrow": "Báo cáo học tập",
+    "loading": "Đang lập báo cáo",
+    "failed": "Chưa lập được báo cáo.",
+    "notFound": "Không tìm thấy lớp",
+    "notFoundHint": "Lớp đã bị xoá hoặc bạn không phải giáo viên của lớp.",
+    "noStudentsHint": "Gửi mã lớp cho học sinh. Khi các em vào lớp và học, báo cáo sẽ có số liệu.",
+    "excel": "Xuất Excel",
+    "print": "In / Lưu PDF",
+    "teacher": "Giáo viên: {{name}}",
+    "range_one": "{{from}} – {{to}} ({{count}} ngày)",
+    "range_other": "{{from}} – {{to}} ({{count}} ngày)",
+    "students_one": "{{count}} học sinh",
+    "students_other": "{{count}} học sinh",
+    "printedOn": "Lập ngày {{date}} từ số liệu học trên app. Ngày học tính theo giờ Việt Nam.",
+    "kpi": {
+      "handIn": "Tỉ lệ nộp bài",
+      "handInNote": "{{done}}/{{due}} lượt bài đã tới hạn",
+      "noDue": "Chưa có bài tới hạn",
+      "medianDays": "Ngày học (trung vị)",
+      "medianNote": "Em ở giữa lớp học bấy nhiêu ngày",
+      "medianMastered": "Từ đã thuộc (trung vị)",
+      "masteredNote": "Trên tổng số từ đã giao",
+      "attention": "Cần chú ý",
+      "attentionValue_one": "{{count}} em",
+      "attentionValue_other": "{{count}} em",
+      "attentionNote": "Bỏ lỡ bài hoặc học quá ít"
+    },
+    "attentionTitle": "Cần chú ý",
+    "attentionHint": "Lý do lấy từ số liệu học thật, so với các bạn cùng lớp. Bấm tên em để mở báo cáo gửi phụ huynh.",
+    "noAttention": "Không có em nào cần chú ý trong khoảng này.",
+    "reason": {
+      "missed_one": "Bỏ lỡ {{count}}/{{due}} bài đã tới hạn",
+      "missed_other": "Bỏ lỡ {{count}}/{{due}} bài đã tới hạn",
+      "lowDays": "Học {{active}}/{{eligible}} ngày, lớp trung vị {{median}}/{{days}} ngày",
+      "idle_one": "{{count}} ngày gần nhất không học",
+      "idle_other": "{{count}} ngày gần nhất không học"
+    },
+    "studentsTitle": "Từng học sinh",
+    "flagged": "Cần chú ý",
+    "legend": {
+      "studied": "Có học",
+      "idle": "Không học",
+      "beforeJoin": "Chưa vào lớp"
+    },
+    "dayAnswers_one": "{{day}}: {{count}} câu",
+    "dayAnswers_other": "{{day}}: {{count}} câu",
+    "dayBeforeJoin": "{{day}}: chưa vào lớp",
+    "daysSummary": "Học {{active}} trên {{eligible}} ngày",
+    "noDueShort": "Chưa có bài",
+    "missedShort_one": "Bỏ lỡ {{count}}",
+    "missedShort_other": "Bỏ lỡ {{count}}",
+    "never": "Chưa học",
+    "col": {
+      "student": "Học sinh",
+      "activeDays": "Ngày học",
+      "answers": "Số câu",
+      "minutes": "Phút",
+      "handedIn": "Bài đã nộp",
+      "late": "Nộp trễ",
+      "missed": "Bỏ lỡ",
+      "mastered": "Từ đã thuộc",
+      "average": "Điểm TB",
+      "lastStudied": "Học lần cuối",
+      "attention": "Cần chú ý"
+    },
+    "xlsxTitle": "Báo cáo lớp {{name}} từ {{from}} đến {{to}}",
+    "sheetSummary": "Tổng hợp",
+    "sheetWork": "Bài tập",
+    "noData": "Chưa có dữ liệu",
+    "noAssignments": "Chưa có bài nào trong khoảng này",
+    "conclusion": {
+      "days": "Em học {{active}}/{{eligible}} ngày, các bạn trong lớp trung vị {{median}}/{{days}} ngày.",
+      "missed_one": "Em bỏ lỡ {{count}} trong {{due}} bài đã tới hạn.",
+      "missed_other": "Em bỏ lỡ {{count}} trong {{due}} bài đã tới hạn.",
+      "allIn": "Em đã nộp đủ {{due}} bài đã tới hạn.",
+      "attention": "Em cần học đều hơn và làm đủ bài được giao.",
+      "ok": "Em học khá đều, có thể học thêm vài ngày mỗi tuần.",
+      "good": "Em học đều và theo kịp các bạn."
+    }
+  },
+  "studentReport": {
+    "open": "Báo cáo cho phụ huynh",
+    "back": "Về hồ sơ học sinh",
+    "eyebrow": "Báo cáo học tập cá nhân",
+    "class": "Lớp {{name}}",
+    "joined": "Vào lớp {{date}}",
+    "summary": "Tóm tắt",
+    "compareTitle": "So với cả lớp",
+    "me": "Em",
+    "classMedian": "Lớp",
+    "compareSr": "Em {{mine}}, lớp trung vị {{median}}",
+    "medianHint": "\"Lớp\" là trung vị: một nửa lớp cao hơn, một nửa thấp hơn.",
+    "metric": {
+      "days": "Số ngày học",
+      "answers": "Số câu đã làm",
+      "mastered": "Từ đã thuộc"
+    },
+    "unit": {
+      "days_one": "trên {{count}} ngày",
+      "days_other": "trên {{count}} ngày",
+      "answers": "câu",
+      "words_one": "trên {{count}} từ",
+      "words_other": "trên {{count}} từ"
+    },
+    "calendarTitle": "Lịch học",
+    "calendar": "Lịch các ngày học",
+    "time": "Khoảng {{minutes}} phút, {{answers}} câu trả lời.",
+    "workTitle": "Bài được giao: đã nộp {{done}}/{{due}}",
+    "col": {
+      "set": "Bộ từ",
+      "due": "Hạn",
+      "result": "Kết quả",
+      "score": "Điểm"
+    },
+    "hardTitle": "Từ em hay sai",
+    "lapses_one": "Sai {{count}} lần",
+    "lapses_other": "Sai {{count}} lần",
+    "signTeacher": "Giáo viên",
+    "signParent": "Phụ huynh"
   }
 }

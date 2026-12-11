@@ -6,6 +6,7 @@ import {
   HttpCode,
   HttpStatus,
   Patch,
+  Post,
   Req,
   Res,
   UseGuards,
@@ -55,6 +56,13 @@ export class UsersController {
       this.refreshCookie.set(reply, session.refreshToken, session.refreshExpiresAt);
     }
     return body;
+  }
+
+  @Post('me/teacher')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Tự bật tài khoản giáo viên' })
+  becomeTeacher(@CurrentUser() user: CurrentUserData) {
+    return this.users.becomeTeacher(user.id);
   }
 
   @Delete('me')

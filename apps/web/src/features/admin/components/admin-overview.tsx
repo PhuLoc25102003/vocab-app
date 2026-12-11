@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import type { AdminStats } from '@vocab/shared';
+import { USAGE_EVENT_TYPES, type AdminStats } from '@vocab/shared';
 import {
   Activity,
   BookMarked,
@@ -196,6 +196,67 @@ function TodoRow({
 }
 
 /** Tổng quan ADMIN (việc 5.22): "Hệ thống có tăng trưởng không, có gì cần xử lý?". */
+/**
+ * Đợt thử giáo viên (issue #501): có bao nhiêu giáo viên, dạy mấy lớp, lớp đông cỡ nào và có ai
+ * dùng các tính năng sẽ thu phí trong 30 ngày. Loại chưa ai dùng vẫn hiện số 0 để dễ so.
+ */
+function TrialUsage({ usage, locale }: { usage: AdminStats['usage']; locale: string }) {
+  const { t } = useTranslation('admin');
+  const byType = new Map(usage.events30d.map((row) => [row.type, row]));
+  return (
+    <Panel title={t('panels.trial')}>
+      <dl className="grid grid-cols-3 gap-3">
+        {(
+          [
+            ['teachers', usage.teachers],
+            ['twoClasses', usage.teachersWithTwoClasses],
+            ['classSize', usage.medianClassSize],
+          ] as const
+        ).map(([key, value]) => (
+          <div key={key} className="flex flex-col gap-0.5">
+            <dt className="text-small text-text-muted">{t(`trial.${key}`)}</dt>
+            <dd className="text-h2 font-bold tabular-nums">{formatNum(value, locale)}</dd>
+          </div>
+        ))}
+      </dl>
+      <table className="w-full border-collapse text-small">
+        <caption className="sr-only">{t('trial.caption')}</caption>
+        <thead>
+          <tr className="border-b border-border-strong text-left text-text-muted">
+            <th scope="col" className="py-2 pr-3 font-medium">
+              {t('trial.feature')}
+            </th>
+            <th scope="col" className="py-2 pr-3 text-right font-medium">
+              {t('trial.count')}
+            </th>
+            <th scope="col" className="py-2 text-right font-medium">
+              {t('trial.users')}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {USAGE_EVENT_TYPES.map((type) => {
+            const row = byType.get(type);
+            return (
+              <tr key={type} className="border-b border-border last:border-b-0">
+                <th scope="row" className="py-2 pr-3 text-left font-normal">
+                  {t(`trial.events.${type}`)}
+                </th>
+                <td className="py-2 pr-3 text-right tabular-nums">
+                  {formatNum(row?.count ?? 0, locale)}
+                </td>
+                <td className="py-2 text-right tabular-nums">
+                  {formatNum(row?.users ?? 0, locale)}
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </Panel>
+  );
+}
+
 export function AdminOverview() {
   const { t, i18n } = useTranslation('admin');
   const stats = useQuery({ queryKey: ADMIN_STATS_QUERY_KEY, queryFn: getAdminStats });
@@ -283,6 +344,7 @@ export function AdminOverview() {
           />
         </div>
       </Panel>
+      <TrialUsage usage={data.usage} locale={i18n.language} />
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel title={t('panels.todo')}>
           <ul className="flex flex-col">

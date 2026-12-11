@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { vm } from '../validation';
 import { roleSchema } from './auth';
 import { paginationMetaSchema, paginationSchema } from './pagination';
+import { USAGE_EVENT_TYPES } from './usage';
 
 export const LOCK_REASON_MAX_LENGTH = 500;
 
@@ -265,6 +266,22 @@ export const adminStatsSchema = z.object({
       createdAt: z.string(),
     }),
   ),
+  /** Đợt thử giáo viên (issue #501): có ai dùng các tính năng sẽ thu phí không. */
+  usage: z.object({
+    teachers: z.number().int(),
+    /** Giáo viên có từ 2 lớp chưa lưu trữ trở lên. */
+    teachersWithTwoClasses: z.number().int(),
+    /** Sĩ số trung vị của các lớp chưa lưu trữ có học sinh. */
+    medianClassSize: z.number().int(),
+    /** Số lần dùng mỗi loại trong 30 ngày, kèm số người dùng khác nhau. */
+    events30d: z.array(
+      z.object({
+        type: z.enum(USAGE_EVENT_TYPES),
+        count: z.number().int(),
+        users: z.number().int(),
+      }),
+    ),
+  }),
   /** Bộ công khai tạo trong 7 ngày, chưa ẩn: hàng chờ rà nội dung. */
   newPublicSets: z.array(
     z.object({
@@ -277,6 +294,7 @@ export const adminStatsSchema = z.object({
   ),
 });
 export type AdminStats = z.infer<typeof adminStatsSchema>;
+export type AdminUsage = AdminStats['usage'];
 export const adminStatsResponseSchema = z.object({ data: adminStatsSchema });
 
 /** ADMIN xếp một học sinh vào lớp, không cần mã tham gia. */

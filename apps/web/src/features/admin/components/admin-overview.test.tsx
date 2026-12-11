@@ -35,6 +35,12 @@ describe('AdminOverview', () => {
           createdAt: '2026-11-21T00:00:00.000Z',
         },
       ],
+      usage: {
+        teachers: 14,
+        teachersWithTwoClasses: 3,
+        medianClassSize: 22,
+        events30d: [{ type: 'PRINT_REPORT', count: 9, users: 4 }],
+      },
       newPublicSets: [
         {
           id: 's1',
@@ -76,5 +82,9 @@ describe('AdminOverview', () => {
       'href',
       '/admin/users',
     );
+    const trial = screen.getByRole('region', { name: 'Giáo viên dùng thử' });
+    expect(within(trial).getByText('22')).toBeVisible();
+    expect(within(trial).getByRole('row', { name: /In báo cáo 9 4/ })).toBeVisible();
+    expect(within(trial).getByRole('row', { name: /Xuất báo cáo Excel 0 0/ })).toBeVisible();
   });
 });

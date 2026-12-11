@@ -36,13 +36,17 @@ import { CurrentUser, OptionalUser } from '../../common/decorators/current-user.
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { OptionalAuth, Public } from '../../common/decorators/public.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
+import { SetLearnersService } from './set-learners.service';
 import { SetsService } from './sets.service';
 
 @ApiTags('sets')
 @ApiBearerAuth()
 @Controller('sets')
 export class SetsController {
-  constructor(private readonly sets: SetsService) {}
+  constructor(
+    private readonly sets: SetsService,
+    private readonly setLearners: SetLearnersService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'Danh sách bộ từ của tôi' })
@@ -75,6 +79,19 @@ export class SetsController {
     @Query(new ZodValidationPipe(publicSeriesQuerySchema)) query: PublicSeriesQuery,
   ) {
     return this.sets.listPublicSeries(query);
+  }
+
+  @Get(':id/learners')
+  @CheckOwnership('set')
+  @ApiOperation({ summary: 'Số người đã học bộ từ, không có tên' })
+  learners(@Param('id') id: string, @CurrentUser() user: CurrentUserData) {
+    return this.setLearners.count(id, user.id);
+  }
+
+  @Get(':id/teacher-invite')
+  @ApiOperation({ summary: 'Lời mời vào lớp của chủ bộ từ, không có mã lớp' })
+  teacherInvite(@Param('id') id: string, @CurrentUser() user: CurrentUserData) {
+    return this.setLearners.invite(id, user.id);
   }
 
   @OptionalAuth()

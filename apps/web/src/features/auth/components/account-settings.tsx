@@ -34,6 +34,7 @@ import { GradeSelect } from './grade-select';
 import { useAuthStore } from '../store';
 import { useTranslation } from 'react-i18next';
 import { ACCOUNT_KEY } from '../hooks/use-account';
+import { BecomeTeacherButton } from './become-teacher';
 
 const isWrongPassword = (error: unknown) =>
   error instanceof HttpError && error.code === ERROR_CODES.WRONG_PASSWORD;
@@ -438,6 +439,15 @@ export function AccountSettings({
           />
           <SettingRow label={t('sessions')} value={t('sessionsHint')} action={<LogoutAll />} />
         </Section>
+        {role === 'STUDENT' ? (
+          <Section
+            id="teacher-heading"
+            title={t('becomeTeacher.section')}
+            description={t('becomeTeacher.sectionHint')}
+          >
+            <BecomeTeacherButton className="self-start" />
+          </Section>
+        ) : null}
         {children}
         <Section
           id="delete-heading"

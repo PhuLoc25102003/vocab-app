@@ -5,6 +5,7 @@ import {
   startOfStudyDay,
   startOfStudyWeek,
   STUDY_DAY_OFFSET_HOURS,
+  summarizeClassReport,
   toStudyDay,
 } from '@vocab/shared';
 import { ok } from '../../common/base/pagination';
@@ -17,6 +18,9 @@ import { StatsService } from '../progress/stats.service';
 import { StreakService } from '../progress/streak.service';
 import { buildReminderMail, type ReminderItem } from './reminder-mail';
 import { RemindersRepository } from './reminders.repository';
+import { buildClassReport } from '../classes/class-report.service';
+import { ClassReportRepository } from '../classes/class-report.repository';
+import { buildTeacherReportMail, type TeacherClassSummary } from './teacher-report-mail';
 import { buildWeeklyReportMail } from './weekly-report-mail';
 
 const DAY_MS = 86_400_000;
@@ -71,6 +75,11 @@ export type Reminder = { userId: string } & NewNotification;
  * `ReminderLog` để chạy lại không trùng, rồi tạo thông báo trong chuông. Nhắc chuỗi và ôn chỉ chạy
  * trong `DAILY_REMINDER_HOURS`; nhắc bài tập sắp hết hạn chạy mọi lúc.
  */
+/** Số lớp tối đa trong một mail báo cáo tuần của giáo viên. */
+const TEACHER_MAIL_CLASSES = 5;
+const weekSunday = (monday: string) =>
+  new Date(Date.parse(`${monday}T00:00:00.000Z`) + 6 * DAY_MS).toISOString().slice(0, 10);
+
 @Injectable()
 export class RemindersService {
   private readonly logger = new Logger(RemindersService.name);
@@ -82,6 +91,7 @@ export class RemindersService {
     private readonly mailer: Mailer,
     private readonly config: ConfigService<Env, true>,
     private readonly stats: StatsService,
+    private readonly classReports: ClassReportRepository,
   ) {}
 
   async runDaily(now = new Date()) {
@@ -103,7 +113,14 @@ export class RemindersService {
     ]);
     const emails = await this.mailReminders(daily, assignments, now);
     const weeklyEmails = await this.mailWeeklyReports(now);
-    return ok({ daily: daily.length, assignments: assignments.length, emails, weeklyEmails });
+    const teacherEmails = await this.mailTeacherReports(now);
+    return ok({
+      daily: daily.length,
+      assignments: assignments.length,
+      emails,
+      weeklyEmails,
+      teacherEmails,
+    });
   }
 
   /** Mail còn được gửi hôm nay, đã chừa phần cho quên mật khẩu. */
@@ -169,6 +186,87 @@ export class RemindersService {
         sent += 1;
       } catch (error) {
         this.logger.error('Không gửi được mail báo cáo tuần', error);
+      }
+    }
+    return sent;
+  }
+
+  /**
+   * Mail báo cáo lớp tuần cho giáo viên (issue #501), gửi sau mail của người học trong phần hạn
+   * mức còn lại. Số liệu lấy từ báo cáo lớp 7 ngày của tuần được báo cáo, cùng luật "cần chú ý"
+   * với trang báo cáo. Tối đa `TEACHER_MAIL_CLASSES` lớp mỗi mail.
+   */
+  private async mailTeacherReports(now: Date): Promise<number> {
+    const week = weeklyReportWeek(now);
+    if (!week) return 0;
+    const targets = await this.reminders.findTeacherWeeklyTargets(week.key);
+    if (targets.length === 0) return 0;
+    const from = new Date(
+      Date.parse(`${week.key}T00:00:00.000Z`) - STUDY_DAY_OFFSET_HOURS * 3_600_000,
+    );
+    const weekEndAt = new Date(from.getTime() + 7 * DAY_MS - 1);
+    let budget = await this.mailBudget(now);
+    const secret = this.config.get('JWT_REFRESH_SECRET', { infer: true });
+    const webOrigin = resolveWebOrigin(
+      this.config.get('WEB_ORIGIN', { infer: true }),
+      this.config.get('CORS_ORIGINS', { infer: true }),
+    );
+    let sent = 0;
+    for (const target of targets) {
+      const log = () =>
+        this.reminders.logReminders([
+          { userId: target.id, kind: 'TEACHER_WEEKLY_REPORT', key: week.key },
+        ]);
+      const prefs = notificationPrefsSchema
+        .catch(notificationPrefsSchema.parse({}))
+        .parse(target.notificationPrefs ?? {});
+      if (!prefs.weeklyEmail) {
+        await log();
+        continue;
+      }
+      if (budget <= 0) break;
+      try {
+        const classes: TeacherClassSummary[] = [];
+        for (const classId of target.classIds.slice(0, TEACHER_MAIL_CLASSES)) {
+          const report = buildClassReport(
+            await this.classReports.findReportData(classId, from),
+            7,
+            weekEndAt,
+          );
+          const summary = summarizeClassReport(report);
+          classes.push({
+            id: classId,
+            name: report.className,
+            students: report.students.length,
+            handInRate: summary.handInRate,
+            medianActiveDays: summary.medianActiveDays,
+            attentionCount: summary.attentionCount,
+            attention: summary.students
+              .filter(({ attention }) => attention.length > 0)
+              .map(({ student, attention }) => ({
+                displayName: student.displayName,
+                reasons: attention,
+              })),
+          });
+        }
+        await this.mailer.send(
+          buildTeacherReportMail({
+            to: target.email,
+            displayName: target.displayName,
+            locale: target.locale === 'en' ? 'en' : 'vi',
+            weekStart: week.key,
+            weekEnd: weekSunday(week.key),
+            classes,
+            webOrigin,
+            unsubscribeToken: createUnsubscribeToken(target.id, secret),
+          }),
+        );
+        await this.reminders.logEmail(target.id);
+        await log();
+        budget -= 1;
+        sent += 1;
+      } catch (error) {
+        this.logger.error('Không gửi được mail báo cáo lớp tuần', error);
       }
     }
     return sent;
