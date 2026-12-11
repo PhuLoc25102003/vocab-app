@@ -1,7 +1,7 @@
 import { Body, Controller, HttpCode, HttpStatus, Param, Patch, Post } from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
-import { startSessionSchema, submitAnswersSchema } from '@vocab/shared';
-import type { StartSessionDto, SubmitAnswersDto } from '@vocab/shared';
+import { gradeSentencesSchema, startSessionSchema, submitAnswersSchema } from '@vocab/shared';
+import type { GradeSentencesDto, StartSessionDto, SubmitAnswersDto } from '@vocab/shared';
 import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
 import { CheckOwnership } from '../../common/decorators/check-ownership.decorator';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
@@ -36,6 +36,19 @@ export class StudyController {
     @Body(new ZodValidationPipe(submitAnswersSchema)) dto: SubmitAnswersDto,
   ) {
     return this.study.submitAnswers(id, user, dto);
+  }
+
+  @Post(':id/sentences')
+  @HttpCode(HttpStatus.OK)
+  @CheckOwnership('session')
+  @ApiOperation({ summary: 'Đặt câu: nộp cả vòng để lọc và để AI chấm trong một lượt' })
+  @ApiZodBody(gradeSentencesSchema)
+  gradeSentences(
+    @Param('id') id: string,
+    @CurrentUser() user: CurrentUserData,
+    @Body(new ZodValidationPipe(gradeSentencesSchema)) dto: GradeSentencesDto,
+  ) {
+    return this.study.gradeSentences(id, user, dto);
   }
 
   @Patch(':id/finish')

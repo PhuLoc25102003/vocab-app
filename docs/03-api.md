@@ -2,108 +2,110 @@
 
 Nguồn: tách từ `spec-source.md`, đã đối chiếu với code. REST, tiền tố `/api/v1`, cổng local 4000.
 
-**Đã có:** `GET /health`, `POST /auth/register`, `POST /auth/login`, `POST /auth/google`, `POST /auth/google/redirect`, `POST /auth/refresh`, `POST /auth/logout`, `POST /auth/logout-all`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `GET`, `PATCH`, `DELETE /users/me`, các endpoint `/sets`, `/study/sessions`, `GET /review/due`, `GET /review/hard`, `GET /ai/config`, `POST /ai/cards`, `GET /stats/overview`, `GET /stats/streak`, `GET /stats/xp`, `PUT /stats/xp/goal`, `GET /stats/weekly`, `GET /stats/badges`, `GET /leaderboard`, `GET /leaderboard/classes/:id`, `PUT /leaderboard/visibility`, `GET /notifications`, `GET /notifications/unread-count`, `PATCH /notifications/:id/read`, `POST /notifications/read-all`, `POST /internal/jobs/daily-reminders`, `GET /push/config`, `POST /push/subscriptions`, `POST /push/subscriptions/remove`, `POST /notifications/unsubscribe`, `GET /notifications/prefs`, `PUT /notifications/prefs`, `POST /push/test`, `GET /sets/:id/word-rain/high-score`, `POST /study/sessions/:id/word-rain/score`. Các endpoint còn lại là hợp đồng cần làm theo.
+**Đã có:** `GET /health`, `POST /auth/register`, `POST /auth/login`, `POST /auth/google`, `POST /auth/google/redirect`, `POST /auth/refresh`, `POST /auth/logout`, `POST /auth/logout-all`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `GET`, `PATCH`, `DELETE /users/me`, các endpoint `/sets`, `/study/sessions`, `GET /review/due`, `GET /review/hard`, `GET /ai/config`, `POST /ai/cards`, `GET /stats/overview`, `GET /stats/streak`, `GET /stats/xp`, `PUT /stats/xp/goal`, `GET /stats/weekly`, `GET /stats/badges`, `GET /leaderboard`, `GET /leaderboard/classes/:id`, `PUT /leaderboard/visibility`, `GET /notifications`, `GET /notifications/unread-count`, `PATCH /notifications/:id/read`, `POST /notifications/read-all`, `POST /internal/jobs/daily-reminders`, `GET /push/config`, `POST /push/subscriptions`, `POST /push/subscriptions/remove`, `POST /notifications/unsubscribe`, `GET /notifications/prefs`, `PUT /notifications/prefs`, `POST /push/test`, `GET /sets/:id/word-rain/high-score`, `POST /study/sessions/:id/word-rain/score`, `POST /study/sessions/:id/sentences`, `GET /classes/:id/assignments/:assignmentId/sentences`. Các endpoint còn lại là hợp đồng cần làm theo.
 
 ## Danh sách endpoint
 
-| Method | Path                                           | Quyền                       | Mô tả                                                      |
-| ------ | ---------------------------------------------- | --------------------------- | ---------------------------------------------------------- |
-| POST   | /auth/register                                 | Công khai                   | Đăng ký email + mật khẩu, trả 202                          |
-| POST   | /auth/login                                    | Công khai                   | Trả access token, đặt cookie refresh                       |
-| POST   | /auth/google                                   | Công khai                   | Đăng nhập bằng Google ID token                             |
-| POST   | /auth/google/redirect                          | Công khai                   | Nhận kết quả đăng nhập Google ở chế độ redirect (mobile)   |
-| POST   | /auth/refresh                                  | Cookie refresh              | Cấp cặp token mới (rotation)                               |
-| POST   | /auth/logout                                   | Đã đăng nhập                | Thu hồi refresh session hiện tại                           |
-| POST   | /auth/logout-all                               | Đã đăng nhập                | Tăng `tokenVersion`, đăng xuất mọi thiết bị                |
-| POST   | /auth/forgot-password                          | Công khai                   | Gửi email liên kết đặt lại mật khẩu, trả 202               |
-| POST   | /auth/reset-password                           | Công khai                   | Đặt mật khẩu mới bằng token trong email                    |
-| GET    | /users/me                                      | Đã đăng nhập                | Thông tin tài khoản                                        |
-| PATCH  | /users/me                                      | Đã đăng nhập                | Sửa tên, ảnh đại diện, mật khẩu                            |
-| DELETE | /users/me                                      | Đã đăng nhập                | Xoá hẳn tài khoản và dữ liệu                               |
-| POST   | /users/me/teacher                              | Đã đăng nhập                | Học sinh tự bật tài khoản giáo viên                        |
-| GET    | /sets                                          | Đã đăng nhập                | Bộ từ của tôi, phân trang                                  |
-| GET    | /sets/options                                  | Đã đăng nhập                | Danh sách gọn bộ từ của tôi để chọn (không phân trang)     |
-| GET    | /sets/public                                   | Công khai                   | Tìm bộ từ công khai                                        |
-| GET    | /sets/public/series                            | Công khai                   | Sách và bộ sưu tập công khai, phân trang                   |
-| POST   | /sets                                          | STUDENT+                    | Tạo bộ từ kèm danh sách thẻ                                |
-| GET    | /sets/:id                                      | Chủ, ADMIN hoặc bộ PUBLIC   | Chi tiết + thẻ                                             |
-| PATCH  | /sets/:id                                      | Chủ, ADMIN                  | Sửa thông tin                                              |
-| DELETE | /sets/:id                                      | Chủ, ADMIN                  | Xoá mềm                                                    |
-| POST   | /sets/:id/duplicate                            | Đã đăng nhập                | Sao chép bộ từ xem được về tài khoản                       |
-| PUT    | /sets/:id/cards                                | Chủ, ADMIN                  | Lưu toàn bộ thẻ (thêm, sửa, xoá, đổi thứ tự)               |
-| GET    | /folders                                       | Đã đăng nhập                | Thư mục của tôi kèm số bộ từ                               |
-| GET    | /folders/options                               | Đã đăng nhập                | Danh sách gọn thư mục của tôi để chọn (không phân trang)   |
-| POST   | /folders                                       | Đã đăng nhập                | Tạo thư mục                                                |
-| PATCH  | /folders/:id                                   | Chủ                         | Đổi tên thư mục                                            |
-| DELETE | /folders/:id                                   | Chủ                         | Xoá thư mục, giữ bộ từ                                     |
-| GET    | /classes                                       | TEACHER, ADMIN              | Lớp tôi dạy kèm số thành viên, tìm và sắp xếp              |
-| GET    | /classes/options                               | TEACHER, ADMIN              | Danh sách gọn lớp đang dạy để chọn (không phân trang)      |
-| POST   | /classes                                       | TEACHER, ADMIN              | Tạo lớp, server sinh mã tham gia                           |
-| GET    | /classes/:id                                   | Giáo viên của lớp, ADMIN    | Chi tiết lớp                                               |
-| PATCH  | /classes/:id                                   | Giáo viên của lớp, ADMIN    | Sửa tên, mô tả, lưu trữ hoặc mở lại lớp                    |
-| POST   | /classes/:id/join-code                         | Giáo viên của lớp, ADMIN    | Đổi mã tham gia                                            |
-| POST   | /classes/join                                  | Đã đăng nhập                | Tham gia lớp bằng mã                                       |
-| GET    | /classes/joined                                | Đã đăng nhập                | Lớp tôi đã tham gia                                        |
-| GET    | /classes/joined/options                        | Đã đăng nhập                | Danh sách gọn lớp đã tham gia để chọn (không phân trang)   |
-| GET    | /classes/assignments                           | Đã đăng nhập                | Bài cần làm ở các lớp đã tham gia, kèm trạng thái          |
-| DELETE | /classes/:id/members/me                        | Thành viên                  | Rời lớp                                                    |
-| GET    | /classes/:id/members                           | Giáo viên của lớp, ADMIN    | Thành viên của lớp                                         |
-| GET    | /classes/:id/members/:userId                   | Giáo viên của lớp, ADMIN    | Một học sinh: tên, ngày vào lớp, số liệu bài giao          |
-| DELETE | /classes/:id/members/:userId                   | Giáo viên của lớp, ADMIN    | Xoá học sinh khỏi lớp                                      |
-| GET    | /classes/:id/assignments                       | Giáo viên của lớp, ADMIN    | Bài đã giao: lọc còn hạn, hết hạn, tìm, sắp xếp, x/y nộp   |
-| POST   | /classes/:id/assignments                       | Giáo viên của lớp, ADMIN    | Giao bộ từ kèm chế độ và hạn nộp                           |
-| DELETE | /classes/:id/assignments/:assignmentId         | Giáo viên của lớp, ADMIN    | Huỷ bài giao                                               |
-| GET    | /classes/:id/assignments/:assignmentId/summary | Giáo viên của lớp, ADMIN    | Số liệu cả lớp của bài giao                                |
-| GET    | /classes/:id/assignments/:assignmentId/results | Giáo viên của lớp, ADMIN    | Kết quả từng học sinh của bài giao                         |
-| GET    | /classes/:id/members/:userId/results           | Giáo viên của lớp, ADMIN    | Kết quả một học sinh qua các bài giao của lớp              |
-| GET    | /classes/:id/members/:userId/insights          | Giáo viên của lớp, ADMIN    | Hồ sơ học sinh: độ thuộc từ, 7 ngày học, điểm, từ hay sai  |
-| GET    | /classes/:id/progress                          | Giáo viên của lớp, ADMIN    | Bảng học sinh × 8 bài gần nhất, lý do cần nhắc             |
-| POST   | /classes/:id/reminders                         | Giáo viên của lớp, ADMIN    | Nhắc học sinh làm bài, mỗi em một lần trong 12 giờ         |
-| GET    | /teacher/overview                              | TEACHER, ADMIN              | Tổng quan giáo viên của các lớp đang dạy                   |
-| GET    | /admin/users                                   | ADMIN                       | Danh sách người dùng, tìm, lọc vai trò và trạng thái       |
-| PATCH  | /admin/users/:id/lock                          | ADMIN                       | Khoá tài khoản kèm lý do, huỷ mọi phiên                    |
-| PATCH  | /admin/users/:id/unlock                        | ADMIN                       | Mở khoá tài khoản                                          |
-| PATCH  | /admin/users/:id/role                          | ADMIN                       | Đổi vai trò, ví dụ cấp giáo viên                           |
-| DELETE | /admin/users/:id                               | ADMIN                       | Xoá hẳn tài khoản và dữ liệu của người đó                  |
-| GET    | /admin/stats                                   | ADMIN                       | Số người dùng, tài khoản khoá, bộ từ, bộ bị ẩn             |
-| PATCH  | /admin/sets/:id/hide                           | ADMIN                       | Ẩn bộ từ vi phạm kèm lý do                                 |
-| PATCH  | /admin/sets/:id/unhide                         | ADMIN                       | Bỏ ẩn bộ từ                                                |
-| POST   | /admin/classes/:id/members                     | ADMIN                       | Xếp học sinh vào lớp, không cần mã tham gia                |
-| POST   | /import/preview                                | Đã đăng nhập                | Phân tích text/CSV/XLSX, trả danh sách thẻ + lỗi từng dòng |
-| POST   | /sets/:id/import                               | Chủ                         | Lưu kết quả đã xem trước                                   |
-| GET    | /uploads/config                                | Đã đăng nhập                | Tải ảnh đã bật chưa, giới hạn ảnh                          |
-| GET    | /ai/config                                     | Đã đăng nhập                | "Điền bằng AI" đã bật chưa, số lượt mỗi ngày               |
-| POST   | /ai/cards                                      | Đã đăng nhập                | AI soạn thẻ từ danh sách từ, cụm từ                        |
-| POST   | /uploads/presign                               | Đã đăng nhập                | Tham số đã ký để tải ảnh lên Cloudinary                    |
-| POST   | /study/sessions                                | Đã đăng nhập                | Bắt đầu phiên, trả câu hỏi theo mode                       |
-| POST   | /study/sessions/:id/answers                    | Chủ phiên                   | Gửi đáp án theo lô, cập nhật SRS                           |
-| PATCH  | /study/sessions/:id/finish                     | Chủ phiên                   | Kết thúc, trả kết quả                                      |
-| GET    | /review/due                                    | Đã đăng nhập                | Thẻ đến hạn ôn hôm nay                                     |
-| GET    | /review/hard                                   | Đã đăng nhập                | Từ hay sai ở mọi bộ, gom theo bộ                           |
-| GET    | /stats/sets/:id                                | Người xem được bộ từ        | Tiến độ của tôi trong bộ từ                                |
-| GET    | /stats/overview                                | Đã đăng nhập                | Streak, số từ đã thuộc, từ hay sai                         |
-| GET    | /stats/streak                                  | Đã đăng nhập                | Chuỗi ngày học, đã học hôm nay chưa, số thẻ giữ chuỗi      |
-| GET    | /stats/xp                                      | Đã đăng nhập                | Tổng XP, cấp độ, XP hôm nay, mục tiêu ngày                 |
-| PUT    | /stats/xp/goal                                 | Đã đăng nhập                | Đổi mục tiêu XP mỗi ngày                                   |
-| GET    | /stats/weekly                                  | Đã đăng nhập                | Báo cáo học của một tuần, so với tuần trước                |
-| GET    | /stats/badges                                  | Đã đăng nhập                | Mọi huy hiệu kèm tiến độ và lúc nhận                       |
-| GET    | /leaderboard                                   | Đã đăng nhập                | Bảng xếp hạng XP tuần của cả app                           |
-| GET    | /leaderboard/classes/:id                       | Giáo viên, thành viên lớp   | Bảng xếp hạng XP tuần của lớp                              |
-| PUT    | /leaderboard/visibility                        | Đã đăng nhập                | Ẩn hoặc hiện tên tôi trên bảng chung                       |
-| GET    | /notifications                                 | Đã đăng nhập                | Thông báo của tôi, mới nhất trước                          |
-| GET    | /notifications/unread-count                    | Đã đăng nhập                | Số thông báo chưa đọc                                      |
-| PATCH  | /notifications/:id/read                        | Người nhận                  | Đánh dấu đã đọc                                            |
-| POST   | /notifications/read-all                        | Đã đăng nhập                | Đánh dấu đã đọc hết                                        |
-| POST   | /internal/jobs/daily-reminders                 | Header `X-Job-Secret`       | Job nhắc học, GitHub Actions gọi lúc 20:00                 |
-| POST   | /notifications/unsubscribe                     | Công khai, token trong mail | Huỷ nhận mail nhắc học                                     |
-| GET    | /notifications/prefs                           | Đã đăng nhập                | Cài đặt nhắc học theo loại và kênh                         |
-| PUT    | /notifications/prefs                           | Đã đăng nhập                | Bật tắt từng loại nhắc theo kênh                           |
-| POST   | /push/test                                     | Đã đăng nhập                | Gửi thử thông báo đẩy tới mọi thiết bị của tôi             |
-| GET    | /push/config                                   | Đã đăng nhập                | Web Push có bật không, khoá công khai VAPID                |
-| POST   | /push/subscriptions                            | Đã đăng nhập                | Lưu đăng ký thông báo đẩy của trình duyệt                  |
-| POST   | /push/subscriptions/remove                     | Đã đăng nhập                | Huỷ đăng ký thông báo đẩy                                  |
-| GET    | /health                                        | Công khai                   | Kiểm tra API + kết nối DB                                  |
-| GET    | /admin/users                                   | ADMIN                       | Quản lý người dùng                                         |
+| Method | Path                                             | Quyền                       | Mô tả                                                      |
+| ------ | ------------------------------------------------ | --------------------------- | ---------------------------------------------------------- |
+| POST   | /auth/register                                   | Công khai                   | Đăng ký email + mật khẩu, trả 202                          |
+| POST   | /auth/login                                      | Công khai                   | Trả access token, đặt cookie refresh                       |
+| POST   | /auth/google                                     | Công khai                   | Đăng nhập bằng Google ID token                             |
+| POST   | /auth/google/redirect                            | Công khai                   | Nhận kết quả đăng nhập Google ở chế độ redirect (mobile)   |
+| POST   | /auth/refresh                                    | Cookie refresh              | Cấp cặp token mới (rotation)                               |
+| POST   | /auth/logout                                     | Đã đăng nhập                | Thu hồi refresh session hiện tại                           |
+| POST   | /auth/logout-all                                 | Đã đăng nhập                | Tăng `tokenVersion`, đăng xuất mọi thiết bị                |
+| POST   | /auth/forgot-password                            | Công khai                   | Gửi email liên kết đặt lại mật khẩu, trả 202               |
+| POST   | /auth/reset-password                             | Công khai                   | Đặt mật khẩu mới bằng token trong email                    |
+| GET    | /users/me                                        | Đã đăng nhập                | Thông tin tài khoản                                        |
+| PATCH  | /users/me                                        | Đã đăng nhập                | Sửa tên, ảnh đại diện, mật khẩu                            |
+| DELETE | /users/me                                        | Đã đăng nhập                | Xoá hẳn tài khoản và dữ liệu                               |
+| POST   | /users/me/teacher                                | Đã đăng nhập                | Học sinh tự bật tài khoản giáo viên                        |
+| GET    | /sets                                            | Đã đăng nhập                | Bộ từ của tôi, phân trang                                  |
+| GET    | /sets/options                                    | Đã đăng nhập                | Danh sách gọn bộ từ của tôi để chọn (không phân trang)     |
+| GET    | /sets/public                                     | Công khai                   | Tìm bộ từ công khai                                        |
+| GET    | /sets/public/series                              | Công khai                   | Sách và bộ sưu tập công khai, phân trang                   |
+| POST   | /sets                                            | STUDENT+                    | Tạo bộ từ kèm danh sách thẻ                                |
+| GET    | /sets/:id                                        | Chủ, ADMIN hoặc bộ PUBLIC   | Chi tiết + thẻ                                             |
+| PATCH  | /sets/:id                                        | Chủ, ADMIN                  | Sửa thông tin                                              |
+| DELETE | /sets/:id                                        | Chủ, ADMIN                  | Xoá mềm                                                    |
+| POST   | /sets/:id/duplicate                              | Đã đăng nhập                | Sao chép bộ từ xem được về tài khoản                       |
+| PUT    | /sets/:id/cards                                  | Chủ, ADMIN                  | Lưu toàn bộ thẻ (thêm, sửa, xoá, đổi thứ tự)               |
+| GET    | /folders                                         | Đã đăng nhập                | Thư mục của tôi kèm số bộ từ                               |
+| GET    | /folders/options                                 | Đã đăng nhập                | Danh sách gọn thư mục của tôi để chọn (không phân trang)   |
+| POST   | /folders                                         | Đã đăng nhập                | Tạo thư mục                                                |
+| PATCH  | /folders/:id                                     | Chủ                         | Đổi tên thư mục                                            |
+| DELETE | /folders/:id                                     | Chủ                         | Xoá thư mục, giữ bộ từ                                     |
+| GET    | /classes                                         | TEACHER, ADMIN              | Lớp tôi dạy kèm số thành viên, tìm và sắp xếp              |
+| GET    | /classes/options                                 | TEACHER, ADMIN              | Danh sách gọn lớp đang dạy để chọn (không phân trang)      |
+| POST   | /classes                                         | TEACHER, ADMIN              | Tạo lớp, server sinh mã tham gia                           |
+| GET    | /classes/:id                                     | Giáo viên của lớp, ADMIN    | Chi tiết lớp                                               |
+| PATCH  | /classes/:id                                     | Giáo viên của lớp, ADMIN    | Sửa tên, mô tả, lưu trữ hoặc mở lại lớp                    |
+| POST   | /classes/:id/join-code                           | Giáo viên của lớp, ADMIN    | Đổi mã tham gia                                            |
+| POST   | /classes/join                                    | Đã đăng nhập                | Tham gia lớp bằng mã                                       |
+| GET    | /classes/joined                                  | Đã đăng nhập                | Lớp tôi đã tham gia                                        |
+| GET    | /classes/joined/options                          | Đã đăng nhập                | Danh sách gọn lớp đã tham gia để chọn (không phân trang)   |
+| GET    | /classes/assignments                             | Đã đăng nhập                | Bài cần làm ở các lớp đã tham gia, kèm trạng thái          |
+| DELETE | /classes/:id/members/me                          | Thành viên                  | Rời lớp                                                    |
+| GET    | /classes/:id/members                             | Giáo viên của lớp, ADMIN    | Thành viên của lớp                                         |
+| GET    | /classes/:id/members/:userId                     | Giáo viên của lớp, ADMIN    | Một học sinh: tên, ngày vào lớp, số liệu bài giao          |
+| DELETE | /classes/:id/members/:userId                     | Giáo viên của lớp, ADMIN    | Xoá học sinh khỏi lớp                                      |
+| GET    | /classes/:id/assignments                         | Giáo viên của lớp, ADMIN    | Bài đã giao: lọc còn hạn, hết hạn, tìm, sắp xếp, x/y nộp   |
+| POST   | /classes/:id/assignments                         | Giáo viên của lớp, ADMIN    | Giao bộ từ kèm chế độ và hạn nộp                           |
+| DELETE | /classes/:id/assignments/:assignmentId           | Giáo viên của lớp, ADMIN    | Huỷ bài giao                                               |
+| GET    | /classes/:id/assignments/:assignmentId/summary   | Giáo viên của lớp, ADMIN    | Số liệu cả lớp của bài giao                                |
+| GET    | /classes/:id/assignments/:assignmentId/sentences | Giáo viên của lớp, ADMIN    | Câu học sinh viết ở chế độ Đặt câu, mới nhất trước         |
+| GET    | /classes/:id/assignments/:assignmentId/results   | Giáo viên của lớp, ADMIN    | Kết quả từng học sinh của bài giao                         |
+| GET    | /classes/:id/members/:userId/results             | Giáo viên của lớp, ADMIN    | Kết quả một học sinh qua các bài giao của lớp              |
+| GET    | /classes/:id/members/:userId/insights            | Giáo viên của lớp, ADMIN    | Hồ sơ học sinh: độ thuộc từ, 7 ngày học, điểm, từ hay sai  |
+| GET    | /classes/:id/progress                            | Giáo viên của lớp, ADMIN    | Bảng học sinh × 8 bài gần nhất, lý do cần nhắc             |
+| POST   | /classes/:id/reminders                           | Giáo viên của lớp, ADMIN    | Nhắc học sinh làm bài, mỗi em một lần trong 12 giờ         |
+| GET    | /teacher/overview                                | TEACHER, ADMIN              | Tổng quan giáo viên của các lớp đang dạy                   |
+| GET    | /admin/users                                     | ADMIN                       | Danh sách người dùng, tìm, lọc vai trò và trạng thái       |
+| PATCH  | /admin/users/:id/lock                            | ADMIN                       | Khoá tài khoản kèm lý do, huỷ mọi phiên                    |
+| PATCH  | /admin/users/:id/unlock                          | ADMIN                       | Mở khoá tài khoản                                          |
+| PATCH  | /admin/users/:id/role                            | ADMIN                       | Đổi vai trò, ví dụ cấp giáo viên                           |
+| DELETE | /admin/users/:id                                 | ADMIN                       | Xoá hẳn tài khoản và dữ liệu của người đó                  |
+| GET    | /admin/stats                                     | ADMIN                       | Số người dùng, tài khoản khoá, bộ từ, bộ bị ẩn             |
+| PATCH  | /admin/sets/:id/hide                             | ADMIN                       | Ẩn bộ từ vi phạm kèm lý do                                 |
+| PATCH  | /admin/sets/:id/unhide                           | ADMIN                       | Bỏ ẩn bộ từ                                                |
+| POST   | /admin/classes/:id/members                       | ADMIN                       | Xếp học sinh vào lớp, không cần mã tham gia                |
+| POST   | /import/preview                                  | Đã đăng nhập                | Phân tích text/CSV/XLSX, trả danh sách thẻ + lỗi từng dòng |
+| POST   | /sets/:id/import                                 | Chủ                         | Lưu kết quả đã xem trước                                   |
+| GET    | /uploads/config                                  | Đã đăng nhập                | Tải ảnh đã bật chưa, giới hạn ảnh                          |
+| GET    | /ai/config                                       | Đã đăng nhập                | "Điền bằng AI" đã bật chưa, số lượt mỗi ngày               |
+| POST   | /ai/cards                                        | Đã đăng nhập                | AI soạn thẻ từ danh sách từ, cụm từ                        |
+| POST   | /uploads/presign                                 | Đã đăng nhập                | Tham số đã ký để tải ảnh lên Cloudinary                    |
+| POST   | /study/sessions                                  | Đã đăng nhập                | Bắt đầu phiên, trả câu hỏi theo mode                       |
+| POST   | /study/sessions/:id/answers                      | Chủ phiên                   | Gửi đáp án theo lô, cập nhật SRS                           |
+| POST   | /study/sessions/:id/sentences                    | Chủ phiên                   | Đặt câu: nộp cả vòng để lọc và AI chấm trong một lượt      |
+| PATCH  | /study/sessions/:id/finish                       | Chủ phiên                   | Kết thúc, trả kết quả                                      |
+| GET    | /review/due                                      | Đã đăng nhập                | Thẻ đến hạn ôn hôm nay                                     |
+| GET    | /review/hard                                     | Đã đăng nhập                | Từ hay sai ở mọi bộ, gom theo bộ                           |
+| GET    | /stats/sets/:id                                  | Người xem được bộ từ        | Tiến độ của tôi trong bộ từ                                |
+| GET    | /stats/overview                                  | Đã đăng nhập                | Streak, số từ đã thuộc, từ hay sai                         |
+| GET    | /stats/streak                                    | Đã đăng nhập                | Chuỗi ngày học, đã học hôm nay chưa, số thẻ giữ chuỗi      |
+| GET    | /stats/xp                                        | Đã đăng nhập                | Tổng XP, cấp độ, XP hôm nay, mục tiêu ngày                 |
+| PUT    | /stats/xp/goal                                   | Đã đăng nhập                | Đổi mục tiêu XP mỗi ngày                                   |
+| GET    | /stats/weekly                                    | Đã đăng nhập                | Báo cáo học của một tuần, so với tuần trước                |
+| GET    | /stats/badges                                    | Đã đăng nhập                | Mọi huy hiệu kèm tiến độ và lúc nhận                       |
+| GET    | /leaderboard                                     | Đã đăng nhập                | Bảng xếp hạng XP tuần của cả app                           |
+| GET    | /leaderboard/classes/:id                         | Giáo viên, thành viên lớp   | Bảng xếp hạng XP tuần của lớp                              |
+| PUT    | /leaderboard/visibility                          | Đã đăng nhập                | Ẩn hoặc hiện tên tôi trên bảng chung                       |
+| GET    | /notifications                                   | Đã đăng nhập                | Thông báo của tôi, mới nhất trước                          |
+| GET    | /notifications/unread-count                      | Đã đăng nhập                | Số thông báo chưa đọc                                      |
+| PATCH  | /notifications/:id/read                          | Người nhận                  | Đánh dấu đã đọc                                            |
+| POST   | /notifications/read-all                          | Đã đăng nhập                | Đánh dấu đã đọc hết                                        |
+| POST   | /internal/jobs/daily-reminders                   | Header `X-Job-Secret`       | Job nhắc học, GitHub Actions gọi lúc 20:00                 |
+| POST   | /notifications/unsubscribe                       | Công khai, token trong mail | Huỷ nhận mail nhắc học                                     |
+| GET    | /notifications/prefs                             | Đã đăng nhập                | Cài đặt nhắc học theo loại và kênh                         |
+| PUT    | /notifications/prefs                             | Đã đăng nhập                | Bật tắt từng loại nhắc theo kênh                           |
+| POST   | /push/test                                       | Đã đăng nhập                | Gửi thử thông báo đẩy tới mọi thiết bị của tôi             |
+| GET    | /push/config                                     | Đã đăng nhập                | Web Push có bật không, khoá công khai VAPID                |
+| POST   | /push/subscriptions                              | Đã đăng nhập                | Lưu đăng ký thông báo đẩy của trình duyệt                  |
+| POST   | /push/subscriptions/remove                       | Đã đăng nhập                | Huỷ đăng ký thông báo đẩy                                  |
+| GET    | /health                                          | Công khai                   | Kiểm tra API + kết nối DB                                  |
+| GET    | /admin/users                                     | ADMIN                       | Quản lý người dùng                                         |
 
 ## Chuẩn request / response
 
@@ -233,7 +235,9 @@ Lỗi (do `AllExceptionsFilter` trả về):
 - `GET /ws` (không có tiền tố `/api/v1`, ADR 0005) nâng cấp lên WebSocket. Origin phải nằm trong `CORS_ORIGINS`. Tin đầu tiên phải là `{ type: 'auth', token }` (`realtimeAuthMessageSchema`, access token như header `Authorization`) trong 10 giây; token sai, hết hạn, tài khoản khoá hoặc đã đăng xuất mọi nơi thì server đóng với mã `4401`, web làm mới token rồi nối lại. Origin không nằm trong `CORS_ORIGINS` thì đóng với mã `4403` và ghi cảnh báo vào log, web chỉ thử nối lại với thời gian chờ tăng dần. Tin tối đa 8 KB. Server ping mỗi 30 giây.
 - Server gửi JSON theo `realtimeEventSchema`: `{ type: 'notification' }` cho người nhận ngay khi có thông báo mới (web tải lại số chưa đọc), và với ADMIN `{ type: 'presence', userId, online, lastActiveAt }` khi một người mở kết nối đầu tiên hoặc đóng kết nối cuối cùng.
 
-- `GET /ai/config` trả `{ data: { fillCards, dailyLimit } }`; `fillCards` là `false` khi thiếu `GEMINI_API_KEY`, web ẩn ô "Điền bằng AI".
+- `GET /ai/config` trả `{ data: { fillCards, dailyLimit, sentenceBatches } }`; `fillCards` là `false` khi thiếu `GEMINI_API_KEY`, web ẩn ô "Điền bằng AI". `sentenceBatches` là số lượt AI chấm câu mỗi ngày của một người, 0 khi chưa bật.
+- `POST /study/sessions/:id/sentences` (issue #501) nhận `{ answers }` như `/answers`, tối đa 5 câu, chỉ cho phiên `SENTENCE` (khác thì 422 `STUDY_MODE_UNAVAILABLE`). Server lọc bằng `checkSentence` (thiếu từ, dưới 4 từ, quá 200 ký tự, chép câu ví dụ); câu qua bước lọc được gửi Gemini trong **một** request, AI trả `{ score 0|1|2, corrected, comment }`. Câu đúng khi `score >= 1`, XP loại `recall`, kết quả lưu ở `Attempt.feedback`. Trả 200 `{ data: { results: [{ questionId, isCorrect, expected, problem, feedback }], xpEarned, remainingToday } }`. Hạn mức: 2 lượt mỗi phút (vượt thì 429 `TOO_MANY_REQUESTS`), `AI_SENTENCE_BATCHES_PER_USER` lượt mỗi ngày của một người (mặc định 4) và `AI_SENTENCE_DAILY_LIMIT` lượt mỗi ngày của cả app (mặc định 600). Hết lượt hoặc AI lỗi thì câu qua bước lọc vẫn tính đúng với `feedback.aiGraded = false`. Web gửi lại đúng các đáp án đó qua `/answers`, server nhận ra lô trùng và bỏ qua.
+- `GET /classes/:id/assignments/:assignmentId/sentences` trả `{ data: [{ userId, displayName, term, sentence, isCorrect, feedback, createdAt }] }`, tối đa 200 câu mới nhất của học sinh trong lớp.
 - `POST /ai/cards` nhận `{ text, termLang, defLang }` (`aiFillCardsSchema`, `text` tối đa 3.000 ký tự), gửi cho Gemini (gói miễn phí, `GEMINI_MODEL`, mặc định `gemini-flash-lite-latest`) với định dạng JSON bắt buộc, trả 200 `{ data: { cards: [{ term, definition, phonetic, example }], remainingToday } }`, tối đa 40 thẻ. Server kiểm tra lại từng thẻ: bỏ thẻ thiếu từ hoặc nghĩa, bỏ từ trùng, cắt chữ quá giới hạn của thẻ. Không lưu gì vào database; web đưa thẻ vào form để người học sửa rồi mới lưu bộ. Lỗi: 503 `AI_DISABLED` khi chưa có khoá, 429 `TOO_MANY_REQUESTS` khi quá 4 lần mỗi phút, 429 `AI_QUOTA_EXCEEDED` khi hết `AI_DAILY_LIMIT_PER_USER` lượt (mặc định 20) trong 24 giờ, 503 `AI_FAILED` khi Gemini lỗi hoặc gói miễn phí đang hết lượt. Lượt được tính khi gửi, kể cả khi AI lỗi.
 - `GET /uploads/config` trả `{ data: { images, maxBytes, contentTypes } }`; `images` là `false` khi thiếu một trong các biến `CLOUDINARY_*`, web ẩn nút tải ảnh từ máy.
 - `POST /uploads/presign` nhận `{ contentType, size }` (`image/png`, `image/jpeg`, `image/webp`, tối đa 1 MB), trả 200 `{ data: { uploadUrl, fields, publicUrl, expiresAt } }`. Trình duyệt `POST` form gồm `fields` và `file` lên `uploadUrl` của Cloudinary. Chữ ký SHA-1 gồm `public_id`, `timestamp` (Cloudinary nhận trong 1 giờ), `allowed_formats=png,jpg,webp`, `format=webp` và `transformation=c_limit,h_1280,w_1280`, nên ảnh luôn lưu dạng WebP, cạnh dài tối đa 1280 px. `public_id` là `cards/<userId>/<uuid>`. Web thu nhỏ ảnh trước khi gửi nên nhận ảnh gốc tới 15 MB. Thiếu khoá Cloudinary trả 503 `UPLOADS_DISABLED`.

@@ -601,5 +601,20 @@
     "lapses_other": "Missed {{count}} times",
     "signTeacher": "Teacher",
     "signParent": "Parent"
+  },
+  "sentences": {
+    "title": "Student sentences",
+    "loading": "Loading student sentences",
+    "failed": "Could not load student sentences",
+    "empty": "No student has written sentences for this assignment yet.",
+    "counts": "{{total}} sentences: {{good}} good, {{fix}} need fixes, {{bad}} not passed",
+    "corrected": "Suggested",
+    "showAll": "Show all {{count}} sentences",
+    "tone": {
+      "good": "Good",
+      "fix": "Fix grammar",
+      "bad": "Not passed",
+      "ungraded": "Grammar not graded"
+    }
   }
 }

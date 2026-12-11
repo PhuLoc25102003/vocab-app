@@ -156,3 +156,67 @@ export type WordRainHighScoreQuery = z.infer<typeof wordRainHighScoreQuerySchema
 export const wordRainHighScoreResponseSchema = z.object({
   data: z.object({ score: z.number(), wave: z.number() }).nullable(),
 });
+
+/** Kết quả AI chấm một câu ở chế độ Đặt câu (issue #501), lưu ở `Attempt.feedback`. */
+export const SENTENCE_SCORES = [0, 1, 2] as const;
+export const sentenceFeedbackSchema = z.object({
+  /** 0: sai nghĩa, 1: đúng nghĩa nhưng sai ngữ pháp, 2: tốt. */
+  score: z.union([z.literal(0), z.literal(1), z.literal(2)]),
+  /** Câu đã sửa; rỗng khi câu đã tốt. */
+  corrected: z.string(),
+  comment: z.string(),
+  /** `false` khi hết lượt AI hoặc AI lỗi: chỉ lọc bằng code, chưa chấm ngữ pháp. */
+  aiGraded: z.boolean(),
+});
+export type SentenceFeedback = z.infer<typeof sentenceFeedbackSchema>;
+
+export const SENTENCE_PROBLEMS = [
+  'empty',
+  'tooShort',
+  'tooLong',
+  'missingWord',
+  'copiedExample',
+] as const;
+
+/** Nộp cả vòng Đặt câu một lần để AI chấm chung một lượt. */
+export const gradeSentencesSchema = z.object({
+  answers: z.array(userAnswerSchema).min(1).max(5),
+});
+export type GradeSentencesDto = z.infer<typeof gradeSentencesSchema>;
+
+export const gradeSentencesResponseSchema = z.object({
+  data: z.object({
+    results: z.array(
+      z.object({
+        questionId: z.string(),
+        isCorrect: z.boolean(),
+        expected: z.string(),
+        /** Lý do câu bị loại ở bước lọc bằng code; khi đó không gọi AI. */
+        problem: z.enum(SENTENCE_PROBLEMS).nullable(),
+        feedback: sentenceFeedbackSchema.nullable(),
+      }),
+    ),
+    xpEarned: z.number(),
+    /** Lượt chấm AI còn lại hôm nay của người học. */
+    remainingToday: z.number().int(),
+  }),
+});
+export type GradeSentencesResult = z.infer<typeof gradeSentencesResponseSchema>['data'];
+
+/** Số câu Đặt câu mới nhất giáo viên xem được trong một bài giao. */
+export const ASSIGNMENT_SENTENCE_LIMIT = 200;
+
+/** Câu học sinh viết trong bài giao, giáo viên đọc để biết em hiểu từ hay chưa (issue #501). */
+export const assignmentSentenceSchema = z.object({
+  userId: z.string(),
+  displayName: z.string(),
+  term: z.string(),
+  sentence: z.string(),
+  isCorrect: z.boolean(),
+  feedback: sentenceFeedbackSchema.nullable(),
+  createdAt: z.coerce.date(),
+});
+export type AssignmentSentence = z.infer<typeof assignmentSentenceSchema>;
+export const assignmentSentencesResponseSchema = z.object({
+  data: z.array(assignmentSentenceSchema),
+});

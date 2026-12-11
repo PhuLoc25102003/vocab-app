@@ -37,6 +37,7 @@ const MODE_KIND: Partial<Record<StudyMode, XpKind>> = {
   DICTATION: 'recall',
   CLOZE: 'recall',
   WORD_RAIN: 'recall',
+  SENTENCE: 'recall',
 };
 
 /**

@@ -46,6 +46,8 @@ enum StudyMode {
   TEST
   SPEAK
   WORD_RAIN
+  /// Đặt câu có AI chấm (issue #501).
+  SENTENCE
 }
 
 model User {
@@ -404,6 +406,8 @@ model Attempt {
   answer    String
   isCorrect Boolean
   timeMs    Int
+  /// Kết quả AI chấm câu ở chế độ Đặt câu: `{ score, corrected, comment, aiGraded }`.
+  feedback  Json?
   createdAt DateTime @default(now())
 
   session StudySession @relation(fields: [sessionId], references: [id], onDelete: Cascade)

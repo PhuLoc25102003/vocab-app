@@ -8,6 +8,7 @@ export * from './modes/flashcard';
 export * from './modes/learn';
 export * from './modes/match';
 export * from './modes/mcq';
+export * from './modes/sentence';
 export * from './modes/speak';
 export * from './modes/test';
 export * from './modes/word-rain';

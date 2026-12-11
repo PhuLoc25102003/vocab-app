@@ -177,6 +177,13 @@ export class ClassesController {
     return this.results.summary(id, assignmentId);
   }
 
+  @Get(':id/assignments/:assignmentId/sentences')
+  @CheckOwnership('class')
+  @ApiOperation({ summary: 'Câu học sinh viết ở chế độ Đặt câu trong bài giao, mới nhất trước' })
+  assignmentSentences(@Param('id') id: string, @Param('assignmentId') assignmentId: string) {
+    return this.results.sentences(id, assignmentId);
+  }
+
   @Get(':id/assignments/:assignmentId/results')
   @CheckOwnership('class')
   @ApiOperation({ summary: 'Kết quả từng học sinh của bài giao, ai vào lớp trước đứng trước' })

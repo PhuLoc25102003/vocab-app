@@ -207,6 +207,7 @@
     "DICTATION": "Nghe viết",
     "CLOZE": "Điền từ",
     "SPEAK": "Luyện nói",
+    "SENTENCE": "Đặt câu",
     "TEST": "Kiểm tra",
     "WORD_RAIN": "Mưa từ",
     "progress": "Bước {{step}}/{{total}}: {{mode}}",
@@ -526,5 +527,35 @@
     "emptyPast": "Tuần này bạn không học",
     "emptyHint": "Học vài phút mỗi ngày là đủ để báo cáo tuần có số liệu.",
     "startNow": "Ôn ngay"
+  },
+  "sentence": {
+    "title": "Đặt câu với từ vừa học",
+    "intro": "Viết mỗi từ một câu, ít nhất {{min}} từ. Nộp cả vòng một lần, AI chấm và gợi ý câu sửa.",
+    "label": "Câu của bạn với “{{term}}”",
+    "placeholder": "Ví dụ: My sister has a big ambition.",
+    "words": "{{count}} từ",
+    "submit": "Nộp để chấm",
+    "submitting": "AI đang chấm…",
+    "continue": "Tiếp tục",
+    "summary": "{{passed}}/{{total}} câu đạt",
+    "remaining": "Còn {{count}} lượt AI chấm hôm nay (mỗi lượt tối đa {{size}} câu).",
+    "remainingNone": "Hết lượt AI chấm hôm nay. Câu vẫn được lọc và tính điểm, mai AI chấm ngữ pháp tiếp.",
+    "guestNote": "Đăng nhập để AI chấm ngữ pháp và gợi ý câu sửa. Lúc này chỉ kiểm tra câu có dùng đúng từ.",
+    "error": "Chưa chấm được. Kiểm tra mạng rồi nộp lại.",
+    "corrected": "Câu sửa",
+    "problem": {
+      "empty": "Hãy viết một câu.",
+      "tooShort": "Câu cần ít nhất {{min}} từ.",
+      "tooLong": "Câu dài quá {{max}} ký tự.",
+      "missingWord": "Câu chưa có từ “{{term}}” (được dùng dạng biến đổi như số nhiều, thêm -ed, -ing).",
+      "copiedExample": "Câu trùng câu ví dụ của thẻ. Hãy tự đặt câu khác."
+    },
+    "score": {
+      "2": "Tốt",
+      "1": "Đúng nghĩa, cần sửa ngữ pháp",
+      "0": "Dùng từ chưa đúng nghĩa",
+      "filtered": "Chưa đạt yêu cầu",
+      "ungraded": "Đạt bước kiểm tra, chưa chấm ngữ pháp"
+    }
   }
 }

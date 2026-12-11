@@ -601,5 +601,20 @@
     "lapses_other": "Sai {{count}} lần",
     "signTeacher": "Giáo viên",
     "signParent": "Phụ huynh"
+  },
+  "sentences": {
+    "title": "Câu học sinh viết",
+    "loading": "Đang tải câu học sinh viết",
+    "failed": "Chưa tải được câu học sinh viết",
+    "empty": "Chưa có học sinh nào đặt câu trong bài này.",
+    "counts": "{{total}} câu: {{good}} tốt, {{fix}} cần sửa, {{bad}} chưa đạt",
+    "corrected": "Câu sửa",
+    "showAll": "Xem cả {{count}} câu",
+    "tone": {
+      "good": "Tốt",
+      "fix": "Cần sửa ngữ pháp",
+      "bad": "Chưa đạt",
+      "ungraded": "Chưa chấm ngữ pháp"
+    }
   }
 }

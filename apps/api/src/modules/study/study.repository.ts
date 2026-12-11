@@ -13,6 +13,7 @@ import {
   type StudyMode,
   type SrsState,
   type XpAnswer,
+  type SentenceFeedback,
   type XpKind,
 } from '@vocab/shared';
 import { BaseRepository } from '../../common/base/base.repository';
@@ -53,6 +54,8 @@ export interface GradedAnswer {
   timeMs: number;
   /** Độ khó của câu, chỉ dùng để tính XP, không lưu vào `Attempt`. */
   xpKind: XpKind;
+  /** Kết quả AI chấm câu, chỉ có ở chế độ Đặt câu. */
+  feedback?: SentenceFeedback | null;
 }
 
 @Injectable()
@@ -238,8 +241,9 @@ export class StudyRepository extends BaseRepository {
 
         await tx.attempt.createMany({
           // Lệch từng mili giây để giữ đúng thứ tự trả lời trong cùng một lô.
-          data: answers.map(({ xpKind: _xpKind, ...answer }, index) => ({
+          data: answers.map(({ xpKind: _xpKind, feedback, ...answer }, index) => ({
             ...answer,
+            ...(feedback ? { feedback } : {}),
             sessionId,
             createdAt: new Date(now.getTime() + index),
           })),

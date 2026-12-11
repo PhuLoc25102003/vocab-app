@@ -209,6 +209,7 @@
     "SPEAK": "Speak",
     "TEST": "Test",
     "WORD_RAIN": "Word rain",
+    "SENTENCE": "Sentences",
     "progress": "Step {{step}}/{{total}}: {{mode}}",
     "done": " (done)"
   },
@@ -526,5 +527,35 @@
     "emptyPast": "No study that week",
     "emptyHint": "A few minutes a day is enough to fill your weekly report.",
     "startNow": "Review now"
+  },
+  "sentence": {
+    "title": "Write sentences with your words",
+    "intro": "Write one sentence per word, at least {{min}} words. Submit the round once and AI grades it and suggests fixes.",
+    "label": "Your sentence with “{{term}}”",
+    "placeholder": "Example: My sister has a big ambition.",
+    "words": "{{count}} words",
+    "submit": "Submit for grading",
+    "submitting": "AI is grading…",
+    "continue": "Continue",
+    "summary": "{{passed}}/{{total}} sentences passed",
+    "remaining": "{{count}} AI gradings left today (up to {{size}} sentences each).",
+    "remainingNone": "No AI gradings left today. Sentences are still checked and scored; AI grades grammar again tomorrow.",
+    "guestNote": "Sign in to get AI grammar feedback. For now we only check that the sentence uses the word.",
+    "error": "Could not grade. Check your connection and submit again.",
+    "corrected": "Suggested sentence",
+    "problem": {
+      "empty": "Write a sentence.",
+      "tooShort": "Use at least {{min}} words.",
+      "tooLong": "Keep it under {{max}} characters.",
+      "missingWord": "The sentence does not use “{{term}}” (forms like plurals, -ed, -ing are fine).",
+      "copiedExample": "This is the card's example sentence. Write your own."
+    },
+    "score": {
+      "2": "Good",
+      "1": "Right meaning, fix the grammar",
+      "0": "Word used with the wrong meaning",
+      "filtered": "Not accepted",
+      "ungraded": "Passed the check, grammar not graded"
+    }
   }
 }

@@ -1,5 +1,6 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import {
+  checkSentence,
   ERROR_CODES,
   getMode,
   HARD_WORD_RULES,
@@ -8,6 +9,9 @@ import {
   isModeAvailable,
   xpKindOf,
   type Pagination,
+  type GradeSentencesDto,
+  type GradeSentencesResult,
+  type SentenceFeedback,
   type StartSessionDto,
   type SubmitAnswersDto,
 } from '@vocab/shared';
@@ -16,6 +20,7 @@ import { AppError } from '../../common/errors/app-error';
 import type { SetViewer } from '../sets/sets.repository';
 import { BadgeService } from '../progress/badge.service';
 import { StreakService } from '../progress/streak.service';
+import { SentenceGraderService } from './sentence-grader.service';
 import { StudyRepository, type GradedAnswer } from './study.repository';
 
 function setNotFound(): AppError {
@@ -60,6 +65,7 @@ export class StudyService {
     private readonly study: StudyRepository,
     private readonly streak: StreakService,
     private readonly badges: BadgeService,
+    private readonly grader: SentenceGraderService,
   ) {}
 
   async start(
@@ -187,7 +193,8 @@ export class StudyService {
     };
   }
 
-  async submitAnswers(id: string, viewer: SetViewer, { answers }: SubmitAnswersDto) {
+  /** Phiên còn mở và bộ từ người học còn xem được. */
+  private async openSession(id: string, viewer: SetViewer) {
     const session = await this.study.findSession(id);
     if (!session) {
       throw sessionNotFound();
@@ -203,7 +210,11 @@ export class StudyService {
     if (!set) {
       throw setNotFound();
     }
+    return { session, set };
+  }
 
+  async submitAnswers(id: string, viewer: SetViewer, { answers }: SubmitAnswersDto) {
+    const { session, set } = await this.openSession(id, viewer);
     const strategy = getMode(session.mode);
     const questions = new Map(strategy.buildQuestions(set.cards, {}).map((q) => [q.id, q]));
     const terms = new Map(set.cards.map(({ id, term }) => [id, term]));
@@ -230,6 +241,12 @@ export class StudyService {
       }
     }
 
+    const xpEarned = await this.persist(viewer.id, id, graded);
+    return ok({ results, ignored: answers.length - graded.length, xpEarned });
+  }
+
+  /** Lưu đáp án chưa lưu, cập nhật lịch ôn và chuỗi ngày học, trả XP của lô. */
+  private async persist(userId: string, id: string, graded: GradedAnswer[]): Promise<number> {
     // Trình duyệt có thể gửi lại một lô khi tải lại trang, lịch ôn không được tính hai lần.
     const seen = new Set((await this.study.findAttemptKeys(id)).map(attemptKey));
     const fresh = graded.filter((attempt) => {
@@ -240,12 +257,71 @@ export class StudyService {
     });
 
     const now = new Date();
-    const xpEarned = fresh.length > 0 ? await this.study.saveAnswers(viewer.id, id, fresh, now) : 0;
+    const xpEarned = fresh.length > 0 ? await this.study.saveAnswers(userId, id, fresh, now) : 0;
     if (fresh.length > 0) {
       // Học hôm nay mà bỏ lỡ hôm qua thì dùng thẻ giữ chuỗi ngay, không chờ mở Tổng quan.
-      await this.streak.refresh(viewer.id, now);
+      await this.streak.refresh(userId, now);
     }
-    return ok({ results, ignored: answers.length - graded.length, xpEarned });
+    return xpEarned;
+  }
+
+  /**
+   * Đặt câu: lọc bằng code trước, chỉ câu qua bước lọc mới gửi AI, cả lô trong một lượt. Câu đúng
+   * khi AI cho từ 1 điểm (em đã dùng đúng nghĩa của từ).
+   */
+  async gradeSentences(id: string, viewer: SetViewer, { answers }: GradeSentencesDto) {
+    const { session, set } = await this.openSession(id, viewer);
+    if (session.mode !== 'SENTENCE') {
+      throw new AppError(
+        ERROR_CODES.STUDY_MODE_UNAVAILABLE,
+        'Phiên học này không phải chế độ Đặt câu',
+        HttpStatus.UNPROCESSABLE_ENTITY,
+      );
+    }
+    const cards = new Map(set.cards.map((card) => [card.id, card]));
+    const checked = answers.flatMap((answer) => {
+      const card = cards.get(answer.questionId);
+      return card
+        ? [{ answer, card, problem: checkSentence(card.term, answer.value, card.example) }]
+        : [];
+    });
+    const valid = checked.filter(({ problem }) => problem === null);
+    const { grades, remainingToday } =
+      valid.length > 0
+        ? await this.grader.grade(
+            viewer.id,
+            valid.map(({ card, answer }) => ({
+              term: card.term,
+              meaning: card.definition,
+              sentence: answer.value.trim(),
+            })),
+            set.termLang,
+          )
+        : { grades: [], remainingToday: this.grader.perUser };
+    const feedbackOf = new Map<string, SentenceFeedback>(
+      valid.map(({ answer }, index) => [answer.questionId, grades[index]!]),
+    );
+
+    const results: GradeSentencesResult['results'] = checked.map(({ answer, card, problem }) => {
+      const feedback = feedbackOf.get(answer.questionId) ?? null;
+      return {
+        questionId: answer.questionId,
+        isCorrect: feedback !== null && feedback.score >= 1,
+        expected: card.term,
+        problem,
+        feedback,
+      };
+    });
+    const graded: GradedAnswer[] = checked.map(({ answer, card }, index) => ({
+      cardId: card.id,
+      answer: answer.value,
+      isCorrect: results[index]!.isCorrect,
+      timeMs: answer.timeMs,
+      xpKind: 'recall',
+      feedback: feedbackOf.get(answer.questionId) ?? null,
+    }));
+    const xpEarned = await this.persist(viewer.id, id, graded);
+    return ok({ results, xpEarned, remainingToday });
   }
 
   async finish(id: string, userId: string) {
