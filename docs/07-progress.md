@@ -25,8 +25,8 @@ Tỉ lệ tính theo số đầu việc, không phản ánh khối lượng củ
 | 4. Luyện nói và offline | Luyện phát âm, học khi mất mạng            |       6 |       6 | Xong       |
 | 5. Vai trò và lớp học   | Tổng quan theo vai trò, giao và nộp bài    |      39 |      39 | Xong       |
 | 6. Đa ngôn ngữ          | Toàn bộ giao diện tiếng Việt và tiếng Anh  |      22 |      22 | Xong       |
-| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      70 |      70 | Xong       |
-| **Toàn dự án**          |                                            | **257** | **261** | **98%**    |
+| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      71 |      71 | Xong       |
+| **Toàn dự án**          |                                            | **258** | **262** | **98%**    |
 
 ## Cách cập nhật
 
@@ -615,6 +615,7 @@ Thiết kế ở mục "5a. Danh sách lớn" của `docs/use-cases/06-vai-tro-v
 - [x] **7.65** Báo cáo lớp và báo cáo từng em (issue #501): `GET /classes/:id/report?days=`, `summarizeClassReport` ở shared (trung vị lớp, lý do cần chú ý, chỉ tính từ ngày vào lớp); trang `/classes/:id/report` và `/classes/:id/members/:userId/report` in A4 nền trắng; xuất Excel hai sheet.
 - [x] **7.66** Mail báo cáo lớp tuần cho giáo viên (`ReminderKind.TEACHER_WEEKLY_REPORT`, migration `add_teacher_weekly_report`) (issue #501).
 - [x] **7.67** Đo đợt thử giáo viên (issue #501): bảng `UsageEvent` (migration `add_usage_events`), `POST /usage-events`, `adminStats.usage` và khung "Giáo viên dùng thử" ở trang admin.
+- [x] **7.68** Chế độ Đặt câu có AI chấm (issue #501): `StudyMode.SENTENCE`, `Attempt.feedback` (migration `add_sentence_mode`), lọc bằng code trước khi gọi Gemini, chấm 5 câu một lượt, hạn mức 4 lượt/người/ngày và 600 lượt/app/ngày, giáo viên xem câu học sinh viết trong bài giao. Spec `docs/superpowers/specs/2026-12-11-sentence-mode-design.md`.
 
 ## Quyết định cần chốt
 
