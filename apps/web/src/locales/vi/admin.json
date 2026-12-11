@@ -62,6 +62,24 @@
   },
   "unlocked": "Đã mở khoá tài khoản {{email}}",
   "roleChanged": "Đã đổi {{email}} thành {{role}}",
+  "roleConfirm": {
+    "title": "Đổi vai trò của {{email}}?",
+    "description": "Từ {{from}} thành {{to}}. Quyền mới có hiệu lực ngay ở lần thao tác tiếp theo của người này.",
+    "adminWarning": "Quản trị viên xem, khoá, xoá và đổi vai trò được mọi tài khoản trừ super admin.",
+    "submit": "Đổi thành {{role}}"
+  },
+  "superAdmin": "Super admin",
+  "superAdminHint": "Tài khoản chủ hệ thống, không đổi được vai trò, khoá hay xoá.",
+  "remove": {
+    "button": "Xoá",
+    "label": "Xoá hẳn {{email}}",
+    "title": "Xoá hẳn tài khoản {{email}}?",
+    "description": "Xoá luôn bộ từ, thư mục, lớp đã tạo, tiến độ học và thông báo của người này. Không khôi phục được.",
+    "confirmLabel": "Gõ lại email để xác nhận",
+    "mismatch": "Email chưa khớp",
+    "submit": "Xoá hẳn",
+    "done": "Đã xoá hẳn tài khoản {{email}}"
+  },
   "lockedReason": "Đã khoá: {{reason}}",
   "active": "Đang hoạt động",
   "role": "Vai trò",

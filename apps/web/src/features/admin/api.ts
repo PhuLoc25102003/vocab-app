@@ -127,6 +127,11 @@ export async function setUserRole(id: string, role: Role): Promise<AdminUser> {
   return adminUserResponseSchema.parse(body).data;
 }
 
+/** Xoá hẳn tài khoản, API trả 204. */
+export async function deleteUser(id: string): Promise<void> {
+  await http(`/admin/users/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+
 export async function unlockUser(id: string): Promise<AdminUser> {
   const body = await http(`/admin/users/${encodeURIComponent(id)}/unlock`, { method: 'PATCH' });
   return adminUserResponseSchema.parse(body).data;

@@ -222,6 +222,8 @@ export const adminUserSchema = z.object({
   lockReason: z.string().nullable(),
   lockedById: z.string().nullable(),
   isOnline: z.boolean().default(false),
+  /** Tài khoản chủ hệ thống (`SUPER_ADMIN_EMAILS`): không ai đổi vai trò, khoá hay xoá được. */
+  isSuperAdmin: z.boolean().default(false),
   lastActiveAt: z.coerce.date().nullable().optional(),
   recentSets: z.array(adminRecentStudySetSchema).default([]),
 });

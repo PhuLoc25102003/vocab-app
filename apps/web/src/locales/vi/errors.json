@@ -10,6 +10,8 @@
     "USER_NOT_FOUND": "Không tìm thấy người dùng.",
     "CANNOT_LOCK_SELF": "Bạn không thể khoá tài khoản của chính mình.",
     "CANNOT_CHANGE_OWN_ROLE": "Bạn không thể đổi vai trò của chính mình.",
+    "CANNOT_DELETE_SELF": "Bạn không thể tự xoá tài khoản của mình ở trang quản trị.",
+    "SUPER_ADMIN_PROTECTED": "Không thể đổi vai trò, khoá hay xoá tài khoản super admin.",
     "WRONG_PASSWORD": "Mật khẩu hiện tại không đúng.",
     "TOKEN_EXPIRED": "Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.",
     "REFRESH_TOKEN_INVALID": "Phiên đăng nhập đã hết hạn. Hãy đăng nhập lại.",

@@ -61,6 +61,24 @@
   },
   "unlocked": "Unlocked {{email}}",
   "roleChanged": "Changed {{email}} to {{role}}",
+  "roleConfirm": {
+    "title": "Change the role of {{email}}?",
+    "description": "From {{from}} to {{to}}. The new access applies from this person's next action.",
+    "adminWarning": "Admins can view, lock, delete and change the role of every account except the super admin.",
+    "submit": "Change to {{role}}"
+  },
+  "superAdmin": "Super admin",
+  "superAdminHint": "System owner account. Its role cannot be changed and it cannot be locked or deleted.",
+  "remove": {
+    "button": "Delete",
+    "label": "Delete {{email}} permanently",
+    "title": "Delete the account {{email}} permanently?",
+    "description": "This also deletes their sets, folders, classes they created, study progress and notifications. It cannot be undone.",
+    "confirmLabel": "Type the email again to confirm",
+    "mismatch": "The email does not match",
+    "submit": "Delete permanently",
+    "done": "Deleted the account {{email}}"
+  },
   "lockedReason": "Locked: {{reason}}",
   "active": "Active",
   "role": "Role",
