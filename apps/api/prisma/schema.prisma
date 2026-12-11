@@ -333,6 +333,8 @@ enum ReminderKind {
   ASSIGNMENT_DUE
   /// Mail báo cáo tuần, một lần mỗi tuần; `key` là thứ Hai của tuần được báo cáo (YYYY-MM-DD).
   WEEKLY_REPORT
+  /// Mail báo cáo lớp tuần cho giáo viên (issue #501); `key` là thứ Hai của tuần được báo cáo.
+  TEACHER_WEEKLY_REPORT
 }
 
 /// Đã nhắc ai, việc gì, để job chạy lại không gửi trùng.
