@@ -6,6 +6,7 @@ import {
   Headphones,
   Layers,
   ListChecks,
+  MessageSquareText,
   Mic,
   CloudRain,
   PenLine,
@@ -32,6 +33,7 @@ const ICONS: Record<StudySlug, LucideIcon> = {
   match: Shuffle,
   test: ClipboardCheck,
   speak: Mic,
+  sentence: MessageSquareText,
   word_rain: CloudRain,
 };
 

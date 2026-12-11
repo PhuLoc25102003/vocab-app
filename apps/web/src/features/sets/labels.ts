@@ -11,6 +11,7 @@ export const STUDY_ENTRIES = [
   { slug: 'dictation' },
   { slug: 'cloze' },
   { slug: 'speak' },
+  { slug: 'sentence' },
   { slug: 'test' },
   { slug: 'word_rain' },
 ] as const;

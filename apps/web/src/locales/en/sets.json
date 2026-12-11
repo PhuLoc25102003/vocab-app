@@ -46,6 +46,10 @@
       "label": "Speak",
       "hint": "Say the term out loud, speech is recognized"
     },
+    "sentence": {
+      "label": "Sentences",
+      "hint": "Write your own sentences, AI grades and fixes them"
+    },
     "word_rain": {
       "label": "Word Rain",
       "hint": "Shoot falling meanings by typing or saying the word"
