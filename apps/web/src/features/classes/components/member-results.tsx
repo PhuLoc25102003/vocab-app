@@ -220,27 +220,27 @@ export function MemberResults({ classId, userId }: { classId: string; userId: st
               }`
             : joined
         }
-        actions={
-          <div className="flex flex-wrap items-center gap-2">
-            <Button asChild variant="secondary">
-              <Link href={`${base}/report${days === 30 ? '?days=30' : ''}` as Route}>
-                <FileText aria-hidden className="size-4" />
-                {t('studentReport.open')}
-              </Link>
-            </Button>
-            <RangeSwitch
-              value={days}
-              hrefFor={(next) => {
-                const params = new URLSearchParams(searchParams?.toString() ?? '');
-                if (next === 7) params.delete('days');
-                else params.set('days', String(next));
-                const query = params.toString();
-                return `${base}${query ? `?${query}` : ''}` as Route;
-              }}
-            />
-          </div>
-        }
       />
+      {/* Bộ lọc ngày và nút báo cáo luôn hiện, kể cả trên điện thoại (không nhét vào menu). */}
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+        <RangeSwitch
+          value={days}
+          className="w-full sm:w-auto"
+          hrefFor={(next) => {
+            const params = new URLSearchParams(searchParams?.toString() ?? '');
+            if (next === 7) params.delete('days');
+            else params.set('days', String(next));
+            const query = params.toString();
+            return `${base}${query ? `?${query}` : ''}` as Route;
+          }}
+        />
+        <Button asChild variant="secondary" className="w-full sm:w-auto">
+          <Link href={`${base}/report${days === 30 ? '?days=30' : ''}` as Route}>
+            <FileText aria-hidden className="size-4" />
+            {t('studentReport.open')}
+          </Link>
+        </Button>
+      </div>
       {insightContent}
       {rows.length === 0 ? (
         <EmptyState title={t('memberResults.empty')} description={t('memberResults.emptyHint')} />

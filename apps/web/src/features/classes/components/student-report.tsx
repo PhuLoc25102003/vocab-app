@@ -4,7 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { summarizeClassReport, type ClassReport, type MemberInsights } from '@vocab/shared';
 import type { Route } from 'next';
 import { useSearchParams } from 'next/navigation';
-import type { ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { BackLink } from '@/components/common/back-link';
 import { EmptyState } from '@/components/common/empty-state';
@@ -16,6 +16,7 @@ import { cn } from '@/lib/utils';
 import { classKeys, getClassReport, getMemberInsights } from '../api';
 import { formatDate } from '../format';
 import { studentConclusion } from '../report-text';
+import { slugify } from '../report-xlsx';
 import { ReportFooter, ReportHeading, ReportToolbar } from './class-report';
 import { RangeSwitch, readRange } from './range-switch';
 import { dayAt, DayLegend, usePrintLight } from './report-parts';
@@ -40,8 +41,8 @@ function Compare({
   const { t } = useTranslation('classes');
   const top = Math.max(1, max, mine, median);
   const bar = (value: number, tone: string, who: string) => (
-    <div className="grid grid-cols-[4.5rem_1fr_3.5rem] items-center gap-2 text-small">
-      <span className="text-text-muted">{who}</span>
+    <div className="grid grid-cols-[6.5rem_1fr_3.5rem] items-center gap-2 text-small">
+      <span className="whitespace-nowrap text-text-muted">{who}</span>
       <span aria-hidden className="block h-3 overflow-hidden rounded-sm border border-border">
         <span
           className={cn('block h-full', tone)}
@@ -72,12 +73,15 @@ function DayCalendar({ activity, from }: { activity: (number | null)[]; from: st
   const offset = (new Date(`${from}T00:00:00Z`).getUTCDay() + 6) % 7;
   return (
     <div className="flex flex-col gap-2">
-      <div aria-hidden className="grid grid-cols-7 gap-1 text-center text-tiny text-text-muted">
+      <div
+        aria-hidden
+        className="grid max-w-md grid-cols-7 gap-1 text-center text-tiny text-text-muted"
+      >
         {weekdays.map((day) => (
           <span key={day}>{day}</span>
         ))}
       </div>
-      <ol className="grid grid-cols-7 gap-1" aria-label={t('studentReport.calendar')}>
+      <ol className="grid max-w-md grid-cols-7 gap-1" aria-label={t('studentReport.calendar')}>
         {Array.from({ length: offset }, (_, index) => (
           <li key={`pad-${index}`} aria-hidden />
         ))}
@@ -153,7 +157,7 @@ function StudentReportBody({
   });
 
   return (
-    <article className="mx-auto flex w-full max-w-[800px] flex-col gap-5 print:max-w-none print:gap-3">
+    <article className="flex flex-col gap-5 print:gap-3">
       <ReportHeading
         eyebrow={t('studentReport.eyebrow')}
         title={student.displayName}
@@ -296,6 +300,8 @@ export function StudentReportView({ classId, userId }: { classId: string; userId
     queryFn: () => getMemberInsights(classId, userId, days),
   });
   const base = `/classes/${classId}/members/${userId}`;
+  const pdfTarget = useRef<HTMLDivElement>(null);
+  const student = report.data?.students.find((item) => item.userId === userId);
 
   let body;
   if (report.isPending) {
@@ -318,23 +324,38 @@ export function StudentReportView({ classId, userId }: { classId: string; userId
         />
       );
   } else {
-    body = <StudentReportBody report={report.data} userId={userId} insights={insights.data} />;
+    body = (
+      <div ref={pdfTarget}>
+        <StudentReportBody report={report.data} userId={userId} insights={insights.data} />
+      </div>
+    );
   }
 
+  // Rộng bằng các trang khác; file PDF vẫn chụp ở bề rộng A4 cố định (`width: 800`).
   return (
-    <>
+    <div className="flex w-full flex-col gap-4">
       <div className="print:hidden">
         <BackLink href={base} label={t('studentReport.back')} />
       </div>
       <ReportToolbar
         range={
           <RangeSwitch
+            className="w-full sm:w-auto"
             value={days}
             hrefFor={(next) => `${base}/report${next === 30 ? '?days=30' : ''}` as Route}
           />
         }
+        pdf={
+          student && insights.isSuccess && report.data
+            ? {
+                target: pdfTarget,
+                fileName: `bao-cao-${slugify(student.displayName)}-${report.data.to}`,
+                width: 800,
+              }
+            : null
+        }
       />
       {body}
-    </>
+    </div>
   );
 }

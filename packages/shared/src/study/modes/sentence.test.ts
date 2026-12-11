@@ -33,3 +33,30 @@ describe('Đặt câu: lọc bằng code (issue #501)', () => {
     expect(checkSentence('apple', 'My mom bought five green apples.')).toBeNull();
   });
 });
+
+describe('Đặt câu: chặn câu nhập bậy để đỡ tốn lượt AI', () => {
+  it.each([
+    ['apple apple apple apple', 'repeated'],
+    ['apple ok ok ok', 'repeated'],
+    ['apple 1 2 3 4', 'tooShort'],
+    ['apple asdf qwer zxcv', 'gibberish'],
+    ['sdfgh apple jklqw ertyu', 'gibberish'],
+    ['apple xxxxxx yyyyy zzzzz', 'gibberish'],
+    ['apple aaaaaaaaaaaa bbbbbbb cccc', 'gibberish'],
+  ])('%s → %s', (sentence, problem) => {
+    expect(checkSentence('apple', sentence)).toBe(problem);
+  });
+
+  it('câu thật vẫn qua, kể cả từ ngắn, số, tên riêng và từ không nguyên âm hợp lệ', () => {
+    for (const sentence of [
+      'I have an apple pen.',
+      'My dad bought 3 apples in the shop.',
+      'Mr Nam gives me an apple every day.',
+      'Hmm, this apple is very sweet.',
+      'She runs to school every morning.',
+    ]) {
+      expect(checkSentence(sentence.includes('runs') ? 'run' : 'apple', sentence)).toBeNull();
+    }
+    expect(checkSentence('look after', 'I look after my little sister.')).toBeNull();
+  });
+});

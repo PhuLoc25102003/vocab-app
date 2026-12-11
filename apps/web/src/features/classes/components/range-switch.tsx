@@ -16,15 +16,20 @@ export function readRange(value: string | null | undefined): ReportRange {
 export function RangeSwitch({
   value,
   hrefFor,
+  className,
 }: {
   value: ReportRange;
   hrefFor: (days: ReportRange) => Route;
+  className?: string;
 }) {
   const { t } = useTranslation('classes');
   return (
     <nav
       aria-label={t('range.label')}
-      className="inline-flex shrink-0 rounded-lg border border-border-strong bg-surface p-0.5"
+      className={cn(
+        'inline-flex shrink-0 rounded-lg border border-border-strong bg-surface p-0.5',
+        className,
+      )}
     >
       {REPORT_RANGES.map((days) => (
         <Link
@@ -33,7 +38,7 @@ export function RangeSwitch({
           scroll={false}
           aria-current={days === value ? 'true' : undefined}
           className={cn(
-            'flex min-h-11 min-w-20 items-center justify-center rounded-md px-3 text-small font-medium transition-colors duration-fast ease-standard',
+            'flex min-h-11 min-w-20 flex-1 items-center justify-center rounded-md px-3 text-small font-medium whitespace-nowrap transition-colors duration-fast ease-standard',
             days === value ? 'bg-primary text-primary-fg' : 'text-text-muted hover:bg-primary-soft',
           )}
         >

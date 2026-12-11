@@ -548,7 +548,10 @@
       "tooShort": "Câu cần ít nhất {{min}} từ.",
       "tooLong": "Câu dài quá {{max}} ký tự.",
       "missingWord": "Câu chưa có từ “{{term}}” (được dùng dạng biến đổi như số nhiều, thêm -ed, -ing).",
-      "copiedExample": "Câu trùng câu ví dụ của thẻ. Hãy tự đặt câu khác."
+      "copiedExample": "Câu trùng câu ví dụ của thẻ. Hãy tự đặt câu khác.",
+      "repeated": "Câu lặp từ quá nhiều. Hãy viết một câu có nghĩa.",
+      "gibberish": "Câu có chữ gõ bừa. Hãy viết câu bằng từ thật.",
+      "duplicate": "Câu này trùng một câu khác trong vòng. Hãy viết câu mới."
     },
     "score": {
       "2": "Tốt",

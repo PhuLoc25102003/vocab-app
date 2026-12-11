@@ -1,6 +1,8 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import {
   checkSentence,
+  sentenceFeedbackSchema,
+  sentenceKey,
   ERROR_CODES,
   getMode,
   HARD_WORD_RULES,
@@ -279,28 +281,53 @@ export class StudyService {
       );
     }
     const cards = new Map(set.cards.map((card) => [card.id, card]));
+    // Câu trùng trong cùng vòng cũng bị loại: mỗi câu chỉ được chấm một lần.
+    const keys = new Set<string>();
     const checked = answers.flatMap((answer) => {
       const card = cards.get(answer.questionId);
-      return card
-        ? [{ answer, card, problem: checkSentence(card.term, answer.value, card.example) }]
-        : [];
+      if (!card) return [];
+      const key = sentenceKey(answer.value);
+      let problem = checkSentence(card.term, answer.value, card.example);
+      if (!problem && keys.has(key)) problem = 'duplicate';
+      keys.add(key);
+      return [{ answer, card, key, problem }];
     });
     const valid = checked.filter(({ problem }) => problem === null);
+
+    // Nộp lại đúng câu đã được AI chấm thì dùng lại kết quả cũ, không tốn lượt.
+    const previous = new Map<string, SentenceFeedback>();
+    if (valid.length > 0) {
+      const rows = await this.study.findGradedSentences(
+        viewer.id,
+        valid.map(({ card }) => card.id),
+      );
+      for (const row of rows) {
+        const parsed = sentenceFeedbackSchema.safeParse(row.feedback);
+        const key = `${row.cardId}|${sentenceKey(row.answer)}`;
+        if (parsed.success && parsed.data.aiGraded && !previous.has(key)) {
+          previous.set(key, parsed.data);
+        }
+      }
+    }
+    const feedbackOf = new Map<string, SentenceFeedback>();
+    const fresh = valid.filter(({ answer, card, key }) => {
+      const cached = previous.get(`${card.id}|${key}`);
+      if (cached) feedbackOf.set(answer.questionId, cached);
+      return !cached;
+    });
     const { grades, remainingToday } =
-      valid.length > 0
+      fresh.length > 0
         ? await this.grader.grade(
             viewer.id,
-            valid.map(({ card, answer }) => ({
+            fresh.map(({ card, answer }) => ({
               term: card.term,
               meaning: card.definition,
               sentence: answer.value.trim(),
             })),
             set.termLang,
           )
-        : { grades: [], remainingToday: this.grader.perUser };
-    const feedbackOf = new Map<string, SentenceFeedback>(
-      valid.map(({ answer }, index) => [answer.questionId, grades[index]!]),
-    );
+        : { grades: [], remainingToday: null };
+    fresh.forEach(({ answer }, index) => feedbackOf.set(answer.questionId, grades[index]!));
 
     const results: GradeSentencesResult['results'] = checked.map(({ answer, card, problem }) => {
       const feedback = feedbackOf.get(answer.questionId) ?? null;

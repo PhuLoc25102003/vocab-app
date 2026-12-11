@@ -176,6 +176,9 @@ export const SENTENCE_PROBLEMS = [
   'tooLong',
   'missingWord',
   'copiedExample',
+  'repeated',
+  'gibberish',
+  'duplicate',
 ] as const;
 
 /** Nộp cả vòng Đặt câu một lần để AI chấm chung một lượt. */
@@ -197,8 +200,8 @@ export const gradeSentencesResponseSchema = z.object({
       }),
     ),
     xpEarned: z.number(),
-    /** Lượt chấm AI còn lại hôm nay của người học. */
-    remainingToday: z.number().int(),
+    /** Lượt chấm AI còn lại hôm nay; `null` khi vòng này không cần gọi AI (câu bị loại hoặc chấm rồi). */
+    remainingToday: z.number().int().nullable(),
   }),
 });
 export type GradeSentencesResult = z.infer<typeof gradeSentencesResponseSchema>['data'];

@@ -17,7 +17,11 @@ const nextConfig: NextConfig = {
   // Chuyển tiếp qua web để cookie là cookie cùng trang.
   async rewrites() {
     const target = process.env.API_INTERNAL_URL;
-    return target ? [{ source: '/api/v1/:path*', destination: `${target}/:path*` }] : [];
+    // Trình duyệt và bot vẫn gọi /favicon.ico dù trang đã khai báo icon.
+    const favicon = { source: '/favicon.ico', destination: '/pwa-icon/48' };
+    return target
+      ? [favicon, { source: '/api/v1/:path*', destination: `${target}/:path*` }]
+      : [favicon];
   },
   async headers() {
     return [

@@ -3,6 +3,7 @@
 import {
   checkSentence,
   SENTENCE_RULES,
+  sentenceKey,
   type GradeSentencesResult,
   type Question,
   type SentenceProblem,
@@ -66,8 +67,17 @@ export function SentenceModeView({
   }, []);
   const guest = !sessionId || sessionId.startsWith('guest-');
 
-  const problemOf = (item: Question): SentenceProblem | null =>
-    checkSentence(item.expected, values[item.id] ?? '');
+  /** Lọc ở trình duyệt như ở API, kể cả câu trùng câu đứng trước trong vòng. */
+  const problemOf = (item: Question): SentenceProblem | null => {
+    const value = values[item.id] ?? '';
+    const problem = checkSentence(item.expected, value);
+    if (problem) return problem;
+    const key = sentenceKey(value);
+    const index = items.indexOf(item);
+    return items.slice(0, index).some((other) => sentenceKey(values[other.id] ?? '') === key)
+      ? 'duplicate'
+      : null;
+  };
   const problemText = (item: Question, problem: SentenceProblem) =>
     t(`sentence.problem.${problem}`, {
       term: item.expected,
@@ -96,7 +106,7 @@ export function SentenceModeView({
           feedback: null,
         })),
         xpEarned: 0,
-        remainingToday: 0,
+        remainingToday: null,
       });
       return;
     }
@@ -209,7 +219,7 @@ export function SentenceModeView({
             <p className="text-h3 font-bold" aria-live="polite">
               {t('sentence.summary', { passed, total: items.length })}
             </p>
-            {!guest ? (
+            {!guest && graded.remainingToday !== null ? (
               <p className="text-small text-text-muted">
                 {graded.remainingToday > 0
                   ? t('sentence.remaining', {

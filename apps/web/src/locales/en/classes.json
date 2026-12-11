@@ -489,7 +489,7 @@
     "notFoundHint": "The class was deleted or you are not its teacher.",
     "noStudentsHint": "Send the class code to students. The report fills in once they join and study.",
     "excel": "Export Excel",
-    "print": "Print / Save PDF",
+    "print": "Print",
     "teacher": "Teacher: {{name}}",
     "range_one": "{{from}} – {{to}} ({{count}} day)",
     "range_other": "{{from}} – {{to}} ({{count}} days)",
@@ -560,7 +560,9 @@
       "attention": "Needs to study more regularly and finish assigned tasks.",
       "ok": "Studies fairly regularly; a few more days a week would help.",
       "good": "Studies regularly and keeps up with the class."
-    }
+    },
+    "pdf": "Download PDF",
+    "pdfFailed": "Could not create the PDF. Try again or use Print."
   },
   "studentReport": {
     "open": "Report for parents",
@@ -571,9 +573,9 @@
     "summary": "Summary",
     "compareTitle": "Compared with the class",
     "me": "Student",
-    "classMedian": "Class",
+    "classMedian": "Class median",
     "compareSr": "Student {{mine}}, class median {{median}}",
-    "medianHint": "\"Class\" is the median: half the class is above, half below.",
+    "medianHint": "\"Class median\" is the middle of the class: half the class is above, half below. It is not the average.",
     "metric": {
       "days": "Study days",
       "answers": "Answers given",
