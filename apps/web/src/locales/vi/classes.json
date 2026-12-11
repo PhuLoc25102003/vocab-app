@@ -397,7 +397,48 @@
     "pending": "Chưa làm",
     "done": "Đã làm",
     "overdue": "Quá hạn",
-    "noMatch": "Không có bài nào khớp \"{{q}}\"."
+    "noMatch": "Không có bài nào khớp \"{{q}}\".",
+    "group": {
+      "todo": "Chưa nộp",
+      "done": "Đã nộp",
+      "missed": "Bỏ lỡ"
+    }
   },
-  "dueLabel": "Hạn"
+  "dueLabel": "Hạn",
+  "profile": {
+    "loading": "Đang tải hồ sơ học sinh",
+    "failed": "Không tải được hồ sơ học sinh",
+    "lastStudied": "Học lần cuối {{date}}",
+    "neverStudied": "Chưa học lần nào",
+    "mastered": "Từ đã thuộc",
+    "hardCount": "{{count}} từ hay sai",
+    "activeDays": "Ngày học",
+    "activityNote": "7 ngày qua · {{minutes}} phút · {{answers}} câu",
+    "handedIn": "Bài đã nộp",
+    "handedInNote": "{{late}} trễ · {{missed}} bỏ lỡ",
+    "average": "Điểm TB",
+    "none": "Chưa có",
+    "wordsTitle": "Độ thuộc từ các bộ đã giao",
+    "noWords": "Lớp chưa giao bộ từ nào.",
+    "wordsAria": "Thuộc {{mastered}}, đang học {{learning}}, hay sai {{hard}}, chưa học {{notStarted}} trên {{total}} từ",
+    "words": {
+      "mastered": "Đã thuộc",
+      "learning": "Đang học",
+      "hard": "Hay sai",
+      "notStarted": "Chưa học"
+    },
+    "daysTitle": "7 ngày qua",
+    "daysList": "Số câu trả lời mỗi ngày",
+    "dayAnswers_one": "{{day}}: {{count}} câu",
+    "dayAnswers_other": "{{day}}: {{count}} câu",
+    "scoresTitle": "Điểm bài gần đây",
+    "noScores": "Em chưa nộp bài nào có chấm điểm.",
+    "trendUp": "Tăng {{diff}} điểm so với bài trước",
+    "trendDown": "Giảm {{diff}} điểm so với bài trước",
+    "late": "nộp trễ",
+    "hardTitle": "Từ em hay sai",
+    "noHard": "Em chưa có từ nào hay sai trong các bộ đã giao.",
+    "lapses_one": "Sai {{count}} lần",
+    "lapses_other": "Sai {{count}} lần"
+  }
 }

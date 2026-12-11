@@ -397,7 +397,48 @@
     "pending": "To do",
     "done": "Done",
     "overdue": "Overdue",
-    "noMatch": "No assignments match \"{{q}}\"."
+    "noMatch": "No assignments match \"{{q}}\".",
+    "group": {
+      "todo": "Not handed in",
+      "done": "Handed in",
+      "missed": "Missed"
+    }
   },
-  "dueLabel": "Due"
+  "dueLabel": "Due",
+  "profile": {
+    "loading": "Loading student profile",
+    "failed": "Could not load the student profile",
+    "lastStudied": "Last studied {{date}}",
+    "neverStudied": "Has not studied yet",
+    "mastered": "Words mastered",
+    "hardCount": "{{count}} hard words",
+    "activeDays": "Study days",
+    "activityNote": "Last 7 days · {{minutes}} min · {{answers}} answers",
+    "handedIn": "Handed in",
+    "handedInNote": "{{late}} late · {{missed}} missed",
+    "average": "Avg. score",
+    "none": "None yet",
+    "wordsTitle": "Mastery of assigned sets",
+    "noWords": "No sets assigned to this class yet.",
+    "wordsAria": "Mastered {{mastered}}, learning {{learning}}, hard {{hard}}, not started {{notStarted}} of {{total}} words",
+    "words": {
+      "mastered": "Mastered",
+      "learning": "Learning",
+      "hard": "Hard",
+      "notStarted": "Not started"
+    },
+    "daysTitle": "Last 7 days",
+    "daysList": "Answers per day",
+    "dayAnswers_one": "{{day}}: {{count}} answer",
+    "dayAnswers_other": "{{day}}: {{count}} answers",
+    "scoresTitle": "Recent scores",
+    "noScores": "No graded submissions yet.",
+    "trendUp": "Up {{diff}} points from the previous one",
+    "trendDown": "Down {{diff}} points from the previous one",
+    "late": "late",
+    "hardTitle": "Words they often miss",
+    "noHard": "No hard words in the assigned sets.",
+    "lapses_one": "Missed {{count}} time",
+    "lapses_other": "Missed {{count}} times"
+  }
 }

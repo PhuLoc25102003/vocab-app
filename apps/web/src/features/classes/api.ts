@@ -8,6 +8,8 @@ import {
   classMemberResponseSchema,
   classOptionListResponseSchema,
   memberResultListSchema,
+  memberInsightsResponseSchema,
+  type MemberInsights,
   classResponseSchema,
   joinedClassListSchema,
   joinedClassResponseSchema,
@@ -70,6 +72,8 @@ export const classKeys = {
     ['classes', 'joined', page, q, limit] as const,
   joinedOptions: ['classes', 'joined', 'options'] as const,
   member: (id: string, userId: string) => ['classes', 'member', id, userId] as const,
+  memberInsights: (id: string, userId: string) =>
+    ['classes', 'member-insights', id, userId] as const,
   memberResults: (id: string, userId: string) => ['classes', 'member-results', id, userId] as const,
   myAssignments: ['classes', 'my-assignments'] as const,
   teacherOverview: ['classes', 'teacher-overview'] as const,
@@ -295,6 +299,13 @@ export async function getMember(id: string, userId: string): Promise<ClassMember
 }
 
 /** Kết quả của một học sinh qua các bài giao của lớp, một trang 100 bài. */
+/** Hồ sơ học sinh cho giáo viên: độ thuộc từ, mức chăm chỉ, điểm gần đây, từ hay sai. */
+export async function getMemberInsights(id: string, userId: string): Promise<MemberInsights> {
+  return memberInsightsResponseSchema.parse(
+    await http(`${classPath(id)}/members/${encodeURIComponent(userId)}/insights`),
+  ).data;
+}
+
 export async function listMemberResults(id: string, userId: string): Promise<MemberResultList> {
   return memberResultListSchema.parse(
     await http(`${classPath(id)}/members/${encodeURIComponent(userId)}/results?${ONE_PAGE}`),

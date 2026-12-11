@@ -299,6 +299,30 @@ describe('kết quả lớp', () => {
     ]);
   });
 
+  it('hồ sơ học sinh: từ của bộ đã giao, hoạt động, điểm; chỉ giáo viên của lớp', async () => {
+    await prisma.cardProgress.create({
+      data: { userId: an.id, cardId: cardIds[0] ?? '', interval: 8, lastResult: true },
+    });
+    await finish(an.id, new Date(), [true, false]);
+    await submit(an.id, new Date(Date.now() - 2 * DAY), 75);
+
+    const response = await get(`/classes/${classId}/members/${an.id}/insights`).expect(200);
+
+    expect(response.body.data.words).toEqual({
+      total: 2,
+      mastered: 1,
+      learning: 0,
+      hard: 0,
+      notStarted: 1,
+    });
+    expect(response.body.data.activity).toMatchObject({ activeDays: 1, answers: 2 });
+    expect(response.body.data.scores).toEqual([expect.objectContaining({ score: 75 })]);
+    await get(`/classes/${classId}/members/${an.id}/insights`, otherTeacher.token).expect(403);
+    await get(`/classes/${classId}/members/${an.id}/insights`, an.token).expect(403);
+    const outsider = await get(`/classes/${classId}/members/${teacher.id}/insights`).expect(404);
+    expect(outsider.body.error.code).toBe(ERROR_CODES.CLASS_MEMBER_NOT_FOUND);
+  });
+
   it('người không ở trong lớp trả 404, tham số sai trả 400', async () => {
     const outsider = await createUser('ngoai@example.com', 'Người ngoài');
 

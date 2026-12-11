@@ -469,3 +469,49 @@ export const classOptionSchema = z.object({
 });
 export type ClassOption = z.infer<typeof classOptionSchema>;
 export const classOptionListResponseSchema = z.object({ data: z.array(classOptionSchema) });
+
+/** Số từ dùng trong hồ sơ học sinh: chỉ thẻ của các bộ đã giao cho lớp (issue #496). */
+export const MEMBER_INSIGHT_LIMITS = { scores: 6, hardWords: 5, days: 7 } as const;
+
+/**
+ * Hồ sơ học sinh cho giáo viên: em thuộc bao nhiêu từ của các bộ đã giao, em có chăm học không,
+ * điểm đang lên hay xuống, em hay sai từ nào. `words` cộng lại bằng `total`.
+ */
+export const memberInsightsSchema = z.object({
+  words: z.object({
+    total: z.number().int(),
+    mastered: z.number().int(),
+    learning: z.number().int(),
+    hard: z.number().int(),
+    notStarted: z.number().int(),
+  }),
+  activity: z.object({
+    /** 7 ngày học gần nhất (giờ Việt Nam), cũ trước, mới nhất là hôm nay. */
+    days: z.array(z.object({ day: z.string(), answers: z.number().int() })),
+    activeDays: z.number().int(),
+    answers: z.number().int(),
+    /** Mỗi câu trả lời tính tối đa 1 phút. */
+    minutes: z.number().int(),
+    lastStudiedAt: z.string().nullable(),
+  }),
+  /** Điểm các bài nộp có chấm điểm gần nhất, cũ trước. */
+  scores: z.array(
+    z.object({
+      assignmentId: z.string(),
+      setTitle: z.string(),
+      submittedAt: z.string(),
+      score: z.number().int(),
+      late: z.boolean(),
+    }),
+  ),
+  hardWords: z.array(
+    z.object({
+      cardId: z.string(),
+      term: z.string(),
+      definition: z.string(),
+      lapses: z.number().int(),
+    }),
+  ),
+});
+export type MemberInsights = z.infer<typeof memberInsightsSchema>;
+export const memberInsightsResponseSchema = z.object({ data: memberInsightsSchema });

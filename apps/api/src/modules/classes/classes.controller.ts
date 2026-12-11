@@ -190,4 +190,13 @@ export class ClassesController {
   ) {
     return this.results.memberResults(id, userId, query);
   }
+
+  @Get(':id/members/:userId/insights')
+  @CheckOwnership('class')
+  @ApiOperation({
+    summary: 'Hồ sơ học sinh: độ thuộc từ các bộ đã giao, mức chăm chỉ 7 ngày, điểm, từ hay sai',
+  })
+  memberInsights(@Param('id') id: string, @Param('userId') userId: string) {
+    return this.results.memberInsights(id, userId);
+  }
 }

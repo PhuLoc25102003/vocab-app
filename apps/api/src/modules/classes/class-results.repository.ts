@@ -93,6 +93,53 @@ export class ClassResultsRepository extends BaseRepository {
     return { submissions, sessions };
   }
 
+  /**
+   * Dữ liệu hồ sơ một học sinh (issue #496): thẻ của các bộ đã giao cho lớp kèm tiến độ của em,
+   * câu trả lời từ `since`, lần học gần nhất và bài nộp có điểm gần nhất.
+   */
+  async findInsightData(classId: string, userId: string, since: Date, scoreLimit: number) {
+    const cards = await this.prisma.card.findMany({
+      where: { set: { deletedAt: null, assignments: { some: { classId } } } },
+      select: {
+        id: true,
+        term: true,
+        definition: true,
+        progress: {
+          where: { userId },
+          select: { interval: true, lapses: true, lastResult: true },
+        },
+      },
+    });
+    const [attempts, lastSession, submissions] = await Promise.all([
+      this.prisma.attempt.findMany({
+        where: { createdAt: { gte: since }, session: { userId } },
+        select: { createdAt: true, timeMs: true },
+      }),
+      this.prisma.studySession.findFirst({
+        where: { userId },
+        orderBy: { startedAt: 'desc' },
+        select: { startedAt: true },
+      }),
+      this.prisma.assignmentSubmission.findMany({
+        where: {
+          userId,
+          score: { not: null },
+          assignment: { classId, set: { deletedAt: null } },
+        },
+        orderBy: { submittedAt: 'desc' },
+        take: scoreLimit,
+        select: {
+          assignmentId: true,
+          submittedAt: true,
+          score: true,
+          late: true,
+          assignment: { select: { set: { select: { title: true } } } },
+        },
+      }),
+    ]);
+    return { cards, attempts, lastStudiedAt: lastSession?.startedAt ?? null, submissions };
+  }
+
   /** Thẻ học sinh hiện trong lớp trả lời sai nhiều nhất ở các phiên làm bài giao, mọi chế độ. */
   async findHardCards(classId: string, { id }: AssignmentTarget) {
     const grouped = await this.prisma.attempt.groupBy({

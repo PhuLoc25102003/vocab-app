@@ -1,7 +1,13 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import {
+  cardMastery,
   ERROR_CODES,
+  isHardWord,
+  MEMBER_INSIGHT_LIMITS,
+  startOfStudyDay,
+  toStudyDay,
   type AssignmentResultListQuery,
+  type MemberInsights,
   type Pagination,
   type ProgressStatus,
   type Submission,
@@ -42,6 +48,93 @@ export function averageOf(scores: readonly (number | null)[]): number | null {
   return graded.length
     ? Math.round((graded.reduce((sum, score) => sum + score, 0) / graded.length) * 10) / 10
     : null;
+}
+
+const DAY_MS = 86_400_000;
+const MINUTE_MS = 60_000;
+
+export interface InsightInput {
+  cards: {
+    id: string;
+    term: string;
+    definition: string;
+    progress: { interval: number; lapses: number; lastResult: boolean | null }[];
+  }[];
+  attempts: { createdAt: Date; timeMs: number }[];
+  lastStudiedAt: Date | null;
+  submissions: {
+    assignmentId: string;
+    submittedAt: Date;
+    score: number | null;
+    late: boolean;
+    assignment: { set: { title: string } };
+  }[];
+}
+
+/** Ngày bắt đầu khung 7 ngày học (giờ Việt Nam) tính tới hôm nay. */
+export const insightSince = (now: Date) =>
+  new Date(startOfStudyDay(now).getTime() - (MEMBER_INSIGHT_LIMITS.days - 1) * DAY_MS);
+
+/** Hồ sơ học sinh (issue #496): độ thuộc từ, mức chăm chỉ 7 ngày, xu hướng điểm, từ hay sai. */
+export function buildMemberInsights(input: InsightInput, now = new Date()): MemberInsights {
+  const words = { total: input.cards.length, mastered: 0, learning: 0, hard: 0, notStarted: 0 };
+  const hardWords: MemberInsights['hardWords'] = [];
+  for (const card of input.cards) {
+    const [progress] = card.progress;
+    if (!progress) words.notStarted += 1;
+    else if (cardMastery(progress) === 'mastered') words.mastered += 1;
+    else if (isHardWord(progress)) {
+      words.hard += 1;
+      hardWords.push({
+        cardId: card.id,
+        term: card.term,
+        definition: card.definition,
+        lapses: progress.lapses,
+      });
+    } else words.learning += 1;
+  }
+
+  const since = insightSince(now);
+  const perDay = new Map<string, number>();
+  let ms = 0;
+  for (const { createdAt, timeMs } of input.attempts) {
+    const day = toStudyDay(createdAt);
+    perDay.set(day, (perDay.get(day) ?? 0) + 1);
+    ms += Math.min(Math.max(timeMs, 0), MINUTE_MS);
+  }
+  const days = Array.from({ length: MEMBER_INSIGHT_LIMITS.days }, (_, index) => {
+    const day = toStudyDay(new Date(since.getTime() + index * DAY_MS));
+    return { day, answers: perDay.get(day) ?? 0 };
+  });
+
+  return {
+    words,
+    activity: {
+      days,
+      activeDays: days.filter(({ answers }) => answers > 0).length,
+      answers: input.attempts.length,
+      minutes: Math.round(ms / MINUTE_MS),
+      lastStudiedAt: input.lastStudiedAt?.toISOString() ?? null,
+    },
+    scores: input.submissions
+      .flatMap(({ assignmentId, submittedAt, score, late, assignment }) =>
+        score === null
+          ? []
+          : [
+              {
+                assignmentId,
+                setTitle: assignment.set.title,
+                submittedAt: submittedAt.toISOString(),
+                score,
+                late,
+              },
+            ],
+      )
+      .reverse(),
+    hardWords: hardWords
+      .sort((a, b) => b.lapses - a.lapses || a.term.localeCompare(b.term, 'vi'))
+      .slice(0, MEMBER_INSIGHT_LIMITS.hardWords),
+  };
 }
 
 @Injectable()
@@ -133,8 +226,7 @@ export class ClassResultsService {
     return paginated(rows.slice(start, start + query.limit), rows.length, query);
   }
 
-  /** Kết quả của một học sinh qua các bài em phải làm, hạn gần nhất trước. */
-  async memberResults(classId: string, userId: string, query: Pagination, now = new Date()) {
+  private async joinedAt(classId: string, userId: string) {
     const joinedAt = await this.results.findMember(classId, userId);
     if (!joinedAt) {
       throw new AppError(
@@ -143,6 +235,23 @@ export class ClassResultsService {
         HttpStatus.NOT_FOUND,
       );
     }
+    return joinedAt;
+  }
+
+  async memberInsights(classId: string, userId: string, now = new Date()) {
+    await this.joinedAt(classId, userId);
+    const data = await this.results.findInsightData(
+      classId,
+      userId,
+      insightSince(now),
+      MEMBER_INSIGHT_LIMITS.scores,
+    );
+    return ok(buildMemberInsights(data, now));
+  }
+
+  /** Kết quả của một học sinh qua các bài em phải làm, hạn gần nhất trước. */
+  async memberResults(classId: string, userId: string, query: Pagination, now = new Date()) {
+    const joinedAt = await this.joinedAt(classId, userId);
     const found = await this.assignments.findByClass(
       classId,
       { ...query, status: 'all', sort: 'due' },
