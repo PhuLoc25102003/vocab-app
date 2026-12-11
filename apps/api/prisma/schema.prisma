@@ -61,6 +61,8 @@ model User {
   /// Tên đã bỏ dấu, chữ thường để tìm không dấu. Trigger `search_normalize` tự ghi, code không ghi.
   displayNameSearch   String    @default("")
   role                Role      @default(STUDENT)
+  /// Chủ hệ thống: không ai đổi vai trò, khoá hay xoá được qua trang quản trị. Chỉ đặt bằng SQL, API không có đường ghi.
+  isSuperAdmin        Boolean   @default(false)
   tokenVersion        Int       @default(0)
   createdAt           DateTime  @default(now())
   updatedAt           DateTime  @updatedAt

@@ -89,7 +89,13 @@ API đọc vai trò từ database ở mỗi request nên quyền mới có hiệ
 
 ### Super admin (issue #498)
 
-Render, Environment: đặt `SUPER_ADMIN_EMAILS` là email của chủ hệ thống, nhiều email cách nhau bằng dấu phẩy, rồi deploy lại API. Tài khoản đó phải là `ADMIN` (cấp bằng lệnh ở trên). Trên trang quản trị không ai đổi vai trò, khoá hay xoá được các tài khoản này; admin khác vẫn đổi được vai trò của mọi người còn lại. Để trống thì không có super admin. Biến chỉ đổi được ở Render, nên ai không có quyền vào Render không tự phong mình được.
+Cách 1, database: chạy trong SQL Editor của Neon (không cần deploy lại):
+
+```sql
+UPDATE "User" SET "isSuperAdmin" = true WHERE email = 'ban@example.com';
+```
+
+Cách 2, Render, Environment: đặt `SUPER_ADMIN_EMAILS` là email của chủ hệ thống, nhiều email cách nhau bằng dấu phẩy, rồi deploy lại API. Tài khoản đó phải là `ADMIN` (cấp bằng lệnh ở trên). Trên trang quản trị không ai đổi vai trò, khoá hay xoá được các tài khoản này; admin khác vẫn đổi được vai trò của mọi người còn lại. Để trống thì không có super admin. Biến chỉ đổi được ở Render, nên ai không có quyền vào Render không tự phong mình được.
 
 ## Gắn nhãn bộ từ và thêm bộ chủ đề (việc 7.54)
 

@@ -62,6 +62,7 @@ model User {
   lockedAt     DateTime?
   lockReason   String?
   lockedById   String?
+  isSuperAdmin Boolean  @default(false)
   /// Mục tiêu XP mỗi ngày người học chọn: 50, 100, 200 hoặc 300.
   dailyGoalXp  Int       @default(100)
   /// Thẻ giữ chuỗi còn lại, tối đa 2. Tài khoản mới có sẵn 1 thẻ.
@@ -349,6 +350,7 @@ model AssignmentSubmission {
 ## Ghi chú thiết kế
 
 - `cardCount` lưu sẵn để trang danh sách không phải đếm; cập nhật trong cùng transaction khi thêm/xoá thẻ.
+- `User.isSuperAdmin` đánh dấu chủ hệ thống (issue #498): không ai đổi vai trò, khoá hay xoá được qua trang quản trị. Chỉ đặt bằng SQL, API không có đường ghi; biến `SUPER_ADMIN_EMAILS` là cách thứ hai.
 - `User.lockedAt`, `lockReason`, `lockedById` lưu việc ADMIN khoá tài khoản (việc 2.11). `lockedById` là id ADMIN, không đặt khoá ngoại để giữ lịch sử khi tài khoản ADMIN bị xoá. Tài khoản có `lockedAt` không đăng nhập, không refresh được và bị `AuthGuard` từ chối.
 - `StudySet.category`, `topic`, `level`, `grade`, `gradeMax`, `series`, `seriesOrder` là nhãn để lọc trên trang Khám phá, đều tuỳ chọn. `topic` lưu chuỗi và được kiểm tra bằng `SET_TOPICS` ở shared, thêm chủ đề không cần migration. Bộ cùng `ownerId` và `series` gom thành một sách, xếp theo `seriesOrder`. Index `[visibility, grade]` cho lọc theo lớp, `[ownerId, series, seriesOrder]` cho mở một sách. `User.grade` là lớp người học chọn để gợi ý bộ từ.
 - `StudySet.hiddenAt`, `hiddenReason`, `hiddenById` lưu việc ADMIN ẩn bộ vi phạm (việc 2.12). Bộ bị ẩn không còn trong Khám phá và với người khác (`visibleTo()` chỉ cho xem bộ `PUBLIC` có `hiddenAt` null), chủ bộ và ADMIN vẫn thấy.

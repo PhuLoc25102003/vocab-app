@@ -79,6 +79,17 @@ describe('super admin và xoá hẳn tài khoản', () => {
     expect(owner).toMatchObject({ role: 'ADMIN', lockedAt: null });
   });
 
+  it('cột isSuperAdmin trong database cũng bảo vệ tài khoản', async () => {
+    await prisma.user.update({ where: { id: ids.student }, data: { isSuperAdmin: true } });
+    const { body } = await call('get', 'admin', '?q=hoc@').expect(200);
+    expect(body.data[0]).toMatchObject({ id: ids.student, isSuperAdmin: true });
+    const role = await call('patch', 'owner', `/${ids.student}/role`)
+      .send({ role: 'TEACHER' })
+      .expect(403);
+    expect(role.body.error.code).toBe(ERROR_CODES.SUPER_ADMIN_PROTECTED);
+    await call('delete', 'owner', `/${ids.student}`).expect(403);
+  });
+
   it('admin thường đổi được vai trò của admin khác, super admin đổi được của mọi người', async () => {
     await call('patch', 'admin', `/${ids.student}/role`).send({ role: 'TEACHER' }).expect(200);
     const { body } = await call('patch', 'owner', `/${ids.admin}/role`)
