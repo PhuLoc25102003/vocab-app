@@ -25,8 +25,8 @@ Tỉ lệ tính theo số đầu việc, không phản ánh khối lượng củ
 | 4. Luyện nói và offline | Luyện phát âm, học khi mất mạng            |       6 |       6 | Xong       |
 | 5. Vai trò và lớp học   | Tổng quan theo vai trò, giao và nộp bài    |      39 |      39 | Xong       |
 | 6. Đa ngôn ngữ          | Toàn bộ giao diện tiếng Việt và tiếng Anh  |      22 |      22 | Xong       |
-| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      61 |      61 | Xong       |
-| **Toàn dự án**          |                                            | **248** | **252** | **98%**    |
+| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      62 |      62 | Xong       |
+| **Toàn dự án**          |                                            | **249** | **253** | **98%**    |
 
 ## Cách cập nhật
 
@@ -606,6 +606,7 @@ Thiết kế ở mục "5a. Danh sách lớn" của `docs/use-cases/06-vai-tro-v
 - [x] **7.23** Lộ trình "Bắt đầu học" đi hết 10 chế độ theo thứ tự từ dễ đến khó (Xem thẻ, Trắc nghiệm, Ghép cặp, Học kỹ, Luyện viết, Nghe viết, Điền từ, Luyện nói, Kiểm tra, Mưa từ), bước không dùng được thì bỏ qua; ở điện thoại thanh bước gọn thành "Bước n/10: tên bước" (UC trong `docs/use-cases/05-lo-trinh.md`, #445).
 - [x] **7.24** Kiểm tra: bỏ bảng số câu ở đầu trang (cuộn xuống là mất), chuyển vào thanh nộp bài dính dưới; bấm "Đã trả lời x/y câu" để mở hoặc gập lưới câu (`aria-expanded`, chuyển động mở ra tắt khi giảm chuyển động), bấm một câu thì cuộn tới và gập lại; thêm thanh tiến độ mảnh (#445).
 - [x] **7.25** Vercel không bỏ sót bản build khi merge kiểu rebase: `vercel-ignore-build.sh` so với bản deploy thành công gần nhất (`VERCEL_GIT_PREVIOUS_SHA`) thay vì chỉ commit cuối; trước đó merge #446 không tạo bản Preview vì commit cuối chỉ đổi test của API.
+- [x] **7.26** Giáo viên quản lý học sinh (issue #496): một cách tính trạng thái bài cho mọi màn hình (theo bài nộp và ngày vào lớp, tự học ngoài bài không tính là đã làm, điểm trung bình theo điểm bài nộp); Tổng quan giáo viên chỉ nói về lớp; hồ sơ học sinh có độ thuộc từ các bộ đã giao, 7 ngày học, điểm gần đây, từ hay sai (`GET /classes/:id/members/:userId/insights`); tab Tiến độ của lớp có danh sách cần nhắc kèm nút nhắc (thông báo `TEACHER_REMINDER`, Web Push, 12 giờ một lần) và bảng học sinh × 8 bài gần nhất (`GET /classes/:id/progress`, `POST /classes/:id/reminders`) (#497).
 
 ## Quyết định cần chốt
 
