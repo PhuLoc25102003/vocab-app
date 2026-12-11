@@ -35,11 +35,19 @@ const fill = () => userEvent.click(screen.getByRole('button', { name: 'Điền t
 describe('Điền bằng AI', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(getAiConfig).mockResolvedValue({ fillCards: true, dailyLimit: 20 });
+    vi.mocked(getAiConfig).mockResolvedValue({
+      fillCards: true,
+      sentenceBatches: 4,
+      dailyLimit: 20,
+    });
   });
 
   it('ẩn hẳn khi máy chủ chưa bật AI', async () => {
-    vi.mocked(getAiConfig).mockResolvedValue({ fillCards: false, dailyLimit: 20 });
+    vi.mocked(getAiConfig).mockResolvedValue({
+      fillCards: false,
+      sentenceBatches: 0,
+      dailyLimit: 20,
+    });
     renderCreate();
     await waitFor(() => expect(getAiConfig).toHaveBeenCalled());
     expect(screen.queryByText('Điền bằng AI')).not.toBeInTheDocument();

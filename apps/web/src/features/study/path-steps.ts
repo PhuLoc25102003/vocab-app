@@ -3,7 +3,7 @@ import type { StudyMode } from '@vocab/shared';
 /**
  * Đi hết mọi chế độ, từ dễ đến khó: làm quen (xem thẻ), nhận ra nghĩa (trắc nghiệm, ghép cặp),
  * chuyển dần sang tự nhớ (học kỹ, luyện viết), nối âm với chữ (nghe viết), dùng từ trong câu
- * (điền từ), nói (luyện nói), kiểm tra tổng hợp, rồi kết bằng trò chơi ôn nhanh (Mưa từ).
+ * (điền từ), nói (luyện nói), tự đặt câu với từ (đặt câu), kiểm tra tổng hợp, rồi kết bằng trò chơi ôn nhanh (Mưa từ).
  * Bước không dùng được với bộ từ thì tự bỏ qua. Tên bước ở `study:path.<mode>`.
  */
 export const PATH_STEPS = [
@@ -15,6 +15,7 @@ export const PATH_STEPS = [
   { mode: 'DICTATION' },
   { mode: 'CLOZE' },
   { mode: 'SPEAK' },
+  { mode: 'SENTENCE' },
   { mode: 'TEST' },
   { mode: 'WORD_RAIN' },
 ] as const satisfies readonly { mode: StudyMode }[];

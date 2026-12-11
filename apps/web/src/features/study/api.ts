@@ -1,5 +1,7 @@
 import {
   dueSetListSchema,
+  gradeSentencesResponseSchema,
+  type GradeSentencesResult,
   hardWordSetListSchema,
   type HardWordSetList,
   finishSessionResponseSchema,
@@ -36,6 +38,18 @@ export interface StudyBackend {
 }
 
 const sessionPath = (id: string) => `/study/sessions/${encodeURIComponent(id)}`;
+
+/** Đặt câu: nộp cả vòng, API lọc rồi để AI chấm trong một lượt và lưu luôn đáp án. */
+export async function gradeSentences(
+  sessionId: string,
+  answers: UserAnswer[],
+): Promise<GradeSentencesResult> {
+  const body = await http(`${sessionPath(sessionId)}/sentences`, {
+    method: 'POST',
+    body: JSON.stringify({ answers }),
+  });
+  return gradeSentencesResponseSchema.parse(body).data;
+}
 
 export const accountStudyBackend: StudyBackend = {
   resumable: true,

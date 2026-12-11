@@ -1,6 +1,7 @@
 import {
   LEARN_ROUND_SIZE,
   MATCH_ROUND_SIZE,
+  SENTENCE_ROUND_SIZE,
   TEST_ROUND_SIZE,
   WORD_RAIN_ROUND_SIZE,
   type Question,
@@ -15,6 +16,7 @@ import { FlashcardMode } from './flashcard/flashcard-mode';
 import { LearnModeView } from './learn/learn-mode';
 import { MatchModeView } from './match/match-mode';
 import { McqModeView } from './mcq/mcq-mode';
+import { SentenceModeView } from './sentence/sentence-mode';
 import { SpeakModeView } from './speak/speak-mode';
 import { TestModeView } from './test/test-mode';
 import { WordRainModeView } from './word-rain/word-rain-mode';
@@ -48,6 +50,7 @@ export const STUDY_VIEWS: Partial<Record<StudyMode, ComponentType<StudyModeProps
   TEST: TestModeView,
   SPEAK: SpeakModeView,
   WORD_RAIN: WordRainModeView,
+  SENTENCE: SentenceModeView,
 };
 
 /** Chế độ cần nhiều câu cùng lúc. View gọi `onAnswer` lần lượt cho từng câu khi xong vòng. */
@@ -56,4 +59,5 @@ export const STUDY_ROUND_SIZE: Partial<Record<StudyMode, number>> = {
   LEARN: LEARN_ROUND_SIZE,
   TEST: TEST_ROUND_SIZE,
   WORD_RAIN: WORD_RAIN_ROUND_SIZE,
+  SENTENCE: SENTENCE_ROUND_SIZE,
 };

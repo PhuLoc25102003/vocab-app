@@ -32,7 +32,7 @@ describe('toPathStep', () => {
   it('đọc bước từ 1, giá trị lạ về bước đầu', () => {
     expect(toPathStep('3')).toBe(2);
     expect(toPathStep(undefined)).toBe(0);
-    expect(toPathStep('11')).toBe(0);
+    expect(toPathStep('12')).toBe(0);
     expect(toPathStep('abc')).toBe(0);
   });
 });
