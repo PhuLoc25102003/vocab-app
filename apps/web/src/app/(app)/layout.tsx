@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import { Suspense, type ReactNode } from 'react';
 import { AppNav, AppNavFallback } from '@/components/common/app-nav';
 import { Logo } from '@/components/common/logo';
@@ -11,6 +12,9 @@ import { NotificationBell } from '@/features/notifications/components/notificati
 import { KeyboardWatcher } from '@/lib/use-keyboard-open';
 import { getT } from '@/lib/i18n/server';
 import { ViewerRoleBridge } from './viewer-role-bridge';
+
+/** Trang sau đăng nhập là dữ liệu riêng của người dùng, không đưa lên kết quả tìm kiếm. */
+export const metadata: Metadata = { robots: { index: false, follow: false } };
 
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const t = await getT('common');

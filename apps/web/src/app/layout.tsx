@@ -12,6 +12,7 @@ import { DEFAULT_LOCALE } from '@/lib/i18n/config';
 import { en } from '@/lib/i18n/messages-en';
 import { I18nProvider } from '@/lib/i18n/provider';
 import { getLocale, getT } from '@/lib/i18n/server';
+import { SITE_DESCRIPTION, SITE_KEYWORDS, siteUrl } from '@/lib/site';
 import { themeInitScript } from '@/lib/theme';
 import './globals.css';
 
@@ -46,10 +47,31 @@ export const viewport: Viewport = {
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getT('marketing');
+  const title = `${BRAND_NAME}: ${t('hero.eyebrow')}`;
   return {
-    title: BRAND_NAME,
-    description: t('hero.eyebrow'),
+    metadataBase: new URL(siteUrl()),
+    title: { default: title, template: `%s | ${BRAND_NAME}` },
+    description: SITE_DESCRIPTION,
+    applicationName: BRAND_NAME,
+    keywords: SITE_KEYWORDS,
+    openGraph: {
+      type: 'website',
+      locale: 'vi_VN',
+      siteName: BRAND_NAME,
+      title,
+      description: SITE_DESCRIPTION,
+      url: '/',
+    },
+    twitter: { card: 'summary_large_image', title, description: SITE_DESCRIPTION },
+    robots: { index: true, follow: true },
+    formatDetection: { telephone: false },
+    // Khai báo `icons` thì Next bỏ icon theo file, nên phải liệt kê đủ cả favicon.
     icons: {
+      icon: [
+        { url: '/icon.svg', type: 'image/svg+xml' },
+        { url: '/pwa-icon/48', sizes: '48x48', type: 'image/png' },
+      ],
+      shortcut: '/pwa-icon/48',
       apple: '/pwa-icon/192',
     },
     appleWebApp: {
