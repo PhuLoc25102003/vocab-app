@@ -15,14 +15,14 @@ import { ViewerRoleBridge } from './viewer-role-bridge';
 export default async function AppLayout({ children }: { children: ReactNode }) {
   const t = await getT('common');
   return (
-    <div className="flex flex-1 flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0">
+    <div className="flex flex-1 flex-col pb-[calc(5rem+env(safe-area-inset-bottom))] md:pb-0 print:pb-0">
       <a
         href="#main-content"
-        className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-20 focus:rounded-md focus:bg-surface focus:px-4 focus:py-3"
+        className="print:hidden sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-2 focus:z-20 focus:rounded-md focus:bg-surface focus:px-4 focus:py-3"
       >
         {t('nav.skipToContent')}
       </a>
-      <div className="sticky top-3 z-20 mx-auto w-full max-w-[1120px] px-2 sm:px-4 md:px-6 lg:px-8">
+      <div className="sticky top-3 z-20 mx-auto w-full max-w-[1120px] px-2 sm:px-4 md:px-6 lg:px-8 print:hidden">
         <header className="glass-overlay flex min-h-14 w-full items-center gap-1.5 rounded-full border border-border px-2 sm:gap-3 sm:px-4 lg:gap-4 lg:px-5">
           <Logo href="/dashboard" compact />
           <div className="hidden shrink-0 md:flex">
@@ -41,7 +41,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         </header>
       </div>
       <KeyboardWatcher />
-      <div className="mobile-nav md:hidden">
+      <div className="mobile-nav md:hidden print:hidden">
         <Suspense fallback={<AppNavFallback />}>
           <AppNav />
         </Suspense>
@@ -49,7 +49,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-6 px-4 py-8 md:px-6 lg:px-8"
+        className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-6 px-4 py-8 md:px-6 lg:px-8 print:max-w-none print:p-0"
       >
         <Suspense fallback={<AuthGateLoading />}>
           <AuthGate>

@@ -197,7 +197,9 @@
     "adminClasses": "Lớp học & Học sinh",
     "adminClassesDescription": "Quản lý toàn bộ lớp học của từng giáo viên và học sinh chưa tham gia lớp.",
     "leaderboard": "Xếp hạng",
-    "weeklyReport": "Báo cáo tuần"
+    "weeklyReport": "Báo cáo tuần",
+    "classReport": "Báo cáo lớp",
+    "studentReport": "Báo cáo học sinh"
   },
   "session": {
     "login": "Đăng nhập",

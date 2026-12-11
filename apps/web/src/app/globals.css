@@ -930,3 +930,32 @@ html.lenis body {
 .lenis.lenis-smooth {
   scroll-behavior: auto !important;
 }
+
+/* Bản in báo cáo (issue #501): A4 dọc, nền trắng, bỏ kính và bóng để in đen trắng vẫn rõ. */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body {
+    background: var(--surface);
+  }
+
+  body::before,
+  body::after {
+    display: none;
+  }
+
+  .glass-surface,
+  .glass-overlay {
+    background: var(--surface) !important;
+    backdrop-filter: none !important;
+    box-shadow: none !important;
+  }
+
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

@@ -12,7 +12,9 @@ import { ErrorState } from '@/components/common/error-state';
 import { LoadingState } from '@/components/common/loading-state';
 import { ListNoMatch, ListPager, ListPanel, ListToolbar } from '@/components/common/list-panel';
 import { PageHeader } from '@/components/common/page-header';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { FileText } from 'lucide-react';
 import { HttpError } from '@/lib/http';
 import { classKeys, getMember, getMemberInsights, listMemberResults } from '../api';
 import { formatDate, formatDateTime } from '../format';
@@ -219,16 +221,24 @@ export function MemberResults({ classId, userId }: { classId: string; userId: st
             : joined
         }
         actions={
-          <RangeSwitch
-            value={days}
-            hrefFor={(next) => {
-              const params = new URLSearchParams(searchParams?.toString() ?? '');
-              if (next === 7) params.delete('days');
-              else params.set('days', String(next));
-              const query = params.toString();
-              return `${base}${query ? `?${query}` : ''}` as Route;
-            }}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <Button asChild variant="secondary">
+              <Link href={`${base}/report${days === 30 ? '?days=30' : ''}` as Route}>
+                <FileText aria-hidden className="size-4" />
+                {t('studentReport.open')}
+              </Link>
+            </Button>
+            <RangeSwitch
+              value={days}
+              hrefFor={(next) => {
+                const params = new URLSearchParams(searchParams?.toString() ?? '');
+                if (next === 7) params.delete('days');
+                else params.set('days', String(next));
+                const query = params.toString();
+                return `${base}${query ? `?${query}` : ''}` as Route;
+              }}
+            />
+          </div>
         }
       />
       {insightContent}

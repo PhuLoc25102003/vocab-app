@@ -7,6 +7,8 @@ import { ClassMembersService } from './class-members.service';
 import { ClassMembershipController } from './class-membership.controller';
 import { ClassProgressRepository } from './class-progress.repository';
 import { ClassProgressService } from './class-progress.service';
+import { ClassReportRepository } from './class-report.repository';
+import { ClassReportService } from './class-report.service';
 import { ClassResultsRepository } from './class-results.repository';
 import { ClassResultsService } from './class-results.service';
 import { ClassesController } from './classes.controller';
@@ -30,6 +32,8 @@ import { TeacherOverviewService } from './teacher-overview.service';
     ClassResultsRepository,
     ClassProgressService,
     ClassProgressRepository,
+    ClassReportService,
+    ClassReportRepository,
     TeacherOverviewService,
     TeacherOverviewRepository,
   ],

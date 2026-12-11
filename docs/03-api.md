@@ -148,6 +148,7 @@ Lỗi (do `AllExceptionsFilter` trả về):
 ## Tài khoản
 
 - `GET /classes/:id/members/:userId/insights?days=7|30` (issue #501): `days` mặc định 7, giá trị khác trả 400; `activity.days` có đúng `days` phần tử.
+- `GET /classes/:id/report?days=7|30` (issue #501, giáo viên của lớp): `{ data: { className, teacherName, days, from, to, wordTotal, assignments, students: [{ userId, displayName, joinedAt, lastStudiedAt, cells, activity, minutes, masteredWords }] } }`. `activity` mỗi ngày học một số (số câu, phiên không có câu tính số thẻ của phiên), `null` là ngày em chưa vào lớp. Bài lấy theo hạn (bài không hạn theo ngày giao) từ đầu khoảng, tối đa 30. Trung vị và lý do cần chú ý tính ở `summarizeClassReport` trong `@vocab/shared`.
 - `GET /sets/:id/learners` (issue #501, chủ bộ từ, `@CheckOwnership('set')`): `{ data: { learners30d, active7d, inMyClasses, notInMyClasses } }`, đếm người có tài khoản có phiên học bộ này trong 30 ngày, bỏ chủ bộ từ; `inMyClasses` là người đang ở lớp chưa lưu trữ của chủ bộ từ. Không trả tên.
 - `GET /sets/:id/teacher-invite` (issue #501, đã đăng nhập): `{ data: { teacherName } | null }`. Có tên khi bộ từ `PUBLIC` hoặc `CLASS`, chưa bị ẩn, chủ là `TEACHER`/`ADMIN` có lớp đang mở, và người xem chưa ở lớp nào của chủ. Không bao giờ trả mã lớp.
 - `POST /users/me/teacher` (issue #501): `STUDENT` thành `TEACHER` ngay, không cần ADMIN duyệt; `TEACHER`, `ADMIN` giữ nguyên. Trả 200 `{ data: { user } }` như `PATCH /users/me`. Không có đường tự hạ quyền.

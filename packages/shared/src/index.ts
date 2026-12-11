@@ -13,6 +13,8 @@ export * from './import/template';
 export * from './schemas/admin';
 export * from './schemas/folder';
 export * from './schemas/class';
+export * from './schemas/class-report';
+export * from './classes';
 export * from './schemas/leaderboard';
 export * from './schemas/notification';
 export * from './schemas/upload';

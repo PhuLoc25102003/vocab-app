@@ -42,6 +42,7 @@ import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { AssignmentsService } from './assignments.service';
 import { ClassMembersService } from './class-members.service';
 import { ClassProgressService } from './class-progress.service';
+import { ClassReportService } from './class-report.service';
 import { ClassResultsService } from './class-results.service';
 import { ClassesService } from './classes.service';
 
@@ -56,6 +57,7 @@ export class ClassesController {
     private readonly assignments: AssignmentsService,
     private readonly results: ClassResultsService,
     private readonly progress: ClassProgressService,
+    private readonly reports: ClassReportService,
   ) {}
 
   @Get()
@@ -208,6 +210,18 @@ export class ClassesController {
     @Query(new ZodValidationPipe(reportRangeQuerySchema)) { days }: ReportRangeQuery,
   ) {
     return this.results.memberInsights(id, userId, days);
+  }
+
+  @Get(':id/report')
+  @CheckOwnership('class')
+  @ApiOperation({
+    summary: 'Báo cáo lớp 7 hoặc 30 ngày: từng em theo ngày học, bài đã nộp, từ đã thuộc',
+  })
+  classReport(
+    @Param('id') id: string,
+    @Query(new ZodValidationPipe(reportRangeQuerySchema)) { days }: ReportRangeQuery,
+  ) {
+    return this.reports.get(id, days);
   }
 
   @Get(':id/progress')
