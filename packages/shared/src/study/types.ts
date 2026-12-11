@@ -12,6 +12,7 @@ export const studyModeSchema = z.enum([
   'TEST',
   'SPEAK',
   'WORD_RAIN',
+  'SENTENCE',
 ]);
 export type StudyMode = z.infer<typeof studyModeSchema>;
 
@@ -25,6 +26,7 @@ export const STUDY_MODE_ORDER: readonly StudyMode[] = [
   'DICTATION',
   'CLOZE',
   'SPEAK',
+  'SENTENCE',
   'TEST',
   'WORD_RAIN',
 ];
@@ -41,6 +43,7 @@ export const STUDY_MODE_LABELS: Record<StudyMode, string> = {
   TEST: 'Kiểm tra',
   SPEAK: 'Luyện nói',
   WORD_RAIN: 'Mưa từ',
+  SENTENCE: 'Đặt câu',
 };
 
 export interface StudyCard {

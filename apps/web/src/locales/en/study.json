@@ -209,6 +209,7 @@
     "SPEAK": "Speak",
     "TEST": "Test",
     "WORD_RAIN": "Word rain",
+    "SENTENCE": "Sentences",
     "progress": "Step {{step}}/{{total}}: {{mode}}",
     "done": " (done)"
   },

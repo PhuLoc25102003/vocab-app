@@ -207,6 +207,7 @@
     "DICTATION": "Nghe viết",
     "CLOZE": "Điền từ",
     "SPEAK": "Luyện nói",
+    "SENTENCE": "Đặt câu",
     "TEST": "Kiểm tra",
     "WORD_RAIN": "Mưa từ",
     "progress": "Bước {{step}}/{{total}}: {{mode}}",
