@@ -1,8 +1,10 @@
 import type { ConfigService } from '@nestjs/config';
 import type { ThrottlerStorage } from '@nestjs/throttler';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { Env } from '../src/config/env';
-import type { CardWriter } from '../src/infrastructure/ai/card-writer';
+import { type CardWriter, GeminiCardWriter } from '../src/infrastructure/ai/card-writer';
+import { SharedThrottlerStorage } from '../src/infrastructure/redis/shared-throttler.storage';
+import { FakeRedis } from './support/fake-redis';
 import {
   buildGradePrompt,
   parseGrades,
@@ -87,5 +89,72 @@ describe('SentenceGraderService (issue #501)', () => {
     const off = new SentenceGraderService(null, storage(), config(4, 600));
     expect(off.enabled).toBe(false);
     expect((await off.grade('u', items, 'en')).grades[0]).toMatchObject({ aiGraded: false });
+  });
+
+  it('AI lỗi thì trả lại lượt trong ngày, nộp lại vẫn được chấm', async () => {
+    let fail = true;
+    let calls = 0;
+    const writer: CardWriter = {
+      writeCards: () => Promise.resolve({}),
+      gradeSentences: () => {
+        calls += 1;
+        return fail
+          ? Promise.reject(new Error('Gemini trả 503'))
+          : Promise.resolve({ results: [{ id: '1', score: 2, corrected: '', comment: '' }] });
+      },
+    };
+    for (const store of [
+      new SharedThrottlerStorage(new FakeRedis()),
+      new SharedThrottlerStorage(null),
+    ]) {
+      // 1 lượt mỗi ngày: lần hỏng không được tính nên lần sau vẫn gọi AI.
+      const grader = new SentenceGraderService(writer, store, config(1, 1));
+      fail = true;
+      const broken = await grader.grade('u', items, 'en');
+      expect(broken).toMatchObject({ remainingToday: 1, grades: [{ aiGraded: false }] });
+      fail = false;
+      const retried = await grader.grade('u', items, 'en');
+      expect(retried).toMatchObject({ remainingToday: 0, grades: [{ aiGraded: true }] });
+      store.onApplicationShutdown();
+    }
+    expect(calls).toBe(4);
+  });
+});
+
+describe('GeminiCardWriter gọi lại khi Gemini quá tải', () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const reply = (status: number, body: unknown) =>
+    new Response(JSON.stringify(body), { status, headers: { 'content-type': 'application/json' } });
+  const ok = reply(200, {
+    candidates: [{ content: { parts: [{ text: '{"results":[]}' }] } }],
+  });
+
+  it('503 thì gọi lại, thành công thì trả kết quả', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(reply(503, { error: { message: 'high demand' } }))
+      .mockResolvedValueOnce(ok);
+    vi.stubGlobal('fetch', fetchMock);
+    const writer = new GeminiCardWriter('key', 'model', undefined, [0, 0]);
+    await expect(writer.gradeSentences({ system: 's', user: 'u' })).resolves.toEqual({
+      results: [],
+    });
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('503 mãi thì dừng sau 3 lần, 429 thì không gọi lại', async () => {
+    const overloaded = vi.fn().mockImplementation(() => Promise.resolve(reply(503, {})));
+    vi.stubGlobal('fetch', overloaded);
+    const writer = new GeminiCardWriter('key', 'model', undefined, [0, 0]);
+    await expect(writer.gradeSentences({ system: 's', user: 'u' })).rejects.toThrow('503');
+    expect(overloaded).toHaveBeenCalledTimes(3);
+
+    const limited = vi.fn().mockImplementation(() => Promise.resolve(reply(429, {})));
+    vi.stubGlobal('fetch', limited);
+    await expect(writer.gradeSentences({ system: 's', user: 'u' })).rejects.toThrow('429');
+    expect(limited).toHaveBeenCalledTimes(1);
   });
 });

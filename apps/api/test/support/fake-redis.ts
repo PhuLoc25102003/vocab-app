@@ -35,6 +35,11 @@ export class FakeRedis extends RedisClient {
         this.data.set(key, { value, expiresAt: entry?.expiresAt ?? null });
         return Number(value);
       }
+      case 'DECR': {
+        const value = String(Number(entry?.value ?? 0) - 1);
+        this.data.set(key, { value, expiresAt: entry?.expiresAt ?? null });
+        return Number(value);
+      }
       case 'PTTL':
         if (!entry) return -2;
         return entry.expiresAt === null ? -1 : entry.expiresAt - this.now();
