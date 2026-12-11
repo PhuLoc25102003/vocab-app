@@ -84,8 +84,8 @@ export class SetsController {
   @Get(':id/learners')
   @CheckOwnership('set')
   @ApiOperation({ summary: 'Số người đã học bộ từ, không có tên' })
-  learners(@Param('id') id: string) {
-    return this.setLearners.count(id);
+  learners(@Param('id') id: string, @CurrentUser() user: CurrentUserData) {
+    return this.setLearners.count(id, user.id);
   }
 
   @Get(':id/teacher-invite')

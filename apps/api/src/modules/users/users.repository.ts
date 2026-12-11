@@ -176,12 +176,17 @@ export class UsersRepository extends BaseRepository {
    * Học sinh tự bật tài khoản giáo viên. Chỉ đổi `STUDENT` thành `TEACHER`, vai trò khác giữ nguyên.
    * Trả tài khoản sau khi đổi, `null` nếu không có.
    */
-  async promoteToTeacher(id: string): Promise<Account | null> {
-    await this.prisma.user.updateMany({
+  /** Đổi học sinh thành giáo viên; `promoted` là `false` khi người đó vốn không phải học sinh. */
+  async promoteToTeacher(id: string): Promise<{ account: Account | null; promoted: boolean }> {
+    const { count } = await this.prisma.user.updateMany({
       where: { id, deletedAt: null, role: 'STUDENT' },
       data: { role: 'TEACHER' },
     });
-    return this.prisma.user.findFirst({ where: { id, deletedAt: null }, select: ACCOUNT_SELECT });
+    const account = await this.prisma.user.findFirst({
+      where: { id, deletedAt: null },
+      select: ACCOUNT_SELECT,
+    });
+    return { account, promoted: count > 0 };
   }
 
   /** Xoá hẳn. Dữ liệu liên quan bị xoá theo `onDelete: Cascade`. */

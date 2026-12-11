@@ -32,6 +32,7 @@ import { SetsModule } from './modules/sets/sets.module';
 import { StudyModule } from './modules/study/study.module';
 import { TtsModule } from './modules/tts/tts.module';
 import { UploadsModule } from './modules/uploads/uploads.module';
+import { UsageModule } from './modules/usage/usage.module';
 import { UsersModule } from './modules/users/users.module';
 import { PresenceModule } from './modules/presence/presence.module';
 
@@ -47,6 +48,7 @@ import { PresenceModule } from './modules/presence/presence.module';
     AuthCoreModule,
     AuthModule,
     UsersModule,
+    UsageModule,
     PresenceModule,
     SetsModule,
     CardsModule,

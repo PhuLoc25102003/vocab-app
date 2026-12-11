@@ -8,6 +8,7 @@ import { AuthSessionService, type SessionClient } from '../auth/auth-session.ser
 import { PasswordService } from '../auth/password.service';
 import { UploadsService } from '../uploads/uploads.service';
 import { toAuthUser, UsersRepository, type UserCredentials } from './users.repository';
+import { UsageService } from '../usage/usage.service';
 
 @Injectable()
 export class UsersService {
@@ -17,6 +18,7 @@ export class UsersService {
     private readonly sessions: AuthSessionService,
     private readonly setCache: PublicSetCache,
     private readonly uploads: UploadsService,
+    private readonly usage: UsageService,
   ) {}
 
   async getMe(userId: string) {
@@ -61,8 +63,9 @@ export class UsersService {
 
   /** Học sinh tự bật tài khoản giáo viên, không cần ADMIN duyệt. Giáo viên, ADMIN giữ nguyên. */
   async becomeTeacher(userId: string) {
-    const account = await this.users.promoteToTeacher(userId);
+    const { account, promoted } = await this.users.promoteToTeacher(userId);
     if (!account) throw unauthorizedError();
+    if (promoted) await this.usage.record(userId, 'BECOME_TEACHER');
     return ok({ user: toAuthUser(account) });
   }
 

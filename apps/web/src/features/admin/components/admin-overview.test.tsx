@@ -35,6 +35,7 @@ describe('AdminOverview', () => {
           createdAt: '2026-11-21T00:00:00.000Z',
         },
       ],
+      usage: { teachers: 0, teachersWithTwoClasses: 0, medianClassSize: 0, events30d: [] },
       newPublicSets: [
         {
           id: 's1',

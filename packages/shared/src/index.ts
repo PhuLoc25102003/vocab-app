@@ -14,6 +14,7 @@ export * from './schemas/admin';
 export * from './schemas/folder';
 export * from './schemas/class';
 export * from './schemas/class-report';
+export * from './schemas/usage';
 export * from './classes';
 export * from './schemas/leaderboard';
 export * from './schemas/notification';

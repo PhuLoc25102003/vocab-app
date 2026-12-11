@@ -241,7 +241,8 @@ export class ClassesController {
   remind(
     @Param('id') id: string,
     @Body(new ZodValidationPipe(sendRemindersSchema)) dto: SendRemindersInput,
+    @CurrentUser() user: CurrentUserData,
   ) {
-    return this.progress.remind(id, dto.userIds);
+    return this.progress.remind(id, dto.userIds, user.id);
   }
 }

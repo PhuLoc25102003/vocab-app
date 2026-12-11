@@ -8,6 +8,7 @@ import {
 } from '@vocab/shared';
 import { ok } from '../../common/base/pagination';
 import { NotificationsService } from '../notifications/notifications.service';
+import { UsageService } from '../usage/usage.service';
 import { mustDo } from './assignment-rules';
 import { progressStatus } from './assignments.service';
 import { ClassProgressRepository } from './class-progress.repository';
@@ -95,6 +96,7 @@ export class ClassProgressService {
   constructor(
     private readonly progress: ClassProgressRepository,
     private readonly notifications: NotificationsService,
+    private readonly usage: UsageService,
   ) {}
 
   async get(classId: string, now = new Date()) {
@@ -105,7 +107,7 @@ export class ClassProgressService {
    * Gửi lời nhắc cho học sinh trong lớp: bỏ qua người không ở trong lớp, người vừa được nhắc trong
    * `reminderCooldownHours` giờ và người không còn bài nào trong các cột.
    */
-  async remind(classId: string, userIds: readonly string[], now = new Date()) {
+  async remind(classId: string, userIds: readonly string[], senderId: string, now = new Date()) {
     const data = await this.progress.findProgressData(classId, now);
     const { students } = buildClassProgress(data, now);
     const cooldownSince = now.getTime() - CLASS_PROGRESS_RULES.reminderCooldownHours * HOUR_MS;
@@ -131,6 +133,7 @@ export class ClassProgressService {
         })),
       );
     }
+    if (targets.length) await this.usage.record(senderId, 'SEND_REMINDER');
     const result: RemindersResult = { sent: targets.length, skipped: wanted.size - targets.length };
     return ok(result);
   }

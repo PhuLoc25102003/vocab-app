@@ -2,16 +2,20 @@ import { HttpStatus, Injectable } from '@nestjs/common';
 import { ERROR_CODES, SET_LEARNER_WINDOW_DAYS, type SetLearners } from '@vocab/shared';
 import { ok } from '../../common/base/pagination';
 import { AppError } from '../../common/errors/app-error';
+import { UsageService } from '../usage/usage.service';
 import { SetLearnersRepository } from './set-learners.repository';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 @Injectable()
 export class SetLearnersService {
-  constructor(private readonly learners: SetLearnersRepository) {}
+  constructor(
+    private readonly learners: SetLearnersRepository,
+    private readonly usage: UsageService,
+  ) {}
 
   /** Đếm người đã học bộ từ, không trả tên. Quyền chủ bộ từ do `@CheckOwnership('set')` kiểm tra. */
-  async count(setId: string, now = new Date()) {
+  async count(setId: string, viewerId: string, now = new Date()) {
     const ownerId = await this.learners.findOwnerId(setId);
     if (!ownerId) {
       throw new AppError(ERROR_CODES.SET_NOT_FOUND, 'Không tìm thấy bộ từ', HttpStatus.NOT_FOUND);
@@ -32,6 +36,8 @@ export class SetLearnersService {
       inMyClasses,
       notInMyClasses: rows.length - inMyClasses,
     };
+    // Chỉ đếm lần xem có người ngoài lớp: lúc đó mới hiện lời mời tạo lớp.
+    if (result.notInMyClasses > 0) await this.usage.record(viewerId, 'VIEW_SET_LEARNERS');
     return ok(result);
   }
 

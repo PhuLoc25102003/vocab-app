@@ -1,3 +1,4 @@
+import { UsageModule } from '../usage/usage.module';
 import { Module } from '@nestjs/common';
 import { NotificationsModule } from '../notifications/notifications.module';
 import { AssignmentsRepository } from './assignments.repository';
@@ -19,7 +20,7 @@ import { TeacherOverviewRepository } from './teacher-overview.repository';
 import { TeacherOverviewService } from './teacher-overview.service';
 
 @Module({
-  imports: [NotificationsModule],
+  imports: [NotificationsModule, UsageModule],
   controllers: [ClassMembershipController, ClassesController, TeacherOverviewController],
   providers: [
     ClassesService,
