@@ -73,12 +73,15 @@ function DayCalendar({ activity, from }: { activity: (number | null)[]; from: st
   const offset = (new Date(`${from}T00:00:00Z`).getUTCDay() + 6) % 7;
   return (
     <div className="flex flex-col gap-2">
-      <div aria-hidden className="grid grid-cols-7 gap-1 text-center text-tiny text-text-muted">
+      <div
+        aria-hidden
+        className="grid max-w-md grid-cols-7 gap-1 text-center text-tiny text-text-muted"
+      >
         {weekdays.map((day) => (
           <span key={day}>{day}</span>
         ))}
       </div>
-      <ol className="grid grid-cols-7 gap-1" aria-label={t('studentReport.calendar')}>
+      <ol className="grid max-w-md grid-cols-7 gap-1" aria-label={t('studentReport.calendar')}>
         {Array.from({ length: offset }, (_, index) => (
           <li key={`pad-${index}`} aria-hidden />
         ))}
@@ -328,9 +331,9 @@ export function StudentReportView({ classId, userId }: { classId: string; userId
     );
   }
 
-  // Nút quay lại, thanh công cụ và báo cáo cùng một khung A4 để thẳng hàng.
+  // Rộng bằng các trang khác; file PDF vẫn chụp ở bề rộng A4 cố định (`width: 800`).
   return (
-    <div className="mx-auto flex w-full max-w-[800px] flex-col gap-4 print:max-w-none">
+    <div className="flex w-full flex-col gap-4">
       <div className="print:hidden">
         <BackLink href={base} label={t('studentReport.back')} />
       </div>
