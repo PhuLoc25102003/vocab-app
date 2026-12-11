@@ -18,10 +18,41 @@ export const SENTENCE_RULES = {
 } as const;
 export const SENTENCE_ROUND_SIZE = SENTENCE_RULES.roundSize;
 
-export type SentenceProblem = 'empty' | 'tooShort' | 'tooLong' | 'missingWord' | 'copiedExample';
+export type SentenceProblem =
+  | 'empty'
+  | 'tooShort'
+  | 'tooLong'
+  | 'missingWord'
+  | 'copiedExample'
+  | 'repeated'
+  | 'gibberish'
+  | 'duplicate';
+
+/** Số từ khác nhau tối thiểu, không tính từ cần dùng, để chặn câu lặp kiểu "apple ok ok ok". */
+const MIN_DISTINCT_OTHER = 3;
+const KEYBOARD_ROWS = ['qwertyuiop', 'asdfghjkl', 'zxcvbnm'];
+const VOWELS = /[aeiouy]/;
 
 const LETTERS = /[\p{L}\p{N}']+/gu;
 const words = (text: string) => text.toLocaleLowerCase().match(LETTERS) ?? [];
+/** Từ thật để đếm độ dài câu: bỏ token chỉ có số. */
+const realWords = (text: string) => words(text).filter((word) => !/^\p{N}+$/u.test(word));
+const LATIN = /^[\p{Script=Latin}']+$/u;
+const plain = (word: string) => word.normalize('NFD').replace(/\p{M}/gu, '');
+
+/** Token gõ bừa: không có nguyên âm, một chữ lặp 3 lần liền, quá dài, hoặc dãy phím liền nhau. */
+export function isJunkWord(word: string): boolean {
+  const base = plain(word.toLocaleLowerCase()).replace(/'/g, '');
+  if (!LATIN.test(base) || base.length < 2) return false;
+  if (base.length > 20 || /(.)\1\1/.test(base)) return true;
+  if (base.length >= 4 && !VOWELS.test(base)) return true;
+  return base.length >= 4 && KEYBOARD_ROWS.some((row) => row.includes(base));
+}
+
+/** So câu không phân biệt hoa thường, dấu câu, khoảng trắng: dùng để bắt câu trùng. */
+export function sentenceKey(text: string): string {
+  return words(text).join(' ');
+}
 /** Ngôn ngữ viết liền (Trung, Nhật, Hàn, Thái) không tách được từ bằng dấu cách. */
 const UNSPACED =
   /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}\p{Script=Thai}]/u;
@@ -61,13 +92,19 @@ export function checkSentence(
   if (!text) return 'empty';
   if (text.length > SENTENCE_RULES.maxLength) return 'tooLong';
   const unspaced = UNSPACED.test(text);
-  if (
-    unspaced ? text.length < SENTENCE_RULES.minWords : words(text).length < SENTENCE_RULES.minWords
-  ) {
+  const tokens = realWords(text);
+  if (unspaced ? text.length < SENTENCE_RULES.minWords : tokens.length < SENTENCE_RULES.minWords) {
     return 'tooShort';
   }
   if (!usesTerm(term, text)) return 'missingWord';
-  if (example && words(example).join(' ') === words(text).join(' ')) return 'copiedExample';
+  if (!unspaced) {
+    const stems = words(term.replace(/\([^)]*\)/g, ' ')).map(wordStem);
+    const others = tokens.filter((word) => !stems.some((stem) => word.startsWith(stem)));
+    if (new Set(others).size < MIN_DISTINCT_OTHER) return 'repeated';
+    const junk = others.filter(isJunkWord).length;
+    if (junk >= 2 || junk * 3 >= others.length) return 'gibberish';
+  }
+  if (example && sentenceKey(example) === sentenceKey(text)) return 'copiedExample';
   return null;
 }
 

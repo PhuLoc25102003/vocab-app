@@ -153,6 +153,38 @@ describe('Đặt câu: AI chấm câu (issue #501)', () => {
     });
   });
 
+  it('câu nhập bậy, lặp từ, trùng nhau trong vòng không tốn lượt AI', async () => {
+    const id = await start();
+    const { body } = await grade(id, [
+      answer(apple, 'apple asdf qwer zxcv'),
+      answer(pear, 'pear pear pear pear'),
+    ]).expect(200);
+    expect(body.data.results.map((r: { problem: string }) => r.problem)).toEqual([
+      'gibberish',
+      'repeated',
+    ]);
+    expect(body.data.remainingToday).toBeNull();
+
+    const same = 'I love apples and pears so much.';
+    const dup = await grade(id, [answer(apple, same, 5), answer(pear, same, 6)]).expect(200);
+    expect(dup.body.data.results[1].problem).toBe('duplicate');
+    expect(grader.prompts).toHaveLength(1);
+    expect(JSON.parse(grader.prompts[0]!.user)).toHaveLength(1);
+  });
+
+  it('nộp lại đúng câu đã chấm thì dùng lại kết quả, không gọi AI', async () => {
+    grader.reply = () =>
+      Promise.resolve({ results: [{ id: '1', score: 2, corrected: '', comment: 'Tốt.' }] });
+    const first = await start();
+    await grade(first, [answer(pear, 'My mom bought green pears.', 1)]).expect(200);
+    const second = await start();
+    const { body } = await grade(second, [answer(pear, 'my mom bought green pears!', 2)]).expect(
+      200,
+    );
+    expect(body.data.results[0].feedback).toMatchObject({ score: 2, aiGraded: true });
+    expect(grader.prompts).toHaveLength(1);
+  });
+
   it('nộp quá 2 lần mỗi phút thì phải đợi', async () => {
     const id = await start();
     await grade(id, [answer(pear, 'I ate two pears today.', 1)]).expect(200);

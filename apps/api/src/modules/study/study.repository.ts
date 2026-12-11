@@ -175,6 +175,19 @@ export class StudyRepository extends BaseRepository {
     });
   }
 
+  /** Câu Đặt câu người học đã được AI chấm cho các thẻ này, để nộp lại câu cũ không tốn lượt. */
+  findGradedSentences(userId: string, cardIds: string[]) {
+    return this.prisma.attempt.findMany({
+      where: {
+        cardId: { in: cardIds },
+        session: { userId, mode: 'SENTENCE' },
+      },
+      orderBy: { createdAt: 'desc' },
+      take: 200,
+      select: { cardId: true, answer: true, feedback: true },
+    });
+  }
+
   findSession(id: string) {
     return this.prisma.studySession.findUnique({ where: { id }, select: SESSION_SELECT });
   }

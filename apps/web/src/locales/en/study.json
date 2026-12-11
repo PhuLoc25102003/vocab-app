@@ -548,7 +548,10 @@
       "tooShort": "Use at least {{min}} words.",
       "tooLong": "Keep it under {{max}} characters.",
       "missingWord": "The sentence does not use “{{term}}” (forms like plurals, -ed, -ing are fine).",
-      "copiedExample": "This is the card's example sentence. Write your own."
+      "copiedExample": "This is the card's example sentence. Write your own.",
+      "repeated": "Too many repeated words. Write a meaningful sentence.",
+      "gibberish": "Some words look like random typing. Use real words.",
+      "duplicate": "This repeats another sentence in the round. Write a new one."
     },
     "score": {
       "2": "Good",
