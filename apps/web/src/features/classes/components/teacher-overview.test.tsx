@@ -65,7 +65,20 @@ describe('TeacherOverview', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(listClassOptions).mockResolvedValue([{ id: 'c1', name: 'Fa1' }]);
-    vi.mocked(listMySetsForAssigning).mockResolvedValue([]);
+    vi.mocked(listMySetsForAssigning).mockResolvedValue([
+      {
+        id: 's1',
+        ownerId: 'u1',
+        title: 'Unit 1',
+        description: null,
+        termLang: 'en',
+        defLang: 'vi',
+        visibility: 'PUBLIC',
+        cardCount: 10,
+        createdAt: '2026-11-01T00:00:00.000Z',
+        updatedAt: '2026-11-01T00:00:00.000Z',
+      },
+    ]);
   });
 
   it('hiện ô số liệu, cần chú ý, sắp đến hạn và bài vừa nộp', async () => {
