@@ -8,7 +8,13 @@ import { cn } from '@/lib/utils';
 const ITEM_CLASS =
   'flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl px-3 text-body outline-none data-highlighted:bg-primary-soft data-disabled:cursor-default data-disabled:opacity-50';
 
-export const ContextMenu = ContextMenuPrimitive.Root;
+/** Mặc định `modal={false}` để mở menu chuột phải không khoá cuộn `body` hay đẩy layout trên Windows. */
+export function ContextMenu({
+  modal = false,
+  ...props
+}: ComponentPropsWithoutRef<typeof ContextMenuPrimitive.Root>) {
+  return <ContextMenuPrimitive.Root modal={modal} {...props} />;
+}
 export const ContextMenuTrigger = ContextMenuPrimitive.Trigger;
 export const ContextMenuGroup = ContextMenuPrimitive.Group;
 export const ContextMenuPortal = ContextMenuPrimitive.Portal;

@@ -570,15 +570,12 @@
   }
 
   /*
-   * Mở ra như giọt nước: phồng từ điểm bấm, hơi giãn quá rồi co về. Radix dùng `data-state`,
-   * thẻ `dialog`, `popover` và danh sách `hidden` tự chạy lại animation mỗi lần hiện.
+   * Mở ra như giọt nước: phồng từ điểm bấm, hơi giãn quá rồi co về. Đóng ngay lập tức (không giữ
+   * exit animation) để Radix `<Presence>` gỡ `DismissableLayer` ngay trong 0ms, tránh kẹt mở lại
+   * trigger khi `modal={false}` hoặc chặn `Escape` của hộp thoại vừa mở từ menu.
    */
   .glass-pop:not([data-state='closed']) {
     animation: glass-drop-in 420ms var(--ease-liquid) both;
-  }
-
-  .glass-pop[data-state='closed'] {
-    animation: glass-drop-out 150ms ease-in both;
   }
 
   dialog.glass-pop::backdrop {
@@ -700,13 +697,6 @@
   }
 }
 
-@keyframes glass-drop-out {
-  to {
-    opacity: 0;
-    transform: scale(0.94);
-  }
-}
-
 @keyframes glass-rise-in {
   from {
     transform: translateY(100%);
@@ -724,7 +714,6 @@
 
 @media (prefers-reduced-motion: reduce) {
   .glass-pop:not([data-state='closed']),
-  .glass-pop[data-state='closed'],
   dialog.glass-pop::backdrop,
   dialog.glass-sheet:not([data-state='closed']) {
     animation: none;
