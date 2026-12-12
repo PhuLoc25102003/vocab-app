@@ -25,7 +25,7 @@ export function ContextMenuContent({
       <ContextMenuPrimitive.Content
         collisionPadding={16}
         className={cn(
-          'glass-overlay glass-pop z-50 max-h-(--radix-context-menu-content-available-height) min-w-56 origin-(--radix-context-menu-content-transform-origin) overflow-y-auto overscroll-contain rounded-menu p-1.5',
+          'glass-overlay glass-pop z-50 max-h-[min(20rem,var(--radix-context-menu-content-available-height),50dvh)] min-w-56 origin-(--radix-context-menu-content-transform-origin) overflow-y-auto overscroll-contain rounded-menu p-1.5',
           className,
         )}
         {...props}
@@ -59,7 +59,7 @@ export function ContextMenuSubContent({
       <ContextMenuPrimitive.SubContent
         collisionPadding={16}
         className={cn(
-          'glass-overlay glass-pop z-50 max-h-(--radix-context-menu-content-available-height) min-w-56 origin-(--radix-context-menu-content-transform-origin) overflow-y-auto overscroll-contain rounded-menu p-1.5',
+          'glass-overlay glass-pop z-50 max-h-[min(20rem,var(--radix-context-menu-content-available-height),50dvh)] min-w-56 origin-(--radix-context-menu-content-transform-origin) overflow-y-auto overscroll-contain rounded-menu p-1.5',
           className,
         )}
         {...props}

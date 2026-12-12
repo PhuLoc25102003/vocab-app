@@ -26,7 +26,7 @@ export function MenuContent({
         sideOffset={8}
         collisionPadding={16}
         className={cn(
-          'glass-overlay glass-pop z-40 max-h-(--radix-dropdown-menu-content-available-height) min-w-56 origin-(--radix-dropdown-menu-content-transform-origin) overflow-y-auto overscroll-contain rounded-menu p-1.5',
+          'glass-overlay glass-pop z-40 max-h-[min(20rem,var(--radix-dropdown-menu-content-available-height),50dvh)] min-w-56 origin-(--radix-dropdown-menu-content-transform-origin) overflow-y-auto overscroll-contain rounded-menu p-1.5',
           className,
         )}
         {...props}
@@ -61,7 +61,7 @@ export function MenuSubContent({
         sideOffset={8}
         collisionPadding={16}
         className={cn(
-          'glass-overlay glass-pop z-40 max-h-(--radix-dropdown-menu-content-available-height) min-w-56 origin-(--radix-dropdown-menu-content-transform-origin) overflow-y-auto overscroll-contain rounded-menu p-1.5',
+          'glass-overlay glass-pop z-40 max-h-[min(20rem,var(--radix-dropdown-menu-content-available-height),50dvh)] min-w-56 origin-(--radix-dropdown-menu-content-transform-origin) overflow-y-auto overscroll-contain rounded-menu p-1.5',
           className,
         )}
         {...props}

@@ -631,6 +631,10 @@
   .select-styled::picker(select) {
     margin-block: 6px;
     padding: 6px;
+    max-height: min(17.5rem, 42dvh);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
     border: 0;
     border-radius: var(--radius-menu);
     background-color: var(--surface-overlay);
