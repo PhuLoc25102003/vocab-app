@@ -23,7 +23,7 @@ export function BadgeList() {
   return (
     <section
       aria-labelledby="badges-title"
-      className="flex w-full flex-col gap-4 rounded-lg border border-border bg-surface p-4 shadow-2xs sm:p-5"
+      className="glass-surface flex w-full flex-col gap-4 rounded-xl border border-border p-4 sm:p-5"
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
         <div className="flex flex-col gap-1">

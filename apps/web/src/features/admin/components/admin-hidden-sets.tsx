@@ -67,7 +67,7 @@ function SetRow({ item }: { item: AdminSetItem }) {
         >
           {item.title}
         </Link>
-        <span className="rounded-sm bg-surface-elevated px-2 py-0.5 text-tiny text-text-muted whitespace-nowrap w-fit">
+        <span className="rounded-full border border-border bg-bg px-2.5 py-0.5 text-tiny text-text-muted whitespace-nowrap w-fit">
           {t('publicSets.cardsCount', { count: item.cardCount })}
         </span>
       </div>

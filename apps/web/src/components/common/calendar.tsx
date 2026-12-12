@@ -78,7 +78,7 @@ export function Calendar({ selected, minDay, disablePast = false, onPick }: Cale
   };
 
   return (
-    <div className="flex w-[19.5rem] flex-col gap-2">
+    <div className="flex w-full max-w-[19.5rem] flex-col gap-2">
       <div className="flex items-center justify-between">
         <Button
           type="button"

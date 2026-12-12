@@ -56,7 +56,7 @@ function Section({
     <section
       aria-labelledby={id}
       className={cn(
-        'flex w-full flex-col gap-3 rounded-lg border bg-surface p-4 sm:p-5',
+        'glass-surface flex w-full flex-col gap-3 rounded-xl border p-4 sm:p-5',
         tone === 'danger' ? 'border-danger-mark' : 'border-border',
       )}
     >
@@ -397,7 +397,7 @@ export function AccountSettings({
     <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start">
       <aside
         aria-label={t('profile')}
-        className="flex flex-col items-center gap-2 rounded-lg border border-border bg-surface p-5 text-center lg:sticky lg:top-20"
+        className="glass-surface flex flex-col items-center gap-2 rounded-xl border border-border p-5 text-center lg:sticky lg:top-20"
       >
         <AvatarEditor account={account.data} onSaved={onAvatarSaved} />
         <p className="text-h3 wrap-anywhere">{displayName}</p>

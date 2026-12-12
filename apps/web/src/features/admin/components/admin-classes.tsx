@@ -22,6 +22,7 @@ import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
 import { ListNoMatch, ListPager, ListPanel } from '@/components/common/list-panel';
 import { LoadingState } from '@/components/common/loading-state';
+import { UserAvatar } from '@/components/common/user-avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -94,7 +95,7 @@ function TeacherClassRow({ item }: { item: AdminClassItem }) {
   const [studentsExpanded, setStudentsExpanded] = useState(false);
 
   return (
-    <div className="rounded-md border border-border bg-surface-elevated/20 p-3">
+    <div className="rounded-xl border border-border bg-surface p-3">
       <div style={{ gridTemplateColumns: CLASS_GRID }} className="grid items-center gap-4">
         {/* Tên lớp */}
         <div className="min-w-0">
@@ -165,7 +166,7 @@ function TeacherClassRow({ item }: { item: AdminClassItem }) {
 
       {/* Danh sách học sinh bên trong lớp */}
       {studentsExpanded ? (
-        <div className="mt-3 rounded-md border border-border bg-surface-elevated/40 p-3">
+        <div className="mt-3 rounded-xl border border-border bg-bg p-3">
           <h5 className="mb-2 text-tiny font-semibold uppercase tracking-wider text-text-muted">
             {t('classes.studentList')} ({item.members.length})
           </h5>
@@ -183,8 +184,6 @@ function TeacherClassRow({ item }: { item: AdminClassItem }) {
               />
               <div className="flex flex-col divide-y divide-border">
                 {item.members.map((member) => {
-                  const initial =
-                    member.displayName.trim().charAt(0).toLocaleUpperCase('vi') || '?';
                   const joinedDate = new Intl.DateTimeFormat(
                     i18n.language === 'en' ? 'en-US' : 'vi-VN',
                     { dateStyle: 'short' },
@@ -196,12 +195,11 @@ function TeacherClassRow({ item }: { item: AdminClassItem }) {
                       className="grid items-center gap-3 py-2 text-small"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span
-                          aria-hidden
-                          className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-soft text-tiny font-semibold text-primary"
-                        >
-                          {initial}
-                        </span>
+                        <UserAvatar
+                          name={member.displayName}
+                          src={member.avatarUrl}
+                          className="size-7 bg-primary-soft text-tiny text-primary"
+                        />
                         <span
                           className="font-medium text-text truncate block min-w-0"
                           title={member.displayName}
@@ -230,19 +228,17 @@ function TeacherClassRow({ item }: { item: AdminClassItem }) {
 function TeacherRow({ teacher }: { teacher: AdminTeacherItem }) {
   const { t } = useTranslation('admin');
   const [expanded, setExpanded] = useState(false);
-  const initial = teacher.displayName.trim().charAt(0).toLocaleUpperCase('vi') || '?';
 
   return (
-    <li className="flex flex-col border-b border-border py-3 last:border-b-0 px-3 hover:bg-surface-elevated/20 transition-colors">
+    <li className="flex flex-col border-b border-border py-3 last:border-b-0 px-3 transition-colors duration-fast hover:bg-primary-soft/50">
       <div style={{ gridTemplateColumns: TEACHER_GRID }} className="grid items-center gap-4">
         {/* Cột 1: Thông tin Giáo viên */}
         <div className="flex items-center gap-3 min-w-0">
-          <span
-            aria-hidden
-            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-body font-bold text-primary"
-          >
-            {initial}
-          </span>
+          <UserAvatar
+            name={teacher.displayName}
+            src={teacher.avatarUrl}
+            className="size-11 bg-primary-soft text-body font-bold text-primary"
+          />
           <div className="flex flex-col min-w-0">
             <span
               className="font-semibold text-text text-body truncate block"
@@ -265,7 +261,7 @@ function TeacherRow({ teacher }: { teacher: AdminTeacherItem }) {
 
         {/* Cột 3: Tổng học sinh */}
         <div className="text-small text-center whitespace-nowrap">
-          <span className="rounded-sm bg-surface-elevated px-2.5 py-1 text-tiny font-medium text-text-muted tabular-nums inline-block">
+          <span className="rounded-full border border-border bg-bg px-2.5 py-1 text-tiny font-medium text-text-muted tabular-nums inline-block">
             {t('classes.membersCount', { count: teacher.totalStudents })}
           </span>
         </div>
@@ -336,7 +332,6 @@ function UnassignedStudentRow({
 }) {
   const { t, i18n } = useTranslation('admin');
   const queryClient = useQueryClient();
-  const initial = student.displayName.trim().charAt(0).toLocaleUpperCase('vi') || '?';
   const isLocked = Boolean(student.lockedAt);
   const [assigning, setAssigning] = useState(false);
 
@@ -362,15 +357,14 @@ function UnassignedStudentRow({
     <DataTableRow gridTemplateColumns={UNASSIGNED_GRID}>
       {/* Cột 1: Học sinh (Avatar + Tên) */}
       <div className="flex items-center gap-3 min-w-0">
-        <span
-          aria-hidden
+        <UserAvatar
+          name={student.displayName}
+          src={student.avatarUrl}
           className={cn(
-            'flex size-11 shrink-0 items-center justify-center rounded-full font-semibold',
+            'size-11',
             isLocked ? 'bg-danger-soft text-danger' : 'bg-primary-soft text-primary',
           )}
-        >
-          {initial}
-        </span>
+        />
         <span
           className="font-semibold text-text text-body truncate block min-w-0"
           title={student.displayName}
@@ -580,7 +574,7 @@ export function AdminClasses() {
   return (
     <div className="flex flex-col gap-6">
       {/* 3 Thẻ thống kê tổng quan */}
-      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+      <div className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-3">
         <StatTile
           label={t('classes.totalClasses')}
           value={data.totalClasses}

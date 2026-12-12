@@ -94,7 +94,7 @@ export function TypedAnswer({
     >
       <div
         ref={cardRef}
-        className="glass-surface flex scroll-mt-2 flex-col gap-6 rounded-2xl border border-border p-6 shadow-sm group-data-[typing=true]/study:gap-3 group-data-[typing=true]/study:p-4 sm:p-8"
+        className="glass-surface flex scroll-mt-2 flex-col gap-6 rounded-2xl border border-border p-6 group-data-[typing=true]/study:gap-3 group-data-[typing=true]/study:p-4 sm:p-8"
       >
         {typeof prompt === 'function' ? prompt(result) : prompt}
 

@@ -213,7 +213,7 @@ export function Combobox({
           aria-label={t('combobox.options', { label })}
           hidden={!open}
           className={cn(
-            'glass-overlay glass-pop mt-1.5 max-h-64 origin-top overflow-y-auto overscroll-contain rounded-menu p-1.5',
+            'glass-overlay glass-pop mt-1.5 max-h-[min(16rem,40dvh)] origin-top overflow-y-auto overscroll-contain rounded-menu p-1.5',
             inline ? 'relative' : 'absolute inset-x-0 top-full z-10',
           )}
         >

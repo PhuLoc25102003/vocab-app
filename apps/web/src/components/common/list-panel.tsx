@@ -44,7 +44,7 @@ export function ListPanel({
   return (
     <section
       aria-labelledby={titleId}
-      className="glass-surface flex min-w-0 flex-col rounded-xl border border-border shadow-sm"
+      className="glass-surface flex min-w-0 flex-col rounded-xl border border-border"
     >
       <div className="flex flex-col gap-3 border-b border-border p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -62,7 +62,7 @@ export function ListPanel({
       </div>
       <div
         className={cn(
-          'flex min-w-0 flex-col px-4 pt-0 pb-2 min-h-[260px] max-h-[calc(100dvh-280px)] overflow-y-auto',
+          'flex min-w-0 flex-col px-4 pt-0 pb-2 lg:min-h-[260px] lg:max-h-[calc(100dvh-280px)] lg:overflow-y-auto lg:overscroll-contain',
           bodyClassName,
         )}
       >

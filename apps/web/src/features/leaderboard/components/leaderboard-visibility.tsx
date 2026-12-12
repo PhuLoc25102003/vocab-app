@@ -27,7 +27,7 @@ export function LeaderboardVisibility() {
   return (
     <section
       aria-labelledby="leaderboard-visibility-title"
-      className="flex w-full flex-col gap-3 rounded-lg border border-border bg-surface p-4 shadow-2xs sm:p-5"
+      className="glass-surface flex w-full flex-col gap-3 rounded-xl border border-border p-4 sm:p-5"
     >
       <h2 id="leaderboard-visibility-title" className="text-h3">
         {t('leaderboard.visibility.title')}

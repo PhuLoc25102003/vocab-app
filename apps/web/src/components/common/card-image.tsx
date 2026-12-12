@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { buildImageSrcSet, optimizeImageUrl } from '@/lib/cloudinary';
 import { cn } from '@/lib/utils';
 
 interface CardImageProps {
@@ -9,17 +10,9 @@ interface CardImageProps {
   className?: string;
 }
 
-const CLOUDINARY_UPLOAD = '/image/upload/';
-const CLOUDINARY_TRANSFORM = 'f_auto,q_auto,w_640,c_limit/';
-
 /** Tự động chèn nén định dạng hiện đại (AVIF/WebP) và giới hạn chiều rộng cho ảnh Cloudinary. */
 export function optimizeCardImageUrl(src: string): string {
-  if (!src.startsWith('https://res.cloudinary.com/')) return src;
-  const markerIndex = src.indexOf(CLOUDINARY_UPLOAD);
-  if (markerIndex === -1) return src;
-  const afterUpload = src.slice(markerIndex + CLOUDINARY_UPLOAD.length);
-  if (afterUpload.includes('f_auto') || afterUpload.includes('q_auto')) return src;
-  return `${src.slice(0, markerIndex + CLOUDINARY_UPLOAD.length)}${CLOUDINARY_TRANSFORM}${afterUpload}`;
+  return optimizeImageUrl(src, 640);
 }
 
 /** Ảnh minh hoạ của thẻ, nằm ở kho ảnh ngoài nên không qua bộ tối ưu ảnh của Next. */
@@ -30,7 +23,9 @@ export function CardImage({ src, alt, className }: CardImageProps) {
   return (
     // eslint-disable-next-line @next/next/no-img-element
     <img
-      src={optimizeCardImageUrl(src)}
+      src={optimizeImageUrl(src, 640)}
+      srcSet={buildImageSrcSet(src, [320, 640, 960])}
+      sizes="(max-width: 640px) 100vw, 480px"
       alt={alt}
       loading="lazy"
       decoding="async"

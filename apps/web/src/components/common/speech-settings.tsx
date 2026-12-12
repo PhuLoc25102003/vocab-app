@@ -61,7 +61,7 @@ export function SpeechSettings() {
   return (
     <section
       aria-labelledby="speech-title"
-      className="flex w-full flex-col gap-4 rounded-lg border border-border bg-surface p-4 sm:p-5"
+      className="glass-surface flex w-full flex-col gap-4 rounded-xl border border-border p-4 sm:p-5"
     >
       <h2 id="speech-title" className="text-h3">
         {t('speech.title')}

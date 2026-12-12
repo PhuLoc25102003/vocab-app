@@ -8,6 +8,7 @@ import Link from 'next/link';
 import { useId, useState } from 'react';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
+import { UserAvatar } from '@/components/common/user-avatar';
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
 import { LoadingState } from '@/components/common/loading-state';
@@ -79,12 +80,11 @@ function MemberProfile({
         <div className="flex flex-col gap-5 p-6">
           <div className="flex items-center justify-between gap-4 border-b border-border pb-4">
             <div className="flex items-center gap-3 min-w-0">
-              <span
-                aria-hidden
-                className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary-soft font-bold text-primary text-h3"
-              >
-                {member.displayName.trim().charAt(0).toLocaleUpperCase('vi') || '?'}
-              </span>
+              <UserAvatar
+                name={member.displayName}
+                src={member.avatarUrl}
+                className="size-12 bg-primary-soft text-h3 font-bold text-primary"
+              />
               <div className="flex min-w-0 flex-col gap-0.5">
                 <h2
                   id={titleId}

@@ -34,7 +34,7 @@ export function LiquidGlassFilter() {
         <feDisplacementMap
           in="SourceGraphic"
           in2="ripple"
-          scale="42"
+          scale="16"
           xChannelSelector="R"
           yChannelSelector="G"
         />

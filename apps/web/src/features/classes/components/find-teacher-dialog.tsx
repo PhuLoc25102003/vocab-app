@@ -108,7 +108,7 @@ export function FindTeacherDialog({
         ) : teachers.data.length === 0 ? (
           <p className="rounded-lg bg-primary-soft p-4">{t('student.noTeacher', { q })}</p>
         ) : (
-          <ul className="flex max-h-[45dvh] flex-col divide-y divide-border overflow-y-auto">
+          <ul className="flex max-h-[45dvh] flex-col divide-y divide-border overflow-y-auto overscroll-contain">
             {teachers.data.map(({ id, displayName, publicSetCount }) => {
               const status = sent.get(id);
               return (

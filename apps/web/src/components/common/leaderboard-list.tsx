@@ -2,16 +2,8 @@
 
 import type { Leaderboard, LeaderboardEntry } from '@vocab/shared';
 import { useTranslation } from 'react-i18next';
+import { UserAvatar } from '@/components/common/user-avatar';
 import { cn } from '@/lib/utils';
-
-function initials(name: string): string {
-  const words = name.trim().split(/\s+/).filter(Boolean);
-  const letters = words.length > 1 ? [words[0], words.at(-1)] : [words[0]];
-  return letters
-    .map((word) => (word ? Array.from(word)[0] : ''))
-    .join('')
-    .toLocaleUpperCase();
-}
 
 function rankStyle(rank: number) {
   if (rank === 1) return 'bg-highlight text-highlight-fg';
@@ -21,7 +13,7 @@ function rankStyle(rank: number) {
 
 function Row({ entry }: { entry: LeaderboardEntry }) {
   const { t, i18n } = useTranslation('common');
-  const { rank, displayName, xp, isMe } = entry;
+  const { rank, displayName, avatarUrl, xp, isMe } = entry;
   return (
     <li
       aria-current={isMe ? 'true' : undefined}
@@ -39,12 +31,11 @@ function Row({ entry }: { entry: LeaderboardEntry }) {
         <span className="sr-only">{t('leaderboard.rank')} </span>
         {rank}
       </span>
-      <span
-        aria-hidden
-        className="flex size-9 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-small font-semibold text-primary"
-      >
-        {initials(displayName)}
-      </span>
+      <UserAvatar
+        name={displayName}
+        src={avatarUrl}
+        className="size-9 border border-border bg-surface text-small text-primary"
+      />
       <span className="min-w-0 flex-1 break-words font-medium">
         {displayName}
         {isMe ? (

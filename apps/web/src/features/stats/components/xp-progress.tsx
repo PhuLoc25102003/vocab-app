@@ -117,8 +117,8 @@ export function XpProgress() {
             className="h-2 w-full overflow-hidden rounded-full bg-primary-soft"
           >
             <div
-              className="h-full rounded-full bg-primary transition-[width] duration-base ease-standard"
-              style={{ width: `${levelPercent}%` }}
+              className="h-full w-full origin-left rounded-full bg-primary transition-transform duration-base ease-standard"
+              style={{ transform: `scaleX(${levelPercent / 100})` }}
             />
           </div>
           <p className="text-small text-text-muted">

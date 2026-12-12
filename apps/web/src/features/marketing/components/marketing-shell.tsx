@@ -27,7 +27,7 @@ export function MarketingShell({
   return (
     <div className="flex flex-1 flex-col">
       <TopBar>
-        <Logo href="/" />
+        <Logo href="/" compact />
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
           <LanguageToggle />
           <ThemeToggle />

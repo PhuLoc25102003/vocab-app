@@ -30,7 +30,7 @@ export function ActivityChart({
   const frozen = new Set(frozenDays);
   const max = Math.max(1, ...activity.map(({ answers }) => answers));
   return (
-    <figure className="flex flex-col gap-3 rounded-md border border-border bg-surface p-4">
+    <figure className="glass-surface flex flex-col gap-3 rounded-xl border border-border p-4 sm:p-5">
       <figcaption className="text-h3">{caption ?? t('stats.activity')}</figcaption>
       <div aria-hidden className="flex items-end gap-2" style={{ height: BAR_AREA_PX + 40 }}>
         {activity.map(({ day, answers }) => {
@@ -52,9 +52,16 @@ export function ActivityChart({
                 <span className="text-tiny text-text-muted tabular-nums">{answers}</span>
               )}
               <span
-                className="w-full max-w-8 rounded-t-sm bg-primary transition-[height] duration-base ease-standard"
-                style={{ height: answers > 0 ? Math.max(4, (answers / max) * BAR_AREA_PX) : 2 }}
-              />
+                className="relative flex w-full max-w-8 items-end overflow-hidden rounded-t-sm"
+                style={{ height: BAR_AREA_PX }}
+              >
+                <span
+                  className="h-full w-full origin-bottom rounded-t-sm bg-primary transition-transform duration-base ease-standard"
+                  style={{
+                    transform: `scaleY(${answers > 0 ? Math.max(4 / BAR_AREA_PX, answers / max) : 2 / BAR_AREA_PX})`,
+                  }}
+                />
+              </span>
               <span className={isToday ? 'text-tiny font-semibold' : 'text-tiny text-text-muted'}>
                 {isToday ? 'Nay' : weekday(day)}
               </span>
@@ -92,7 +99,7 @@ export function MasteryBar({ mastered, learning }: { mastered: number; learning:
     { label: t('stats.learning'), value: learning, className: 'bg-primary' },
   ];
   return (
-    <figure className="flex flex-col gap-3 rounded-md border border-border bg-surface p-4">
+    <figure className="glass-surface flex flex-col gap-3 rounded-xl border border-border p-4 sm:p-5">
       <figcaption className="text-h3">{t('stats.masteryTitle')}</figcaption>
       {total === 0 ? (
         <p className="text-text-muted">{t('stats.noWords')}</p>

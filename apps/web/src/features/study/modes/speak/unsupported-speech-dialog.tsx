@@ -78,7 +78,7 @@ export function UnsupportedSpeechDialog({ open, onOpenChange }: UnsupportedSpeec
         </div>
 
         {/* Danh sách các trình duyệt hỗ trợ tốt nhất */}
-        <div className="flex flex-col gap-2 rounded-xl border border-border/80 bg-surface-elevated/20 p-2 sm:p-3">
+        <div className="flex flex-col gap-2 rounded-xl border border-border/80 bg-bg p-2 sm:p-3">
           {browsers.map((b) => {
             const Icon = b.icon;
             return (

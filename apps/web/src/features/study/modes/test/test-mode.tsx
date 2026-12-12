@@ -70,7 +70,10 @@ export function TestModeView({ question, round, languages, onAnswer }: StudyMode
 
   const scrollToQuestion = (index: number) => {
     const el = document.getElementById(`test-q-${index}`);
-    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    const reduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
   };
 
   return (
@@ -88,10 +91,8 @@ export function TestModeView({ question, round, languages, onAnswer }: StudyMode
               key={item.id}
               id={`test-q-${index}`}
               className={cn(
-                'glass-surface group relative flex scroll-mt-2 flex-col gap-5 rounded-2xl border p-5 transition-all sm:p-6',
-                isAnswered
-                  ? 'border-border-strong/60 shadow-sm'
-                  : 'border-border hover:border-border-strong',
+                'glass-surface group relative flex scroll-mt-2 flex-col gap-5 rounded-2xl border p-4 transition-colors duration-fast sm:p-6',
+                isAnswered ? 'border-border-strong/80' : 'border-border hover:border-border-strong',
               )}
             >
               <div className="flex flex-wrap items-center justify-between gap-2">
@@ -127,7 +128,7 @@ export function TestModeView({ question, round, languages, onAnswer }: StudyMode
                 {/* Ảnh minh hoạ câu hỏi nếu có - căn giữa, cùng kích thước cân đối như các chế độ khác */}
                 {item.imageUrl ? (
                   <div className="flex justify-center">
-                    <div className="w-full max-w-[480px] overflow-hidden rounded-xl border border-border/60 bg-muted/20 shadow-2xs">
+                    <div className="w-full max-w-[480px] overflow-hidden rounded-xl border border-border/60 bg-bg">
                       <CardImage
                         src={item.imageUrl}
                         alt={t('test.imageAlt')}
@@ -165,9 +166,9 @@ export function TestModeView({ question, round, languages, onAnswer }: StudyMode
                       <label
                         key={choice}
                         className={cn(
-                          'group/opt relative flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border p-3.5 transition-all duration-fast ease-standard',
+                          'group/opt relative flex min-h-12 cursor-pointer items-center gap-3 rounded-lg border p-3.5 transition-colors duration-fast ease-standard',
                           isSelected
-                            ? 'border-primary bg-primary-soft shadow-xs ring-1 ring-primary'
+                            ? 'border-primary bg-primary-soft ring-1 ring-primary'
                             : 'border-border-strong bg-surface hover:border-primary/50 hover:bg-primary-soft/40',
                         )}
                       >
@@ -177,7 +178,7 @@ export function TestModeView({ question, round, languages, onAnswer }: StudyMode
                             'flex size-6 shrink-0 items-center justify-center rounded-md text-tiny font-bold transition-colors',
                             isSelected
                               ? 'bg-primary text-primary-fg'
-                              : 'bg-muted text-text-muted group-hover/opt:bg-primary/10 group-hover/opt:text-primary',
+                              : 'border border-border bg-bg text-text-muted group-hover/opt:bg-primary-soft group-hover/opt:text-primary',
                           )}
                         >
                           {letter}
@@ -213,7 +214,7 @@ export function TestModeView({ question, round, languages, onAnswer }: StudyMode
                     onChange={(event) => setValue(item.id, event.target.value)}
                     onKeyDown={focusNext}
                     onFocus={(event) => revealAboveKeyboard(event.currentTarget.closest('li'))}
-                    className="h-12 rounded-lg border-border-strong px-4 text-base focus-visible:ring-primary"
+                    className="h-12 rounded-lg border-border-strong px-4 text-body focus-visible:ring-primary"
                   />
                 </div>
               )}
@@ -223,7 +224,7 @@ export function TestModeView({ question, round, languages, onAnswer }: StudyMode
       </ol>
 
       {/* Thanh nộp bài dính dưới: bấm số câu đã làm để mở bảng nhảy tới từng câu, ở đâu cũng dùng được. */}
-      <div className="glass-overlay sticky bottom-4 z-20 mt-4 flex flex-col gap-3 rounded-sheet p-4 group-data-[typing=true]/study:hidden">
+      <div className="glass-sticky-bar sticky bottom-4 z-20 mt-4 flex flex-col gap-3 rounded-sheet p-4 group-data-[typing=true]/study:hidden">
         <div
           id={paletteId}
           className={cn(
@@ -235,7 +236,7 @@ export function TestModeView({ question, round, languages, onAnswer }: StudyMode
             <div
               role="group"
               aria-label={t('test.jumpTo')}
-              className="flex max-h-48 flex-wrap gap-1.5 overflow-y-auto pb-1"
+              className="flex max-h-48 flex-wrap gap-1.5 overflow-y-auto overscroll-contain pb-1"
             >
               {items.map((item, index) => {
                 const isDone = Boolean(values[item.id]?.trim());
@@ -286,8 +287,8 @@ export function TestModeView({ question, round, languages, onAnswer }: StudyMode
             </button>
             <span aria-hidden className="h-1 overflow-hidden rounded-full bg-border">
               <span
-                className="block h-full bg-primary transition-[width] duration-base ease-standard"
-                style={{ width: `${Math.round((answeredCount / (items.length || 1)) * 100)}%` }}
+                className="block h-full w-full origin-left bg-primary transition-transform duration-base ease-standard"
+                style={{ transform: `scaleX(${answeredCount / (items.length || 1)})` }}
               />
             </span>
             {confirmBlank ? (

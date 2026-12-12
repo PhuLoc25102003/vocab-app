@@ -22,6 +22,8 @@ const ADMIN_USER_SELECT = {
   id: true,
   email: true,
   displayName: true,
+  avatarUrl: true,
+  googleAvatarUrl: true,
   role: true,
   isSuperAdmin: true,
   createdAt: true,
@@ -206,6 +208,7 @@ export class AdminUsersRepository extends BaseRepository {
         id: u.id,
         email: u.email,
         displayName: u.displayName,
+        avatarUrl: u.avatarUrl ?? u.googleAvatarUrl,
         role: u.role,
         createdAt: u.createdAt,
         lockedAt: u.lockedAt,
@@ -227,6 +230,8 @@ export class AdminUsersRepository extends BaseRepository {
       id: string;
       email: string;
       displayName: string;
+      avatarUrl: string | null;
+      googleAvatarUrl: string | null;
       role: Role;
       isSuperAdmin: boolean;
       createdAt: Date;
@@ -237,9 +242,10 @@ export class AdminUsersRepository extends BaseRepository {
     } | null,
   ): AdminUser | null {
     if (!u) return null;
-    const { lastSeenAt, ...user } = u;
+    const { lastSeenAt, avatarUrl, googleAvatarUrl, ...user } = u;
     return {
       ...user,
+      avatarUrl: avatarUrl ?? googleAvatarUrl,
       isOnline: !u.lockedAt && this.presence.isOnline(u.id),
       lastActiveAt: this.lastActiveAt(u.id, lastSeenAt),
       recentSets: [],

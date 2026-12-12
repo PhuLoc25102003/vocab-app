@@ -70,13 +70,13 @@ export function MoveToFolderDialog({
           </div>
         </div>
 
-        <div className="max-h-60 divide-y divide-border overflow-y-auto rounded-md border border-border">
+        <div className="max-h-60 divide-y divide-border overflow-y-auto overscroll-contain rounded-xl border border-border">
           <button
             type="button"
             onClick={() => handleSelect(null)}
             disabled={movingFolder}
             className={cn(
-              'flex w-full items-center justify-between px-3 py-2.5 text-left text-small transition-colors hover:bg-surface-elevated',
+              'flex min-h-11 w-full items-center justify-between px-3 py-2.5 text-left text-small transition-colors duration-fast hover:bg-primary-soft/50',
               currentFolderId === null && 'bg-primary-soft/40 font-medium text-primary',
             )}
           >
@@ -97,7 +97,7 @@ export function MoveToFolderDialog({
                 onClick={() => handleSelect(f.id)}
                 disabled={movingFolder}
                 className={cn(
-                  'flex w-full items-center justify-between px-3 py-2.5 text-left text-small transition-colors hover:bg-surface-elevated',
+                  'flex min-h-11 w-full items-center justify-between px-3 py-2.5 text-left text-small transition-colors duration-fast hover:bg-primary-soft/50',
                   isSelected && 'bg-primary-soft/40 font-medium text-primary',
                 )}
               >

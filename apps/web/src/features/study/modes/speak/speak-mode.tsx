@@ -181,11 +181,11 @@ export function SpeakModeView({ question, languages, onAnswer, onChecked }: Stud
 
   return (
     <div className="flex flex-1 flex-col gap-4 sm:gap-6">
-      <div className="glass-surface flex flex-col gap-4 rounded-2xl border border-border p-4 shadow-sm sm:gap-6 sm:p-8">
+      <div className="glass-surface flex flex-col gap-4 rounded-2xl border border-border p-4 sm:gap-6 sm:p-8">
         {question.imageUrl ? (
           // Điện thoại: có nhận xét thì nhường chỗ của ảnh để không phải cuộn.
           <div className={cn('justify-center sm:flex', showsMessage ? 'hidden' : 'flex')}>
-            <div className="w-full max-w-[480px] overflow-hidden rounded-xl border border-border/60 bg-muted/20 shadow-2xs">
+            <div className="w-full max-w-[480px] overflow-hidden rounded-xl border border-border/60 bg-bg">
               <CardImage
                 src={question.imageUrl}
                 alt={t('speak.imageAlt')}
@@ -258,7 +258,7 @@ export function SpeakModeView({ question, languages, onAnswer, onChecked }: Stud
             <p role="status" className="text-center text-small font-medium">
               {!supported ? (
                 <span
-                  className="text-warning font-semibold cursor-pointer"
+                  className="inline-flex min-h-11 items-center font-semibold text-warning cursor-pointer"
                   onClick={() => setUnsupportedModalOpen(true)}
                 >
                   {t('speak.unsupportedBadge')}

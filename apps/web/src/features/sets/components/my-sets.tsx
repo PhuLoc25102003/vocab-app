@@ -105,7 +105,7 @@ export function MySets({ renderCardActions, renderContextMenu, renderCard }: MyS
   return (
     <>
       {hasTools ? (
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+        <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-3">
           <div className="min-w-0 flex-1">
             <SetSearchForm
               id="my-sets-search"
@@ -113,8 +113,8 @@ export function MySets({ renderCardActions, renderContextMenu, renderCard }: MyS
               onSearch={(value) => router.push(listHref({ ...state, q: value }))}
             />
           </div>
-          <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center sm:gap-3">
-            <div className="w-full sm:w-48 shrink-0">
+          <div className="grid grid-cols-2 gap-2 md:flex md:items-center md:gap-3">
+            <div className="w-full md:w-44 lg:w-48 shrink-0">
               <Select
                 aria-label={t('mine.filterVisibility')}
                 value={visibility}
@@ -129,7 +129,7 @@ export function MySets({ renderCardActions, renderContextMenu, renderCard }: MyS
                 ))}
               </Select>
             </div>
-            <div className="w-full sm:w-52 shrink-0">
+            <div className="w-full md:w-48 lg:w-52 shrink-0">
               <Select
                 aria-label={t('mine.sort')}
                 value={sort}

@@ -133,7 +133,7 @@ export function ImportPreview({ rows, columns, onChange, canSearch = true }: Imp
                   <span className="text-small font-medium">{t('image.label')}</span>
                   {row.imageUrl ? (
                     <div className="flex flex-col sm:flex-row sm:items-center gap-3.5 rounded-xl border border-border/80 bg-surface/50 p-3 shadow-2xs">
-                      <div className="relative group overflow-hidden rounded-lg border border-border bg-muted/20 shrink-0 w-32 h-24 sm:w-36 sm:h-24 shadow-2xs">
+                      <div className="relative group overflow-hidden rounded-lg border border-border bg-bg shrink-0 w-32 h-24 sm:w-36 sm:h-24">
                         <CardImage
                           src={row.imageUrl}
                           alt={row.term}

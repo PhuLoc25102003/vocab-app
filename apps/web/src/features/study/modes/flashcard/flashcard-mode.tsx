@@ -110,7 +110,7 @@ export function FlashcardMode({ question, languages, onAnswer }: StudyModeProps)
           onClick={() => setFlipped((value) => !value)}
           className="absolute inset-0 rounded-lg"
         />
-        <div className="absolute top-2 right-2">
+        <div className="absolute top-2 right-2 z-10">
           {flipped ? (
             <AudioButton
               withSlow

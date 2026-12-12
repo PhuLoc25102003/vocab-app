@@ -133,6 +133,7 @@ export type MemberStats = z.infer<typeof memberStatsSchema>;
 export const classMemberSchema = z.object({
   userId: z.string(),
   displayName: z.string(),
+  avatarUrl: z.string().nullable().optional(),
   joinedAt: z.string(),
   stats: memberStatsSchema,
 });

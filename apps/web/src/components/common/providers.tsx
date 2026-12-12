@@ -3,7 +3,6 @@
 import dynamic from 'next/dynamic';
 import type { ReactNode } from 'react';
 import { QueryClientProvider } from '@tanstack/react-query';
-import { MotionProvider } from '@/components/common/motion-provider';
 import { getQueryClient } from '@/lib/query-client';
 
 const InAppBrowserBar = dynamic(
@@ -19,7 +18,7 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={getQueryClient()}>
       <InAppBrowserBar />
-      <MotionProvider>{children}</MotionProvider>
+      {children}
       <Toaster />
     </QueryClientProvider>
   );

@@ -52,10 +52,10 @@ export function ExploreFilters({ list, params }: { list: string; params: Explore
     <div
       role="group"
       aria-label={t('filters.label')}
-      className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5"
+      className="grid grid-cols-2 gap-2 sm:grid-cols-2 md:grid-cols-5"
     >
       {/* Học sinh trung tâm chọn thẳng sách đang học, không phụ thuộc lớp ở trường. */}
-      <div className="col-span-2 sm:col-span-1">
+      <div className="col-span-2 md:col-span-1">
         <FilterSelect
           label={t('filters.book')}
           value=""

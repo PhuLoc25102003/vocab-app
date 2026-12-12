@@ -25,10 +25,95 @@ interface DialogProps {
 
 const subscribeNothing = () => () => undefined;
 
+function DialogPortal({
+  container,
+  onRequestClose,
+  labelledBy,
+  describedBy,
+  initialFocus,
+  layout,
+  size,
+  className,
+  children,
+}: Omit<DialogProps, 'open'> & {
+  container: HTMLElement;
+  layout: 'centered' | 'sheet';
+  size: 'md' | 'lg';
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const initialFocusRef = useRef(initialFocus);
+  useEffect(() => {
+    initialFocusRef.current = initialFocus;
+  });
+
+  useEffect(() => {
+    const dialog = ref.current;
+    if (!dialog) {
+      return;
+    }
+    if (!dialog.open) {
+      dialog.showModal();
+      const focus = initialFocusRef.current;
+      const target = typeof focus === 'function' ? focus() : focus?.current;
+      target?.focus();
+    }
+    return () => {
+      if (dialog.open) {
+        dialog.close();
+      }
+    };
+  }, []);
+
+  return createPortal(
+    <dialog
+      ref={ref}
+      aria-labelledby={labelledBy}
+      aria-describedby={describedBy}
+      // Esc gọi `cancel`: chặn đóng mặc định để trạng thái do React giữ.
+      onCancel={(event) => {
+        event.preventDefault();
+        onRequestClose();
+      }}
+      // Bắt Esc trực tiếp trên dialog (bubble phase) — không kiểm tra `defaultPrevented` vì
+      // DismissableLayer của Radix menu đang chạy hoạt ảnh đóng gắn listener capture trên document
+      // và gọi preventDefault() dù hộp thoại đã mở trên top-layer. Widget con như Combobox đã gọi
+      // stopPropagation() nên sẽ không lan tới đây.
+      onKeyDown={(event) => {
+        if (event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          onRequestClose();
+        }
+      }}
+      // Bấm vào nền mờ (chính thẻ dialog) thì xin đóng.
+      onClick={(event) => {
+        if (event.target === event.currentTarget) {
+          onRequestClose();
+        }
+      }}
+      className={cn(
+        'glass-overlay glass-pop m-auto overscroll-contain rounded-sheet p-0 text-text backdrop:bg-overlay',
+        layout === 'sheet'
+          ? cn(
+              // Tấm đáy: chỉ cao bằng nội dung, đệm đáy safe-area cho mọi sheet trên iOS/Android.
+              'glass-sheet mx-0 mt-auto mb-0 max-h-[calc(100dvh-2rem)] w-full max-w-full rounded-b-none pb-[env(safe-area-inset-bottom)]',
+              'sm:m-auto sm:max-h-[calc(100dvh-4rem)] sm:w-[calc(100%-2rem)] sm:rounded-sheet sm:pb-0',
+              size === 'lg' ? 'sm:max-w-[720px]' : 'sm:max-w-[560px]',
+            )
+          : 'max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto',
+        className,
+      )}
+    >
+      {children}
+    </dialog>,
+    container,
+  );
+}
+
 /**
  * Khung hộp thoại dùng chung: thẻ `dialog` gốc với `showModal()` nên có sẵn khoá focus, nền mờ
- * và trả focus về nút đã mở khi đóng. Render ra `body` để form trong hộp thoại không lồng trong
- * form của trang. Nội dung chỉ render khi mở.
+ * và trả focus về nút đã mở khi đóng. Chỉ portal ra `body` khi `open` là true để không tạo hàng
+ * trăm thẻ `<dialog>` ẩn trên trang danh sách hoặc trình soạn bộ từ lớn.
  */
 export function Dialog({
   open,
@@ -41,73 +126,28 @@ export function Dialog({
   className,
   children,
 }: DialogProps) {
-  const ref = useRef<HTMLDialogElement>(null);
   const container = useSyncExternalStore(
     subscribeNothing,
     () => document.body,
     () => null,
   );
 
-  useEffect(() => {
-    const dialog = ref.current;
-    if (!dialog) {
-      return;
-    }
-    if (open && !dialog.open) {
-      dialog.showModal();
-      const target = typeof initialFocus === 'function' ? initialFocus() : initialFocus?.current;
-      target?.focus();
-    } else if (!open && dialog.open) {
-      dialog.close();
-    }
-    // Chạy lại khi `initialFocus` đổi cũng không sao: chỉ mở và đặt focus khi dialog chưa mở.
-  }, [open, container, initialFocus]);
-
-  // Đảm bảo đóng dialog ở top-layer nếu component bị unmount khi đang mở (ví dụ khi bấm Link chuyển trang).
-  useEffect(() => {
-    const dialog = ref.current;
-    return () => {
-      if (dialog?.open) {
-        dialog.close();
-      }
-    };
-  }, []);
-
-  if (!container) {
+  if (!open || !container) {
     return null;
   }
 
-  return createPortal(
-    <dialog
-      ref={ref}
-      aria-labelledby={labelledBy}
-      aria-describedby={describedBy}
-      // Esc gọi `cancel`: chặn đóng mặc định để trạng thái do React giữ.
-      onCancel={(event) => {
-        event.preventDefault();
-        onRequestClose();
-      }}
-      // Bấm vào nền mờ (chính thẻ dialog) thì xin đóng.
-      onClick={(event) => {
-        if (event.target === event.currentTarget) {
-          onRequestClose();
-        }
-      }}
-      className={cn(
-        'glass-overlay glass-pop m-auto overscroll-contain rounded-sheet p-0 text-text backdrop:bg-overlay backdrop:backdrop-blur-sm backdrop:backdrop-saturate-125',
-        layout === 'sheet'
-          ? cn(
-              // Tấm đáy: chỉ cao bằng nội dung, chạm gần đỉnh khi form thật sự dài.
-              'glass-sheet mx-0 mt-auto mb-0 max-h-[calc(100dvh-2rem)] w-full max-w-full rounded-b-none',
-              'sm:m-auto sm:max-h-[calc(100dvh-4rem)] sm:w-[calc(100%-2rem)] sm:rounded-sheet',
-              size === 'lg' ? 'sm:max-w-[720px]' : 'sm:max-w-[560px]',
-            )
-          : 'w-[calc(100%-2rem)] max-w-md',
-        className,
-      )}
+  return (
+    <DialogPortal
+      container={container}
+      onRequestClose={onRequestClose}
+      labelledBy={labelledBy}
+      describedBy={describedBy}
+      initialFocus={initialFocus}
+      layout={layout}
+      size={size}
+      className={className}
     >
-      {open ? children : null}
-    </dialog>,
-    container,
+      {children}
+    </DialogPortal>
   );
 }

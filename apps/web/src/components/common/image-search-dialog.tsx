@@ -81,15 +81,14 @@ function ImageSearchContent({
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder={t('image.searchPlaceholder')}
-            className="h-10 w-full rounded-md border border-border bg-bg px-3 pr-9 text-body text-text placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-            autoFocus
+            className="min-h-11 w-full rounded-lg border border-border-strong bg-surface px-3 pr-11 text-body text-text placeholder:text-text-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           />
           {searchTerm ? (
             <button
               type="button"
               onClick={() => setSearchTerm('')}
               aria-label={t('image.clearSearch')}
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-text-muted hover:text-text"
+              className="absolute right-0 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center text-text-muted hover:text-text"
             >
               <X aria-hidden className="size-4" />
             </button>
@@ -132,10 +131,11 @@ function ImageSearchContent({
                     src={item.thumbUrl}
                     alt={item.alt}
                     loading="lazy"
-                    className="size-full object-cover transition duration-200 group-hover:scale-105"
+                    decoding="async"
+                    className="size-full object-cover transition-transform duration-base ease-standard group-hover:scale-105 motion-reduce:group-hover:scale-100"
                   />
                 </button>
-                <div className="flex items-center justify-between gap-1 p-1.5 text-xs text-text-muted">
+                <div className="flex items-center justify-between gap-1 px-1.5 text-tiny text-text-muted">
                   <span className="truncate" title={item.authorName}>
                     {item.authorName}
                   </span>
@@ -143,7 +143,7 @@ function ImageSearchContent({
                     href={item.authorUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex shrink-0 items-center gap-0.5 text-text-muted hover:text-text"
+                    className="inline-flex min-h-11 shrink-0 items-center gap-0.5 text-text-muted hover:text-text"
                     title={item.source}
                   >
                     <span className="capitalize">{item.source}</span>

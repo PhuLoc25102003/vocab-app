@@ -142,7 +142,7 @@ export const setListSchema = z.object({
 export type SetList = z.infer<typeof setListSchema>;
 
 export const publicSetSummarySchema = setSummarySchema.extend({
-  owner: z.object({ displayName: z.string() }),
+  owner: z.object({ displayName: z.string(), avatarUrl: z.string().nullable().optional() }),
 });
 export type PublicSetSummary = z.infer<typeof publicSetSummarySchema>;
 
@@ -323,7 +323,7 @@ export const cardSchema = z.object({
 export type Card = z.infer<typeof cardSchema>;
 
 export const setDetailSchema = setSummarySchema.extend({
-  owner: z.object({ displayName: z.string() }),
+  owner: z.object({ displayName: z.string(), avatarUrl: z.string().nullable().optional() }),
   cards: z.array(cardSchema),
   /** ADMIN đã ẩn bộ vi phạm. Chỉ chủ bộ và ADMIN xem được bộ đang bị ẩn. */
   hiddenAt: z.coerce.date().nullable().optional(),

@@ -95,7 +95,11 @@ export function FormDialog({
         onRequestClose={requestClose}
         labelledBy={titleId}
         describedBy={description ? descriptionId : undefined}
-        initialFocus={() => formRef.current?.querySelector<HTMLElement>(FIRST_FIELD) ?? null}
+        initialFocus={() =>
+          typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches
+            ? null
+            : (formRef.current?.querySelector<HTMLElement>(FIRST_FIELD) ?? null)
+        }
         layout="sheet"
         size={size}
       >

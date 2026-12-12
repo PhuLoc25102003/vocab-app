@@ -1,10 +1,39 @@
+'use client';
+
 import type { Route } from 'next';
 import Link from 'next/link';
-import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import {
+  forwardRef,
+  useSyncExternalStore,
+  type ComponentPropsWithoutRef,
+  type ReactNode,
+} from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu';
+import { buildImageSrcSet, optimizeImageUrl } from '@/lib/cloudinary';
 import { cn } from '@/lib/utils';
 import { LoadingState } from './loading-state';
+
+const FINE_POINTER_QUERY = '(hover: hover) and (pointer: fine)';
+
+function subscribePointer(onChange: () => void) {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return () => undefined;
+  }
+  const media = window.matchMedia(FINE_POINTER_QUERY);
+  media.addEventListener('change', onChange);
+  return () => media.removeEventListener('change', onChange);
+}
+
+function getFinePointerSnapshot() {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return true;
+  }
+  const media = window.matchMedia(FINE_POINTER_QUERY);
+  // jsdom mặc định không giả lập media query nên `matches` là false dù không phải cảm ứng;
+  // chỉ tắt ContextMenu khi trình duyệt báo rõ thiết bị là `pointer: coarse`.
+  return media.matches || !window.matchMedia('(pointer: coarse)').matches;
+}
 
 /**
  * Số cột theo bề rộng vùng chứa, không theo màn hình, để thẻ rộng gần bằng nhau ở mọi trang
@@ -62,6 +91,11 @@ export const SetCardShell = forwardRef<HTMLLIElement, SetCardShellProps>(functio
   },
   ref,
 ) {
+  const allowContextMenu = useSyncExternalStore(
+    subscribePointer,
+    getFinePointerSnapshot,
+    () => true,
+  );
   const hasCover = Boolean(coverUrl);
   const card = (
     <li
@@ -69,7 +103,7 @@ export const SetCardShell = forwardRef<HTMLLIElement, SetCardShellProps>(functio
       {...rest}
       {...itemProps}
       className={cn(
-        'glass-surface group relative isolate flex h-36 flex-col gap-1 overflow-hidden rounded-xl border border-border p-3.5 shadow-xs transition-all duration-fast ease-standard hover:border-primary/60 hover:bg-primary-soft hover:shadow-md',
+        'glass-surface group relative isolate flex h-36 flex-col gap-1 overflow-hidden rounded-xl border border-border p-3.5 transition-colors duration-fast ease-standard hover:border-primary/60 hover:bg-primary-soft',
         hasCover && 'text-on-scrim',
         className,
       )}
@@ -79,10 +113,13 @@ export const SetCardShell = forwardRef<HTMLLIElement, SetCardShellProps>(functio
           {/* Ảnh bìa phủ cả thẻ, lớp phủ tối giữ chữ sáng đọc được ở cả light và dark. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={coverUrl}
+            src={optimizeImageUrl(coverUrl, 640)}
+            srcSet={buildImageSrcSet(coverUrl, [320, 640, 960])}
+            sizes="(max-width: 640px) 100vw, 400px"
             alt=""
             aria-hidden
             loading="lazy"
+            decoding="async"
             draggable={false}
             className="absolute inset-0 -z-20 size-full object-cover transition-transform duration-base ease-standard group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />
@@ -144,7 +181,7 @@ export const SetCardShell = forwardRef<HTMLLIElement, SetCardShellProps>(functio
     </li>
   );
 
-  if (contextMenu) {
+  if (contextMenu && allowContextMenu) {
     return (
       <ContextMenu>
         <ContextMenuTrigger asChild>{card}</ContextMenuTrigger>
@@ -162,7 +199,7 @@ export function SetCardsSkeleton({ count, label }: { count: number; label: strin
       <div className="@container">
         <div className={GRID}>
           {Array.from({ length: count }, (_, index) => (
-            <Skeleton key={index} className="h-28 w-full" />
+            <Skeleton key={index} className="h-36 w-full rounded-xl" />
           ))}
         </div>
       </div>

@@ -130,6 +130,7 @@ describe('thành viên lớp', () => {
       classmate.id,
     ]);
     expect(Object.keys(response.body.data[0]).sort()).toEqual([
+      'avatarUrl',
       'displayName',
       'joinedAt',
       'stats',

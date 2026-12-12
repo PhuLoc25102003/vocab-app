@@ -50,7 +50,7 @@ function Tile({
   iconBg?: string;
 }) {
   return (
-    <div className="glass-surface grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1.5 rounded-xl border border-border p-4 transition-all duration-fast hover:border-primary/50 hover:shadow-md sm:p-5">
+    <div className="glass-surface grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1.5 rounded-xl border border-border p-4 transition-colors duration-fast hover:border-primary/60 sm:p-5">
       <dt className="col-span-2 row-start-2 font-medium text-text">{label}</dt>
       <dd className="col-start-1 row-start-1 text-h2 font-bold tabular-nums text-text">{value}</dd>
       {note ? <dd className="col-span-2 row-start-3 text-small text-text-muted">{note}</dd> : null}

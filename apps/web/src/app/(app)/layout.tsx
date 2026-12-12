@@ -52,7 +52,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
       <main
         id="main-content"
         tabIndex={-1}
-        className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-6 px-4 py-8 md:px-6 lg:px-8 print:max-w-none print:p-0"
+        className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-6 pt-6 pb-8 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] sm:py-8 md:pl-[max(1.5rem,env(safe-area-inset-left))] md:pr-[max(1.5rem,env(safe-area-inset-right))] lg:pl-[max(2rem,env(safe-area-inset-left))] lg:pr-[max(2rem,env(safe-area-inset-right))] print:max-w-none print:p-0"
       >
         <Suspense fallback={<AuthGateLoading />}>
           <AuthGate>

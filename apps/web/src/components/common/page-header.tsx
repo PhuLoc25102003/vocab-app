@@ -35,14 +35,14 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        'glass-surface flex min-h-[60px] sm:min-h-[64px] items-center justify-between gap-3 rounded-xl border border-border px-4 py-2.5 sm:px-5 sm:py-3 shadow-sm transition-all',
+        'glass-surface flex min-h-[60px] sm:min-h-[64px] items-center justify-between gap-3 rounded-xl border border-border px-4 py-2.5 sm:px-5 sm:py-3 transition-colors duration-fast',
         className,
       )}
     >
       <div className="flex max-w-[65ch] min-w-0 flex-col gap-0.5">
         <HeadingTag
           id={headingId}
-          className="text-[1.65rem] font-bold text-text wrap-anywhere tracking-tight leading-tight sm:text-[1.85rem]"
+          className="text-h1 font-bold text-text wrap-anywhere tracking-tight"
         >
           {title}
         </HeadingTag>
@@ -72,7 +72,7 @@ export function PageHeader({
               </MenuTrigger>
               <MenuContent
                 align="end"
-                className="flex min-w-48 flex-col gap-1.5 p-2 shadow-lg [&_a]:flex [&_a]:w-full [&_a]:items-center [&_a]:justify-start [&_button]:flex [&_button]:w-full [&_button]:items-center [&_button]:justify-start"
+                className="flex min-w-48 flex-col gap-1.5 p-2 [&_a]:flex [&_a]:w-full [&_a]:items-center [&_a]:justify-start [&_button]:flex [&_button]:w-full [&_button]:items-center [&_button]:justify-start"
               >
                 <div onClick={() => setMenuOpen(false)} className="flex flex-col gap-1.5 w-full">
                   {actions}

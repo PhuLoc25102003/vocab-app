@@ -54,7 +54,8 @@ export function AccountMenu() {
         <DropdownMenu.Content
           align="end"
           sideOffset={8}
-          className="glass-overlay glass-pop z-40 min-w-56 origin-(--radix-dropdown-menu-content-transform-origin) rounded-menu p-1.5"
+          collisionPadding={16}
+          className="glass-overlay glass-pop z-40 max-h-[min(20rem,var(--radix-dropdown-menu-content-available-height),50dvh)] min-w-56 origin-(--radix-dropdown-menu-content-transform-origin) overflow-y-auto overscroll-contain rounded-menu p-1.5"
         >
           {user ? (
             <div className="mx-1.5 mb-1 border-b border-border px-1.5 pt-1.5 pb-2.5">

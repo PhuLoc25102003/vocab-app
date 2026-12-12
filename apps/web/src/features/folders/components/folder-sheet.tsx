@@ -120,7 +120,7 @@ export function FolderSheet({
           />
           <ul
             aria-label={t('folders.list')}
-            className="flex max-h-[50dvh] flex-col overflow-y-auto"
+            className="flex max-h-[50dvh] flex-col overflow-y-auto overscroll-contain"
           >
             {keyword ? null : (
               <>
