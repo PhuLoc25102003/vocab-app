@@ -44,7 +44,7 @@ describe('LeaderboardList', () => {
     const items = within(screen.getByRole('list', { name: 'Xếp hạng' })).getAllByRole('listitem');
     // 3 dòng top và dòng của tôi; dòng ngăn cách "⋯" ẩn với trình đọc màn hình.
     expect(items).toHaveLength(4);
-    expect(items[0]).toHaveTextContent('Hạng 1BNBảo Ngọc120 XP');
+    expect(items[0]).toHaveTextContent('Hạng 1BBảo Ngọc120 XP');
     expect(items[3]).toHaveAttribute('aria-current', 'true');
     expect(items[3]).toHaveTextContent('Tôi(Bạn)');
   });

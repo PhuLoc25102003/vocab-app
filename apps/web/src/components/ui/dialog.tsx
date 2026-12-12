@@ -41,6 +41,10 @@ function DialogPortal({
   size: 'md' | 'lg';
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const initialFocusRef = useRef(initialFocus);
+  useEffect(() => {
+    initialFocusRef.current = initialFocus;
+  });
 
   useEffect(() => {
     const dialog = ref.current;
@@ -49,7 +53,8 @@ function DialogPortal({
     }
     if (!dialog.open) {
       dialog.showModal();
-      const target = typeof initialFocus === 'function' ? initialFocus() : initialFocus?.current;
+      const focus = initialFocusRef.current;
+      const target = typeof focus === 'function' ? focus() : focus?.current;
       target?.focus();
     }
     return () => {
@@ -57,7 +62,7 @@ function DialogPortal({
         dialog.close();
       }
     };
-  }, [initialFocus]);
+  }, []);
 
   return createPortal(
     <dialog

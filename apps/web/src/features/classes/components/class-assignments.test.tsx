@@ -187,14 +187,14 @@ describe('ClassAssignments', () => {
     await userEvent.click(within(dialog).getByRole('checkbox', { name: /Ghép cặp/ }));
     await userEvent.click(within(dialog).getByRole('button', { name: 'Đưa Luyện viết lên' }));
     const due = within(dialog).getByRole('group', { name: 'Hạn nộp (không bắt buộc)' });
-    await userEvent.type(within(due).getByLabelText('Ngày'), '01/12/2026');
+    await userEvent.type(within(due).getByLabelText('Ngày'), '01/12/2030');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Giao bài' }));
 
     await waitFor(() =>
       expect(createAssignment).toHaveBeenCalledWith('c1', {
         setId: 's1',
         modes: ['WRITE', 'MCQ'],
-        dueAt: new Date('2026-12-01T23:59').toISOString(),
+        dueAt: new Date('2030-12-01T23:59').toISOString(),
       }),
     );
     await waitFor(() =>
