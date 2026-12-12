@@ -100,6 +100,10 @@ export function Combobox({
   const choose = (option: ComboboxOption) => {
     onChange(option.value);
     close();
+    // Trên thiết bị cảm ứng, hạ bàn phím ảo ngay sau khi chọn xong để lộ phần còn lại của form.
+    if (typeof window !== 'undefined' && window.matchMedia?.('(pointer: coarse)').matches) {
+      inputRef.current?.blur();
+    }
   };
 
   const move = (next: number) => {

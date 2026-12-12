@@ -115,6 +115,20 @@ export function FormDialog({
           onPointerDown={(event) => {
             if (event.pointerType !== 'mouse' && isCombobox(event.target)) setSearching(true);
           }}
+          onClick={(event) => {
+            // Chọn xong một mục trong danh sách tìm kiếm (Combobox) thì hiện lại chân dialog ngay,
+            // vì nút chọn dùng preventDefault ở mousedown nên ô nhập không tự blur.
+            if (searching && isComboboxOption(event.target)) setSearching(false);
+          }}
+          onKeyDown={(event) => {
+            if (
+              searching &&
+              isCombobox(event.target) &&
+              (event.key === 'Enter' || event.key === 'Escape')
+            ) {
+              setSearching(false);
+            }
+          }}
           onBlur={(event) => {
             if (isCombobox(event.target)) setSearching(false);
           }}
@@ -197,4 +211,8 @@ export function FormDialog({
 
 function isCombobox(target: EventTarget): boolean {
   return target instanceof HTMLElement && target.getAttribute('role') === 'combobox';
+}
+
+function isComboboxOption(target: EventTarget): boolean {
+  return target instanceof HTMLElement && target.closest('[role="option"]') !== null;
 }

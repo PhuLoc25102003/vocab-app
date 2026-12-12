@@ -49,6 +49,11 @@ const DEFAULT_MODES: StudyMode[] = ['FLASHCARD', 'MCQ', 'MATCH', 'WRITE'];
 /** Các lộ trình gợi ý 1 chạm cho giáo viên theo mục tiêu buổi học. */
 const MODE_PRESETS = [
   { key: 'learn', labelKey: 'assign.presetLearn', modes: DEFAULT_MODES },
+  {
+    key: 'allSkills',
+    labelKey: 'assign.presetAllSkills',
+    modes: ['FLASHCARD', 'DICTATION', 'SPEAK', 'CLOZE', 'WRITE'] as StudyMode[],
+  },
   { key: 'review', labelKey: 'assign.presetReview', modes: ['MCQ', 'MATCH'] as StudyMode[] },
   {
     key: 'listenSpeak',
