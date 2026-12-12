@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { BRAND_NAME, Logo } from '@/components/common/logo';
 import { SessionLink } from '@/components/common/session-link';
 import { LanguageToggle } from '@/components/common/language-switcher';
+import { TopBar } from '@/components/common/top-bar';
 import { ThemeToggle } from '@/components/common/theme-toggle';
 import { useTranslation } from 'react-i18next';
 
@@ -25,22 +26,20 @@ export function MarketingShell({
   const { t } = useTranslation('marketing');
   return (
     <div className="flex flex-1 flex-col">
-      <header className="sticky top-0 z-30 border-b border-border bg-bg/85 backdrop-blur-md">
-        <div className="mx-auto flex min-h-16 w-full max-w-[1120px] items-center gap-2 px-3 sm:px-4 md:px-6 lg:px-8">
-          <Logo href="/" />
-          <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
-            <LanguageToggle />
-            <ThemeToggle />
-            {!bare && (
-              <SessionLink
-                variant="secondary"
-                guest={{ href: '/login', label: t('shell.login') }}
-                member={{ href: '/dashboard', label: t('shell.myPage') }}
-              />
-            )}
-          </div>
+      <TopBar>
+        <Logo href="/" />
+        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+          <LanguageToggle />
+          <ThemeToggle />
+          {!bare && (
+            <SessionLink
+              variant="secondary"
+              guest={{ href: '/login', label: t('shell.login') }}
+              member={{ href: '/dashboard', label: t('shell.myPage') }}
+            />
+          )}
         </div>
-      </header>
+      </TopBar>
 
       {children}
 

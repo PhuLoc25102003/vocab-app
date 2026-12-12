@@ -81,10 +81,7 @@ describe('LandingPage', () => {
     setSessionMarker();
     render(<LandingPage />);
 
-    expect(screen.getByRole('link', { name: 'Trang của tôi' })).toHaveAttribute(
-      'href',
-      '/dashboard',
-    );
+    expect(screen.getByRole('link', { name: 'Vào học' })).toHaveAttribute('href', '/dashboard');
     expect(screen.getAllByRole('link', { name: 'Vào học tiếp' })).toHaveLength(2);
     expect(screen.queryByRole('link', { name: 'Tạo tài khoản' })).not.toBeInTheDocument();
   });

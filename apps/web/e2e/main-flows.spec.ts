@@ -191,7 +191,7 @@ test.describe.serial('luồng chính', () => {
 
     expect(response?.status()).toBe(404);
     await expect(page.getByRole('heading', { name: 'Không tìm thấy trang' })).toBeVisible();
-    await page.getByRole('link', { name: 'Về trang của tôi' }).click();
+    await page.getByRole('link', { name: 'Vào học' }).click();
     await page.waitForURL('**/dashboard');
     await expect(page.getByRole('heading', { name: 'Tổng quan' })).toBeVisible();
   });

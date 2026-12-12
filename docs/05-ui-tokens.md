@@ -321,9 +321,14 @@ Thanh tìm kiếm và sắp xếp:
 
 Kéo thả (`FolderDndArea`, thư viện `@dnd-kit/core`): mỗi thẻ có tay nắm chấm dọc 44 px cạnh nút thư mục (chỉ hiện trên màn hình từ 768 px `hidden md:flex`, ẩn trên cảm ứng/mobile để không vướng thao tác chạm và tránh nhầm với cuộn trang; mobile dùng menu ⋯ chuyển thư mục). Chuột kéo sau 8 px. Khi đang kéo, mọi thư mục nhận thả có viền gạch `primary`; thư mục dưới con trỏ đổi nền `primary`, chữ `primary-fg`. Lớp nổi đi theo con trỏ là chip tên bộ từ có đổ bóng `shadow-raised`. Thả vào "Chưa xếp thư mục" là gỡ khỏi thư mục. Tay nắm ẩn khỏi trình đọc màn hình và không nhận focus vì nút thư mục trên thẻ đã làm cùng việc bằng bàn phím.
 
+## Thanh trên và điều hướng
+
+- Thanh trên của mọi trang là `TopBar` (`components/common/top-bar.tsx`): dính liền mép trên, tràn hết bề ngang, viền dưới, nền `bg` 95%, không bo tròn, không kính. Nhãn nút trên thanh phải ngắn ("Vào học", "Đăng nhập"); thiếu chỗ thì tên thương hiệu co lại, trang không được tràn ngang.
+- Dưới 768 px, `BottomNav` dính liền đáy, tràn hết bề ngang. Mục đang mở là nút tròn 56 px `primary` nhô lên khỏi thanh, đổi mục thì trượt bằng `transform` (tắt khi giảm chuyển động). Từ 768 px điều hướng nằm trên `TopBar` (`AppNav`).
+
 ## Lớp nổi Liquid Glass
 
-Menu, menu chuột phải, ô chọn có tìm kiếm, lịch, toast, hộp thoại, thanh header và thanh điều hướng nổi dùng `.glass-overlay` trong `globals.css`:
+Menu, menu chuột phải, ô chọn có tìm kiếm, lịch, toast, hộp thoại dùng `.glass-overlay` trong `globals.css`:
 
 - Nền `--surface-overlay` kèm vệt sáng chéo `--glass-sheen`, `backdrop-filter: blur(30px) saturate(1.9)` để nội dung phía sau chỉ còn là mảng màu, chữ trên kính luôn rõ.
 - Viền `--glass-shadow`: mép trên và trái sáng gắt (`--glass-highlight`, `--glass-rim`), mép phải và dưới hắt nhẹ, quầng trong `--glass-thickness` tạo độ dày kính, viền tóc `--glass-hairline` và bóng đổ hai tầng.

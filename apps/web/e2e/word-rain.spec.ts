@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { AUDIT_VIEWS, applyAuditView, auditPage } from './audit';
 
 const stamp = Date.now();
@@ -13,9 +13,6 @@ const cards = [
   { term: 'fish', definition: 'con cá' },
   { term: 'bird', definition: 'con chim' },
 ];
-
-const visibleField = (page: Page, label: string) =>
-  page.getByLabel(label, { exact: true }).filter({ visible: true });
 
 function sql(input: string) {
   const result = spawnSync('node', ['e2e/run-sql.mjs'], { input, encoding: 'utf8' });

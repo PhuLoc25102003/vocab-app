@@ -25,8 +25,8 @@ Tỉ lệ tính theo số đầu việc, không phản ánh khối lượng củ
 | 4. Luyện nói và offline | Luyện phát âm, học khi mất mạng            |       6 |       6 | Xong       |
 | 5. Vai trò và lớp học   | Tổng quan theo vai trò, giao và nộp bài    |      39 |      39 | Xong       |
 | 6. Đa ngôn ngữ          | Toàn bộ giao diện tiếng Việt và tiếng Anh  |      22 |      22 | Xong       |
-| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      77 |      77 | Xong       |
-| **Toàn dự án**          |                                            | **264** | **268** | **99%**    |
+| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      78 |      78 | Xong       |
+| **Toàn dự án**          |                                            | **265** | **269** | **99%**    |
 
 ## Cách cập nhật
 
@@ -622,6 +622,7 @@ Thiết kế ở mục "5a. Danh sách lớn" của `docs/use-cases/06-vai-tro-v
 - [x] **7.72** Đón người vào từ Facebook và Zalo: trang `/teachers` cho giáo viên, nút mở bằng Chrome/Safari, học thử một chạm ở Khám phá, ba lối bắt đầu ở Tổng quan, đăng ký xong vào thẳng, học sinh đang ở trong lớp không tự thành giáo viên được (409 `STUDENT_IN_CLASS`).
 - [x] **7.73** Vào lớp dễ hiểu: giáo viên gửi link mời `/join/<mã>`, học sinh xin vào lớp từ trang bộ từ hoặc tìm giáo viên theo tên, giáo viên duyệt và chọn lớp (`ClassJoinRequest`, migration `add_class_join_requests`); nút Tạo lớp và Tham gia lớp luôn hiện trên điện thoại.
 - [x] **7.74** Bảng thông báo: cao cố định và bấm ra ngoài để đóng, tải dần khi cuộn, lọc theo loại, phân biệt rõ đã đọc và chưa đọc.
+- [x] **7.75** Thanh trên dính liền hết bề ngang và không còn tràn khung khi đã đăng nhập; điều hướng điện thoại dính liền đáy, mục đang mở là nút tròn nổi.
 
 ## Quyết định cần chốt
 
