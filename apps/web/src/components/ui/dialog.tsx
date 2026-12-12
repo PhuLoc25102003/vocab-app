@@ -25,57 +25,39 @@ interface DialogProps {
 
 const subscribeNothing = () => () => undefined;
 
-/**
- * Khung hộp thoại dùng chung: thẻ `dialog` gốc với `showModal()` nên có sẵn khoá focus, nền mờ
- * và trả focus về nút đã mở khi đóng. Render ra `body` để form trong hộp thoại không lồng trong
- * form của trang. Nội dung chỉ render khi mở.
- */
-export function Dialog({
-  open,
+function DialogPortal({
+  container,
   onRequestClose,
   labelledBy,
   describedBy,
   initialFocus,
-  layout = 'centered',
-  size = 'md',
+  layout,
+  size,
   className,
   children,
-}: DialogProps) {
+}: Omit<DialogProps, 'open'> & {
+  container: HTMLElement;
+  layout: 'centered' | 'sheet';
+  size: 'md' | 'lg';
+}) {
   const ref = useRef<HTMLDialogElement>(null);
-  const container = useSyncExternalStore(
-    subscribeNothing,
-    () => document.body,
-    () => null,
-  );
 
   useEffect(() => {
     const dialog = ref.current;
     if (!dialog) {
       return;
     }
-    if (open && !dialog.open) {
+    if (!dialog.open) {
       dialog.showModal();
       const target = typeof initialFocus === 'function' ? initialFocus() : initialFocus?.current;
       target?.focus();
-    } else if (!open && dialog.open) {
-      dialog.close();
     }
-    // Chạy lại khi `initialFocus` đổi cũng không sao: chỉ mở và đặt focus khi dialog chưa mở.
-  }, [open, container, initialFocus]);
-
-  // Đảm bảo đóng dialog ở top-layer nếu component bị unmount khi đang mở (ví dụ khi bấm Link chuyển trang).
-  useEffect(() => {
-    const dialog = ref.current;
     return () => {
-      if (dialog?.open) {
+      if (dialog.open) {
         dialog.close();
       }
     };
-  }, []);
-
-  if (!container) {
-    return null;
-  }
+  }, [initialFocus]);
 
   return createPortal(
     <dialog
@@ -94,20 +76,62 @@ export function Dialog({
         }
       }}
       className={cn(
-        'glass-overlay glass-pop m-auto overscroll-contain rounded-sheet p-0 text-text backdrop:bg-overlay backdrop:backdrop-blur-sm backdrop:backdrop-saturate-125',
+        'glass-overlay glass-pop m-auto overscroll-contain rounded-sheet p-0 text-text backdrop:bg-overlay',
         layout === 'sheet'
           ? cn(
-              // Tấm đáy: chỉ cao bằng nội dung, chạm gần đỉnh khi form thật sự dài.
-              'glass-sheet mx-0 mt-auto mb-0 max-h-[calc(100dvh-2rem)] w-full max-w-full rounded-b-none',
-              'sm:m-auto sm:max-h-[calc(100dvh-4rem)] sm:w-[calc(100%-2rem)] sm:rounded-sheet',
+              // Tấm đáy: chỉ cao bằng nội dung, đệm đáy safe-area cho mọi sheet trên iOS/Android.
+              'glass-sheet mx-0 mt-auto mb-0 max-h-[calc(100dvh-2rem)] w-full max-w-full rounded-b-none pb-[env(safe-area-inset-bottom)]',
+              'sm:m-auto sm:max-h-[calc(100dvh-4rem)] sm:w-[calc(100%-2rem)] sm:rounded-sheet sm:pb-0',
               size === 'lg' ? 'sm:max-w-[720px]' : 'sm:max-w-[560px]',
             )
-          : 'w-[calc(100%-2rem)] max-w-md',
+          : 'max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md overflow-y-auto',
         className,
       )}
     >
-      {open ? children : null}
+      {children}
     </dialog>,
     container,
+  );
+}
+
+/**
+ * Khung hộp thoại dùng chung: thẻ `dialog` gốc với `showModal()` nên có sẵn khoá focus, nền mờ
+ * và trả focus về nút đã mở khi đóng. Chỉ portal ra `body` khi `open` là true để không tạo hàng
+ * trăm thẻ `<dialog>` ẩn trên trang danh sách hoặc trình soạn bộ từ lớn.
+ */
+export function Dialog({
+  open,
+  onRequestClose,
+  labelledBy,
+  describedBy,
+  initialFocus,
+  layout = 'centered',
+  size = 'md',
+  className,
+  children,
+}: DialogProps) {
+  const container = useSyncExternalStore(
+    subscribeNothing,
+    () => document.body,
+    () => null,
+  );
+
+  if (!open || !container) {
+    return null;
+  }
+
+  return (
+    <DialogPortal
+      container={container}
+      onRequestClose={onRequestClose}
+      labelledBy={labelledBy}
+      describedBy={describedBy}
+      initialFocus={initialFocus}
+      layout={layout}
+      size={size}
+      className={className}
+    >
+      {children}
+    </DialogPortal>
   );
 }

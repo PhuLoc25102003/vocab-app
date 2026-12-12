@@ -111,6 +111,7 @@ function StudyFrame({
   position,
   total,
   header,
+  wide = false,
   children,
 }: {
   exitHref: Route;
@@ -118,16 +119,24 @@ function StudyFrame({
   position: number;
   total: number;
   header?: ReactNode;
+  wide?: boolean;
   children: ReactNode;
 }) {
   const { t } = useTranslation('study');
   const typing = useTypingFocus();
+  const containerWidth = wide ? 'max-w-[960px]' : 'max-w-[720px]';
   return (
     <div
+      data-study-frame=""
       data-typing={typing}
-      className="group/study fixed inset-0 z-30 flex flex-col overflow-y-auto bg-bg"
+      className="group/study fixed inset-0 z-40 flex flex-col overflow-y-auto overscroll-contain bg-bg pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
     >
-      <header className="mx-auto flex w-full max-w-[720px] items-center gap-2 sm:gap-2.5 px-3 sm:px-4 py-2">
+      <header
+        className={cn(
+          'mx-auto flex w-full items-center gap-2 px-3 py-2 sm:gap-2.5 sm:px-4',
+          containerWidth,
+        )}
+      >
         {onExit ? (
           <Button variant="ghost" size="icon" onClick={onExit} aria-label={t('shell.exit')}>
             <X aria-hidden className="size-5" />
@@ -148,8 +157,8 @@ function StudyFrame({
           className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-border"
         >
           <div
-            className="h-full bg-primary transition-[width] duration-base ease-standard"
-            style={{ width: `${total > 0 ? (position / total) * 100 : 0}%` }}
+            className="h-full w-full origin-left bg-primary transition-transform duration-base ease-standard"
+            style={{ transform: `scaleX(${total > 0 ? position / total : 0})` }}
           />
         </div>
         <span className="text-small tabular-nums whitespace-nowrap">
@@ -157,11 +166,12 @@ function StudyFrame({
         </span>
         <ShuffleToggle />
       </header>
-      {header ? <div className="mx-auto w-full max-w-[720px] px-4">{header}</div> : null}
+      {header ? <div className={cn('mx-auto w-full px-4', containerWidth)}>{header}</div> : null}
       <div
         className={cn(
-          'mx-auto flex w-full max-w-[720px] flex-1 flex-col px-4',
-          typing ? 'gap-3 py-2' : 'gap-6 py-6',
+          'mx-auto flex w-full flex-1 flex-col px-4',
+          containerWidth,
+          typing ? 'gap-3 py-2' : 'gap-6 py-4 sm:py-6',
         )}
       >
         {children}
@@ -377,6 +387,7 @@ export function StudyShell({
   }, [languages.term, mode, position, questions, ready, result]);
 
   const total = ready ? questions.length : 0;
+  const wideFrame = mode === 'WORD_RAIN' || mode === 'MATCH';
   const frame = (children: ReactNode) => (
     <StudyFrame
       exitHref={exitHref}
@@ -384,6 +395,7 @@ export function StudyShell({
       position={Math.min(position, total)}
       total={total}
       header={header}
+      wide={wideFrame}
     >
       {children}
     </StudyFrame>

@@ -11,8 +11,8 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: '/dashboard',
     scope: '/',
     display: 'standalone',
-    background_color: BRAND_COLORS.background,
-    theme_color: BRAND_COLORS.primary,
+    background_color: BRAND_COLORS.darkBackground,
+    theme_color: BRAND_COLORS.darkBackground,
     icons: [
       { src: '/pwa-icon/192', sizes: '192x192', type: 'image/png', purpose: 'any' },
       { src: '/pwa-icon/512', sizes: '512x512', type: 'image/png', purpose: 'any' },

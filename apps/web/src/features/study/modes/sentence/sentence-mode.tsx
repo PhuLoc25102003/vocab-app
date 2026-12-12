@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import { AudioButton } from '@/components/common/audio-button';
 import { Button } from '@/components/ui/button';
 import { Textarea } from '@/components/ui/textarea';
+import { revealAboveKeyboard } from '@/lib/use-typing-focus';
 import { cn } from '@/lib/utils';
 import { gradeSentences } from '../../api';
 import type { StudyModeProps } from '../views';
@@ -188,6 +189,7 @@ export function SentenceModeView({
                 onChange={(event) =>
                   setValues((all) => ({ ...all, [item.id]: event.target.value }))
                 }
+                onFocus={(event) => revealAboveKeyboard(event.currentTarget.closest('li'))}
                 onBlur={() => value && setTouched((all) => ({ ...all, [item.id]: true }))}
                 className="text-body"
               />
@@ -229,13 +231,13 @@ export function SentenceModeView({
                   : t('sentence.remainingNone')}
               </p>
             ) : null}
-            <Button className="min-h-11 self-start" onClick={next} autoFocus>
+            <Button className="min-h-11 w-full sm:w-auto sm:self-start" onClick={next} autoFocus>
               {t('sentence.continue')}
             </Button>
           </>
         ) : (
           <Button
-            className="min-h-11 self-start"
+            className="min-h-11 w-full sm:w-auto sm:self-start"
             loading={pending}
             onClick={() => void submit()}
             disabled={items.some((item) => !(values[item.id] ?? '').trim())}

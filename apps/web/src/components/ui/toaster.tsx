@@ -11,6 +11,7 @@ export function Toaster() {
     <Sonner
       theme={theme}
       position="bottom-center"
+      className="max-md:mb-[calc(4.5rem+env(safe-area-inset-bottom))]"
       mobileOffset={{ bottom: 'calc(5rem + env(safe-area-inset-bottom))' }}
       toastOptions={{
         unstyled: true,

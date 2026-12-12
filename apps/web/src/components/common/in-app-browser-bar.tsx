@@ -36,7 +36,7 @@ export function InAppBrowserBar() {
   return (
     <aside
       aria-label={t('inAppBrowser.label')}
-      className="flex items-center gap-2 border-b border-border bg-primary-soft py-1.5 pr-1 pl-4"
+      className="flex flex-wrap items-center gap-2 border-b border-border bg-primary-soft pt-[max(0.375rem,env(safe-area-inset-top))] pr-[max(0.25rem,env(safe-area-inset-right))] pb-1.5 pl-[max(1rem,env(safe-area-inset-left))]"
     >
       <p className="min-w-0 flex-1 text-small text-text">{t('inAppBrowser.description')}</p>
       <OpenInBrowserButton className="shrink-0 px-3 text-small" />

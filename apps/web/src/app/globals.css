@@ -298,6 +298,10 @@
 @layer base {
   html {
     color-scheme: light;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-text-size-adjust: 100%;
+    overflow-x: clip;
+    overscroll-behavior-y: none;
   }
 
   @media screen {
@@ -320,6 +324,8 @@
     inset: 0;
     z-index: -1;
     pointer-events: none;
+    transform: translateZ(0);
+    contain: strict;
     background-image:
       radial-gradient(
         ellipse 80% 50% at 50% -10%,
@@ -343,17 +349,43 @@
     outline-offset: 2px;
   }
 
-  /* Khoá cuộn nền khi mở hộp thoại gốc trên iOS Safari và desktop. */
-  body:has(dialog[open]) {
+  /* Khoá cuộn nền khi mở hộp thoại gốc hoặc màn hình học toàn màn hình trên iOS Safari và desktop. */
+  body:has(dialog[open]),
+  body:has([data-study-frame]) {
     overflow: hidden;
   }
 
   /* Loại bỏ trễ double-tap zoom và khung nháy xám mặc định trên màn cảm ứng. */
   button,
   a,
-  [role='button'] {
+  label,
+  summary,
+  [role='button'],
+  [role='menuitem'],
+  [role='option'],
+  [role='tab'],
+  [role='radio'] {
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
+  }
+
+  /* Chỉ tắt chọn chữ trên điều khiển để nhấn giữ không bôi đen nhãn nút; vẫn giữ chọn chữ ở nội dung. */
+  button,
+  [role='button'],
+  [role='tab'],
+  .mobile-nav a {
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+
+  /* Chống iOS Safari tự phóng to khi focus ô nhập dưới 16 px trên thiết bị cảm ứng. */
+  @media (pointer: coarse) {
+    input,
+    textarea,
+    select {
+      font-size: max(16px, 1rem);
+    }
   }
 }
 
@@ -459,8 +491,29 @@
     box-shadow: var(--glass-shadow-sm);
   }
 
-  /* Chỉ áp hover trên thiết bị có con trỏ thật để tránh dính màu hover sau khi chạm trên điện thoại. */
-  @media (hover: hover) {
+  /* Thanh dính trên trang dài (ví dụ chế độ Kiểm tra): desktop dùng kính mờ, cảm ứng dùng nền đặc để cuộn 60/120fps trên iOS/Android. */
+  .glass-sticky-bar {
+    background-color: color-mix(in oklab, var(--surface-solid) 96%, transparent);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--elevation-raised);
+  }
+
+  @media (pointer: fine) {
+    html:not([data-lite]) .glass-sticky-bar {
+      background-color: var(--surface-overlay);
+      background-image:
+        var(--glass-texture), linear-gradient(155deg, var(--glass-sheen) 0%, transparent 42%);
+      background-size:
+        320px 320px,
+        auto;
+      border: 0;
+      backdrop-filter: blur(24px) saturate(1.85) brightness(1.03);
+      box-shadow: var(--glass-shadow);
+    }
+  }
+
+  /* Chỉ áp hover trên thiết bị có con trỏ chính xác để tránh dính màu hover trên điện thoại cảm ứng. */
+  @media (hover: hover) and (pointer: fine) {
     .glass-button-ghost:not([aria-current='page'], [aria-pressed='true']):hover:not(:disabled) {
       background-color: var(--surface-overlay);
       background-image:
@@ -487,7 +540,7 @@
       0 8px 20px -8px color-mix(in oklab, var(--primary) 55%, transparent);
   }
 
-  @media (hover: hover) {
+  @media (hover: hover) and (pointer: fine) {
     .glass-button-tint:hover:not(:disabled) {
       background-color: color-mix(in oklab, var(--primary-hover) 97%, transparent);
     }
@@ -609,6 +662,17 @@
 
   .select-styled option::checkmark {
     color: var(--primary);
+  }
+
+  @media (pointer: coarse) {
+    .select-styled::picker(select) {
+      backdrop-filter: blur(16px) saturate(1.8) brightness(1.04);
+    }
+  }
+
+  html[data-lite] .select-styled::picker(select) {
+    background-color: color-mix(in oklab, var(--bg) 96%, var(--text));
+    backdrop-filter: none;
   }
 }
 
