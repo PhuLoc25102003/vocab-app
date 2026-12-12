@@ -202,7 +202,7 @@ export function DateTimeField({
         popover="auto"
         role="dialog"
         aria-label={t('dateTime.pickDay')}
-        className="glass-overlay glass-pop inset-auto m-0 origin-top rounded-sheet p-4 text-text"
+        className="glass-overlay glass-pop inset-auto m-0 w-[min(21.5rem,calc(100vw-1rem))] origin-top rounded-sheet p-3 text-text sm:p-4"
       >
         {calendarOpen ? (
           <Calendar selected={day} minDay={minDay} disablePast={disablePast} onPick={pick} />

@@ -166,7 +166,11 @@ export function AssignDialog({
       ) : sets.isError ? (
         <p role="alert" className="text-small text-danger">
           {t('assign.setsFailed')}{' '}
-          <button type="button" className="underline" onClick={() => void sets.refetch()}>
+          <button
+            type="button"
+            className="inline-flex min-h-11 items-center underline underline-offset-4"
+            onClick={() => void sets.refetch()}
+          >
             {t('common:actions.retry')}
           </button>
         </p>

@@ -69,19 +69,18 @@ function NavLinks({ current }: { current: number }) {
             <li key={href}>
               <Link
                 href={href}
+                title={t(`nav.${label}`)}
                 aria-current={index === current ? 'page' : undefined}
                 className={cn(
-                  'glass-button-ghost relative isolate flex min-h-11 items-center justify-center gap-1.5 rounded-full px-2.5 text-small xl:px-3',
+                  'glass-button-ghost relative isolate flex min-h-11 items-center justify-center gap-1.5 rounded-full px-2 text-tiny lg:px-2.5 lg:text-small xl:px-3',
                   index === current
                     ? 'font-semibold text-primary'
                     : 'font-medium text-text-muted hover:text-text',
                 )}
               >
                 {index === current ? <GlassTabIndicator /> : null}
-                <Icon aria-hidden className="size-5 shrink-0" />
-                <span className="sr-only whitespace-nowrap lg:not-sr-only">
-                  {t(`nav.${label}`)}
-                </span>
+                <Icon aria-hidden className="size-4.5 shrink-0 lg:size-5" />
+                <span className="whitespace-nowrap">{t(`nav.${label}`)}</span>
               </Link>
             </li>
           ))}
@@ -162,7 +161,7 @@ export function BottomNav() {
           </div>
         </div>
       ) : null}
-      <ul className="relative grid grid-cols-5 pb-[env(safe-area-inset-bottom)]">
+      <ul className="relative grid grid-cols-5 pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
         {NAV_ITEMS.map(({ href, label, icon: Icon }, index) => (
           <li key={href}>
             <Link

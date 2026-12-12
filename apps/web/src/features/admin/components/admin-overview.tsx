@@ -187,7 +187,10 @@ function TodoRow({
       </span>
       <span className="flex-1">{text}</span>
       {href && action ? (
-        <Link href={href} className="font-medium text-primary hover:underline">
+        <Link
+          href={href}
+          className="inline-flex min-h-11 shrink-0 items-center font-medium text-primary hover:underline"
+        >
           {action}
         </Link>
       ) : null}
@@ -205,7 +208,7 @@ function TrialUsage({ usage, locale }: { usage: AdminStats['usage']; locale: str
   const byType = new Map(usage.events30d.map((row) => [row.type, row]));
   return (
     <Panel title={t('panels.trial')}>
-      <dl className="grid grid-cols-3 gap-3">
+      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         {(
           [
             ['teachers', usage.teachers],

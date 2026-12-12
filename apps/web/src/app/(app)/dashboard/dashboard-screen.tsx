@@ -20,7 +20,7 @@ import { PushPrompt } from '@/features/notifications/components/push-prompt';
 function MotivationRow() {
   return (
     // grid-cols-1 là minmax(0, 1fr): cột co theo màn hình, tên dài tự xuống dòng ở 360 px.
-    <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+    <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
       <XpProgress />
       <LeaderboardPreview />
     </div>

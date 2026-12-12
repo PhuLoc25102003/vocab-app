@@ -11,7 +11,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
   return (
     <div className="flex flex-1 flex-col">
       <TopBar>
-        <Logo href="/" />
+        <Logo href="/" compact />
         <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
           <LanguageToggle />
           <ThemeToggle />
@@ -22,7 +22,7 @@ export default async function PublicLayout({ children }: { children: ReactNode }
           />
         </div>
       </TopBar>
-      <main className="mx-auto flex w-full max-w-[1120px] flex-1 flex-col gap-6 px-4 py-8 md:px-6 lg:px-8">
+      <main className="mx-auto flex w-full max-w-[1280px] flex-1 flex-col gap-6 py-8 pl-[max(1rem,env(safe-area-inset-left))] pr-[max(1rem,env(safe-area-inset-right))] md:pl-[max(1.5rem,env(safe-area-inset-left))] md:pr-[max(1.5rem,env(safe-area-inset-right))] lg:pl-[max(2rem,env(safe-area-inset-left))] lg:pr-[max(2rem,env(safe-area-inset-right))]">
         {children}
       </main>
     </div>
