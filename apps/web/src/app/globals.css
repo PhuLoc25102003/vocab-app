@@ -151,6 +151,18 @@
   }
 }
 
+/*
+ * Thiết bị cảm ứng bỏ vân nước: đó là ảnh SVG nhiễu fractal, trình duyệt phải tính bằng CPU cho từng
+ * nút, từng thẻ nên điện thoại tầm trung khựng khi mở trang nhiều nút.
+ */
+@media (pointer: coarse) {
+  :root,
+  .dark {
+    --glass-texture: none;
+    --glass-texture-tint: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --duration-fast: 0ms;
@@ -358,11 +370,20 @@
     box-shadow: var(--glass-shadow);
   }
 
-  /* Thiết bị cảm ứng giảm bán kính blur để cuộn trang mượt hơn trên Safari iOS và Android tầm trung. */
+  /* Thiết bị cảm ứng giảm bán kính blur để cuộn trang mượt hơn trên iPhone, iPad. */
   @media (pointer: coarse) {
     .glass-overlay {
       backdrop-filter: blur(16px) saturate(1.8) brightness(1.04);
     }
+  }
+
+  /*
+   * Android (`data-lite` do script đầu trang gắn): thanh trên và thanh dưới dính màn hình nên blur
+   * bị tính lại ở mọi khung hình khi cuộn, máy tầm trung giật. Thay bằng nền gần đục.
+   */
+  html[data-lite] .glass-overlay {
+    background-color: color-mix(in oklab, var(--bg) 96%, var(--text));
+    backdrop-filter: none;
   }
 
   /*

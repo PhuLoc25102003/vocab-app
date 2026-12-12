@@ -1,10 +1,11 @@
 /**
+ * Android gắn thêm `data-lite`: lớp nổi dùng nền gần đục thay cho blur (xem `globals.css`).
  * Chạy ở `<head>` trước khi vẽ: chỉ Chromium (có `navigator.userAgentData`) vẽ được bộ lọc SVG
  * trong `backdrop-filter`, nên chỉ trình duyệt đó nhận `data-liquid` để bật khúc xạ kính.
  * Safari và Firefox giữ kính blur thường.
  */
 export const liquidGlassInitScript =
-  "if('userAgentData' in navigator)document.documentElement.setAttribute('data-liquid','')";
+  "if('userAgentData' in navigator)document.documentElement.setAttribute('data-liquid','');if(/Android/i.test(navigator.userAgent))document.documentElement.setAttribute('data-lite','')";
 
 /**
  * Bộ lọc `#liquid-glass` cho `.glass-overlay`: nhiễu fractal kéo dãn ngang làm bản đồ dịch
