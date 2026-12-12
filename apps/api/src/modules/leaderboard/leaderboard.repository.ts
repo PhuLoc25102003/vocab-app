@@ -7,6 +7,7 @@ import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 export interface RankingRow {
   rank: number;
   displayName: string;
+  avatarUrl: string | null;
   xp: number;
   isMe: boolean;
 }
@@ -30,17 +31,17 @@ export class LeaderboardRepository extends BaseRepository {
         : Prisma.sql`AND u.id IN (SELECT "userId" FROM "ClassMember" WHERE "classId" = ${scope.classId})`;
     return this.prisma.$queryRaw<RankingRow[]>`
       WITH totals AS (
-        SELECT u.id, u."displayName", sum(x.amount)::int AS xp, max(x."createdAt") AS last
+        SELECT u.id, u."displayName", COALESCE(u."avatarUrl", u."googleAvatarUrl") AS "avatarUrl", sum(x.amount)::int AS xp, max(x."createdAt") AS last
         FROM "XpEvent" x
         JOIN "User" u ON u.id = x."userId"
         WHERE x."createdAt" >= ${since} AND x."createdAt" < ${until}
           AND u."lockedAt" IS NULL AND u."deletedAt" IS NULL
           ${filter}
-        GROUP BY u.id, u."displayName"
+        GROUP BY u.id, u."displayName", u."avatarUrl", u."googleAvatarUrl"
       ), ranked AS (
         SELECT *, row_number() OVER (ORDER BY xp DESC, last ASC, id ASC)::int AS rank FROM totals
       )
-      SELECT rank, "displayName", xp, (id = ${meId}) AS "isMe"
+      SELECT rank, "displayName", "avatarUrl", xp, (id = ${meId}) AS "isMe"
       FROM ranked
       WHERE rank <= ${LEADERBOARD_SIZE}::int OR id = ${meId}
       ORDER BY rank`;

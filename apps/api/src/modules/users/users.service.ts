@@ -43,8 +43,8 @@ export class UsersService {
     if (!newPassword) {
       // Schema bảo đảm có `displayName`, `avatarUrl` hoặc `grade` khi không đổi mật khẩu.
       const account = await this.users.updateProfile(userId, change);
-      // Bộ từ công khai trong cache còn giữ tên cũ.
-      if (displayName) await this.setCache.invalidateOwner(userId);
+      // Bộ từ công khai trong cache còn giữ tên hoặc ảnh đại diện cũ.
+      if (displayName || avatarUrl !== undefined) await this.setCache.invalidateOwner(userId);
       return { body: ok({ user: toAuthUser(account) }), session: null };
     }
 
@@ -52,7 +52,7 @@ export class UsersService {
     await this.assertPassword(current, currentPassword);
     const passwordHash = await this.passwords.hash(newPassword);
     const account = await this.users.changePassword(userId, passwordHash, change);
-    if (displayName) await this.setCache.invalidateOwner(userId);
+    if (displayName || avatarUrl !== undefined) await this.setCache.invalidateOwner(userId);
     // Mọi phiên cũ đã kết thúc, thiết bị đang dùng nhận phiên mới để không bị đăng xuất.
     const session = await this.sessions.start(account, client);
     return {

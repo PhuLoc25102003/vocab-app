@@ -15,6 +15,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { UserAvatar } from '@/components/common/user-avatar';
 import {
   BookOpen,
   Crown,
@@ -133,7 +134,6 @@ function UserRow({ user }: { user: AdminUser }) {
   // Vai trò đang chờ xác nhận; đổi chỉ gửi đi sau khi bấm xác nhận trong hộp thoại.
   const [pendingRole, setPendingRole] = useState<Role | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const initial = user.displayName.trim().charAt(0).toLocaleUpperCase('vi') || '?';
   const locked = user.lockedAt !== null;
 
   return (
@@ -141,15 +141,14 @@ function UserRow({ user }: { user: AdminUser }) {
       {/* Cột 1: Người dùng (Avatar + Tên + Email + Chỉ báo online) */}
       <div className="flex items-center gap-3 min-w-0">
         <div className="relative shrink-0">
-          <span
-            aria-hidden
+          <UserAvatar
+            name={user.displayName}
+            src={user.avatarUrl}
             className={cn(
-              'flex size-10 items-center justify-center rounded-full font-semibold',
+              'size-10',
               locked ? 'bg-danger-soft text-danger' : 'bg-primary-soft text-primary',
             )}
-          >
-            {initial}
-          </span>
+          />
           <span
             title={user.isOnline ? t('users.online') : t('users.offline')}
             aria-label={user.isOnline ? t('users.online') : t('users.offline')}

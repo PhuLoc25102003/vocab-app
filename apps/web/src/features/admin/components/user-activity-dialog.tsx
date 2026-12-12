@@ -13,6 +13,7 @@ import {
 import Link from 'next/link';
 import { useId, useRef, type KeyboardEvent } from 'react';
 import { useTranslation } from 'react-i18next';
+import { UserAvatar } from '@/components/common/user-avatar';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { GlassTabGroup, GlassTabIndicator } from '@/components/ui/glass-tabs';
@@ -74,12 +75,11 @@ export function UserActivityDialog({ user, tab, onTabChange }: UserActivityDialo
       <div className="flex flex-col gap-4 p-5 sm:p-6">
         <div className="flex items-start gap-3">
           <div className="relative shrink-0">
-            <span
-              aria-hidden
-              className="flex size-10 items-center justify-center rounded-full bg-primary-soft font-semibold text-primary"
-            >
-              {user.displayName.trim().charAt(0).toLocaleUpperCase('vi') || '?'}
-            </span>
+            <UserAvatar
+              name={user.displayName}
+              src={user.avatarUrl}
+              className="size-10 bg-primary-soft text-primary"
+            />
             <span
               aria-hidden
               className={cn(

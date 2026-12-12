@@ -113,6 +113,7 @@ export type AdminHiddenSetList = z.infer<typeof adminHiddenSetListResponseSchema
 export const adminClassMemberSchema = z.object({
   id: z.string(),
   displayName: z.string(),
+  avatarUrl: z.string().nullable().optional(),
   email: z.string(),
   joinedAt: z.coerce.date(),
 });
@@ -130,6 +131,7 @@ export const adminClassItemSchema = z.object({
     .object({
       id: z.string(),
       displayName: z.string(),
+      avatarUrl: z.string().nullable().optional(),
       email: z.string(),
     })
     .optional(),
@@ -143,6 +145,7 @@ export type AdminClassItem = z.infer<typeof adminClassItemSchema>;
 export const adminTeacherItemSchema = z.object({
   id: z.string(),
   displayName: z.string(),
+  avatarUrl: z.string().nullable().optional(),
   email: z.string(),
   createdAt: z.coerce.date(),
   classCount: z.number().int(),
@@ -155,6 +158,7 @@ export type AdminTeacherItem = z.infer<typeof adminTeacherItemSchema>;
 export const adminUnassignedStudentSchema = z.object({
   id: z.string(),
   displayName: z.string(),
+  avatarUrl: z.string().nullable().optional(),
   email: z.string(),
   createdAt: z.coerce.date(),
   lockedAt: z.coerce.date().nullable(),
@@ -217,6 +221,7 @@ export const adminUserSchema = z.object({
   id: z.string(),
   email: z.string(),
   displayName: z.string(),
+  avatarUrl: z.string().nullable().optional(),
   role: roleSchema,
   createdAt: z.coerce.date(),
   lockedAt: z.coerce.date().nullable(),

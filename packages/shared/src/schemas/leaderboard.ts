@@ -11,6 +11,7 @@ export type LeaderboardQuery = z.infer<typeof leaderboardQuerySchema>;
 export const leaderboardEntrySchema = z.object({
   rank: z.number(),
   displayName: z.string(),
+  avatarUrl: z.string().nullable().optional(),
   xp: z.number(),
   isMe: z.boolean(),
 });

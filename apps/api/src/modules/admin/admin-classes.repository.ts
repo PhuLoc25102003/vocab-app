@@ -18,6 +18,8 @@ export class AdminClassesRepository extends BaseRepository {
         select: {
           id: true,
           displayName: true,
+          avatarUrl: true,
+          googleAvatarUrl: true,
           email: true,
           createdAt: true,
           teachingClasses: {
@@ -28,6 +30,8 @@ export class AdminClassesRepository extends BaseRepository {
                     select: {
                       id: true,
                       displayName: true,
+                      avatarUrl: true,
+                      googleAvatarUrl: true,
                       email: true,
                     },
                   },
@@ -52,6 +56,8 @@ export class AdminClassesRepository extends BaseRepository {
             select: {
               id: true,
               displayName: true,
+              avatarUrl: true,
+              googleAvatarUrl: true,
               email: true,
             },
           },
@@ -61,6 +67,8 @@ export class AdminClassesRepository extends BaseRepository {
                 select: {
                   id: true,
                   displayName: true,
+                  avatarUrl: true,
+                  googleAvatarUrl: true,
                   email: true,
                 },
               },
@@ -85,6 +93,8 @@ export class AdminClassesRepository extends BaseRepository {
         select: {
           id: true,
           displayName: true,
+          avatarUrl: true,
+          googleAvatarUrl: true,
           email: true,
           createdAt: true,
           lockedAt: true,
@@ -104,6 +114,7 @@ export class AdminClassesRepository extends BaseRepository {
       return {
         id: t.id,
         displayName: t.displayName,
+        avatarUrl: t.avatarUrl ?? t.googleAvatarUrl,
         email: t.email,
         createdAt: t.createdAt,
         classCount: t.teachingClasses.length,
@@ -120,6 +131,7 @@ export class AdminClassesRepository extends BaseRepository {
           members: c.members.map((m) => ({
             id: m.user.id,
             displayName: m.user.displayName,
+            avatarUrl: m.user.avatarUrl ?? m.user.googleAvatarUrl,
             email: m.user.email,
             joinedAt: m.joinedAt,
           })),
@@ -134,16 +146,31 @@ export class AdminClassesRepository extends BaseRepository {
       joinCode: c.joinCode,
       archivedAt: c.archivedAt,
       createdAt: c.createdAt,
-      teacher: c.teacher,
+      teacher: c.teacher
+        ? {
+            id: c.teacher.id,
+            displayName: c.teacher.displayName,
+            avatarUrl: c.teacher.avatarUrl ?? c.teacher.googleAvatarUrl,
+            email: c.teacher.email,
+          }
+        : undefined,
       memberCount: c._count.members,
       assignmentCount: c._count.assignments,
       members: c.members.map((m) => ({
         id: m.user.id,
         displayName: m.user.displayName,
+        avatarUrl: m.user.avatarUrl ?? m.user.googleAvatarUrl,
         email: m.user.email,
         joinedAt: m.joinedAt,
       })),
     }));
+
+    const formattedUnassignedStudents = unassignedStudents.map(
+      ({ avatarUrl, googleAvatarUrl, ...student }) => ({
+        ...student,
+        avatarUrl: avatarUrl ?? googleAvatarUrl,
+      }),
+    );
 
     const studentIdsInClasses = new Set<string>();
     for (const c of classes) {
@@ -155,7 +182,7 @@ export class AdminClassesRepository extends BaseRepository {
     return {
       teachers: formattedTeachers,
       classes: formattedClasses,
-      unassignedStudents,
+      unassignedStudents: formattedUnassignedStudents,
       totalTeachers: formattedTeachers.length,
       totalClasses: formattedClasses.length,
       totalStudentsInClasses: studentIdsInClasses.size,

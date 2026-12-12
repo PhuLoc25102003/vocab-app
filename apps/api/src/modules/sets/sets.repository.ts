@@ -50,7 +50,20 @@ const SET_SUMMARY_SELECT = {
 /** Khoá advisory của Postgres dành riêng cho job xoá hẳn bộ từ (việc 1.30). */
 const PURGE_LOCK_KEY = 1_030;
 
-const OWNER_NAME_SELECT = { owner: { select: { displayName: true } } } as const;
+const OWNER_NAME_SELECT = {
+  owner: { select: { displayName: true, avatarUrl: true, googleAvatarUrl: true } },
+} as const;
+
+function mapOwner(owner: {
+  displayName: string;
+  avatarUrl: string | null;
+  googleAvatarUrl: string | null;
+}) {
+  return {
+    displayName: owner.displayName,
+    avatarUrl: owner.avatarUrl ?? owner.googleAvatarUrl,
+  };
+}
 
 const CARD_SELECT = {
   id: true,
@@ -171,7 +184,16 @@ export class SetsRepository extends BaseRepository {
     });
   }
 
-  findPublic({ q, grade, topic, category, level, series, ownerId, ...query }: PublicSetQuery) {
+  async findPublic({
+    q,
+    grade,
+    topic,
+    category,
+    level,
+    series,
+    ownerId,
+    ...query
+  }: PublicSetQuery) {
     const where: Prisma.StudySetWhereInput = {
       visibility: 'PUBLIC',
       deletedAt: null,
@@ -194,7 +216,7 @@ export class SetsRepository extends BaseRepository {
           }
         : {}),
     };
-    return Promise.all([
+    const [rows, total] = await Promise.all([
       this.prisma.studySet.findMany({
         where,
         // Thư mục là thông tin riêng của chủ, không trả trong danh sách công khai.
@@ -204,6 +226,7 @@ export class SetsRepository extends BaseRepository {
       }),
       this.prisma.studySet.count({ where }),
     ]);
+    return [rows.map((row) => ({ ...row, owner: mapOwner(row.owner) })), total] as const;
   }
 
   /** Gom bộ công khai theo chủ và `series`, xếp theo lớp, sách giáo khoa trước, rồi theo tên. */
@@ -241,8 +264,8 @@ export class SetsRepository extends BaseRepository {
     return [rows, counts[0]?.total ?? 0];
   }
 
-  findVisibleById(id: string, viewer: SetViewer | null) {
-    return this.prisma.studySet.findFirst({
+  async findVisibleById(id: string, viewer: SetViewer | null) {
+    const row = await this.prisma.studySet.findFirst({
       where: { id, deletedAt: null, ...visibleTo(viewer) },
       select: {
         ...SET_SUMMARY_SELECT,
@@ -253,6 +276,7 @@ export class SetsRepository extends BaseRepository {
         cards: { select: CARD_SELECT, orderBy: { position: 'asc' } },
       },
     });
+    return row ? { ...row, owner: mapOwner(row.owner) } : null;
   }
 
   /** Bộ từ và thẻ được tạo cùng lúc, lỗi giữa chừng thì không còn dữ liệu dở dang. */

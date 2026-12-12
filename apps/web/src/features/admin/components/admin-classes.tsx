@@ -22,6 +22,7 @@ import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
 import { ListNoMatch, ListPager, ListPanel } from '@/components/common/list-panel';
 import { LoadingState } from '@/components/common/loading-state';
+import { UserAvatar } from '@/components/common/user-avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Select } from '@/components/ui/select';
@@ -183,8 +184,6 @@ function TeacherClassRow({ item }: { item: AdminClassItem }) {
               />
               <div className="flex flex-col divide-y divide-border">
                 {item.members.map((member) => {
-                  const initial =
-                    member.displayName.trim().charAt(0).toLocaleUpperCase('vi') || '?';
                   const joinedDate = new Intl.DateTimeFormat(
                     i18n.language === 'en' ? 'en-US' : 'vi-VN',
                     { dateStyle: 'short' },
@@ -196,12 +195,11 @@ function TeacherClassRow({ item }: { item: AdminClassItem }) {
                       className="grid items-center gap-3 py-2 text-small"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
-                        <span
-                          aria-hidden
-                          className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary-soft text-tiny font-semibold text-primary"
-                        >
-                          {initial}
-                        </span>
+                        <UserAvatar
+                          name={member.displayName}
+                          src={member.avatarUrl}
+                          className="size-7 bg-primary-soft text-tiny text-primary"
+                        />
                         <span
                           className="font-medium text-text truncate block min-w-0"
                           title={member.displayName}
@@ -230,19 +228,17 @@ function TeacherClassRow({ item }: { item: AdminClassItem }) {
 function TeacherRow({ teacher }: { teacher: AdminTeacherItem }) {
   const { t } = useTranslation('admin');
   const [expanded, setExpanded] = useState(false);
-  const initial = teacher.displayName.trim().charAt(0).toLocaleUpperCase('vi') || '?';
 
   return (
     <li className="flex flex-col border-b border-border py-3 last:border-b-0 px-3 transition-colors duration-fast hover:bg-primary-soft/50">
       <div style={{ gridTemplateColumns: TEACHER_GRID }} className="grid items-center gap-4">
         {/* Cột 1: Thông tin Giáo viên */}
         <div className="flex items-center gap-3 min-w-0">
-          <span
-            aria-hidden
-            className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary-soft text-body font-bold text-primary"
-          >
-            {initial}
-          </span>
+          <UserAvatar
+            name={teacher.displayName}
+            src={teacher.avatarUrl}
+            className="size-11 bg-primary-soft text-body font-bold text-primary"
+          />
           <div className="flex flex-col min-w-0">
             <span
               className="font-semibold text-text text-body truncate block"
@@ -336,7 +332,6 @@ function UnassignedStudentRow({
 }) {
   const { t, i18n } = useTranslation('admin');
   const queryClient = useQueryClient();
-  const initial = student.displayName.trim().charAt(0).toLocaleUpperCase('vi') || '?';
   const isLocked = Boolean(student.lockedAt);
   const [assigning, setAssigning] = useState(false);
 
@@ -362,15 +357,14 @@ function UnassignedStudentRow({
     <DataTableRow gridTemplateColumns={UNASSIGNED_GRID}>
       {/* Cột 1: Học sinh (Avatar + Tên) */}
       <div className="flex items-center gap-3 min-w-0">
-        <span
-          aria-hidden
+        <UserAvatar
+          name={student.displayName}
+          src={student.avatarUrl}
           className={cn(
-            'flex size-11 shrink-0 items-center justify-center rounded-full font-semibold',
+            'size-11',
             isLocked ? 'bg-danger-soft text-danger' : 'bg-primary-soft text-primary',
           )}
-        >
-          {initial}
-        </span>
+        />
         <span
           className="font-semibold text-text text-body truncate block min-w-0"
           title={student.displayName}

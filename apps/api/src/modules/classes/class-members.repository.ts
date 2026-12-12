@@ -80,12 +80,17 @@ export class ClassMembersRepository extends BaseRepository {
   async findMember(classId: string, userId: string) {
     const row = await this.prisma.classMember.findFirst({
       where: { classId, userId, user: { deletedAt: null } },
-      select: { userId: true, joinedAt: true, user: { select: { displayName: true } } },
+      select: {
+        userId: true,
+        joinedAt: true,
+        user: { select: { displayName: true, avatarUrl: true, googleAvatarUrl: true } },
+      },
     });
     return row
       ? {
           userId: row.userId,
           displayName: row.user.displayName,
+          avatarUrl: row.user.avatarUrl ?? row.user.googleAvatarUrl,
           joinedAt: row.joinedAt.toISOString(),
         }
       : null;
@@ -106,7 +111,11 @@ export class ClassMembersRepository extends BaseRepository {
     const [rows, total] = await Promise.all([
       this.prisma.classMember.findMany({
         where,
-        select: { userId: true, joinedAt: true, user: { select: { displayName: true } } },
+        select: {
+          userId: true,
+          joinedAt: true,
+          user: { select: { displayName: true, avatarUrl: true, googleAvatarUrl: true } },
+        },
         orderBy,
         ...toSkipTake(query),
       }),
@@ -115,6 +124,7 @@ export class ClassMembersRepository extends BaseRepository {
     const items = rows.map(({ userId, joinedAt, user }) => ({
       userId,
       displayName: user.displayName,
+      avatarUrl: user.avatarUrl ?? user.googleAvatarUrl,
       joinedAt: joinedAt.toISOString(),
     }));
     return { items, total };

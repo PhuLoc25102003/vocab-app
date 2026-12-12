@@ -10,6 +10,7 @@ import {
   SetCardsSkeleton,
   type SetCardShellProps,
 } from '@/components/common/set-card-shell';
+import { UserAvatar } from '@/components/common/user-avatar';
 import { useTranslation } from 'react-i18next';
 
 const formatSetDate = (dateStr: string, locale: string) =>
@@ -58,16 +59,10 @@ export function useCatalogLabel() {
   };
 }
 
-function OwnerLine({ name }: { name: string }) {
-  const initial = name.trim().charAt(0).toLocaleUpperCase('vi') || '?';
+function OwnerLine({ name, avatarUrl }: { name: string; avatarUrl?: string | null }) {
   return (
     <span className="flex min-w-0 items-center gap-2">
-      <span
-        aria-hidden
-        className="flex size-7 shrink-0 items-center justify-center rounded-full bg-primary text-tiny font-semibold text-primary-fg"
-      >
-        {initial}
-      </span>
+      <UserAvatar name={name} src={avatarUrl} className="size-7 text-tiny" />
       <span className="truncate" title={name}>
         {name}
       </span>
@@ -117,7 +112,7 @@ export function SetCardGrid<T extends SetCardData>({
           ),
           footer:
             variant === 'community' && owner ? (
-              <OwnerLine name={owner.displayName} />
+              <OwnerLine name={owner.displayName} avatarUrl={owner.avatarUrl} />
             ) : (
               <span title={t('updated')}>
                 <span className="sr-only">{t('updated')} </span>
