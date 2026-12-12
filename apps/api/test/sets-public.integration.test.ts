@@ -55,7 +55,10 @@ describe('xem bộ từ', () => {
 
       expect(titles(response.body)).toEqual(['Công khai']);
       expect(response.body.meta.total).toBe(1);
-      expect(response.body.data[0].owner).toEqual({ displayName: 'owner@example.com' });
+      expect(response.body.data[0].owner).toEqual({
+        displayName: 'owner@example.com',
+        avatarUrl: null,
+      });
       expect(JSON.stringify(response.body)).not.toContain('passwordHash');
     });
 
@@ -234,7 +237,10 @@ describe('xem bộ từ', () => {
 
       const response = await get(`/${id}`).expect(200);
 
-      expect(response.body.data.owner).toEqual({ displayName: 'owner@example.com' });
+      expect(response.body.data.owner).toEqual({
+        displayName: 'owner@example.com',
+        avatarUrl: null,
+      });
       expect(response.body.data.cards.map(({ term }: { term: string }) => term)).toEqual([
         'a',
         'b',

@@ -101,7 +101,10 @@ describe('cache bộ từ công khai', () => {
     await as(owner.token)(server().patch('/api/v1/users/me'))
       .send({ displayName: 'Cô Lan' })
       .expect(200);
-    expect((await asGuest().expect(200)).body.data.owner).toEqual({ displayName: 'Cô Lan' });
+    expect((await asGuest().expect(200)).body.data.owner).toEqual({
+      displayName: 'Cô Lan',
+      avatarUrl: null,
+    });
 
     await as(owner.token)(server().delete('/api/v1/users/me')).send({}).expect(204);
     await asGuest().expect(404);

@@ -365,6 +365,7 @@ describe('kết quả lớp', () => {
     expect(response.body.data).toEqual({
       userId: an.id,
       displayName: 'An',
+      avatarUrl: null,
       joinedAt: expect.any(String),
       stats: expect.objectContaining({ onTime: expect.any(Number), missed: expect.any(Number) }),
     });

@@ -68,17 +68,25 @@ describe('Bảng xếp hạng', () => {
   it('xếp theo XP tuần, bằng XP thì ai đạt sớm hơn đứng trên', async () => {
     const { body } = await get('/leaderboard', users.ann.token).expect(200);
     expect(body.data.entries).toEqual([
-      { rank: 1, displayName: 'bob', xp: 50, isMe: false },
-      { rank: 2, displayName: 'cat', xp: 30, isMe: false },
-      { rank: 3, displayName: 'ann', xp: 30, isMe: true },
+      { rank: 1, displayName: 'bob', avatarUrl: null, xp: 50, isMe: false },
+      { rank: 2, displayName: 'cat', avatarUrl: null, xp: 30, isMe: false },
+      { rank: 3, displayName: 'ann', avatarUrl: null, xp: 30, isMe: true },
     ]);
-    expect(body.data.me).toEqual({ rank: 3, displayName: 'ann', xp: 30, isMe: true });
+    expect(body.data.me).toEqual({
+      rank: 3,
+      displayName: 'ann',
+      avatarUrl: null,
+      xp: 30,
+      isMe: true,
+    });
     expect(body.data).toMatchObject({ hidden: false, enabled: true });
   });
 
   it('tuần trước chỉ tính XP của tuần trước', async () => {
     const { body } = await get('/leaderboard?week=previous', users.ann.token).expect(200);
-    expect(body.data.entries).toEqual([{ rank: 1, displayName: 'out', xp: 999, isMe: false }]);
+    expect(body.data.entries).toEqual([
+      { rank: 1, displayName: 'out', avatarUrl: null, xp: 999, isMe: false },
+    ]);
     expect(body.data.me).toBeNull();
   });
 
