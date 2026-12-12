@@ -10,6 +10,7 @@ import { SetLoadFailure } from './set-load-failure';
 import { SetMeta } from './set-meta';
 import { StudyModeGrid } from './study-mode-grid';
 import { useTranslation } from 'react-i18next';
+import { optimizeImageUrl } from '@/lib/cloudinary';
 
 interface SetDetailProps {
   id: string;
@@ -60,15 +61,15 @@ export function SetDetail({
             {coverImageUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
               <img
-                src={coverImageUrl}
+                src={optimizeImageUrl(coverImageUrl, 320)}
                 alt={t('cover.alt')}
+                fetchPriority="high"
+                decoding="async"
                 className="size-16 shrink-0 rounded-lg border border-border object-cover sm:size-20"
               />
             ) : null}
             <div className="flex max-w-[65ch] min-w-0 flex-col gap-0.5">
-              <h1 className="text-[1.65rem] font-bold text-text wrap-anywhere tracking-tight leading-tight sm:text-[1.85rem]">
-                {title}
-              </h1>
+              <h1 className="text-h1 font-bold text-text wrap-anywhere tracking-tight">{title}</h1>
               {description ? (
                 <p className="wrap-anywhere text-small text-text-muted">{description}</p>
               ) : null}

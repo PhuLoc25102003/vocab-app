@@ -8,6 +8,7 @@ import { useController, useWatch, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { ImageSearchDialog } from '@/components/common/image-search-dialog';
 import { Button } from '@/components/ui/button';
+import { optimizeImageUrl } from '@/lib/cloudinary';
 import { formErrorMessage } from '@/lib/form-errors';
 import { HttpError } from '@/lib/http';
 import {
@@ -83,7 +84,13 @@ export function CoverImageField({ control, error }: CoverImageFieldProps) {
         <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg border border-border bg-primary-soft sm:w-48">
           {coverUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={coverUrl} alt={t('cover.alt')} className="size-full object-cover" />
+            <img
+              src={optimizeImageUrl(coverUrl, 640)}
+              alt={t('cover.alt')}
+              loading="lazy"
+              decoding="async"
+              className="size-full object-cover"
+            />
           ) : (
             <span
               aria-hidden

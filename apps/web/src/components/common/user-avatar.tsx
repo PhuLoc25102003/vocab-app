@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { optimizeImageUrl } from '@/lib/cloudinary';
 import { cn } from '@/lib/utils';
 
 interface UserAvatarProps {
@@ -27,8 +28,10 @@ export function UserAvatar({ name, src, className }: UserAvatarProps) {
       {showImage && src ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img
-          src={src}
+          src={optimizeImageUrl(src, 128)}
           alt=""
+          loading="lazy"
+          decoding="async"
           // Ảnh Google trả 403 khi có Referer từ trang khác.
           referrerPolicy="no-referrer"
           draggable={false}

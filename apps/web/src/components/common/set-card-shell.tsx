@@ -10,6 +10,7 @@ import {
 } from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu';
+import { buildImageSrcSet, optimizeImageUrl } from '@/lib/cloudinary';
 import { cn } from '@/lib/utils';
 import { LoadingState } from './loading-state';
 
@@ -112,10 +113,13 @@ export const SetCardShell = forwardRef<HTMLLIElement, SetCardShellProps>(functio
           {/* Ảnh bìa phủ cả thẻ, lớp phủ tối giữ chữ sáng đọc được ở cả light và dark. */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
-            src={coverUrl}
+            src={optimizeImageUrl(coverUrl, 640)}
+            srcSet={buildImageSrcSet(coverUrl, [320, 640, 960])}
+            sizes="(max-width: 640px) 100vw, 400px"
             alt=""
             aria-hidden
             loading="lazy"
+            decoding="async"
             draggable={false}
             className="absolute inset-0 -z-20 size-full object-cover transition-transform duration-base ease-standard group-hover:scale-105 motion-reduce:transition-none motion-reduce:group-hover:scale-100"
           />

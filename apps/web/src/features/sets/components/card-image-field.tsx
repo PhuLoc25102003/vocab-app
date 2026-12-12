@@ -5,6 +5,7 @@ import { ImagePlus, RefreshCw, Search, X } from 'lucide-react';
 import { useRef, useState, type ChangeEvent } from 'react';
 import { useController, useWatch, type Control } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
+import { optimizeImageUrl } from '@/lib/cloudinary';
 import { formErrorMessage } from '@/lib/form-errors';
 import { HttpError } from '@/lib/http';
 import { checkImageFile, ImageTooLargeError, uploadCardImage } from '@/lib/uploads';
@@ -83,7 +84,7 @@ export function CardImageField({
           <div className="relative group overflow-hidden rounded-lg border border-border bg-bg shrink-0 w-32 h-24 sm:w-36 sm:h-24">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={imageUrl}
+              src={optimizeImageUrl(imageUrl, 320)}
               alt={t('image.alt', { number })}
               loading="lazy"
               decoding="async"
