@@ -3,6 +3,7 @@ import type { Card, SetDetail } from '@vocab/shared';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { optimizeImageUrl } from '@/lib/cloudinary';
 import { HttpError } from '@/lib/http';
 import { getSet, replaceCards, updateSet } from '../api';
 import { getUploadConfig, uploadCardImage } from '@/lib/uploads';
@@ -95,11 +96,14 @@ describe('ảnh của thẻ trong trình sửa', () => {
     await renderEditor();
     await waitForImageFields();
 
-    expect(cardGroup(1).getByRole('img', { name: 'Ảnh của thẻ 1' })).toHaveAttribute('src', IMAGE);
+    expect(cardGroup(1).getByRole('img', { name: 'Ảnh của thẻ 1' })).toHaveAttribute(
+      'src',
+      optimizeImageUrl(IMAGE, 320),
+    );
     await userEvent.upload(fileInput(2), png(2000));
     expect(await cardGroup(2).findByRole('img', { name: 'Ảnh của thẻ 2' })).toHaveAttribute(
       'src',
-      'https://res.cloudinary.com/demo/image/upload/cards/u1/le.webp',
+      optimizeImageUrl('https://res.cloudinary.com/demo/image/upload/cards/u1/le.webp', 320),
     );
     expect(cardGroup(2).getByRole('button', { name: 'Đổi ảnh cho thẻ 2' })).toBeInTheDocument();
     await userEvent.click(cardGroup(1).getByRole('button', { name: 'Gỡ ảnh khỏi thẻ 1' }));
