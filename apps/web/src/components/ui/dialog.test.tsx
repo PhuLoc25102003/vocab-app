@@ -44,16 +44,26 @@ describe('Dialog', () => {
     expect(dialog?.className).toContain('overflow-y-auto');
   });
 
-  it('gọi onRequestClose khi bấm Escape ngay cả khi lớp nền có listener trên document', () => {
+  it('gọi onRequestClose khi bấm Escape ngay cả khi lớp nền gọi preventDefault ở capture phase', () => {
     const onRequestClose = vi.fn();
-    render(
-      <Dialog open={true} onRequestClose={onRequestClose} labelledBy="dlg-title">
-        <h2 id="dlg-title">Esc Title</h2>
-        <button type="button">Cancel</button>
-      </Dialog>,
-    );
+    const blockCapture = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+      }
+    };
+    document.addEventListener('keydown', blockCapture, { capture: true });
+    try {
+      render(
+        <Dialog open={true} onRequestClose={onRequestClose} labelledBy="dlg-title">
+          <h2 id="dlg-title">Esc Title</h2>
+          <button type="button">Cancel</button>
+        </Dialog>,
+      );
 
-    fireEvent.keyDown(screen.getByRole('button', { name: 'Cancel' }), { key: 'Escape' });
-    expect(onRequestClose).toHaveBeenCalledTimes(1);
+      fireEvent.keyDown(screen.getByRole('button', { name: 'Cancel' }), { key: 'Escape' });
+      expect(onRequestClose).toHaveBeenCalledTimes(1);
+    } finally {
+      document.removeEventListener('keydown', blockCapture, { capture: true });
+    }
   });
 });
