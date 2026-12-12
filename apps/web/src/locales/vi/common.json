@@ -58,13 +58,15 @@
     "label": "Sao chép đường dẫn"
   },
   "inAppBrowser": {
-    "title": "Mở bằng Chrome hoặc Safari",
-    "description": "Bạn đang dùng trình duyệt bên trong Zalo nên micro (Luyện nói) có thể bị chặn và thao tác kém mượt hơn.",
-    "guide": "Bấm nút ⋮ (hoặc ⋯) ở góc trên màn hình → chọn Mở bằng trình duyệt (Chrome / Safari).",
-    "copyLink": "Sao chép link",
-    "copied": "Đã sao chép link, hãy dán vào Chrome hoặc Safari.",
-    "continueHere": "Tiếp tục dùng ở đây",
-    "dismiss": "Đóng thông báo"
+    "description": "Mở bằng trình duyệt để chạy nhanh hơn và luyện nói được.",
+    "guide": "Bấm dấu ⋯ hoặc ⋮ ở góc màn hình rồi chọn “Mở bằng trình duyệt”.",
+    "dismiss": "Đóng thông báo",
+    "label": "Mở bằng trình duyệt ngoài",
+    "open": {
+      "chrome": "Mở bằng Chrome",
+      "safari": "Mở bằng Safari"
+    },
+    "guideCopied": "Đã sao chép link. Dán vào trình duyệt, hoặc bấm ⋯ ở góc màn hình rồi chọn “Mở bằng trình duyệt”."
   },
   "dateTime": {
     "noDue": "Không có hạn",

@@ -220,5 +220,36 @@
     },
     "correct": "Phát âm đúng",
     "mastered": "Đã thuộc"
+  },
+  "teachers": {
+    "metaTitle": "Dành cho giáo viên tiếng Anh",
+    "title": "Giao từ vựng, biết ngay em nào chưa học.",
+    "description": "Tạo lớp, gửi mã cho học sinh và giao bộ từ có sẵn theo sách lớp 6 đến lớp 9. Các em học trên điện thoại, bạn xem tiến độ từng em và từ nào cả lớp hay sai.",
+    "start": "Tạo lớp miễn phí",
+    "try": "Học thử như học sinh",
+    "stepsTitle": "Bắt đầu trong 3 bước",
+    "steps": {
+      "create": {
+        "title": "Tạo lớp",
+        "description": "Tạo tài khoản, xác nhận bạn là giáo viên rồi đặt tên lớp."
+      },
+      "invite": {
+        "title": "Gửi mã lớp",
+        "description": "Dán mã 6 ký tự vào nhóm Zalo. Học sinh nhập mã là vào lớp."
+      },
+      "assign": {
+        "title": "Giao bộ từ",
+        "description": "Chọn bộ từ có sẵn hoặc tự tạo, chọn cách học và hạn nộp."
+      }
+    },
+    "sample": {
+      "title": "Unit 1, hạn tối nay",
+      "note": "Ví dụ bảng tiến độ của một lớp",
+      "done": "Đã nộp",
+      "doing": "Đang làm",
+      "missed": "Chưa học"
+    },
+    "student": "Bạn là học sinh và có mã của thầy cô?",
+    "studentJoin": "Nhập mã lớp"
   }
 }

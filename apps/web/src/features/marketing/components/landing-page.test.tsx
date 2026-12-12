@@ -56,7 +56,7 @@ describe('LandingPage', () => {
     );
     expect(screen.getByRole('link', { name: 'Dành cho giáo viên' })).toHaveAttribute(
       'href',
-      '/classes?teacher=1',
+      '/teachers',
     );
     for (const link of screen.getAllByRole('link', { name: 'Tạo tài khoản' })) {
       expect(link).toHaveAttribute('href', '/register');

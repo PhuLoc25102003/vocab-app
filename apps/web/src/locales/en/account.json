@@ -69,8 +69,8 @@
     "cardDescription": "Create classes, assign sets and see each student's progress. Free.",
     "button": "Turn on teacher account",
     "confirmTitle": "Turn on a teacher account?",
-    "confirmDescription": "You can create classes and assign sets. You can still study as before.",
-    "confirm": "Turn on",
+    "confirmDescription": "For teachers only. You can create classes, assign work and follow student progress. If you are a student, tap Cancel.",
+    "confirm": "I am a teacher",
     "done": "Teacher account turned on",
     "section": "Teacher account",
     "sectionHint": "For teachers who want to create classes, assign sets and follow students."

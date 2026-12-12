@@ -4,7 +4,7 @@
 
 - **Việc:** 1.1, 1.5. **Người dùng:** khách. **Trạng thái:** Đủ.
 - **Phải có:** form tên hiển thị, email, mật khẩu từ 8 ký tự, nút hiện mật khẩu, liên kết sang đăng nhập, giữ tham số `next`.
-- **Luồng chính:** khách nhập thông tin, API lưu mật khẩu bằng argon2id và trả 202, web chuyển sang `/login?registered=1` kèm lời nhắc đăng nhập.
+- **Luồng chính:** khách nhập thông tin, API lưu mật khẩu bằng argon2id và trả 202, web đăng nhập luôn và mở trang `next` (mặc định Tổng quan). Không đăng nhập được thì chuyển sang `/login?registered=1` kèm lời nhắc.
 - **Ngoại lệ:**
   - Dữ liệu sai: báo lỗi ngay dưới ô nhập.
   - Email đã có: trả cùng kết quả như email mới, không tiết lộ email tồn tại.

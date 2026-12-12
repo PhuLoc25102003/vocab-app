@@ -11,8 +11,10 @@ import {
 } from 'lucide-react';
 import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
+import { OpenInBrowserButton } from '@/components/common/open-in-browser-button';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
+import { isInAppBrowser } from '@/lib/speech';
 
 interface UnsupportedSpeechDialogProps {
   open: boolean;
@@ -109,12 +111,13 @@ export function UnsupportedSpeechDialog({ open, onOpenChange }: UnsupportedSpeec
         </div>
 
         {/* Nút đóng */}
-        <div className="flex justify-end pt-1">
+        <div className="flex flex-wrap justify-end gap-2 pt-1">
+          {open && isInAppBrowser() ? <OpenInBrowserButton className="w-full sm:w-auto" /> : null}
           <Button
             type="button"
-            variant="primary"
+            variant={open && isInAppBrowser() ? 'secondary' : 'primary'}
             onClick={() => onOpenChange(false)}
-            className="w-full sm:w-auto px-6 h-10 font-medium"
+            className="w-full sm:w-auto px-6 h-11 font-medium"
           >
             {t('speak.gotIt')}
           </Button>

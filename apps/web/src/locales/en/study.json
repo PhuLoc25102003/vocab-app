@@ -217,8 +217,9 @@
     "done": " (done)"
   },
   "guest": {
-    "note": "This is a trial session, so progress is not saved.",
-    "login": "Sign in to save progress"
+    "note": "This result is not saved. Create a free account to keep your progress and get review reminders.",
+    "login": "I have an account",
+    "register": "Create a free account"
   },
   "review": {
     "loading": "Loading cards to review",

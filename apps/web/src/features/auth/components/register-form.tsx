@@ -10,9 +10,12 @@ import { useForm } from 'react-hook-form';
 import { FormField } from '@/components/common/form-field';
 import { PasswordField } from '@/components/common/password-field';
 import { Button } from '@/components/ui/button';
-import { registerAccount } from '../api';
+import { login, registerAccount } from '../api';
+import { isTeacherPath } from '@/lib/teacher-path';
+import { safeNextPath } from '../next-path';
+import { startSession } from '../session';
 import { applyFormError } from '@/lib/form-errors';
-import { FormError } from '@/components/common/form-message';
+import { FormError, FormNotice } from '@/components/common/form-message';
 import { useTranslation } from 'react-i18next';
 import { withErrorReveal } from '@/lib/reveal-error';
 
@@ -39,8 +42,18 @@ export function RegisterForm() {
     setFormError(null);
     try {
       await registerAccount(values);
+      // Vào thẳng, không bắt gõ lại mật khẩu vừa đặt. Không được thì về trang đăng nhập.
+      const session = await login({ email: values.email, password: values.password }).catch(
+        () => null,
+      );
       // Next giữ trang cũ ẩn trong DOM, không để mật khẩu nằm lại trong form.
       reset();
+      if (session) {
+        startSession(session);
+        router.refresh();
+        router.replace(safeNextPath(next) as Route);
+        return;
+      }
       router.replace(`/login?registered=1${nextQuery && `&${nextQuery}`}` as Route);
     } catch (error) {
       setFormError(applyFormError(error, FIELDS, setError));
@@ -49,6 +62,7 @@ export function RegisterForm() {
 
   return (
     <form onSubmit={withErrorReveal(onSubmit)} noValidate className="flex flex-col gap-4">
+      {isTeacherPath(next) ? <FormNotice>{t('teacherIntent')}</FormNotice> : null}
       {formError ? <FormError>{formError}</FormError> : null}
       <FormField
         label={t('displayName')}

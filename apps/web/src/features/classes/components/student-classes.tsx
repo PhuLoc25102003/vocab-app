@@ -432,11 +432,17 @@ function JoinedClasses({ view }: { view: ClassesView }) {
   );
 }
 
-/** `intro` hiện ngay dưới tiêu đề, ví dụ khung mời bật tài khoản giáo viên do trang truyền vào. */
+/**
+ * `intro` là khung mời bật tài khoản giáo viên do trang truyền vào. Học sinh đã ở trong lớp không
+ * thấy, trừ khi mở từ link dành cho giáo viên. `?join=1` mở sẵn ô nhập mã lớp.
+ */
 export function StudentClasses({ intro }: { intro?: ReactNode } = {}) {
   const { t } = useTranslation('classes');
-  const [joining, setJoining] = useState(false);
-  const view = readView(useSearchParams());
+  const searchParams = useSearchParams();
+  const [joining, setJoining] = useState(searchParams.get('join') === '1');
+  const view = readView(searchParams);
+  const classes = useQuery(joinedClassOptionsQuery);
+  const showIntro = searchParams.get('teacher') === '1' || classes.data?.length === 0;
   return (
     <>
       <PageHeader
@@ -449,7 +455,7 @@ export function StudentClasses({ intro }: { intro?: ReactNode } = {}) {
         }
       />
       <JoinDialog open={joining} onOpenChange={setJoining} />
-      {intro}
+      {showIntro ? intro : null}
       <MyAssignments view={view} />
       <JoinedClasses view={view} />
     </>

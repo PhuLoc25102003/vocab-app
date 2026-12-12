@@ -12,6 +12,7 @@ import { PasswordField } from '@/components/common/password-field';
 import { Button } from '@/components/ui/button';
 import { login } from '../api';
 import { applyFormError, formErrorMessage } from '@/lib/form-errors';
+import { isTeacherPath } from '@/lib/teacher-path';
 import { safeNextPath } from '../next-path';
 import { startSession } from '../session';
 import { FormError, FormNotice } from '@/components/common/form-message';
@@ -61,6 +62,7 @@ export function LoginForm() {
     <form onSubmit={withErrorReveal(onSubmit)} noValidate className="flex flex-col gap-4">
       {searchParams.get('registered') ? <FormNotice>{t('loginForm.registered')}</FormNotice> : null}
       {searchParams.get('reset') ? <FormNotice>{t('loginForm.reset')}</FormNotice> : null}
+      {isTeacherPath(next) ? <FormNotice>{t('teacherIntent')}</FormNotice> : null}
       {formError ? <FormError>{formError}</FormError> : null}
       <FormField
         label="Email"

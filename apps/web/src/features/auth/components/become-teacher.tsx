@@ -1,7 +1,7 @@
 'use client';
 
 import { GraduationCap } from 'lucide-react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
@@ -24,7 +24,9 @@ export function BecomeTeacherButton({
   const { t } = useTranslation('account');
   const role = useAuthStore((state) => state.user?.role);
   const [open, setOpen] = useState(autoOpen);
-  const become = useBecomeTeacher();
+  const router = useRouter();
+  // Tổng quan của giáo viên có sẵn ba bước bắt đầu: tạo lớp, gửi mã lớp, giao bài.
+  const become = useBecomeTeacher({ onDone: () => router.push('/dashboard') });
 
   if (role !== 'STUDENT') return null;
   return (

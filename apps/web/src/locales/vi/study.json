@@ -217,8 +217,9 @@
     "done": " (xong)"
   },
   "guest": {
-    "note": "Đây là phiên học thử nên tiến độ chưa được lưu.",
-    "login": "Đăng nhập để lưu tiến độ"
+    "note": "Kết quả này chưa được lưu. Tạo tài khoản miễn phí để giữ tiến độ và được nhắc ôn đúng lúc.",
+    "login": "Đã có tài khoản",
+    "register": "Tạo tài khoản miễn phí"
   },
   "review": {
     "loading": "Đang tải thẻ cần ôn",

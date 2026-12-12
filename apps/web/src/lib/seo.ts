@@ -35,6 +35,7 @@ const STATIC_PAGES: {
 }[] = [
   { path: '/', priority: 1, changeFrequency: 'weekly' },
   { path: '/public/explore', priority: 0.9, changeFrequency: 'daily' },
+  { path: '/teachers', priority: 0.9, changeFrequency: 'monthly' },
   { path: '/register', priority: 0.6, changeFrequency: 'monthly' },
   { path: '/login', priority: 0.4, changeFrequency: 'monthly' },
   { path: '/privacy', priority: 0.2, changeFrequency: 'monthly' },

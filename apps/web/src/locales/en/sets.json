@@ -395,5 +395,26 @@
     "text": "{{teacherName}} has a class on the app. Ask for the class code so they can see your progress.",
     "join": "Enter class code",
     "dismiss": "Hide invite"
+  },
+  "try": {
+    "title": "Try it for 2 minutes, no account needed",
+    "description": "Start with “{{title}}”, {{count}} cards.",
+    "start": "Start now",
+    "teacher": "I am a teacher"
+  },
+  "first": {
+    "title": "Where would you like to start?",
+    "study": {
+      "label": "Study a word set",
+      "hint": "Start right away, a few minutes"
+    },
+    "join": {
+      "label": "Enter a class code",
+      "hint": "Your teacher sent you a code"
+    },
+    "teacher": {
+      "label": "I am a teacher",
+      "hint": "Create a class and assign work"
+    }
   }
 }

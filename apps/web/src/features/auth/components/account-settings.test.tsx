@@ -8,6 +8,10 @@ import { changeDisplayName, changePassword, deleteAccount, getAccount, logoutAll
 import { useAuthStore } from '../store';
 import { AccountSettings } from './account-settings';
 
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
 vi.mock('../api');
 
 const account: Account = {

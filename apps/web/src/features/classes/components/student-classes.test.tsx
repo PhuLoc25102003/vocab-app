@@ -1,7 +1,8 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { JoinedClass, MyAssignment } from '@vocab/shared';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HttpError } from '@/lib/http';
 import {
@@ -64,11 +65,11 @@ const page = <T,>(data: T[]) => ({
   counts: { todo: 0, done: 0, all: data.length },
 });
 
-function renderPage() {
+function renderPage(intro?: ReactNode) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <StudentClasses />
+      <StudentClasses intro={intro} />
     </QueryClientProvider>,
   );
 }
@@ -93,6 +94,24 @@ describe('StudentClasses', () => {
         assignment({ id: 'a1', setTitle: 'Đã xong', progressStatus: 'submitted' }),
       ]),
     );
+  });
+
+  it('chỉ người chưa vào lớp nào hoặc mở từ link giáo viên mới thấy lời mời giáo viên', async () => {
+    renderPage(<p>Lời mời giáo viên</p>);
+    expect(await screen.findByRole('option', { name: '10A1' })).toBeInTheDocument();
+    expect(screen.queryByText('Lời mời giáo viên')).not.toBeInTheDocument();
+    cleanup();
+
+    vi.mocked(listJoinedClassOptions).mockResolvedValue([]);
+    renderPage(<p>Lời mời giáo viên</p>);
+    expect(await screen.findByText('Lời mời giáo viên')).toBeInTheDocument();
+    cleanup();
+
+    vi.mocked(listJoinedClassOptions).mockResolvedValue([{ id: joined.id, name: joined.name }]);
+    navigation.params = new URLSearchParams('teacher=1');
+    renderPage(<p>Lời mời giáo viên</p>);
+    expect(screen.getByText('Lời mời giáo viên')).toBeInTheDocument();
+    navigation.params = new URLSearchParams();
   });
 
   it('giữ thứ tự máy chủ, hiện trạng thái bài nộp và số chế độ đã xong', async () => {

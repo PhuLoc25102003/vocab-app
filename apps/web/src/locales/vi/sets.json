@@ -395,5 +395,26 @@
     "text": "{{teacherName}} có lớp trên app. Xin mã lớp để thầy cô thấy tiến độ của bạn.",
     "join": "Nhập mã lớp",
     "dismiss": "Ẩn lời mời"
+  },
+  "try": {
+    "title": "Học thử 2 phút, không cần tài khoản",
+    "description": "Bắt đầu với “{{title}}”, {{count}} thẻ.",
+    "start": "Học thử ngay",
+    "teacher": "Tôi là giáo viên"
+  },
+  "first": {
+    "title": "Bạn muốn bắt đầu từ đâu?",
+    "study": {
+      "label": "Học thử một bộ từ",
+      "hint": "Vào học luôn, khoảng vài phút"
+    },
+    "join": {
+      "label": "Nhập mã lớp",
+      "hint": "Thầy cô đã gửi mã cho bạn"
+    },
+    "teacher": {
+      "label": "Tôi là giáo viên",
+      "hint": "Tạo lớp và giao bài"
+    }
   }
 }

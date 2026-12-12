@@ -10,6 +10,7 @@ import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
 import { Pagination } from '@/components/common/pagination';
 import { Button } from '@/components/ui/button';
+import { Skeleton } from '@/components/ui/skeleton';
 import { usePublicSets } from '../hooks/use-public-sets';
 import { SetCardMenu } from './set-menu';
 import { ExploreFilters } from './explore-filters';
@@ -24,6 +25,7 @@ import {
 import { BooksSection, ForYouSection, type ExploreGrade } from './explore-sections';
 import { SetCardGrid, SetCardsLoading } from './set-cards';
 import { SetSearchForm } from './set-search-form';
+import { TrySetBanner } from './try-set-banner';
 import { useTranslation } from 'react-i18next';
 
 export const EXPLORE_PAGE_SIZE = 20;
@@ -34,6 +36,12 @@ const AUDIENCE_PATHS: Record<ExploreAudience, { list: string; set: (id: string) 
   member: { list: '/explore', set: (id) => `/sets/${id}?from=explore` as Route },
   guest: { list: '/public/explore', set: (id) => `/public/sets/${id}` as Route },
 };
+
+const publicSetParams = ({ owner, ...params }: ExploreParams) => ({
+  ...params,
+  limit: EXPLORE_PAGE_SIZE,
+  ownerId: owner,
+});
 
 export interface ExploreSetsProps {
   audience?: ExploreAudience;
@@ -93,6 +101,7 @@ export function ExploreSets({
 
   return (
     <div className="flex flex-col gap-6">
+      {audience === 'guest' && !filtered && params.page === 1 ? <GuestTry params={params} /> : null}
       <div className="flex flex-col gap-3">
         <SetSearchForm
           id="explore-search"
@@ -135,6 +144,16 @@ export function ExploreSets({
   );
 }
 
+/** Dùng lại đúng danh sách đang hiện bên dưới nên không gọi thêm API. */
+function GuestTry({ params }: { params: ExploreParams }) {
+  const sets = usePublicSets(publicSetParams(params));
+  return sets.isPending ? (
+    <Skeleton className="h-32 w-full rounded-xl sm:h-24" />
+  ) : (
+    <TrySetBanner sets={sets.data?.data ?? []} />
+  );
+}
+
 /** Một sách: các bài xếp theo số bài. */
 function BookView({
   params,
@@ -170,18 +189,8 @@ function ExploreResults({
   renderSets: (sets: PublicSetSummary[]) => ReactNode;
 }) {
   const { t } = useTranslation(['sets', 'explore']);
-  const { q, sort, page, grade, topic, category, series, owner } = params;
-  const sets = usePublicSets({
-    page,
-    limit: EXPLORE_PAGE_SIZE,
-    q,
-    sort,
-    grade,
-    topic,
-    category,
-    series,
-    ownerId: owner,
-  });
+  const { q } = params;
+  const sets = usePublicSets(publicSetParams(params));
 
   if (sets.isPending) {
     return <SetCardsLoading count={6} />;

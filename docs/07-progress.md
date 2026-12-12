@@ -25,8 +25,8 @@ Tỉ lệ tính theo số đầu việc, không phản ánh khối lượng củ
 | 4. Luyện nói và offline | Luyện phát âm, học khi mất mạng            |       6 |       6 | Xong       |
 | 5. Vai trò và lớp học   | Tổng quan theo vai trò, giao và nộp bài    |      39 |      39 | Xong       |
 | 6. Đa ngôn ngữ          | Toàn bộ giao diện tiếng Việt và tiếng Anh  |      22 |      22 | Xong       |
-| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      72 |      72 | Xong       |
-| **Toàn dự án**          |                                            | **259** | **263** | **98%**    |
+| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      75 |      75 | Xong       |
+| **Toàn dự án**          |                                            | **262** | **266** | **98%**    |
 
 ## Cách cập nhật
 
@@ -617,6 +617,9 @@ Thiết kế ở mục "5a. Danh sách lớn" của `docs/use-cases/06-vai-tro-v
 - [x] **7.67** Đo đợt thử giáo viên (issue #501): bảng `UsageEvent` (migration `add_usage_events`), `POST /usage-events`, `adminStats.usage` và khung "Giáo viên dùng thử" ở trang admin.
 - [x] **7.68** Chế độ Đặt câu có AI chấm (issue #501): `StudyMode.SENTENCE`, `Attempt.feedback` (migration `add_sentence_mode`), lọc bằng code trước khi gọi Gemini, chấm 5 câu một lượt, hạn mức 4 lượt/người/ngày và 600 lượt/app/ngày, giáo viên xem câu học sinh viết trong bài giao. Spec `docs/superpowers/specs/2026-12-11-sentence-mode-design.md`.
 - [x] **7.69** Chặn câu nhập bậy ở Đặt câu (lặp từ, gõ bừa, trùng câu, dùng lại kết quả chấm cũ); favicon trên tab trình duyệt; SEO: `robots.txt`, `sitemap.xml` (kèm bộ từ công khai), metadata Open Graph, `NEXT_PUBLIC_SITE_URL` cho tên miền riêng, trang sau đăng nhập `noindex`. Báo cáo: nhãn "Trung vị lớp" thay cho "Lớp", bản in luôn nền trắng chữ đen (theme tối chỉ áp dụng trên màn hình), tách nút In và Tải PDF (`html2canvas-pro`, `jspdf`, chỉ tải khi bấm).
+- [x] **7.70** Luyện nói: khoá loa khi micro mở để không cho máy tự đọc hộ, chấm công bằng hơn với b/p, d/t, g/k và từ ngắn, hướng dẫn gọn trong một khung.
+- [x] **7.71** Máy yếu: mỗi chế độ học tải riêng, có khung chờ khi vào bài, Android bỏ làm mờ nền và vân nhiễu.
+- [x] **7.72** Đón người vào từ Facebook và Zalo: trang `/teachers` cho giáo viên, nút mở bằng Chrome/Safari, học thử một chạm ở Khám phá, ba lối bắt đầu ở Tổng quan, đăng ký xong vào thẳng, học sinh đang ở trong lớp không tự thành giáo viên được (409 `STUDENT_IN_CLASS`).
 
 ## Quyết định cần chốt
 

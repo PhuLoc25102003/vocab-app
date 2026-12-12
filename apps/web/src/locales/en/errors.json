@@ -42,6 +42,7 @@
     "UNSUBSCRIBE_TOKEN_INVALID": "This unsubscribe link is invalid. You can turn off reminder emails in Account.",
     "CLASS_MEMBER_NOT_FOUND": "This student is not in the class.",
     "CLASS_ARCHIVED": "This class is archived and cannot take new students.",
+    "STUDENT_IN_CLASS": "You are a student in a class, so you do not need this. If you are a teacher, leave the class on the Classes page, then try again.",
     "USER_NOT_STUDENT": "Only student accounts can be added to a class.",
     "CLASS_TEACHER_CANNOT_JOIN": "The class teacher cannot join as a student.",
     "ASSIGNMENT_NOT_FOUND": "Assignment not found.",

@@ -7,7 +7,9 @@ import { AdminOverview } from '@/features/admin/components/admin-overview';
 import { useAuthStore } from '@/features/auth/store';
 import { ClassWork } from '@/features/classes/components/class-work';
 import { TeacherOverview } from '@/features/classes/components/teacher-overview';
+import { FirstSteps } from '@/features/sets/components/first-steps';
 import { RecentSets } from '@/features/sets/components/recent-sets';
+import { NewLearnerOnly } from '@/features/stats/components/new-learner-only';
 import { DueReviewBanner, StatsOverview } from '@/features/stats/components/stats-overview';
 import { WeeklySummary } from '@/features/stats/components/weekly-summary';
 import { XpProgress } from '@/features/stats/components/xp-progress';
@@ -125,6 +127,9 @@ export function DashboardScreen() {
   return (
     <>
       <PageHeader title={t('pages.dashboard')} />
+      <NewLearnerOnly>
+        <FirstSteps />
+      </NewLearnerOnly>
       {/* Việc cần làm ngay: bài tập lớp rồi thẻ đến hạn ôn. */}
       <ClassWork />
       <DueReviewBanner />

@@ -377,6 +377,7 @@ Mọi thay đổi theo kiểu thêm (quy tắc 13).
 ## 6b. Đợt thử giáo viên và báo cáo (issue #501)
 
 - Học sinh tự bật tài khoản giáo viên, không cần admin. Giáo viên mới thấy ba bước bắt đầu.
+- Link chia sẻ cho giáo viên là `/teachers`: đăng ký xong mở sẵn hộp xác nhận, đồng ý là sang Tổng quan giáo viên. Người vào bằng link khác không tự gặp hộp này; học sinh đã ở trong lớp không thấy lời mời và API cũng từ chối.
 - Bộ từ chia sẻ là cầu nối: chủ bộ thấy bao nhiêu người đã học và bao nhiêu em chưa ở lớp, người học thấy lời mời xin mã lớp.
 - Báo cáo là bằng chứng học tập: khi phụ huynh hỏi vì sao con kém, giáo viên mở báo cáo từng em, thấy em học bao nhiêu ngày so với trung vị lớp, bài nào bỏ lỡ, từ nào hay sai, rồi in hoặc lưu PDF gửi phụ huynh.
 - Cần chú ý khi: bỏ lỡ ít nhất 1 bài đã tới hạn, số ngày học dưới một nửa mức của lớp (tính trên số ngày đã ở lớp, chỉ xét khi lớp học ít nhất 1 ngày trong khoảng đó), hoặc 7 ngày gần nhất không học.

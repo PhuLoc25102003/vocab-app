@@ -29,10 +29,6 @@ test('chơi Mưa từ bằng bàn phím đến khi bắn hạ hết, xem kết q
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Tạo tài khoản' }).click();
-  await page.waitForURL('**/login?registered=1');
-  await visibleField(page, 'Email').fill(email);
-  await visibleField(page, 'Mật khẩu').fill(password);
-  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
   await page.waitForURL('**/dashboard');
   sql(`
     INSERT INTO "StudySet" (id, "ownerId", title, visibility, "cardCount", "updatedAt")
