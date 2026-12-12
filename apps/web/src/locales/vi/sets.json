@@ -406,6 +406,7 @@
   },
   "first": {
     "title": "Bạn muốn bắt đầu từ đâu?",
+    "dismiss": "Ẩn gợi ý khởi đầu",
     "study": {
       "label": "Học thử một bộ từ",
       "hint": "Vào học luôn, khoảng vài phút"

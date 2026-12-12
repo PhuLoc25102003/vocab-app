@@ -7,12 +7,51 @@ import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
 
-/** Bộ vừa phải để học thử hết trong vài phút. */
+/** Bộ vừa phải để học thử hết trong vài phút và đủ thẻ cho mọi chế độ (kể cả Mưa từ). */
+const TRY_MIN_IDEAL_CARDS = 8;
+const TRY_MAX_IDEAL_CARDS = 25;
 const TRY_MAX_CARDS = 30;
 
-export function pickTrySet<T extends Pick<PublicSetSummary, 'cardCount'>>(sets: T[]) {
+/** Chủ đề lớp học quen thuộc với giáo viên và học sinh khi mở app lần đầu. */
+const TEACHER_FAMILIAR_TOPICS = new Set([
+  'school',
+  'family',
+  'food',
+  'animals',
+  'daily-life',
+  'body',
+  'clothes',
+]);
+
+type TrySetCandidate = Pick<PublicSetSummary, 'cardCount'> &
+  Partial<Pick<PublicSetSummary, 'topic' | 'series' | 'coverImageUrl'>>;
+
+function scoreTrySet(set: TrySetCandidate): number {
+  let score = 0;
+  if (set.cardCount >= TRY_MIN_IDEAL_CARDS && set.cardCount <= TRY_MAX_IDEAL_CARDS) score += 40;
+  else if (set.cardCount >= 4 && set.cardCount <= TRY_MAX_CARDS) score += 20;
+  else if (set.cardCount < 4) score -= 20;
+
+  if (set.topic && TEACHER_FAMILIAR_TOPICS.has(set.topic)) score += 30;
+  if (set.series) score += 25;
+  if (set.coverImageUrl) score += 10;
+  return score;
+}
+
+export function pickTrySet<T extends TrySetCandidate>(sets: T[]) {
   const studyable = sets.filter(({ cardCount }) => cardCount > 0);
-  return studyable.find(({ cardCount }) => cardCount <= TRY_MAX_CARDS) ?? studyable[0];
+  if (studyable.length === 0) return undefined;
+  let best = studyable[0]!;
+  let bestScore = scoreTrySet(best);
+  for (let i = 1; i < studyable.length; i++) {
+    const candidate = studyable[i]!;
+    const score = scoreTrySet(candidate);
+    if (score > bestScore) {
+      best = candidate;
+      bestScore = score;
+    }
+  }
+  return best;
 }
 
 /** Đầu trang Khám phá của khách: một nút vào học ngay, và lối riêng cho giáo viên. */
@@ -35,7 +74,7 @@ export function TrySetBanner({ sets }: { sets: PublicSetSummary[] }) {
       </div>
       <div className="flex shrink-0 flex-col gap-2 sm:flex-row">
         <Button asChild>
-          <Link href={`/public/sets/${set.id}/study/flashcard` as Route}>
+          <Link href={`/public/sets/${set.id}` as Route}>
             <Play aria-hidden className="size-4" />
             {t('try.start')}
           </Link>
