@@ -15,10 +15,10 @@ import { wrap } from './rain-scene';
 const STEPS = ['create', 'invite', 'assign'] as const;
 
 const SAMPLE = [
-  { name: 'Minh Anh', status: 'done', icon: Check, tone: 'bg-success-soft text-success' },
-  { name: 'Gia Huy', status: 'doing', icon: Clock, tone: 'bg-warning-soft text-warning' },
-  { name: 'Bảo Ngọc', status: 'missed', icon: X, tone: 'bg-danger-soft text-danger' },
-] as const satisfies readonly { name: string; status: string; icon: LucideIcon; tone: string }[];
+  { status: 'done', icon: Check, tone: 'bg-success-soft text-success' },
+  { status: 'doing', icon: Clock, tone: 'bg-warning-soft text-warning' },
+  { status: 'missed', icon: X, tone: 'bg-danger-soft text-danger' },
+] as const satisfies readonly { status: string; icon: LucideIcon; tone: string }[];
 
 function StartLink() {
   const { t } = useTranslation('marketing');
@@ -43,9 +43,9 @@ function SampleProgress() {
         <span className="text-small text-text-muted">{t('teachers.sample.note')}</span>
       </figcaption>
       <ul className="flex flex-col divide-y divide-border">
-        {SAMPLE.map(({ name, status, icon: Icon, tone }) => (
-          <li key={name} className="flex min-h-14 items-center justify-between gap-3">
-            <span className="min-w-0 truncate">{name}</span>
+        {SAMPLE.map(({ status, icon: Icon, tone }) => (
+          <li key={status} className="flex min-h-14 items-center justify-between gap-3">
+            <span className="min-w-0 truncate">{t(`teachers.sample.names.${status}`)}</span>
             <span
               className={cn(
                 'inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1 text-small font-medium',

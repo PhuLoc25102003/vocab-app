@@ -247,7 +247,12 @@
       "note": "Ví dụ bảng tiến độ của một lớp",
       "done": "Đã nộp",
       "doing": "Đang làm",
-      "missed": "Chưa học"
+      "missed": "Chưa học",
+      "names": {
+        "done": "Minh Anh",
+        "doing": "Gia Huy",
+        "missed": "Bảo Ngọc"
+      }
     },
     "student": "Bạn là học sinh và có mã của thầy cô?",
     "studentJoin": "Nhập mã lớp"

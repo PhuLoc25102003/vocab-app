@@ -247,7 +247,12 @@
       "note": "Example of a class progress list",
       "done": "Submitted",
       "doing": "In progress",
-      "missed": "Not started"
+      "missed": "Not started",
+      "names": {
+        "done": "Minh Anh",
+        "doing": "Gia Huy",
+        "missed": "Bảo Ngọc"
+      }
     },
     "student": "Are you a student with a class code?",
     "studentJoin": "Enter class code"
