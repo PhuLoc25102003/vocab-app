@@ -116,7 +116,7 @@ export function ReviewModePicker({
           type="button"
           aria-pressed={all}
           onClick={() => onModesChange(all ? ['FLASHCARD'] : [...REVIEW_MODES])}
-          className="inline-flex min-h-8 items-center gap-1.5 text-tiny font-medium text-board-fg/80 underline underline-offset-4 transition-colors hover:text-board-fg"
+          className="inline-flex min-h-11 items-center gap-1.5 text-tiny font-medium text-board-fg/80 underline underline-offset-4 transition-colors hover:text-board-fg"
         >
           {all ? null : <Check aria-hidden className="size-3.5" />}
           {t(all ? 'review.onlyFlashcard' : 'review.selectAll')}
@@ -162,7 +162,7 @@ function ReviewSummary({ dueCards, setCount, modes, onModesChange, first }: Revi
   return (
     <section
       aria-labelledby="review-summary"
-      className="flex flex-col gap-6 rounded-2xl border border-board-muted/20 bg-board p-5 sm:p-6 text-board-fg shadow-raised lg:flex-row lg:items-center lg:justify-between"
+      className="flex flex-col gap-6 rounded-2xl border border-board-muted/20 bg-board p-5 sm:p-6 text-board-fg shadow-raised md:flex-row md:items-center md:justify-between"
     >
       <div className="flex flex-col gap-3.5 sm:min-w-[240px]">
         <div className="flex flex-col gap-2">
@@ -176,19 +176,17 @@ function ReviewSummary({ dueCards, setCount, modes, onModesChange, first }: Revi
             </h2>
           </div>
           <p className="flex items-baseline gap-2.5">
-            <span className="text-5xl sm:text-6xl font-black tabular-nums tracking-tight text-white drop-shadow-xs">
+            <span className="text-display font-bold tabular-nums tracking-tight text-board-fg">
               {dueCards}
             </span>
-            <span className="text-xl sm:text-2xl font-bold text-board-fg/90">
-              {t('review.cards')}
-            </span>
+            <span className="text-h2 font-semibold text-board-fg/90">{t('review.cards')}</span>
           </p>
           <p className="text-body text-board-fg/85 leading-snug">
             <Trans
               t={t}
               i18nKey="review.inSets"
               values={{ count: setCount }}
-              components={[<span key="c" className="tabular-nums font-bold text-white" />]}
+              components={[<span key="c" className="tabular-nums font-bold text-board-fg" />]}
             />
           </p>
         </div>
@@ -197,7 +195,8 @@ function ReviewSummary({ dueCards, setCount, modes, onModesChange, first }: Revi
           <div className="pt-1.5">
             <Button
               asChild
-              className="h-11 w-full sm:w-auto rounded-xl bg-board-fg px-5 font-bold text-board shadow-sm hover:bg-white hover:text-board motion-safe:active:scale-[0.98]"
+              variant="secondary"
+              className="min-h-11 w-full sm:w-auto bg-board-fg px-5 font-bold text-board hover:bg-board-fg/90 hover:text-board"
             >
               <Link href={reviewHref(first.setId, modes)}>
                 <Play aria-hidden className="size-4 fill-current" />

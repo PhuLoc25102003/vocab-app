@@ -85,10 +85,10 @@ function ShuffleToggle() {
       variant="ghost"
       onClick={handleToggle}
       className={cn(
-        'min-h-11 min-w-11 px-2.5 gap-1.5 text-tiny font-medium rounded-md transition-all shrink-0 select-none',
+        'min-h-11 min-w-11 px-2.5 gap-1.5 text-tiny font-medium rounded-full transition-colors duration-fast shrink-0 select-none',
         shuffle
           ? 'bg-primary-soft text-primary border border-primary/25 hover:bg-primary-soft/80'
-          : 'text-text-muted hover:text-text hover:bg-surface-elevated/60',
+          : 'text-text-muted hover:text-text hover:bg-primary-soft/50',
       )}
       title={t(shuffle ? 'shell.shuffleOnTooltip' : 'shell.shuffleOffTooltip')}
       aria-label={t(shuffle ? 'shell.shuffleOn' : 'shell.shuffleOff')}

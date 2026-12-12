@@ -13,6 +13,7 @@
 :root {
   --bg: #f1f4f9;
   --surface: rgb(255 255 255 / 0.72);
+  --surface-solid: #ffffff;
   --surface-overlay: rgb(255 255 255 / 0.58);
   --border: rgb(15 23 42 / 0.08);
   --border-strong: rgb(15 23 42 / 0.16);
@@ -27,9 +28,11 @@
   --board-fg: #f0fdfa;
   --board-muted: #99f6e4;
   --danger: #dc2626;
+  --danger-fg: #ffffff;
   --danger-mark: #ef4444;
   --danger-soft: rgb(239 68 68 / 0.12);
   --success: #0f766e;
+  --success-fg: #ffffff;
   --success-mark: #0d9488;
   --success-soft: rgb(13 148 136 / 0.13);
   --warning: #92400e;
@@ -112,6 +115,7 @@
   .dark {
     --bg: #0b0e14;
     --surface: rgb(20 25 35 / 0.72);
+    --surface-solid: #161b26;
     --surface-overlay: rgb(22 27 38 / 0.64);
     --border: rgb(255 255 255 / 0.1);
     --border-strong: rgb(255 255 255 / 0.18);
@@ -125,9 +129,11 @@
     --board-fg: #f0fdfa;
     --board-muted: #99f6e4;
     --danger: #fb7185;
+    --danger-fg: #0b0e14;
     --danger-mark: #fb7185;
     --danger-soft: rgb(251 113 133 / 0.16);
     --success: #34d399;
+    --success-fg: #0b0e14;
     --success-mark: #34d399;
     --success-soft: rgb(52 211 153 / 0.16);
     --warning: #fbbf24;
@@ -188,6 +194,7 @@
   --color-*: initial;
   --color-bg: var(--bg);
   --color-surface: var(--surface);
+  --color-surface-solid: var(--surface-solid);
   --color-surface-overlay: var(--surface-overlay);
   --color-border: var(--border);
   --color-border-strong: var(--border-strong);
@@ -210,9 +217,11 @@
   --color-board-fg: var(--board-fg);
   --color-board-muted: var(--board-muted);
   --color-danger: var(--danger);
+  --color-danger-fg: var(--danger-fg);
   --color-danger-mark: var(--danger-mark);
   --color-danger-soft: var(--danger-soft);
   --color-success: var(--success);
+  --color-success-fg: var(--success-fg);
   --color-success-mark: var(--success-mark);
   --color-success-soft: var(--success-soft);
   --color-warning: var(--warning);

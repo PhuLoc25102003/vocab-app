@@ -246,7 +246,7 @@ export function WordRainModeView({
         <Button onClick={start}>{t('wordRain.start')}</Button>
         {best.data ? (
           <span className="inline-flex items-center gap-1.5 text-small text-text-muted tabular-nums">
-            <Trophy aria-hidden className="size-4 text-highlight" />
+            <Trophy aria-hidden className="size-4 text-warning dark:text-highlight" />
             {t('wordRain.best', { score: best.data.score })}
           </span>
         ) : null}

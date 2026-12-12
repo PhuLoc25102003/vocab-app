@@ -61,7 +61,7 @@ export function SetProgressSummary({ setId }: { setId: string }) {
       label: t('stats.notStarted'),
       value: notStarted,
       valueColor: 'text-text-muted',
-      borderBg: 'border-border-strong/70 bg-surface-elevated/40',
+      borderBg: 'border-border-strong/70 bg-bg',
     },
   ];
 
@@ -70,21 +70,16 @@ export function SetProgressSummary({ setId }: { setId: string }) {
       aria-label={t('stats.yourProgress')}
       className="glass-surface flex flex-col gap-3.5 rounded-xl border border-border p-4 sm:p-5"
     >
-      <dl className="grid grid-cols-3 gap-2 sm:gap-4 w-full">
+      <dl className="grid grid-cols-1 gap-2 sm:grid-cols-3 sm:gap-4 w-full">
         {items.map(({ key, label, value, valueColor, borderBg }) => (
           <div
             key={key}
             className={cn(
-              'flex flex-col items-center justify-center rounded-lg border p-2.5 sm:p-3 text-center transition-all',
+              'flex flex-col items-center justify-center rounded-xl border p-3 text-center transition-colors duration-fast',
               borderBg,
             )}
           >
-            <dd
-              className={cn(
-                'text-2xl sm:text-3xl font-extrabold tabular-nums tracking-tight',
-                valueColor,
-              )}
-            >
+            <dd className={cn('text-h1 font-extrabold tabular-nums tracking-tight', valueColor)}>
               {value}
             </dd>
             <dt className="text-tiny sm:text-small font-medium text-text-muted truncate w-full mt-0.5">

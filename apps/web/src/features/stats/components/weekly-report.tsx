@@ -103,10 +103,10 @@ function Hero({ report }: { report: WeeklyReport }) {
         {report.current ? t('weekly.heroCurrent') : t('weekly.heroPast')}
       </h2>
       <p className="flex items-baseline gap-2.5">
-        <span className="text-5xl font-black tracking-tight text-board-fg tabular-nums sm:text-6xl">
+        <span className="text-display font-bold tracking-tight text-board-fg tabular-nums">
           {totals.words}
         </span>
-        <span className="text-xl font-bold text-board-fg/90 sm:text-2xl">{t('weekly.words')}</span>
+        <span className="text-h2 font-semibold text-board-fg/90">{t('weekly.words')}</span>
       </p>
       <div className="flex flex-wrap items-center gap-2">
         {previous.answers > 0 ? (

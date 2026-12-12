@@ -102,14 +102,14 @@ function RoleBadge({ role }: { role: Role }) {
   }
   if (role === 'TEACHER') {
     return (
-      <span className="inline-flex items-center gap-1.5 rounded-sm bg-accent/20 px-2.5 py-1 text-tiny font-medium text-accent whitespace-nowrap w-fit">
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-1 text-tiny font-medium text-success whitespace-nowrap w-fit">
         <GraduationCap aria-hidden className="size-3.5 shrink-0" />
         {t(`roles.${role}`)}
       </span>
     );
   }
   return (
-    <span className="inline-flex items-center gap-1.5 rounded-sm bg-surface-elevated px-2.5 py-1 text-tiny font-medium text-text-muted whitespace-nowrap w-fit">
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-bg px-2.5 py-1 text-tiny font-medium text-text-muted whitespace-nowrap w-fit">
       <User aria-hidden className="size-3.5 shrink-0" />
       {t(`roles.${role}`)}
     </span>
@@ -174,8 +174,8 @@ function UserRow({ user }: { user: AdminUser }) {
         <div className="flex items-center gap-1.5 flex-wrap">
           <span
             className={cn(
-              'inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-tiny font-medium w-fit whitespace-nowrap',
-              locked ? 'bg-danger-soft text-danger' : 'bg-surface-elevated text-text',
+              'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-tiny font-medium w-fit whitespace-nowrap',
+              locked ? 'bg-danger-soft text-danger' : 'border border-border bg-bg text-text',
             )}
           >
             <span aria-hidden className="size-1.5 rounded-full bg-current" />
@@ -255,7 +255,7 @@ function UserRow({ user }: { user: AdminUser }) {
             <Select
               aria-label={t('roleOf', { email: user.email })}
               value={user.role}
-              className="h-9 text-small w-full"
+              className="min-h-11 text-body sm:h-9 sm:min-h-9 sm:text-small w-full"
               onChange={(event) => {
                 const role = roleSchema.safeParse(event.target.value);
                 if (role.success && role.data !== user.role) setPendingRole(role.data);
@@ -297,7 +297,7 @@ function UserRow({ user }: { user: AdminUser }) {
           <Button
             variant="secondary"
             size="icon"
-            className="size-9 shrink-0"
+            className="shrink-0"
             aria-label={t('remove.label', { email: user.email })}
             title={t('remove.label', { email: user.email })}
             onClick={() => setDeleting(true)}

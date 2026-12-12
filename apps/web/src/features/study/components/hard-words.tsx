@@ -2,7 +2,7 @@
 
 import { useQuery } from '@tanstack/react-query';
 import type { HardWordSetList, StudyMode } from '@vocab/shared';
-import { CircleAlert, Target } from 'lucide-react';
+import { CircleCheck, Target } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { ErrorState } from '@/components/common/error-state';
@@ -94,7 +94,7 @@ export function HardWords() {
   } else if (hard.data.summary.hardCards === 0) {
     body = (
       <p className="glass-surface flex items-start gap-3 rounded-xl border border-border p-4 text-small text-text-muted">
-        <CircleAlert aria-hidden className="mt-0.5 size-5 shrink-0 text-success-mark" />
+        <CircleCheck aria-hidden className="mt-0.5 size-5 shrink-0 text-success-mark" />
         {t('review.hard.empty')}
       </p>
     );

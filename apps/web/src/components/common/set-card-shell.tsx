@@ -69,7 +69,7 @@ export const SetCardShell = forwardRef<HTMLLIElement, SetCardShellProps>(functio
       {...rest}
       {...itemProps}
       className={cn(
-        'glass-surface group relative isolate flex h-36 flex-col gap-1 overflow-hidden rounded-xl border border-border p-3.5 shadow-xs transition-all duration-fast ease-standard hover:border-primary/60 hover:bg-primary-soft hover:shadow-md',
+        'glass-surface group relative isolate flex h-36 flex-col gap-1 overflow-hidden rounded-xl border border-border p-3.5 transition-colors duration-fast ease-standard hover:border-primary/60 hover:bg-primary-soft',
         hasCover && 'text-on-scrim',
         className,
       )}
@@ -162,7 +162,7 @@ export function SetCardsSkeleton({ count, label }: { count: number; label: strin
       <div className="@container">
         <div className={GRID}>
           {Array.from({ length: count }, (_, index) => (
-            <Skeleton key={index} className="h-28 w-full" />
+            <Skeleton key={index} className="h-36 w-full rounded-xl" />
           ))}
         </div>
       </div>

@@ -17,8 +17,8 @@ export function WriteModeView(props: StudyModeProps) {
       prompt={
         <div className="flex flex-col gap-5">
           {question.imageUrl ? (
-            <div className="flex justify-center">
-              <div className="w-full max-w-[480px] overflow-hidden rounded-xl border border-border/60 bg-muted/20 shadow-2xs">
+            <div className="flex justify-center group-data-[typing=true]/study:hidden sm:group-data-[typing=true]/study:flex">
+              <div className="w-full max-w-[480px] overflow-hidden rounded-xl border border-border/60 bg-bg">
                 <CardImage
                   src={question.imageUrl}
                   alt={t('write.imageAlt')}

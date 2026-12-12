@@ -23,7 +23,7 @@ export function DataTableContainer({
   children,
 }: DataTableContainerProps) {
   return (
-    <div className="overflow-x-auto">
+    <div className="overflow-x-auto overscroll-x-contain">
       <div className={cn('flex flex-col', minWidth, className)}>{children}</div>
     </div>
   );
@@ -53,7 +53,7 @@ export function DataTableHeader({
     <div
       style={style}
       className={cn(
-        'sticky top-0 z-10 bg-surface grid items-center gap-4 border-b border-border px-3 py-2.5 text-tiny font-semibold uppercase tracking-wider text-text-muted select-none',
+        'sticky top-0 z-10 grid items-center gap-4 border-b border-border bg-surface-solid px-3 py-2.5 text-tiny font-semibold uppercase tracking-wider text-text-muted select-none',
         gridColsClass,
         className,
       )}
@@ -105,7 +105,7 @@ export function DataTableRow({
       style={style}
       onClick={onClick}
       className={cn(
-        'grid items-center gap-4 border-b border-border px-3 py-3 last:border-b-0 hover:bg-surface-elevated/20 transition-colors',
+        'grid items-center gap-4 border-b border-border px-3 py-3 last:border-b-0 transition-colors duration-fast hover:bg-primary-soft/50',
         gridColsClass,
         className,
       )}

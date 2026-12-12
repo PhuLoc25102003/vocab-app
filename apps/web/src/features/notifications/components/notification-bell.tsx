@@ -67,7 +67,7 @@ const FILTERS = [
 const GROUP_TONE: Record<NotificationGroup, string> = {
   assignment: 'bg-warning text-warning-fg',
   class: 'bg-primary text-primary-fg',
-  review: 'bg-success text-bg',
+  review: 'bg-success text-success-fg',
   reward: 'bg-highlight text-highlight-fg',
 };
 
@@ -227,14 +227,14 @@ export function NotificationBell() {
           {count > 0 ? (
             <span
               aria-hidden
-              className="absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1 text-tiny font-semibold leading-none text-primary-fg tabular-nums"
+              className="absolute right-0.5 top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-danger px-1 text-tiny font-semibold leading-none text-danger-fg tabular-nums"
             >
               {count > 9 ? '9+' : count}
             </span>
           ) : null}
         </Button>
       </MenuTrigger>
-      <MenuContent className="flex h-[min(32rem,65dvh)] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden bg-bg bg-none p-0 backdrop-filter-none">
+      <MenuContent className="flex h-[min(32rem,65dvh)] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden bg-surface-solid bg-none p-0 backdrop-filter-none">
         <div className="flex shrink-0 items-center gap-1 py-1.5 pr-1.5 pl-4">
           <span className="mr-auto text-h3">{t('notifications.title')}</span>
           {count > 0 ? (

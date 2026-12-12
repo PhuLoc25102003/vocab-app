@@ -117,7 +117,7 @@ export function MatchModeView({ question, round, languages, onAnswer }: StudyMod
 
   return (
     <div className="flex flex-1 flex-col gap-6">
-      <div className="flex flex-col gap-6 rounded-2xl border border-border/80 bg-surface p-6 sm:p-8 shadow-sm">
+      <div className="glass-surface flex flex-col gap-5 rounded-2xl border border-border p-4 sm:gap-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border/50 pb-4">
           <h1 className="text-h2 font-bold text-text">{t('match.title')}</h1>
           <div className="flex items-center gap-1.5 rounded-xl bg-primary-soft px-3 py-1.5 text-small font-semibold text-primary">
@@ -126,7 +126,7 @@ export function MatchModeView({ question, round, languages, onAnswer }: StudyMod
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3">
+        <div className="grid grid-cols-2 gap-2 sm:gap-3">
           <ul ref={termList} aria-label={t('match.terms')} className="flex flex-col gap-2.5">
             {items.map((item) => (
               <li key={item.id}>

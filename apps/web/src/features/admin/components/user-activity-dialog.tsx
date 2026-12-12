@@ -172,7 +172,7 @@ function ActivityPanel({ user }: { user: AdminUser }) {
 
   return (
     <dl className="grid gap-3 sm:grid-cols-2">
-      <div className="flex flex-col gap-1.5 rounded-lg border border-border bg-surface-elevated/20 p-3.5 sm:col-span-2">
+      <div className="flex flex-col gap-1.5 rounded-xl border border-border bg-surface p-3.5 sm:col-span-2">
         <dt className="text-small font-medium text-text-muted">{t('users.thStatus')}</dt>
         <dd className="flex items-center gap-2 font-semibold text-text">
           <span
@@ -182,7 +182,7 @@ function ActivityPanel({ user }: { user: AdminUser }) {
           {user.isOnline ? t('users.onlineNow') : t('users.offlineNow')}
         </dd>
       </div>
-      <div className="flex flex-col gap-1.5 rounded-lg border border-border bg-surface-elevated/20 p-3.5">
+      <div className="flex flex-col gap-1.5 rounded-xl border border-border bg-surface p-3.5">
         <dt className="flex items-center gap-1.5 text-small font-medium text-text-muted">
           <Clock aria-hidden className="size-4" />
           {t('users.lastActive')}
@@ -202,7 +202,7 @@ function ActivityPanel({ user }: { user: AdminUser }) {
           )}
         </dd>
       </div>
-      <div className="flex flex-col gap-1.5 rounded-lg border border-border bg-surface-elevated/20 p-3.5">
+      <div className="flex flex-col gap-1.5 rounded-xl border border-border bg-surface p-3.5">
         <dt className="flex items-center gap-1.5 text-small font-medium text-text-muted">
           <CalendarDays aria-hidden className="size-4" />
           {t('users.joinedAt')}
@@ -233,7 +233,7 @@ function RecentSetsPanel({
   }
 
   return (
-    <div className="flex max-h-[60vh] flex-col gap-3 overflow-y-auto pr-1">
+    <div className="flex max-h-[60dvh] flex-col gap-3 overflow-y-auto overscroll-contain pr-1">
       {sets.map((set, index) => {
         const modes: AdminRecentStudyMode[] =
           set.modes.length > 0
@@ -252,14 +252,14 @@ function RecentSetsPanel({
         return (
           <div
             key={`${set.setId}-${index}`}
-            className="flex flex-col gap-2.5 rounded-lg border border-border bg-surface-elevated/20 p-3.5"
+            className="flex flex-col gap-2.5 rounded-xl border border-border bg-surface p-3.5"
           >
             <div className="flex min-w-0 items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
                 <Link
                   href={`/sets/${set.setId}`}
                   onClick={onNavigate}
-                  className="block truncate font-semibold text-text transition-colors hover:text-primary"
+                  className="inline-flex min-h-11 items-center truncate font-semibold text-text transition-colors hover:text-primary"
                   title={set.title}
                 >
                   {set.title}
@@ -268,13 +268,13 @@ function RecentSetsPanel({
                   href={`/sets/${set.setId}`}
                   onClick={onNavigate}
                   aria-label={t('users.viewSet')}
-                  className="shrink-0 text-text-muted transition-colors hover:text-primary"
+                  className="inline-flex size-11 shrink-0 items-center justify-center rounded-full text-text-muted transition-colors hover:text-primary"
                 >
-                  <ExternalLink aria-hidden className="size-3.5" />
+                  <ExternalLink aria-hidden className="size-4" />
                 </Link>
               </div>
               {set.cardCount > 0 ? (
-                <span className="shrink-0 whitespace-nowrap rounded-sm bg-surface-elevated px-2 py-0.5 text-tiny tabular-nums text-text-muted">
+                <span className="shrink-0 whitespace-nowrap rounded-full border border-border bg-bg px-2.5 py-0.5 text-tiny tabular-nums text-text-muted">
                   {t('users.setCardCount', { count: set.cardCount })}
                 </span>
               ) : null}
@@ -304,7 +304,7 @@ function RecentSetsPanel({
                           'inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-tiny font-medium',
                           isFinished
                             ? 'bg-success-soft text-success'
-                            : 'bg-surface-elevated text-text-muted',
+                            : 'border border-border bg-bg text-text-muted',
                         )}
                       >
                         {isFinished ? (
