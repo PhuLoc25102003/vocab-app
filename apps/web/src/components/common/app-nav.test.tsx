@@ -64,10 +64,10 @@ describe('AppNav', () => {
     vi.mocked(usePathname).mockReturnValue('/classes');
     const { container, rerender } = render(<BottomNav />);
     expect(screen.getByRole('link', { name: 'Lớp học' })).toHaveAttribute('aria-current', 'page');
-    expect(container.querySelectorAll('li[aria-hidden]')).toHaveLength(1);
+    expect(container.querySelectorAll('.glass-button-tint')).toHaveLength(1);
 
     vi.mocked(usePathname).mockReturnValue('/account');
     rerender(<BottomNav />);
-    expect(container.querySelectorAll('li[aria-hidden]')).toHaveLength(0);
+    expect(container.querySelectorAll('.glass-button-tint')).toHaveLength(0);
   });
 });

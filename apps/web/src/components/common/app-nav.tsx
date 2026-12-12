@@ -91,47 +91,91 @@ function NavLinks({ current }: { current: number }) {
   );
 }
 
-const SLIDE = 'transition-transform duration-base ease-standard motion-reduce:transition-none';
+const SLIDE =
+  'transition-transform duration-flip ease-(--ease-liquid) motion-reduce:transition-none';
 
 /**
- * Điều hướng điện thoại: thanh dính liền đáy, hết bề ngang. Mục đang mở nhô lên thành nút tròn
- * nổi, đổi mục thì nút trượt sang. Chỉ dùng `transform` nên máy yếu vẫn mượt.
+ * Mép trên của thanh có khe lõm cong ôm nút nổi: cung tròn bán kính 34 px cùng tâm với nút 52 px
+ * nên khe hở đều 8 px. Hình rộng 2400 px, khe ở chính giữa.
+ */
+const NOTCH_EDGE = 'M0 0H1148C1158 0 1167 1 1169 6A34 34 0 0 0 1231 6C1233 1 1242 0 1252 0H2400';
+
+const NOTCH_MASK = `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" width="2400" height="200"><path d="${NOTCH_EDGE}V200H0Z"/></svg>`,
+)}")`;
+
+/**
+ * Tấm kính giữ đúng bề rộng màn hình, chỉ mặt nạ trượt: trình duyệt bỏ làm mờ nền khi phần tử quá
+ * rộng. Phần trăm của `mask-position` tính trên (màn hình - mặt nạ) nên phải bù bằng px.
+ */
+function notchMask(index: number) {
+  const center = 0.1 + index * 0.2;
+  const position = `calc(${center * 100}% + ${Math.round((center - 0.5) * 2400)}px) 0`;
+  return {
+    maskImage: NOTCH_MASK,
+    WebkitMaskImage: NOTCH_MASK,
+    maskRepeat: 'no-repeat',
+    WebkitMaskRepeat: 'no-repeat',
+    maskPosition: position,
+    WebkitMaskPosition: position,
+  };
+}
+
+/**
+ * Điều hướng điện thoại: thanh kính dính liền đáy, hết bề ngang. Mục đang mở là nút kính tròn nổi
+ * tách khỏi thanh, đổi mục thì nút và khe lõm cùng trượt sang. Icon nằm trong nút nên luôn đúng
+ * tâm.
  */
 export function BottomNav() {
   const { t } = useTranslation();
   const current = useCurrentIndex();
+  const ActiveIcon = NAV_ITEMS[current]?.icon;
+  const slide = { transform: `translateX(${Math.max(current, 0) * 20}%)` };
   return (
-    <nav
-      aria-label={t('nav.main')}
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-bg pb-[env(safe-area-inset-bottom)]"
-    >
-      <ul className="relative mx-auto grid max-w-lg grid-cols-5">
-        {current >= 0 ? (
-          <li
-            aria-hidden
-            className={cn('pointer-events-none absolute -top-5 left-0 w-1/5', SLIDE)}
-            style={{ transform: `translateX(${current * 100}%)` }}
-          >
-            <span className="mx-auto block size-14 rounded-full border-4 border-bg bg-primary shadow-lg" />
-          </li>
+    <nav aria-label={t('nav.main')} className="fixed inset-x-0 bottom-0 z-30">
+      <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
+        <div
+          className="glass-overlay absolute inset-0 transition-[mask-position,-webkit-mask-position] duration-flip ease-(--ease-liquid) motion-reduce:transition-none"
+          style={ActiveIcon ? notchMask(current) : undefined}
+        />
+        {ActiveIcon ? (
+          <div className={cn('absolute inset-0', SLIDE)} style={slide}>
+            <svg
+              className="absolute top-0 left-[10%] -ml-[1200px] h-16 w-[2400px] max-w-none"
+              fill="none"
+            >
+              <path d={NOTCH_EDGE} strokeWidth="2" className="stroke-text/25" />
+            </svg>
+          </div>
         ) : null}
+      </div>
+      {ActiveIcon ? (
+        <div
+          aria-hidden
+          className={cn('pointer-events-none absolute inset-x-0 -top-[34px]', SLIDE)}
+          style={slide}
+        >
+          <div className="flex w-1/5 justify-center">
+            <span className="glass-button-tint flex size-[52px] items-center justify-center rounded-full text-primary-fg">
+              <ActiveIcon className="size-6" />
+            </span>
+          </div>
+        </div>
+      ) : null}
+      <ul className="relative grid grid-cols-5 pb-[env(safe-area-inset-bottom)]">
         {NAV_ITEMS.map(({ href, label, icon: Icon }, index) => (
-          <li key={href} className="relative">
+          <li key={href}>
             <Link
               href={href}
               aria-current={index === current ? 'page' : undefined}
               className={cn(
-                'flex min-h-16 flex-col items-center justify-end gap-1 pb-2 text-tiny',
+                'flex min-h-16 flex-col items-center justify-center gap-1 pt-1 text-tiny',
                 index === current ? 'font-semibold text-primary' : 'font-medium text-text-muted',
               )}
             >
               <Icon
                 aria-hidden
-                className={cn(
-                  'size-6 shrink-0',
-                  SLIDE,
-                  index === current && '-translate-y-5 text-primary-fg',
-                )}
+                className={cn('size-6 shrink-0', index === current && 'invisible')}
               />
               <span className="max-w-full truncate px-0.5">{t(`nav.${label}`)}</span>
             </Link>
