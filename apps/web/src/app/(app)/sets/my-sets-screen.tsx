@@ -58,7 +58,10 @@ function DraggableMySetCard({ set, ...props }: { set: SetSummary } & SetCardShel
       {...attributes}
       role={undefined}
       tabIndex={undefined}
-      className={cn('cursor-grab active:cursor-grabbing', isDragging && 'opacity-40 shadow-raised')}
+      className={cn(
+        'lg:cursor-grab lg:active:cursor-grabbing',
+        isDragging && 'opacity-40 shadow-raised',
+      )}
     />
   );
 }

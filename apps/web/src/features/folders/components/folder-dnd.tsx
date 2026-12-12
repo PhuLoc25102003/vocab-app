@@ -4,7 +4,6 @@ import {
   DndContext,
   DragOverlay,
   MouseSensor,
-  TouchSensor,
   pointerWithin,
   useDraggable,
   useDroppable,
@@ -35,10 +34,9 @@ export function FolderDndArea({ children }: { children: ReactNode }) {
   const { t } = useTranslation('sets');
   const move = useMoveAnySet();
   const [dragging, setDragging] = useState<DragData | null>(null);
-  const sensors = useSensors(
-    useSensor(MouseSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 6 } }),
-  );
+  // Chỉ dùng MouseSensor (kéo bằng chuột trên desktop >= 1024 px nơi FolderPanel hiển thị).
+  // Bỏ TouchSensor để chạm giữ / cuộn thẻ trên điện thoại và tablet không kích hoạt kéo mồ côi.
+  const sensors = useSensors(useSensor(MouseSensor, { activationConstraint: { distance: 8 } }));
 
   const onDragStart = ({ active }: DragStartEvent) => {
     setDragging((active.data.current as DragData | undefined) ?? null);

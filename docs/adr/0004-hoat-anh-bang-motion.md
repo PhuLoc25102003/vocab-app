@@ -1,7 +1,7 @@
 # ADR 0004: Hoạt ảnh giao diện bằng Motion
 
-- **Trạng thái:** Đã chấp nhận
-- **Ngày:** 2026-11-27
+- **Trạng thái:** Đã thay thế bởi FLIP + Web Animations API (2026-12-13)
+- **Ngày:** 2026-11-27 (cập nhật 2026-12-13: chuyển `GlassTabIndicator` sang WAAPI FLIP trong `components/ui/glass-tabs.tsx` để giữ nguyên hiệu ứng bong bóng kính trượt `--ease-liquid` trên GPU đồng thời loại bỏ ~128 KB `motion/domMax` khỏi tải đầu mọi trang).
 
 ## Bối cảnh
 

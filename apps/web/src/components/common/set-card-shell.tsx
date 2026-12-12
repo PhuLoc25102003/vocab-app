@@ -1,10 +1,38 @@
+'use client';
+
 import type { Route } from 'next';
 import Link from 'next/link';
-import { forwardRef, type ComponentPropsWithoutRef, type ReactNode } from 'react';
+import {
+  forwardRef,
+  useSyncExternalStore,
+  type ComponentPropsWithoutRef,
+  type ReactNode,
+} from 'react';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ContextMenu, ContextMenuTrigger } from '@/components/ui/context-menu';
 import { cn } from '@/lib/utils';
 import { LoadingState } from './loading-state';
+
+const FINE_POINTER_QUERY = '(hover: hover) and (pointer: fine)';
+
+function subscribePointer(onChange: () => void) {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return () => undefined;
+  }
+  const media = window.matchMedia(FINE_POINTER_QUERY);
+  media.addEventListener('change', onChange);
+  return () => media.removeEventListener('change', onChange);
+}
+
+function getFinePointerSnapshot() {
+  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
+    return true;
+  }
+  const media = window.matchMedia(FINE_POINTER_QUERY);
+  // jsdom mặc định không giả lập media query nên `matches` là false dù không phải cảm ứng;
+  // chỉ tắt ContextMenu khi trình duyệt báo rõ thiết bị là `pointer: coarse`.
+  return media.matches || !window.matchMedia('(pointer: coarse)').matches;
+}
 
 /**
  * Số cột theo bề rộng vùng chứa, không theo màn hình, để thẻ rộng gần bằng nhau ở mọi trang
@@ -62,6 +90,11 @@ export const SetCardShell = forwardRef<HTMLLIElement, SetCardShellProps>(functio
   },
   ref,
 ) {
+  const allowContextMenu = useSyncExternalStore(
+    subscribePointer,
+    getFinePointerSnapshot,
+    () => true,
+  );
   const hasCover = Boolean(coverUrl);
   const card = (
     <li
@@ -144,7 +177,7 @@ export const SetCardShell = forwardRef<HTMLLIElement, SetCardShellProps>(functio
     </li>
   );
 
-  if (contextMenu) {
+  if (contextMenu && allowContextMenu) {
     return (
       <ContextMenu>
         <ContextMenuTrigger asChild>{card}</ContextMenuTrigger>
