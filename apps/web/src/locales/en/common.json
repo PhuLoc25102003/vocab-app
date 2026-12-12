@@ -22,7 +22,8 @@
     "listen": "Listen",
     "slow": "{{label}} slowly",
     "slowLabel": "Slow",
-    "slowTitle": "Listen slowly"
+    "slowTitle": "Listen slowly",
+    "blocked": "Speaker is locked while the mic is on"
   },
   "calendar": {
     "weekdays": "Mo,Tu,We,Th,Fr,Sa,Su",

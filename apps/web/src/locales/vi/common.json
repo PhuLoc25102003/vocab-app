@@ -22,7 +22,8 @@
     "listen": "Nghe",
     "slow": "{{label}} chậm",
     "slowLabel": "Nghe chậm",
-    "slowTitle": "Nghe chậm"
+    "slowTitle": "Nghe chậm",
+    "blocked": "Loa tạm khoá khi micro đang mở"
   },
   "calendar": {
     "weekdays": "T2,T3,T4,T5,T6,T7,CN",

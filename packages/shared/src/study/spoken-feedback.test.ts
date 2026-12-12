@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { analyzeSpokenText, pickSpokenTranscript } from './spoken-feedback';
+import { analyzeSpokenText, judgeSpokenTranscripts } from './spoken-feedback';
 
 const issuesOf = (expected: string, heard: string, phonetic?: string) =>
   analyzeSpokenText(expected, heard, phonetic).issues;
@@ -181,18 +181,23 @@ describe('analyzeSpokenText', () => {
   });
 });
 
-describe('pickSpokenTranscript', () => {
+describe('judgeSpokenTranscripts', () => {
   it.each([
-    ['apple', ['ample', 'apple']],
-    ['think', ['sink', 'think']],
-    ['go', ['no', 'go']],
-    ['dog', ['dock', 'dog']],
-    ['mouth', ['mouse', 'mouth']],
-    ['bath', ['bat', 'bass']],
-  ])('%s: %j', (expected, transcripts) => {
-    // Dòng cuối: phương án thứ hai không đúng thì giữ câu đầu.
-    const picked = expected === 'bath' ? transcripts[0] : transcripts[1];
-    expect(pickSpokenTranscript(expected, transcripts)).toBe(picked);
+    ['apple', ['ample', 'apple'], 'apple'],
+    ['think', ['sink', 'think'], 'think'],
+    ['go', ['no', 'go'], 'go'],
+    ['mouth', ['mouse', 'mouth'], 'mouth'],
+    ['phương án thứ ba', ['ample', 'maple', 'apple'], 'apple'],
+    // Máy hay lẫn hai âm cùng khẩu hình: có từ cần đọc trong danh sách thì tính đúng.
+    ['pear', ['bear', 'pear'], 'pear'],
+    ['bin', ['pin', 'been', 'bin'], 'bin'],
+    ['dog', ['dock', 'dog'], 'dog'],
+    ['bed', ['bet', 'bed'], 'bed'],
+  ])('tính đúng %s khi máy xếp nó ở phương án sau', (_, transcripts, expected) => {
+    expect(judgeSpokenTranscripts(expected, transcripts)).toEqual({
+      verdict: 'correct',
+      value: expected,
+    });
   });
 
   it.each([
@@ -201,8 +206,31 @@ describe('pickSpokenTranscript', () => {
     ['sai âm cuối khác', 'cat', ['cap', 'cat']],
     ['thừa đuôi số nhiều', 'apple', ['apples', 'apple']],
     ['thiếu từ', 'good morning', ['good', 'good morning']],
-    ['đúng ở phương án thứ ba', 'apple', ['ample', 'maple', 'apple']],
-  ])('giữ câu đầu khi %s', (_, expected, transcripts) => {
-    expect(pickSpokenTranscript(expected, transcripts)).toBe(transcripts[0]);
+    ['chỉ lệch b và p', 'pear', ['bear']],
+    ['chỉ lệch p và b', 'bad', ['pad']],
+    ['từ cần đọc nằm quá xa', 'apple', ['ample', 'a', 'b', 'c', 'd', 'apple']],
+  ])('chưa kết luận khi %s', (_, expected, transcripts) => {
+    expect(judgeSpokenTranscripts(expected, transcripts)).toEqual({
+      verdict: 'unclear',
+      value: transcripts[0],
+    });
+  });
+
+  it.each([
+    ['bath', ['bat', 'bass']],
+    ['apple', ['orange']],
+    ['ship', ['sheep']],
+    ['apple', []],
+  ])('sai: %s', (expected, transcripts) => {
+    expect(judgeSpokenTranscripts(expected, transcripts).verdict).toBe('wrong');
+  });
+
+  it.each([
+    ['pea', 'P'],
+    ['bee', 'B'],
+    ['tea', 'T'],
+    ['pour', 'poor'],
+  ])('từ đọc y như tên chữ cái hay từ đồng âm: %s nghe thành %s vẫn đúng', (expected, heard) => {
+    expect(judgeSpokenTranscripts(expected, [heard]).verdict).toBe('correct');
   });
 });

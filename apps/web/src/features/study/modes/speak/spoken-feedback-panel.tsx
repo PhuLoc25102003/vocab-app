@@ -1,8 +1,6 @@
 'use client';
 
 import type { SpokenFeedback, SpokenIssue } from '@vocab/shared';
-import { Lightbulb } from 'lucide-react';
-import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 const MESSAGE_KEYS = {
@@ -41,9 +39,30 @@ function MarkedWord({ word, range }: { word: string; range: [number, number] }) 
   );
 }
 
+function IssueText({ issue, lang }: { issue: SpokenIssue; lang: string }) {
+  const { t } = useTranslation('study');
+  return (
+    <>
+      {issue.range ? (
+        <span lang={lang} className="font-card text-h3">
+          <MarkedWord word={issue.word} range={issue.range} />
+        </span>
+      ) : null}
+      <span>
+        {t(`speak.feedback.${messageKey(issue)}`, {
+          part: issue.expectedPart ?? '',
+          heard: issue.heardPart ?? '',
+          word: issue.word,
+        })}
+      </span>
+    </>
+  );
+}
+
 /**
- * Chỉ ra chỗ đọc sai sau mỗi lần nói: tô đoạn sai trong từ, nói cần âm nào và máy nghe ra gì,
- * kèm mẹo đặt lưỡi, môi. Đọc đúng mà máy ghi cách viết khác (two thành to) thì giải thích một dòng.
+ * Chỉ ra chỗ cần sửa trước tiên: tô đoạn sai trong từ, nói cần âm nào và một mẹo đặt lưỡi, môi.
+ * Mỗi lần chỉ sửa một chỗ; các chỗ khác gập lại để màn hình không dài ra. Đọc đúng mà máy ghi
+ * cách viết khác (two thành to) thì giải thích một dòng.
  */
 export function SpokenFeedbackPanel({
   feedback,
@@ -53,8 +72,7 @@ export function SpokenFeedbackPanel({
   lang: string;
 }) {
   const { t } = useTranslation('study');
-  const titleId = useId();
-  const [first] = feedback.issues;
+  const [first, ...rest] = feedback.issues;
   if (!first) return null;
 
   if (feedback.isCorrect) {
@@ -66,37 +84,27 @@ export function SpokenFeedbackPanel({
   }
 
   return (
-    <section
-      aria-labelledby={titleId}
-      className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4"
-    >
-      <h2 id={titleId} className="flex items-center gap-2 text-small font-semibold">
-        <Lightbulb aria-hidden className="size-4 shrink-0 text-primary" />
-        {t('speak.feedback.title')}
-      </h2>
-      <ul className="flex flex-col gap-3">
-        {feedback.issues.map((issue, index) => (
-          <li key={index} className="flex flex-col gap-1">
-            {issue.range ? (
-              <span lang={lang} className="font-card text-h3">
-                <MarkedWord word={issue.word} range={issue.range} />
-              </span>
-            ) : null}
-            <span>
-              {t(`speak.feedback.${messageKey(issue)}`, {
-                part: issue.expectedPart ?? '',
-                heard: issue.heardPart ?? '',
-                word: issue.word,
-              })}
-            </span>
-            {issue.sound ? (
-              <span className="text-small text-text-muted">
-                {t(`speak.feedback.tips.${issue.sound}`)}
-              </span>
-            ) : null}
-          </li>
-        ))}
-      </ul>
+    <section aria-label={t('speak.feedback.title')} className="flex flex-col gap-1">
+      <IssueText issue={first} lang={lang} />
+      {first.sound ? (
+        <span className="text-small text-text-muted">
+          {t(`speak.feedback.tips.${first.sound}`)}
+        </span>
+      ) : null}
+      {rest.length > 0 ? (
+        <details className="text-small">
+          <summary className="flex min-h-11 cursor-pointer items-center font-medium underline underline-offset-4">
+            {t('speak.feedback.more', { count: rest.length })}
+          </summary>
+          <ul className="flex flex-col gap-2">
+            {rest.map((issue, index) => (
+              <li key={index} className="flex flex-col gap-0.5">
+                <IssueText issue={issue} lang={lang} />
+              </li>
+            ))}
+          </ul>
+        </details>
+      ) : null}
     </section>
   );
 }
