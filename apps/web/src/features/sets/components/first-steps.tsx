@@ -6,8 +6,10 @@ import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
 import { usePublicSets } from '../hooks/use-public-sets';
-import { EXPLORE_PAGE_SIZE } from './explore-sets';
 import { pickTrySet } from './try-set-banner';
+
+/** Đủ để chọn được một bộ vừa phải mà không tải cả trang Khám phá. */
+const CANDIDATES = 12;
 
 /**
  * Người mới chưa học lần nào thấy ba lối đi: học ngay một bộ, nhập mã lớp, hoặc là giáo viên. Trang
@@ -15,7 +17,7 @@ import { pickTrySet } from './try-set-banner';
  */
 export function FirstSteps() {
   const { t } = useTranslation('sets');
-  const sets = usePublicSets({ page: 1, limit: EXPLORE_PAGE_SIZE, q: '' });
+  const sets = usePublicSets({ page: 1, limit: CANDIDATES, q: '' });
   const set = pickTrySet(sets.data?.data ?? []);
   const steps: { key: 'study' | 'join' | 'teacher'; icon: LucideIcon; href: Route }[] = [
     {

@@ -32,32 +32,35 @@ Tránh: nền oải hương với nút tím xanh kiểu SaaS, gradient trang tr�
 
 Component chỉ dùng tên token. Cột tương phản ghi light / dark, đã đo theo công thức WCAG 2.x. Chữ cần ít nhất 4.5:1, viền điều khiển và icon cần ít nhất 3:1.
 
-| Token             | Light        | Dark      | Dùng cho                                 | Tương phản                |
-| ----------------- | ------------ | --------- | ---------------------------------------- | ------------------------- |
-| `--bg`            | `#FAFAF7`    | `#16141B` | Nền trang                                | –                         |
-| `--surface`       | `#FFFFFF`    | `#211E29` | Panel, input, mặt trước flashcard        | –                         |
-| `--border`        | `#E3DFEC`    | `#373240` | Đường chia, viền trang trí, ô lớn        | Không dùng cho điều khiển |
-| `--border-strong` | `#857E94`    | `#827B90` | Viền input, nút phụ, đáp án              | 3.88 / 4.04 trên surface  |
-| `--rule`          | `#F0EDF5`    | `#2A2632` | Dòng li nhỏ của `.paper-grid`            | Chỉ trang trí             |
-| `--text`          | `#211D2E`    | `#F2EFF5` | Chữ chính                                | 15.69 / 16.04 trên bg     |
-| `--text-muted`    | `#5F5A6E`    | `#B1ABBC` | Chữ phụ, placeholder                     | 6.33 / 8.19 trên bg       |
-| `--primary`       | `#5F1A9B`    | `#C9A4F4` | Nút chính, link, tiến độ                 | 9.53 / 8.78 trên bg       |
-| `--primary-hover` | `#4C1480`    | `#D9BDF8` | Hover của nút chính                      | 12.22 / 10.74 với chữ nút |
-| `--primary-fg`    | `#FFFFFF`    | `#1B1424` | Chữ trên nút chính                       | 9.96 / 8.62               |
-| `--primary-soft`  | `#F3EBFA`    | `#33264A` | Nền tag, mục đang chọn, hover nút phụ    | Chữ primary 8.58 / 6.66   |
-| `--board`         | `#1F4D45`    | `#1F4D45` | Mặt sau flashcard                        | –                         |
-| `--board-fg`      | `#F6F8F2`    | `#F6F8F2` | Chữ chính trên bảng                      | 8.90                      |
-| `--board-muted`   | `#BFD6CC`    | `#BFD6CC` | Ví dụ, chữ phụ trên bảng                 | 6.21                      |
-| `--danger`        | `#BF2A20`    | `#FF8B7F` | Chữ báo sai, lỗi form                    | 5.89 / 7.21 trên surface  |
-| `--danger-mark`   | `#DE3A2E`    | `#FF8B7F` | Đường gạch, viền, icon sai               | 4.42 / 7.21               |
-| `--danger-soft`   | `#FCEDEA`    | `#43211F` | Nền đáp án sai                           | Chữ danger 5.17 / 6.27    |
-| `--success`       | `#17774C`    | `#5CD6A2` | Chữ báo đúng                             | 5.56 / 9.04 trên surface  |
-| `--success-mark`  | `#259A66`    | `#5CD6A2` | Viền, icon đúng                          | 3.56 / 9.04               |
-| `--success-soft`  | `#E6F5EE`    | `#173A2C` | Nền đáp án đúng                          | Chữ success 4.94 / 6.91   |
-| `--highlight`     | `#FFE14D`    | `#FFE14D` | Highlight, streak                        | –                         |
-| `--highlight-fg`  | `#211D2E`    | `#211D2E` | Chữ trên highlight, không đổi theo theme | 12.60                     |
-| `--focus`         | `#5F1A9B`    | `#C9A4F4` | Vòng focus 2px                           | 9.53 / 8.78 trên bg       |
-| `--overlay`       | xám nhạt 45% | đen 45%   | Nền mờ sau dialog, kèm blur 8 px         | –                         |
+| Token             | Light        | Dark      | Dùng cho                                        | Tương phản                |
+| ----------------- | ------------ | --------- | ----------------------------------------------- | ------------------------- |
+| `--bg`            | `#FAFAF7`    | `#16141B` | Nền trang                                       | –                         |
+| `--surface`       | `#FFFFFF`    | `#211E29` | Panel, input, mặt trước flashcard               | –                         |
+| `--border`        | `#E3DFEC`    | `#373240` | Đường chia, viền trang trí, ô lớn               | Không dùng cho điều khiển |
+| `--border-strong` | `#857E94`    | `#827B90` | Viền input, nút phụ, đáp án                     | 3.88 / 4.04 trên surface  |
+| `--rule`          | `#F0EDF5`    | `#2A2632` | Dòng li nhỏ của `.paper-grid`                   | Chỉ trang trí             |
+| `--text`          | `#211D2E`    | `#F2EFF5` | Chữ chính                                       | 15.69 / 16.04 trên bg     |
+| `--text-muted`    | `#5F5A6E`    | `#B1ABBC` | Chữ phụ, placeholder                            | 6.33 / 8.19 trên bg       |
+| `--primary`       | `#5F1A9B`    | `#C9A4F4` | Nút chính, link, tiến độ                        | 9.53 / 8.78 trên bg       |
+| `--primary-hover` | `#4C1480`    | `#D9BDF8` | Hover của nút chính                             | 12.22 / 10.74 với chữ nút |
+| `--primary-fg`    | `#FFFFFF`    | `#1B1424` | Chữ trên nút chính                              | 9.96 / 8.62               |
+| `--primary-soft`  | `#F3EBFA`    | `#33264A` | Nền tag, mục đang chọn, hover nút phụ           | Chữ primary 8.58 / 6.66   |
+| `--board`         | `#1F4D45`    | `#1F4D45` | Mặt sau flashcard                               | –                         |
+| `--board-fg`      | `#F6F8F2`    | `#F6F8F2` | Chữ chính trên bảng                             | 8.90                      |
+| `--board-muted`   | `#BFD6CC`    | `#BFD6CC` | Ví dụ, chữ phụ trên bảng                        | 6.21                      |
+| `--danger`        | `#BF2A20`    | `#FF8B7F` | Chữ báo sai, lỗi form                           | 5.89 / 7.21 trên surface  |
+| `--danger-mark`   | `#DE3A2E`    | `#FF8B7F` | Đường gạch, viền, icon sai                      | 4.42 / 7.21               |
+| `--danger-soft`   | `#FCEDEA`    | `#43211F` | Nền đáp án sai                                  | Chữ danger 5.17 / 6.27    |
+| `--success`       | `#17774C`    | `#5CD6A2` | Chữ báo đúng                                    | 5.56 / 9.04 trên surface  |
+| `--success-mark`  | `#259A66`    | `#5CD6A2` | Viền, icon đúng                                 | 3.56 / 9.04               |
+| `--success-soft`  | `#E6F5EE`    | `#173A2C` | Nền đáp án đúng                                 | Chữ success 4.94 / 6.91   |
+| `--warning`       | `#92400e`    | `#fbbf24` | Cần chú ý: làm muộn, đang làm, máy chưa nghe rõ | –                         |
+| `--warning-fg`    | `#ffffff`    | `#1f1400` | Chữ trên nền `--warning`                        | –                         |
+| `--warning-soft`  | cam 16%      | vàng 15%  | Nền nhãn, khung nhắc; chữ dùng `--warning`      | –                         |
+| `--highlight`     | `#FFE14D`    | `#FFE14D` | Highlight, streak                               | –                         |
+| `--highlight-fg`  | `#211D2E`    | `#211D2E` | Chữ trên highlight, không đổi theo theme        | 12.60                     |
+| `--focus`         | `#5F1A9B`    | `#C9A4F4` | Vòng focus 2px                                  | 9.53 / 8.78 trên bg       |
+| `--overlay`       | xám nhạt 45% | đen 45%   | Nền mờ sau dialog, kèm blur 8 px                | –                         |
 
 Quy tắc:
 

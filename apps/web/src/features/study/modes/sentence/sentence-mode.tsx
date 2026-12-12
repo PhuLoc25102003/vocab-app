@@ -37,7 +37,7 @@ function verdict(result: Result): { tone: Tone; key: VerdictKey } {
 
 const TONE_CLASS: Record<Tone, string> = {
   good: 'bg-success-soft text-success',
-  fix: 'bg-warning-soft text-warning-fg',
+  fix: 'bg-warning-soft text-warning',
   bad: 'bg-danger-soft text-danger',
 };
 const TONE_ICON = { good: CheckCircle2, fix: CircleAlert, bad: CircleX } as const;
