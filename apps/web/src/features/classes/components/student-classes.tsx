@@ -1,15 +1,10 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ASSIGNMENT_GROUPS,
   type AssignmentGroup,
   assignmentGroupSchema,
-  ERROR_CODES,
-  joinClassSchema,
-  JOIN_CODE_LENGTH,
-  type JoinClassInput,
   type JoinedClass,
   LIST_SEARCH_MAX_LENGTH,
   myAssignmentListQuerySchema,
@@ -19,13 +14,10 @@ import { LogIn, LogOut } from 'lucide-react';
 import type { Route } from 'next';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
-import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
-import { FormDialog } from '@/components/common/form-dialog';
-import { FormField } from '@/components/common/form-field';
 import { LoadingState } from '@/components/common/loading-state';
 import { PageHeader } from '@/components/common/page-header';
 import {
@@ -45,85 +37,21 @@ import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formErrorMessage } from '@/lib/form-errors';
-import { HttpError } from '@/lib/http';
 import {
   joinedClassOptionsQuery,
   classKeys,
   JOINED_PAGE_SIZE,
-  joinClass,
   leaveClass,
   listJoinedClasses,
   listMyAssignments,
   MY_ASSIGNMENTS_PAGE_SIZE,
   type MyAssignmentFilter,
 } from '../api';
+import { FindTeacherDialog } from './find-teacher-dialog';
+import { JoinDialog } from './join-dialog';
+import { MyJoinRequests } from './join-requests';
 import { MyAssignmentTable } from './my-assignment-table';
 import { useTranslation } from 'react-i18next';
-
-function JoinDialog({
-  open,
-  onOpenChange,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
-  const { t } = useTranslation('classes');
-  const queryClient = useQueryClient();
-  const join = useMutation({ mutationFn: (dto: JoinClassInput) => joinClass(dto) });
-  const form = useForm<{ joinCode: string }, unknown, JoinClassInput>({
-    resolver: zodResolver(joinClassSchema),
-    defaultValues: { joinCode: '' },
-  });
-
-  const close = (next: boolean) => {
-    if (!next) {
-      form.reset();
-      join.reset();
-    }
-    onOpenChange(next);
-  };
-
-  const submit = form.handleSubmit((dto) =>
-    join.mutate(dto, {
-      onSuccess: async (joined) => {
-        await queryClient.invalidateQueries({ queryKey: classKeys.all });
-        toast.success(t('student.joined', { name: joined.name }));
-        close(false);
-      },
-      onError: (error) => {
-        const message =
-          error instanceof HttpError && error.code === ERROR_CODES.CLASS_NOT_FOUND
-            ? t('student.codeNotFound')
-            : formErrorMessage(error);
-        form.setError('joinCode', { message });
-      },
-    }),
-  );
-
-  return (
-    <FormDialog
-      open={open}
-      onOpenChange={close}
-      title={t('student.joinTitle')}
-      description={t('student.joinDescription', { length: JOIN_CODE_LENGTH })}
-      submitLabel={t('student.join')}
-      pending={join.isPending}
-      dirty={form.formState.isDirty}
-      onSubmit={(event) => void submit(event)}
-    >
-      <FormField
-        label={t('student.code')}
-        autoComplete="off"
-        autoCapitalize="characters"
-        spellCheck={false}
-        maxLength={JOIN_CODE_LENGTH + 4}
-        className="font-mono tracking-[0.2em] uppercase"
-        error={form.formState.errors.joinCode?.message}
-        {...form.register('joinCode')}
-      />
-    </FormDialog>
-  );
-}
 
 type AssignmentSort = NonNullable<MyAssignmentFilter['sort']>;
 
@@ -434,12 +362,16 @@ function JoinedClasses({ view }: { view: ClassesView }) {
 
 /**
  * `intro` là khung mời bật tài khoản giáo viên do trang truyền vào. Học sinh đã ở trong lớp không
- * thấy, trừ khi mở từ link dành cho giáo viên. `?join=1` mở sẵn ô nhập mã lớp.
+ * thấy, trừ khi mở từ link dành cho giáo viên. `?join=1` mở sẵn ô nhập mã lớp, `?join=<mã>` (đến
+ * từ link mời) điền sẵn mã.
  */
 export function StudentClasses({ intro }: { intro?: ReactNode } = {}) {
   const { t } = useTranslation('classes');
   const searchParams = useSearchParams();
-  const [joining, setJoining] = useState(searchParams.get('join') === '1');
+  const router = useRouter();
+  const joinParam = searchParams.get('join');
+  const [joining, setJoining] = useState(Boolean(joinParam));
+  const [finding, setFinding] = useState(false);
   const view = readView(searchParams);
   const classes = useQuery(joinedClassOptionsQuery);
   const showIntro = searchParams.get('teacher') === '1' || classes.data?.length === 0;
@@ -447,14 +379,25 @@ export function StudentClasses({ intro }: { intro?: ReactNode } = {}) {
     <>
       <PageHeader
         title={t('page.title')}
-        actions={
+        primaryAction={
           <Button onClick={() => setJoining(true)}>
             <LogIn aria-hidden className="size-4" />
             {t('student.joinTitle')}
           </Button>
         }
       />
-      <JoinDialog open={joining} onOpenChange={setJoining} />
+      <JoinDialog
+        open={joining}
+        initialCode={joinParam && joinParam !== '1' ? joinParam : ''}
+        onOpenChange={(open) => {
+          setJoining(open);
+          // Bỏ tham số để tải lại trang không mở hộp này lần nữa.
+          if (!open && joinParam) router.replace('/classes');
+        }}
+        onFindTeacher={() => setFinding(true)}
+      />
+      <FindTeacherDialog open={finding} onOpenChange={setFinding} />
+      <MyJoinRequests />
       {showIntro ? intro : null}
       <MyAssignments view={view} />
       <JoinedClasses view={view} />

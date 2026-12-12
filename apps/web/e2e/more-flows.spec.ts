@@ -164,6 +164,7 @@ test.describe.serial('quản lý bộ từ và các chế độ học', () => {
     await page.goto(`${setPath}/study/flashcard`);
     for (let done = 0; done < cards.length; done += 1) {
       await progress(page, done);
+      await expect(page.getByRole('button', { name: /^Xem nghĩa/ })).toBeVisible();
       await page.keyboard.press('Space');
       await expect(page.getByRole('button', { name: /^Đã nhớ/ })).toBeVisible();
       await page.keyboard.press('2');
@@ -179,6 +180,7 @@ test.describe.serial('quản lý bộ từ và các chế độ học', () => {
     await expect(steps.locator('[aria-current="step"]')).toHaveText(/Xem thẻ/);
     for (let done = 0; done < cards.length; done += 1) {
       await progress(page, done);
+      await expect(page.getByRole('button', { name: /^Xem nghĩa/ })).toBeVisible();
       await page.keyboard.press('Space');
       await page.keyboard.press('2');
     }
@@ -196,6 +198,7 @@ test.describe.serial('quản lý bộ từ và các chế độ học', () => {
     await page.goto(`${setPath}/study/dictation`);
     for (let done = 0; done < cards.length; done += 1) {
       await progress(page, done);
+      await expect(page.getByLabel('Nhập từ bạn nghe được')).toBeVisible();
       const word = await page.evaluate(
         () => (window as unknown as { spokenWords: string[] }).spokenWords.at(-1) ?? '',
       );

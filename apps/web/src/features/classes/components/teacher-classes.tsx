@@ -41,7 +41,7 @@ import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formErrorMessage } from '@/lib/form-errors';
-import { classKeys, createClass, listClasses, CLASSES_PAGE_SIZE } from '../api';
+import { classKeys, createClass, listClasses, CLASSES_PAGE_SIZE, getClassInvite } from '../api';
 import { useTranslation } from 'react-i18next';
 
 type CreateClassForm = { name: string; description?: string };
@@ -102,7 +102,7 @@ export function CreateClassDialog({
       await queryClient.invalidateQueries({ queryKey: classKeys.all });
       toast.success(t('teacher.created', { name: created.name }));
       close(false);
-      router.push(`/classes/${created.id}` as Route);
+      router.push(`/classes/${created.id}?invite=1` as Route);
     } catch {
       // Lỗi hiện qua `create.error`.
     }
@@ -137,6 +137,7 @@ export function CreateClassDialog({
 }
 
 import { JoinCodeBadge } from './join-code-badge';
+import { TeacherJoinRequests } from './join-requests';
 
 const TEACHER_CLASS_GRID =
   'minmax(220px, 1.4fr) minmax(110px, 0.8fr) minmax(160px, 1.1fr) minmax(180px, 1.2fr) minmax(130px, 0.8fr)';
@@ -331,9 +332,30 @@ function ClassList({ view }: { view: ClassesView }) {
   );
 }
 
+/**
+ * Giáo viên hay tự bấm thử link mời của mình. Tài khoản giáo viên không vào lớp được nên báo link
+ * có dùng được không, thay vì chỉ hiện danh sách lớp.
+ */
+function OwnInviteNotice({ code }: { code: string }) {
+  const { t } = useTranslation('classes');
+  const invite = useQuery({
+    queryKey: classKeys.invite(code),
+    queryFn: () => getClassInvite(code),
+    retry: false,
+  });
+  if (invite.isPending) return null;
+  return (
+    <p role="status" className="rounded-xl border border-border bg-primary-soft p-4">
+      {invite.data ? t('linkCheck.ok', { name: invite.data.className }) : t('linkCheck.failed')}
+    </p>
+  );
+}
+
 export function TeacherClasses() {
   const { t } = useTranslation('classes');
   const searchParams = useSearchParams();
+  const joinParam = searchParams.get('join');
+  const joinCode = joinParam === '1' ? null : joinParam;
   const view: ClassesView = {
     archived: searchParams.get('archived') === '1',
     q: (searchParams.get('q') ?? '').slice(0, LIST_SEARCH_MAX_LENGTH),
@@ -346,7 +368,7 @@ export function TeacherClasses() {
     <>
       <PageHeader
         title={t('page.title')}
-        actions={
+        primaryAction={
           <Button onClick={() => setCreating(true)}>
             <Plus aria-hidden className="size-4" />
             {t('teacher.createTitle')}
@@ -354,6 +376,8 @@ export function TeacherClasses() {
         }
       />
       <CreateClassDialog open={creating} onOpenChange={setCreating} />
+      {joinCode ? <OwnInviteNotice code={joinCode} /> : null}
+      <TeacherJoinRequests />
       <ClassList view={view} />
     </>
   );

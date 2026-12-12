@@ -16,9 +16,6 @@ const cards = [
   { term: 'fish', definition: 'con cá' },
 ];
 
-const visibleField = (page: Page, label: string) =>
-  page.getByLabel(label, { exact: true }).filter({ visible: true });
-
 function sql(input: string) {
   const result = spawnSync('node', ['e2e/run-sql.mjs'], { input, encoding: 'utf8' });
   expect(result.status, result.stderr).toBe(0);
@@ -98,6 +95,10 @@ test('giáo viên giao bài 3 chế độ từ bộ riêng tư, học sinh làm 
   await createDialog.getByLabel('Tên lớp').fill(className);
   await createDialog.getByRole('button', { name: 'Tạo lớp' }).click();
   await teacher.waitForURL('**/classes/*');
+  // Tạo xong hộp mời mở sẵn, đóng lại để làm tiếp.
+  const inviteDialog = teacher.getByRole('dialog', { name: `Mời học sinh vào ${className}` });
+  await inviteDialog.getByRole('button', { name: 'Đóng' }).click();
+  await expect(inviteDialog).toBeHidden();
   const classPath = new URL(teacher.url()).pathname;
   const copyLabel = await teacher
     .getByRole('button', { name: /^Sao chép mã lớp / })

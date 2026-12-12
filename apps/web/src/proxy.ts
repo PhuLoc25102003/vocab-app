@@ -7,6 +7,9 @@ const HOME_PATH = '/dashboard';
 /** Trang công khai của một bộ từ, không gồm trang học thử bên trong. */
 const PUBLIC_SET_PATH = /^\/public\/sets\/([^/]+)\/?$/;
 
+/** Link mời giáo viên gửi: `/join/<mã lớp>`. */
+const JOIN_PATH = /^\/join\/([^/]+)\/?$/;
+
 /** Người đã đăng nhập đi tiếp tới `next`, trừ khi `next` lại là trang đăng nhập. */
 function signedInTarget(request: NextRequest): URL {
   const target = new URL(safeNextPath(request.nextUrl.searchParams.get('next')), request.url);
@@ -26,6 +29,12 @@ export function proxy(request: NextRequest): NextResponse {
   if (publicSet) {
     return hasSession
       ? NextResponse.redirect(new URL(`/sets/${publicSet[1]}${search}`, request.url))
+      : NextResponse.next();
+  }
+  const invite = JOIN_PATH.exec(pathname);
+  if (invite) {
+    return hasSession
+      ? NextResponse.redirect(new URL(`/classes?join=${invite[1]}`, request.url))
       : NextResponse.next();
   }
   if (hasSession) {
@@ -54,5 +63,6 @@ export const config = {
     '/login',
     '/register',
     '/public/sets/:id',
+    '/join/:code',
   ],
 };

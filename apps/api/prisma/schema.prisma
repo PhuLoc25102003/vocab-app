@@ -98,6 +98,8 @@ model User {
   studySessions       StudySession[]
   teachingClasses     Class[]
   classMembers        ClassMember[]
+  sentJoinRequests    ClassJoinRequest[]   @relation("JoinRequestStudent")
+  classJoinRequests   ClassJoinRequest[]   @relation("JoinRequestTeacher")
   submissions         AssignmentSubmission[]
   xpEvents            XpEvent[]
   streakFreezeDays    StreakFreezeDay[]
@@ -310,6 +312,8 @@ enum NotificationType {
   BADGE_EARNED
   STREAK_FROZEN
   TEACHER_REMINDER
+  JOIN_REQUEST
+  JOIN_ACCEPTED
 }
 
 /// Thông báo trong chuông. Web dựng câu từ `type` và `data` theo ngôn ngữ đang dùng.
@@ -447,6 +451,23 @@ model ClassMember {
   user  User  @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@id([classId, userId])
+  @@index([userId])
+}
+
+/// Học sinh không có mã lớp xin vào lớp của một giáo viên. Xin giáo viên chứ không xin lớp, để tên
+/// lớp không lộ ra ngoài; giáo viên chọn lớp khi nhận. Nhận xong thì xoá dòng này.
+model ClassJoinRequest {
+  id         String    @id @default(cuid())
+  teacherId  String
+  userId     String
+  /// Giáo viên đã từ chối; giữ lại 7 ngày để em không gửi lại liên tục.
+  declinedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  teacher User @relation("JoinRequestTeacher", fields: [teacherId], references: [id], onDelete: Cascade)
+  user    User @relation("JoinRequestStudent", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([teacherId, userId])
   @@index([userId])
 }
 

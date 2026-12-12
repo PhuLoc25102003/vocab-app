@@ -242,7 +242,7 @@
     "title": "Notifications",
     "open": "Notifications, {{count}} unread",
     "openNone": "Notifications",
-    "markAll": "Mark all as read",
+    "markAll": "Mark all read",
     "empty": "No notifications yet",
     "loading": "Loading notifications",
     "failed": "Could not load notifications",
@@ -257,7 +257,21 @@
       "STREAK_FROZEN": "You missed {{day}}, so a streak freeze was used automatically. Your streak is safe; see freezes left on the dashboard",
       "REVIEW_DUE_streak": "Your {{streakDays}}-day streak is about to end! {{count}} cards to review",
       "REVIEW_DUE_streakOnly": "Your {{streakDays}}-day streak is about to end! Study one session to keep it",
-      "TEACHER_REMINDER": "{{teacherName}} reminds you: {{count}} assignments left in {{className}}"
+      "TEACHER_REMINDER": "{{teacherName}} reminds you: {{count}} assignments left in {{className}}",
+      "JOIN_REQUEST": "{{studentName}} wants to join your class",
+      "JOIN_ACCEPTED": "{{teacherName}} accepted you into {{className}}"
+    },
+    "close": "Close notifications",
+    "filter": "Filter notifications",
+    "emptyFilter": "Nothing here",
+    "more": "Load more",
+    "filters": {
+      "all": "All",
+      "unread": "Unread",
+      "assignment": "Assignments",
+      "class": "Classes",
+      "review": "Reviews",
+      "reward": "Rewards"
     }
   },
   "push": {

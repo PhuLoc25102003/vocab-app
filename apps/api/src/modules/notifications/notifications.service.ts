@@ -7,7 +7,7 @@ import {
   notificationPrefsSchema,
   PUSH_NOTIFICATION_TYPES,
   type NotificationPrefs,
-  type Pagination,
+  type NotificationListQuery,
   type PushPayload,
 } from '@vocab/shared';
 import { ok, paginated } from '../../common/base/pagination';
@@ -81,7 +81,7 @@ export class NotificationsService {
     });
   }
 
-  async list(userId: string, query: Pagination) {
+  async list(userId: string, query: NotificationListQuery) {
     const now = new Date();
     // Dọn thông báo cũ của người này khi họ mở chuông, không cần job hẹn giờ.
     await this.notifications.deleteOlderThan(

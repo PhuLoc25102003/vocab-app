@@ -99,6 +99,26 @@ describe('Thông báo', () => {
     expect((await as(student.token).get('/notifications/unread-count')).body.data.count).toBe(0);
   });
 
+  it('lọc theo nhóm, theo chưa đọc, nhóm lạ là 400', async () => {
+    await prisma.notification.createMany({
+      data: [
+        { userId: student.id, type: 'REVIEW_DUE', data: { count: 3 } },
+        { userId: student.id, type: 'BADGE_EARNED', data: {}, readAt: new Date() },
+        { userId: student.id, type: 'STREAK_FROZEN', data: {} },
+        { userId: other.id, type: 'BADGE_EARNED', data: {} },
+      ],
+    });
+    const list = async (query: string) => {
+      const { body } = await as(student.token).get(`/notifications?${query}`).expect(200);
+      return [body.meta.total, body.data.map((n: { type: string }) => n.type).sort()];
+    };
+    expect(await list('group=reward')).toEqual([2, ['BADGE_EARNED', 'STREAK_FROZEN']]);
+    expect(await list('group=class')).toEqual([0, []]);
+    expect(await list('unread=true')).toEqual([2, ['REVIEW_DUE', 'STREAK_FROZEN']]);
+    expect(await list('unread=false&limit=1')).toEqual([3, [expect.any(String)]]);
+    await as(student.token).get('/notifications?group=khac').expect(400);
+  });
+
   it('không đánh dấu được thông báo của người khác', async () => {
     const notification = await prisma.notification.create({
       data: { userId: student.id, type: 'REVIEW_DUE', data: { count: 3 } },

@@ -135,7 +135,7 @@ describe('TeacherClasses', () => {
     await userEvent.type(within(dialog).getByLabelText('Tên lớp'), '  11B2 ');
     await userEvent.click(within(dialog).getByRole('button', { name: 'Tạo lớp' }));
 
-    await waitFor(() => expect(navigation.push).toHaveBeenCalledWith('/classes/c9'));
+    await waitFor(() => expect(navigation.push).toHaveBeenCalledWith('/classes/c9?invite=1'));
     expect(screen.queryByRole('dialog', { name: 'Tạo lớp' })).not.toBeInTheDocument();
     expect(vi.mocked(createClass).mock.calls[0]?.[0]).toEqual({ name: '11B2' });
   });

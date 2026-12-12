@@ -15,13 +15,22 @@ import { ClassResultsService } from './class-results.service';
 import { ClassesController } from './classes.controller';
 import { ClassesRepository } from './classes.repository';
 import { ClassesService } from './classes.service';
+import { JoinRequestsController, TeacherJoinRequestsController } from './join-requests.controller';
+import { JoinRequestsRepository } from './join-requests.repository';
+import { JoinRequestsService } from './join-requests.service';
 import { TeacherOverviewController } from './teacher-overview.controller';
 import { TeacherOverviewRepository } from './teacher-overview.repository';
 import { TeacherOverviewService } from './teacher-overview.service';
 
 @Module({
   imports: [NotificationsModule, UsageModule],
-  controllers: [ClassMembershipController, ClassesController, TeacherOverviewController],
+  controllers: [
+    ClassMembershipController,
+    JoinRequestsController,
+    TeacherJoinRequestsController,
+    ClassesController,
+    TeacherOverviewController,
+  ],
   providers: [
     ClassesService,
     ClassesRepository,
@@ -35,6 +44,8 @@ import { TeacherOverviewService } from './teacher-overview.service';
     ClassProgressRepository,
     ClassReportService,
     ClassReportRepository,
+    JoinRequestsService,
+    JoinRequestsRepository,
     TeacherOverviewService,
     TeacherOverviewRepository,
   ],

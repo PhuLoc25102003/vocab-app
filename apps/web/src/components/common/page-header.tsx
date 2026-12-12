@@ -10,7 +10,9 @@ import { useTranslation } from 'react-i18next';
 interface PageHeaderProps {
   title: string;
   description?: string;
-  /** Nút hành động của trang, tối đa một nút primary. */
+  /** Việc chính của trang, luôn hiện. Trên điện thoại `actions` bị gom vào menu nên đừng để ở đó. */
+  primaryAction?: ReactNode;
+  /** Các nút hành động khác của trang, tối đa một nút primary. */
   actions?: ReactNode;
   className?: string;
   headingTag?: 'h1' | 'h2';
@@ -20,6 +22,7 @@ interface PageHeaderProps {
 export function PageHeader({
   title,
   description,
+  primaryAction,
   actions,
   className,
   headingTag = 'h1',
@@ -47,6 +50,7 @@ export function PageHeader({
           <p className="wrap-anywhere text-small text-text-muted">{description}</p>
         ) : null}
       </div>
+      {primaryAction ? <div className="shrink-0">{primaryAction}</div> : null}
       {actions ? (
         <div className="flex items-center gap-2 shrink-0">
           {/* Desktop inline actions */}

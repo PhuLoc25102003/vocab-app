@@ -1,5 +1,10 @@
 import { Injectable } from '@nestjs/common';
-import type { NotificationData, NotificationType, Pagination } from '@vocab/shared';
+import {
+  NOTIFICATION_GROUPS,
+  type NotificationData,
+  type NotificationListQuery,
+  type NotificationType,
+} from '@vocab/shared';
 import { BaseRepository } from '../../common/base/base.repository';
 import { toSkipTake } from '../../common/base/pagination';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
@@ -47,8 +52,12 @@ export class NotificationsRepository extends BaseRepository {
     });
   }
 
-  async findPage(userId: string, query: Pagination) {
-    const where = { userId };
+  async findPage(userId: string, query: NotificationListQuery) {
+    const where = {
+      userId,
+      ...(query.group ? { type: { in: [...NOTIFICATION_GROUPS[query.group]] } } : {}),
+      ...(query.unread ? { readAt: null } : {}),
+    };
     const [items, total] = await Promise.all([
       this.prisma.notification.findMany({
         where,

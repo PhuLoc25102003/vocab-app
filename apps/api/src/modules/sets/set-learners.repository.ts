@@ -38,7 +38,7 @@ export class SetLearnersRepository extends BaseRepository {
   }
 
   /** Chủ bộ từ chia sẻ (PUBLIC, CLASS) là giáo viên có lớp đang mở; `null` nếu không phải. */
-  async findInviteTeacher(setId: string) {
+  async findInviteTeacher(setId: string, viewerId: string) {
     return this.prisma.studySet.findFirst({
       where: {
         id: setId,
@@ -47,11 +47,20 @@ export class SetLearnersRepository extends BaseRepository {
         visibility: { in: ['PUBLIC', 'CLASS'] },
         owner: {
           deletedAt: null,
-          role: { in: ['TEACHER', 'ADMIN'] },
+          // Bộ của ADMIN là thư viện chung, ai cũng học nên không mời vào lớp riêng.
+          role: 'TEACHER',
           teachingClasses: { some: { archivedAt: null } },
         },
       },
-      select: { ownerId: true, owner: { select: { displayName: true } } },
+      select: {
+        ownerId: true,
+        owner: {
+          select: {
+            displayName: true,
+            classJoinRequests: { where: { userId: viewerId }, select: { declinedAt: true } },
+          },
+        },
+      },
     });
   }
 }

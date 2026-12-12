@@ -153,3 +153,8 @@ export async function getSetTeacherInvite(id: string): Promise<SetTeacherInvite>
   const body = await http(`/sets/${encodeURIComponent(id)}/teacher-invite`);
   return setTeacherInviteResponseSchema.parse(body).data;
 }
+
+/** Xin vào lớp của giáo viên sở hữu bộ từ. Feature không import lẫn nhau nên khai báo ở đây. */
+export async function requestToJoinTeacher(teacherId: string): Promise<void> {
+  await http('/classes/join-requests', { method: 'POST', body: JSON.stringify({ teacherId }) });
+}

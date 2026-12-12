@@ -242,7 +242,7 @@
     "title": "Thông báo",
     "open": "Thông báo, {{count}} chưa đọc",
     "openNone": "Thông báo",
-    "markAll": "Đánh dấu đã đọc hết",
+    "markAll": "Đọc hết",
     "empty": "Chưa có thông báo nào",
     "loading": "Đang tải thông báo",
     "failed": "Không tải được thông báo",
@@ -257,7 +257,21 @@
       "STREAK_FROZEN": "Bạn chưa học ngày {{day}} nên app đã tự dùng 1 thẻ giữ chuỗi. Chuỗi vẫn còn, xem số thẻ còn lại ở Tổng quan",
       "REVIEW_DUE_streak": "Chuỗi {{streakDays}} ngày sắp mất! Còn {{count}} thẻ cần ôn",
       "REVIEW_DUE_streakOnly": "Chuỗi {{streakDays}} ngày sắp mất! Học một phiên để giữ chuỗi",
-      "TEACHER_REMINDER": "{{teacherName}} nhắc bạn: lớp {{className}} còn {{count}} bài chưa nộp"
+      "TEACHER_REMINDER": "{{teacherName}} nhắc bạn: lớp {{className}} còn {{count}} bài chưa nộp",
+      "JOIN_REQUEST": "{{studentName}} xin vào lớp của bạn",
+      "JOIN_ACCEPTED": "{{teacherName}} đã nhận bạn vào {{className}}"
+    },
+    "close": "Đóng thông báo",
+    "filter": "Lọc thông báo",
+    "emptyFilter": "Không có thông báo nào trong mục này",
+    "more": "Xem thêm",
+    "filters": {
+      "all": "Tất cả",
+      "unread": "Chưa đọc",
+      "assignment": "Bài tập",
+      "class": "Lớp học",
+      "review": "Ôn tập",
+      "reward": "Thành tích"
     }
   },
   "push": {

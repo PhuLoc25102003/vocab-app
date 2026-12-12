@@ -43,7 +43,7 @@
     "lowSubmissions": "{{due}} · {{submitted}}/{{total}} submitted",
     "missedStreak": "Missed {{count}} in a row · {{className}}",
     "step1": "Create a class with an easy name, like \"10A1 - English\".",
-    "step2": "Send the 6-character class code to students so they can join.",
+    "step2": "Share the invite link so students can join.",
     "step3": "Assign a set with modes and a due date.",
     "startLabel": "Get started with classes",
     "startTitle": "Start teaching in 3 steps",
@@ -68,7 +68,7 @@
     "noRecent": "No submissions yet.",
     "late": " · late",
     "stepDone": "Done",
-    "seeCode": "See class code",
+    "seeCode": "Get the invite link",
     "assignFirst": "Assign a set"
   },
   "teacher": {
@@ -92,7 +92,7 @@
     "noArchived": "No archived classes",
     "noArchivedHint": "Classes you archive will appear here.",
     "empty": "You have no classes yet",
-    "emptyHint": "Create a class and send the code to your students.",
+    "emptyHint": "Tap Create class, then share the invite link with your students.",
     "archived": "Archived classes",
     "active": "Active classes",
     "archivedTab": "Archived",
@@ -119,7 +119,7 @@
     "joined": "Joined {{name}}",
     "codeNotFound": "No class uses this code. Ask your teacher for the latest one.",
     "joinTitle": "Join a class",
-    "joinDescription": "Enter the {{length}}-character code from your teacher.",
+    "joinDescription": "Enter the {{length}}-character code or paste the link your teacher sent.",
     "code": "Class code",
     "join": "Join",
     "groups": {
@@ -160,7 +160,7 @@
     "joinedFailed": "Could not load your classes",
     "joinedNoMatch": "No class matches \"{{q}}\".",
     "noClasses": "You have not joined a class",
-    "noClassesHint": "Use Join a class at the top and enter the code from your teacher.",
+    "noClassesHint": "Tap Join a class at the top to enter a code, paste an invite link or find your teacher.",
     "joinedTitle": "Your classes",
     "colClass": "Class",
     "colTeacher": "Teacher",
@@ -173,7 +173,32 @@
       "progress": "Progress",
       "due": "Due",
       "status": "Status"
-    }
+    },
+    "invitePreview": "{{name}}, taught by {{teacher}}",
+    "noCode": "No code or link?",
+    "findTeacher": "Find your teacher",
+    "findTitle": "Find a teacher",
+    "findHint": "Send a request. You join once the teacher accepts.",
+    "teacherName": "Teacher name",
+    "search": "Search",
+    "searching": "Searching for teachers",
+    "searchFailed": "Could not search for teachers",
+    "noTeacher": "No teacher named \"{{q}}\". Ask your teacher to send an invite link to the class group.",
+    "teacherSets": "{{count}} public word sets",
+    "ask": "Ask to join",
+    "askFor": "Ask to join {{teacher}}’s class",
+    "requestSent": "Request sent to {{teacher}}",
+    "requestStatus": {
+      "pending": "Sent",
+      "declined": "Not accepted"
+    },
+    "requestsTitle": "Class requests",
+    "request": {
+      "pending": "Waiting for {{teacher}} to accept",
+      "declined": "{{teacher}} did not accept. Ask for an invite link or a code."
+    },
+    "withdraw": "Withdraw",
+    "withdrawFrom": "Withdraw the request to {{teacher}}"
   },
   "sort": {
     "due": "Due soonest",
@@ -300,7 +325,7 @@
     "copyFailed": "Could not copy. Copy the class code by hand.",
     "inviteTitle": "Invite students to {{name}}",
     "inviteArchived": "The class is archived, so the code does not accept new students. Reopen it to invite.",
-    "inviteHint": "Students open Classes, press \"Join a class\" and enter this code.",
+    "inviteHint": "Post the link in your class group. Students tap it to join, no code needed.",
     "regenerate": "New code",
     "copy": "Copy code",
     "saved": "Class saved",
@@ -335,7 +360,12 @@
     "leaderboardSwitchHint": "Turn off if you don't want students to compare XP. You can still see it.",
     "leaderboardSaved": "Leaderboard setting saved",
     "leaderboardSaveFailed": "Could not save, please try again",
-    "progressTab": "Progress"
+    "progressTab": "Progress",
+    "shareLink": "Share invite link",
+    "copyLink": "Copy invite link",
+    "linkCopied": "Invite link copied. Paste it in your class group.",
+    "shareText": "Join {{name}} on Nhớ Từ to study vocabulary:",
+    "codeHint": "Or read out this code"
   },
   "members": {
     "sort": {
@@ -370,7 +400,7 @@
     "failed": "Could not load students",
     "noMatch": "No student matches \"{{q}}\".",
     "empty": "No students yet",
-    "emptyHint": "Send the code {{code}} to students so they can join.",
+    "emptyHint": "Tap Invite students to share the link, or read out the code {{code}}.",
     "name": "Name",
     "joined": "Joined",
     "lateCol": "Late",
@@ -618,5 +648,31 @@
       "bad": "Not passed",
       "ungraded": "Grammar not graded"
     }
+  },
+  "requests": {
+    "title": "{{count}} students want to join",
+    "hint": "Only accept students you know. They will see the class assignments.",
+    "accept": "Accept",
+    "acceptTo": "Accept to {{className}}",
+    "decline": "Decline",
+    "pickClass": "Pick a class for {{student}}",
+    "accepted": "{{student}} joined {{className}}"
+  },
+  "landing": {
+    "metaTitle": "Class invitation",
+    "metaDescription": "Your teacher invites you to a vocabulary class on Nhớ Từ.",
+    "loading": "Opening the invitation",
+    "failed": "Could not open the invitation",
+    "missingTitle": "This invite link no longer works",
+    "missingHint": "Your teacher may have changed the class code. Ask for the latest link.",
+    "explore": "Browse word sets",
+    "title": "You are invited to {{name}}",
+    "description": "{{teacher}} will assign word sets and follow your progress. Free.",
+    "register": "Create an account and join",
+    "login": "I already have an account"
+  },
+  "linkCheck": {
+    "ok": "The invite link works. Students who tap it can join {{name}}. Teacher accounts cannot join with it.",
+    "failed": "This invite link no longer works. Open the class and tap Invite students for a new one."
   }
 }

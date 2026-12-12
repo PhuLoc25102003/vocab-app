@@ -344,6 +344,10 @@ Dùng `Menu`, `MenuContent`, `MenuItem`, `MenuRadioItem` trong `components/ui/me
 
 Header của trang chỉ có tối đa hai nút: một nút chính của trang và một nút menu "Thao tác khác" (icon ba chấm, có `aria-label`). Thao tác ít dùng như nhập thêm thẻ, tải về máy, xoá nằm trong menu. Thông tin có thể đổi nhanh như thư mục là chip trên dòng thông tin, bấm để mở menu chọn.
 
+`MenuChip` trong `MenuRadioGroup` là bộ lọc dạng viên ngay trong menu. Bảng thông báo dùng nền đặc `bg` (`surface` trong mờ, chữ phía sau sẽ xuyên qua) vì là danh sách để đọc, cao `min(32rem, 65dvh)` để luôn chừa chỗ bấm ra ngoài; dòng chưa đọc có nền `primary-soft`, chữ đậm, biểu tượng màu theo nhóm và chấm `primary`, dòng đã đọc chữ `text-muted`, biểu tượng xám.
+
+Trên điện thoại `PageHeader` gom `actions` vào nút ba chấm. Việc chính của trang (Tạo lớp, Tham gia lớp) truyền qua `primaryAction` để luôn hiện.
+
 ## Hộp thoại xác nhận
 
 Mọi thao tác xoá hoặc không hoàn tác được (xoá bộ từ, thư mục, thẻ đã có nội dung, đăng xuất mọi thiết bị, xoá tài khoản) hỏi lại bằng `ConfirmDialog` trong `components/common/confirm-dialog.tsx`. Không thay nội dung tại chỗ bằng câu hỏi vì làm xô lệch bố cục.

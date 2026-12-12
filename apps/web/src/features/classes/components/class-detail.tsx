@@ -13,23 +13,13 @@ import {
   type CreateClassInput,
   type UpdateClassInput,
 } from '@vocab/shared';
-import {
-  Archive,
-  ArchiveRestore,
-  Copy,
-  MoreHorizontal,
-  Pencil,
-  RefreshCw,
-  UserPlus,
-  X,
-} from 'lucide-react';
+import { Archive, ArchiveRestore, MoreHorizontal, Pencil, RefreshCw, UserPlus } from 'lucide-react';
 import type { Route } from 'next';
 import { GlassTabGroup, GlassTabIndicator } from '@/components/ui/glass-tabs';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { getI18n } from 'react-i18next';
 import { toast } from 'sonner';
 import { BackLink } from '@/components/common/back-link';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
@@ -38,9 +28,9 @@ import { ErrorState } from '@/components/common/error-state';
 import { LoadingState } from '@/components/common/loading-state';
 import { FormDialog } from '@/components/common/form-dialog';
 import { FormField, TextareaField } from '@/components/common/form-field';
+import { InviteDialog } from './invite-dialog';
 import { JoinCodeBadge } from './join-code-badge';
 import { Button } from '@/components/ui/button';
-import { Dialog } from '@/components/ui/dialog';
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/components/ui/menu';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formErrorMessage } from '@/lib/form-errors';
@@ -59,73 +49,6 @@ function useClassMutation<T>(mutationFn: (value: T) => Promise<unknown>) {
     mutationFn,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: classKeys.all }),
   });
-}
-
-async function copyCode(code: string) {
-  const t = getI18n().getFixedT(null, 'classes');
-  try {
-    await navigator.clipboard.writeText(code);
-    toast.success(t('copy.done', { code }));
-  } catch {
-    toast.error(t('detail.copyFailed'));
-  }
-}
-
-/** Mã lớn để chiếu lên bảng, sao chép và đổi mã (việc 5.16b). */
-function InviteDialog({
-  klass,
-  open,
-  onOpenChange,
-  onRegenerate,
-}: {
-  klass: Class;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onRegenerate: () => void;
-}) {
-  const { t } = useTranslation(['classes', 'common']);
-  const titleId = useId();
-  return (
-    <Dialog
-      open={open}
-      onRequestClose={() => onOpenChange(false)}
-      labelledBy={titleId}
-      layout="sheet"
-    >
-      <div className="flex flex-col gap-5 p-6">
-        <div className="flex items-start justify-between gap-3">
-          <h2 id={titleId} className="text-h3">
-            {t('detail.inviteTitle', { name: klass.name })}
-          </h2>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t('common:actions.close')}
-            className="-mt-2 -mr-3 shrink-0"
-            onClick={() => onOpenChange(false)}
-          >
-            <X aria-hidden className="size-5" />
-          </Button>
-        </div>
-        <p className="text-text-muted">
-          {klass.archivedAt ? t('detail.inviteArchived') : t('detail.inviteHint')}
-        </p>
-        <p className="rounded-md bg-primary-soft py-6 text-center font-mono text-card tracking-[0.25em] text-primary">
-          {klass.joinCode}
-        </p>
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button variant="secondary" onClick={onRegenerate}>
-            <RefreshCw aria-hidden className="size-4" />
-            {t('detail.regenerate')}
-          </Button>
-          <Button onClick={() => void copyCode(klass.joinCode)}>
-            <Copy aria-hidden className="size-4" />
-            {t('detail.copy')}
-          </Button>
-        </div>
-      </div>
-    </Dialog>
-  );
 }
 
 type EditClassForm = { name: string; description?: string };
@@ -195,7 +118,10 @@ type Dialogs = 'invite' | 'edit' | 'regenerate' | 'archive' | null;
 /** Tiêu đề lớp: tên, dòng thông tin có chip mã, nút "Mời học sinh" và menu "⋯". */
 function ClassHeader({ klass }: { klass: Class }) {
   const { t } = useTranslation('classes');
-  const [dialog, setDialog] = useState<Dialogs>(null);
+  // Vừa tạo lớp xong thì mở sẵn hộp mời, bước tiếp theo của giáo viên.
+  const router = useRouter();
+  const invited = useSearchParams().get('invite') === '1';
+  const [dialog, setDialog] = useState<Dialogs>(invited ? 'invite' : null);
   const regenerate = useClassMutation(() => regenerateJoinCode(klass.id));
   const archive = useClassMutation((value: boolean) => updateClass(klass.id, { archived: value }));
   const archived = klass.archivedAt !== null;
@@ -279,7 +205,11 @@ function ClassHeader({ klass }: { klass: Class }) {
       <InviteDialog
         klass={klass}
         open={dialog === 'invite'}
-        onOpenChange={(open) => setDialog(open ? 'invite' : null)}
+        onOpenChange={(open) => {
+          setDialog(open ? 'invite' : null);
+          // Bỏ tham số để tải lại trang không mở hộp mời lần nữa.
+          if (!open && invited) router.replace(`/classes/${klass.id}` as Route);
+        }}
         onRegenerate={() => setDialog('regenerate')}
       />
       <EditClassDialog

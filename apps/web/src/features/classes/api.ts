@@ -57,6 +57,17 @@ import {
   classReportResponseSchema,
   type ClassReport,
 } from '@vocab/shared';
+import {
+  classInviteResponseSchema,
+  myJoinRequestListSchema,
+  myJoinRequestResponseSchema,
+  teacherJoinRequestListSchema,
+  teacherSearchListSchema,
+  type ClassInvite,
+  type MyJoinRequest,
+  type TeacherJoinRequestList,
+  type TeacherSearchResult,
+} from '@vocab/shared';
 import { http } from '@/lib/http';
 
 export const CLASSES_PAGE_SIZE = 20;
@@ -80,6 +91,10 @@ export const classKeys = {
   joinedQuery: (page: number, q: string, limit: number) =>
     ['classes', 'joined', page, q, limit] as const,
   joinedOptions: ['classes', 'joined', 'options'] as const,
+  invite: (code: string) => ['class-invite', code] as const,
+  teachers: (q: string) => ['class-teachers', q] as const,
+  joinRequests: ['classes', 'join-requests'] as const,
+  teacherJoinRequests: ['classes', 'teacher-join-requests'] as const,
   member: (id: string, userId: string) => ['classes', 'member', id, userId] as const,
   progress: (id: string) => ['classes', 'progress', id] as const,
   report: (id: string, days: ReportRange) => ['classes', 'report', id, days] as const,
@@ -368,4 +383,52 @@ export async function getClassLeaderboard(
 /** Báo cáo lớp 7 hoặc 30 ngày cho giáo viên (issue #501). */
 export async function getClassReport(id: string, days: ReportRange): Promise<ClassReport> {
   return classReportResponseSchema.parse(await http(`${classPath(id)}/report?days=${days}`)).data;
+}
+
+/** Tên lớp và giáo viên từ mã trong link mời, khách gọi được. */
+export async function getClassInvite(code: string): Promise<ClassInvite> {
+  const body = await http(`/classes/invites/${encodeURIComponent(code)}`, { skipAuth: true });
+  return classInviteResponseSchema.parse(body).data;
+}
+
+export async function searchTeachers(q: string): Promise<TeacherSearchResult[]> {
+  const params = new URLSearchParams({ q, page: '1', limit: '20' });
+  return teacherSearchListSchema.parse(await http(`/classes/teachers?${params.toString()}`)).data;
+}
+
+export async function createJoinRequest(teacherId: string): Promise<MyJoinRequest> {
+  const body = await http('/classes/join-requests', {
+    method: 'POST',
+    body: JSON.stringify({ teacherId }),
+  });
+  return myJoinRequestResponseSchema.parse(body).data;
+}
+
+export async function listMyJoinRequests(): Promise<MyJoinRequest[]> {
+  return myJoinRequestListSchema.parse(await http('/classes/join-requests?page=1&limit=20')).data;
+}
+
+export const myJoinRequestsQuery = {
+  queryKey: classKeys.joinRequests,
+  queryFn: listMyJoinRequests,
+};
+
+export async function withdrawJoinRequest(id: string): Promise<void> {
+  await http(`/classes/join-requests/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+
+export async function listTeacherJoinRequests(): Promise<TeacherJoinRequestList> {
+  const body = await http('/teacher/join-requests?page=1&limit=50');
+  return teacherJoinRequestListSchema.parse(body);
+}
+
+export async function acceptJoinRequest(id: string, classId: string): Promise<void> {
+  await http(`/teacher/join-requests/${encodeURIComponent(id)}/accept`, {
+    method: 'POST',
+    body: JSON.stringify({ classId }),
+  });
+}
+
+export async function declineJoinRequest(id: string): Promise<void> {
+  await http(`/teacher/join-requests/${encodeURIComponent(id)}/decline`, { method: 'POST' });
 }

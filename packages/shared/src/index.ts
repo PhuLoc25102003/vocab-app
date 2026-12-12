@@ -13,6 +13,7 @@ export * from './import/template';
 export * from './schemas/admin';
 export * from './schemas/folder';
 export * from './schemas/class';
+export * from './schemas/join-request';
 export * from './schemas/class-report';
 export * from './schemas/usage';
 export * from './classes';

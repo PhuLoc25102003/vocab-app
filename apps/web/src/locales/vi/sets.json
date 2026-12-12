@@ -392,9 +392,11 @@
     "becomeTeacher": "Bật tài khoản giáo viên để xem từng em"
   },
   "invite": {
-    "text": "{{teacherName}} có lớp trên app. Xin mã lớp để thầy cô thấy tiến độ của bạn.",
-    "join": "Nhập mã lớp",
-    "dismiss": "Ẩn lời mời"
+    "text": "{{teacherName}} có lớp trên app. Xin vào lớp để nhận bài và được theo dõi tiến độ.",
+    "join": "Xin vào lớp",
+    "dismiss": "Ẩn lời mời",
+    "pending": "Đã gửi yêu cầu tới {{teacherName}}. Được duyệt là bạn có thông báo.",
+    "declined": "{{teacherName}} chưa nhận yêu cầu. Hãy xin thầy cô link mời hoặc mã lớp."
   },
   "try": {
     "title": "Học thử 2 phút, không cần tài khoản",
@@ -409,8 +411,8 @@
       "hint": "Vào học luôn, khoảng vài phút"
     },
     "join": {
-      "label": "Nhập mã lớp",
-      "hint": "Thầy cô đã gửi mã cho bạn"
+      "label": "Vào lớp của thầy cô",
+      "hint": "Bằng mã, link mời, hoặc tìm thầy cô"
     },
     "teacher": {
       "label": "Tôi là giáo viên",

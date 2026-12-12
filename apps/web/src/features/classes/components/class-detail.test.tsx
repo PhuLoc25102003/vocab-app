@@ -209,7 +209,9 @@ describe('ClassDetail', () => {
     renderDetail();
 
     expect(
-      await screen.findByText('Gửi mã ABC234 cho học sinh để các em tham gia lớp.'),
+      await screen.findByText(
+        'Bấm Mời học sinh để gửi link vào lớp, hoặc đọc mã ABC234 cho các em.',
+      ),
     ).toBeInTheDocument();
   });
 
