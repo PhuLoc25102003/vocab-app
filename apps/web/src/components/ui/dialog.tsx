@@ -74,6 +74,15 @@ function DialogPortal({
         event.preventDefault();
         onRequestClose();
       }}
+      // Bắt Esc ngay tại dialog (trên portal document.body) trước khi lan tới document — nơi
+      // DismissableLayer của Radix menu đang đóng có thể gọi preventDefault làm Chromium bỏ qua `cancel`.
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && !event.defaultPrevented) {
+          event.preventDefault();
+          event.stopPropagation();
+          onRequestClose();
+        }
+      }}
       // Bấm vào nền mờ (chính thẻ dialog) thì xin đóng.
       onClick={(event) => {
         if (event.target === event.currentTarget) {

@@ -1,4 +1,4 @@
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { Dialog } from './dialog';
 
@@ -42,5 +42,18 @@ describe('Dialog', () => {
     const dialog = document.body.querySelector('dialog');
     expect(dialog?.className).toContain('max-h-[calc(100dvh-2rem)]');
     expect(dialog?.className).toContain('overflow-y-auto');
+  });
+
+  it('gọi onRequestClose khi bấm Escape ngay cả khi lớp nền có listener trên document', () => {
+    const onRequestClose = vi.fn();
+    render(
+      <Dialog open={true} onRequestClose={onRequestClose} labelledBy="dlg-title">
+        <h2 id="dlg-title">Esc Title</h2>
+        <button type="button">Cancel</button>
+      </Dialog>,
+    );
+
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Cancel' }), { key: 'Escape' });
+    expect(onRequestClose).toHaveBeenCalledTimes(1);
   });
 });
