@@ -13,7 +13,7 @@ import {
   type CreateClassInput,
   type UpdateClassInput,
 } from '@vocab/shared';
-import { Archive, ArchiveRestore, MoreHorizontal, Pencil, RefreshCw, UserPlus } from 'lucide-react';
+import { Archive, ArchiveRestore, MoreHorizontal, Pencil, UserPlus } from 'lucide-react';
 import type { Route } from 'next';
 import { GlassTabGroup, GlassTabIndicator } from '@/components/ui/glass-tabs';
 import Link from 'next/link';
@@ -158,10 +158,6 @@ function ClassHeader({ klass }: { klass: Class }) {
               <MenuItem onSelect={openLater('edit')}>
                 <Pencil aria-hidden className="size-4" />
                 {t('detail.edit')}
-              </MenuItem>
-              <MenuItem onSelect={openLater('regenerate')}>
-                <RefreshCw aria-hidden className="size-4" />
-                {t('detail.regenerateCode')}
               </MenuItem>
               <MenuSeparator />
               {archived ? (

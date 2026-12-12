@@ -65,7 +65,9 @@ describe('TeacherOverview', () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(listClassOptions).mockResolvedValue([{ id: 'c1', name: 'Fa1' }]);
-    vi.mocked(listMySetsForAssigning).mockResolvedValue([]);
+    vi.mocked(listMySetsForAssigning).mockResolvedValue([
+      { id: 's1', title: 'Unit 1', visibility: 'PUBLIC', cardCount: 10 },
+    ]);
   });
 
   it('hiện ô số liệu, cần chú ý, sắp đến hạn và bài vừa nộp', async () => {
