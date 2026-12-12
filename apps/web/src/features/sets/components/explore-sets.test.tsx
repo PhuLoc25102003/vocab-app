@@ -67,10 +67,10 @@ describe('ExploreSets', () => {
       'href',
       '/public/sets/s1',
     );
-    // Một chạm vào học thử, không phải mở bộ rồi chọn chế độ; giáo viên có lối riêng.
+    // Một chạm vào trang bộ từ công khai để thử đủ các kỹ năng; giáo viên có lối riêng.
     expect(screen.getByRole('link', { name: 'Học thử ngay' })).toHaveAttribute(
       'href',
-      '/public/sets/s1/study/flashcard',
+      '/public/sets/s1',
     );
     expect(screen.getByRole('link', { name: 'Tôi là giáo viên' })).toHaveAttribute(
       'href',
