@@ -242,6 +242,22 @@ export function WordRainGame({
     let last = performance.now();
     let slowFor = 0;
     let hudAt = 0;
+    let lastHudKey = '';
+    let cachedW = canvas.clientWidth;
+    let cachedH = canvas.clientHeight;
+
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined'
+        ? new ResizeObserver((entries) => {
+            const rect = entries[0]?.contentRect;
+            if (rect) {
+              cachedW = rect.width;
+              cachedH = rect.height;
+            }
+          })
+        : null;
+    resizeObserver?.observe(canvas);
+
     const loop = (now: number) => {
       const dt = now - last;
       last = now;
@@ -251,8 +267,8 @@ export function WordRainGame({
 
       // Giới hạn DPR tối đa 2 để màn hình 3x trên điện thoại không phải vẽ gấp 9 lần số pixel.
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
-      const width = canvas.clientWidth;
-      const height = canvas.clientHeight;
+      const width = cachedW || canvas.clientWidth;
+      const height = cachedH || canvas.clientHeight;
       if (
         canvas.width !== Math.round(width * ratio) ||
         canvas.height !== Math.round(height * ratio)
@@ -262,7 +278,10 @@ export function WordRainGame({
       }
       context.setTransform(ratio, 0, 0, ratio, 0, 0);
 
-      update(tick(stateRef.current, dt, Math.random));
+      const isPlaying = stateRef.current.status === 'playing';
+      if (isPlaying) {
+        update(tick(stateRef.current, dt, Math.random));
+      }
       drawFrame(
         context,
         stateRef.current,
@@ -270,17 +289,23 @@ export function WordRainGame({
         palette,
         { width, height },
         now,
-        dt / 1000,
+        isPlaying ? dt / 1000 : 0,
       );
       if (now - hudAt > 100) {
         hudAt = now;
-        setHud(stateRef.current);
+        const s = stateRef.current;
+        const hudKey = `${s.status}|${s.score}|${s.combo}|${s.wave}|${s.shields}|${s.lockedId ?? ''}|${s.typed}`;
+        if (hudKey !== lastHudKey) {
+          lastHudKey = hudKey;
+          setHud(s);
+        }
       }
       frame = requestAnimationFrame(loop);
     };
     frame = requestAnimationFrame(loop);
     return () => {
       cancelAnimationFrame(frame);
+      resizeObserver?.disconnect();
       themeObserver.disconnect();
     };
     // Vòng lặp chạy một lần cho mỗi ván; `update` đọc ref nên không cần chạy lại.
@@ -390,7 +415,7 @@ export function WordRainGame({
         style={{
           height: viewportHeight
             ? Math.max(
-                320,
+                180,
                 Math.min(
                   620,
                   viewportHeight -
@@ -398,7 +423,7 @@ export function WordRainGame({
                     (style === 'TYPE' && gameKeyboard ? GAME_KEYBOARD_HEIGHT : 0),
                 ),
               )
-            : 'min(68vh, 620px)',
+            : 'min(68dvh, 620px)',
         }}
         onClick={() => style === 'TYPE' && inputRef.current?.focus()}
       >
@@ -409,7 +434,7 @@ export function WordRainGame({
           className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-2 sm:p-3"
           aria-label={t('wordRain.hud')}
         >
-          <dl className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-full border border-game-glow/30 bg-game-panel px-3 py-1.5 text-small">
+          <dl className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-full border border-game-glow/30 bg-game-panel px-2.5 py-1 text-tiny sm:gap-x-3 sm:px-3 sm:py-1.5 sm:text-small">
             <div className="flex items-center gap-1.5">
               <dt className="sr-only">{t('wordRain.score')}</dt>
               <Trophy aria-hidden className="size-4 text-highlight" />

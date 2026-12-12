@@ -62,8 +62,8 @@ export function StudyResult({
           className="h-2.5 w-full overflow-hidden rounded-full bg-primary-soft"
         >
           <div
-            className="h-full bg-primary transition-[width] duration-base ease-standard"
-            style={{ width: `${percent}%` }}
+            className="h-full w-full origin-left bg-primary transition-transform duration-base ease-standard"
+            style={{ transform: `scaleX(${percent / 100})` }}
           />
         </div>
         <p className="text-text-muted">

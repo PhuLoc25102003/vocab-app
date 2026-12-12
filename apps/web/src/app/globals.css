@@ -69,11 +69,10 @@
   --glass-drop: rgb(15 23 42 / 0.2);
   --glass-drop-near: rgb(15 23 42 / 0.07);
   /*
-   * Vân nước trên mặt kính: nhiễu fractal kéo dãn ngang, cắt thành các dải đồng mức lượn sóng
-   * như gợn nước. Nền sáng dùng vân xám xanh, nền tối dùng vân trắng. Ô 320 px nối liền
-   * (`stitchTiles`) nên lặp lại không thấy mối nối.
+   * Kính Liquid Glass nhẹ GPU: bỏ SVG nhiễu fractal CPU (vốn phải raster lại trên từng nút),
+   * giữ trọn vệt sáng chéo, viền khúc xạ 4 cạnh và độ trong sâu sắc nét ở mọi màn hình 60/120Hz.
    */
-  --glass-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.011' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .39 0 0 0 0 .45 0 0 0 0 .6 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 .85 0 .85 0 .85 0 .85 0 .85 0 .85 0 .85 0 .85 0 .85 0 .85 0'/%3E%3C/feComponentTransfer%3E%3CfeGaussianBlur stdDeviation='1.5'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23w)' opacity='.22'/%3E%3C/svg%3E");
+  --glass-texture: none;
   --elevation-raised:
     inset 0 1px 0 0 rgb(255 255 255 / 0.9), 0 16px 40px -8px rgb(15 23 42 / 0.12),
     0 0 0 1px var(--border);
@@ -105,7 +104,7 @@
   --glass-shadow-tint:
     inset 0 1px 0 0 var(--glass-tint-highlight), inset 0 -1px 0 0 var(--glass-tint-edge),
     inset 0 0 10px 0 var(--glass-tint-thickness), 0 0 0 0.5px var(--glass-hairline);
-  --glass-texture-tint: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.011' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 .85 0 .85 0 .85 0 .85 0 .85 0 .85 0 .85 0 .85 0 .85 0 .85 0'/%3E%3C/feComponentTransfer%3E%3CfeGaussianBlur stdDeviation='1.5'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23w)' opacity='.12'/%3E%3C/svg%3E");
+  --glass-texture-tint: none;
   /* Lớp phủ khi rê chuột lên nút kính; nút xoá đổi sang `--danger-soft`. */
   --glass-hover: var(--primary-soft);
 }
@@ -156,7 +155,7 @@
     --glass-hairline: rgb(0 0 0 / 0.5);
     --glass-drop: rgb(0 0 0 / 0.55);
     --glass-drop-near: rgb(0 0 0 / 0.3);
-    --glass-texture: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='320' height='320'%3E%3Cfilter id='w' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.004 0.011' numOctaves='2' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1 0 0 0 0'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='table' tableValues='0 .85 0 .85 0 .85 0 .85 0 .85 0 .85 0 .85 0 .85 0 .85 0 .85 0'/%3E%3C/feComponentTransfer%3E%3CfeGaussianBlur stdDeviation='1.5'/%3E%3C/filter%3E%3Crect width='320' height='320' filter='url(%23w)' opacity='.09'/%3E%3C/svg%3E");
+    --glass-texture: none;
     --elevation-raised:
       inset 0 1px 0 0 rgb(255 255 255 / 0.1), 0 20px 44px -8px rgb(0 0 0 / 0.55),
       0 0 0 1px var(--border);
@@ -469,7 +468,7 @@
       auto,
       320px 320px,
       auto;
-    transition-property: background-color, border-color, box-shadow, color, scale;
+    transition-property: background-color, border-color, color, scale;
     transition-duration: var(--duration-fast);
     transition-timing-function: var(--ease-liquid);
   }
@@ -767,26 +766,39 @@
   }
 }
 
-/* Luyện nói: vòng toả quanh nút micro khi đang nghe. Giảm chuyển động thì thay bằng viền đậm đứng yên. */
+/* Luyện nói: vòng toả GPU (`transform` + `opacity`) quanh nút micro khi đang nghe. Giảm chuyển động thì thay bằng viền đứng yên. */
 @keyframes mic-pulse {
   0% {
-    box-shadow: 0 0 0 0 color-mix(in oklab, var(--primary) 45%, transparent);
+    transform: scale(1);
+    opacity: 0.5;
   }
   100% {
-    box-shadow: 0 0 0 16px color-mix(in oklab, var(--primary) 0%, transparent);
+    transform: scale(1.48);
+    opacity: 0;
   }
 }
 
 @layer components {
   .mic-listening {
+    position: relative;
+  }
+
+  .mic-listening::after {
+    content: '';
+    position: absolute;
+    inset: -2px;
+    border-radius: inherit;
+    border: 3px solid var(--primary);
+    pointer-events: none;
     animation: mic-pulse 1.2s var(--ease-standard, ease-out) infinite;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mic-listening {
+  .mic-listening::after {
     animation: none;
-    box-shadow: 0 0 0 4px var(--primary-soft);
+    opacity: 0.35;
+    transform: scale(1.12);
   }
 }
 
@@ -811,13 +823,12 @@
   }
 }
 
+/* Chuyển động vào nhẹ cho hero mà không ẩn `opacity: 0` gây trễ LCP. */
 @keyframes landing-enter {
   from {
-    opacity: 0;
-    translate: 0 16px;
+    translate: 0 10px;
   }
   to {
-    opacity: 1;
     translate: 0 0;
   }
 }

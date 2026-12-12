@@ -88,8 +88,8 @@ function HandInPanel({
         className="h-2 w-full overflow-hidden rounded-full bg-border"
       >
         <div
-          className="h-full bg-primary transition-[width] duration-base ease-standard"
-          style={{ width: `${memberCount ? (handedIn / memberCount) * 100 : 0}%` }}
+          className="h-full w-full origin-left bg-primary transition-transform duration-base ease-standard"
+          style={{ transform: `scaleX(${memberCount ? handedIn / memberCount : 0})` }}
         />
       </div>
       <p className="text-small text-text-muted">

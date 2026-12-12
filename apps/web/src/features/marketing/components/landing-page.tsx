@@ -375,7 +375,10 @@ function FeaturesSection() {
           </div>
         </li>
         <li className={tile}>
-          <Flame aria-hidden className="landing-flame size-10 fill-highlight/30 text-highlight" />
+          <Flame
+            aria-hidden
+            className="landing-flame size-10 fill-warning/25 text-warning dark:fill-highlight/30 dark:text-highlight"
+          />
           <FeatureText id="streak" />
           <div className="mt-auto flex items-center gap-1.5" aria-hidden>
             {Array.from({ length: 7 }, (_, day) => (
@@ -438,38 +441,30 @@ function StartSection({ motion }: { motion: boolean }) {
   const { t } = useTranslation('marketing');
   const stamp = useRef<HTMLSpanElement>(null);
 
-  // Thẻ quay về cuối hành trình và được đóng dấu khi cuộn tới.
+  // Thẻ quay về cuối hành trình và được đóng dấu khi cuộn tới bằng IntersectionObserver (0 KB GSAP).
   useEffect(() => {
     const element = stamp.current;
-    if (!motion || !element) return;
-    let cancelled = false;
-    let cleanup: (() => void) | undefined;
+    if (!motion || !element || typeof IntersectionObserver === 'undefined') return;
+    element.style.transition =
+      'transform 350ms cubic-bezier(0.22, 1.35, 0.36, 1), opacity 240ms ease-out';
+    element.style.transform = 'scale(2.1) rotate(-12deg)';
+    element.style.opacity = '0';
 
-    void Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(
-      ([{ default: gsap }, { ScrollTrigger }]) => {
-        if (cancelled) return;
-        gsap.registerPlugin(ScrollTrigger);
-        const tween = gsap.from(element, {
-          scale: 2.4,
-          autoAlpha: 0,
-          duration: 0.35,
-          ease: 'back.out(2)',
-          scrollTrigger: {
-            trigger: element,
-            start: 'top 80%',
-            toggleActions: 'play none none reverse',
-          },
-        });
-        cleanup = () => {
-          tween.scrollTrigger?.kill();
-          tween.kill();
-        };
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) {
+          element.style.transform = 'scale(1) rotate(-12deg)';
+          element.style.opacity = '1';
+        }
       },
+      { threshold: 0.5 },
     );
-
+    observer.observe(element);
     return () => {
-      cancelled = true;
-      cleanup?.();
+      observer.disconnect();
+      element.style.transition = '';
+      element.style.transform = '';
+      element.style.opacity = '';
     };
   }, [motion]);
 
@@ -501,42 +496,8 @@ function StartSection({ motion }: { motion: boolean }) {
   );
 }
 
-/** Cuộn mượt cho trang giới thiệu trên thiết bị có chuột, đồng bộ với ScrollTrigger; tắt khi giảm chuyển động hoặc cảm ứng. */
-function useSmoothScroll(enabled: boolean) {
-  useEffect(() => {
-    if (!enabled) return;
-    if (typeof window.matchMedia === 'function' && !window.matchMedia('(pointer: fine)').matches) {
-      return;
-    }
-    let cancelled = false;
-    let cleanup: (() => void) | undefined;
-
-    void Promise.all([import('gsap'), import('gsap/ScrollTrigger'), import('lenis')]).then(
-      ([{ default: gsap }, { ScrollTrigger }, { default: Lenis }]) => {
-        if (cancelled) return;
-        gsap.registerPlugin(ScrollTrigger);
-        const lenis = new Lenis({ autoRaf: false });
-        lenis.on('scroll', ScrollTrigger.update);
-        const tick = (time: number) => lenis.raf(time * 1000);
-        gsap.ticker.add(tick);
-        gsap.ticker.lagSmoothing(0);
-        cleanup = () => {
-          gsap.ticker.remove(tick);
-          lenis.destroy();
-        };
-      },
-    );
-
-    return () => {
-      cancelled = true;
-      cleanup?.();
-    };
-  }, [enabled]);
-}
-
 export function LandingPage() {
   const motion = useScrollMotion();
-  useSmoothScroll(motion);
   return (
     <MarketingShell>
       <main className="flex flex-1 flex-col">

@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from 'react';
 
-const QUERY = '(prefers-reduced-motion: no-preference)';
+const QUERY = '(prefers-reduced-motion: no-preference) and (pointer: fine) and (min-width: 768px)';
 
 function subscribe(onChange: () => void) {
   if (typeof window.matchMedia !== 'function') return () => undefined;

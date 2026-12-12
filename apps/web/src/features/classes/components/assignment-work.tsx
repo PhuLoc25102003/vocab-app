@@ -127,8 +127,8 @@ function SubmitPanel({ assignment }: { assignment: MyAssignmentDetail }) {
         className="h-2 w-full overflow-hidden rounded-full bg-border"
       >
         <div
-          className="h-full bg-primary transition-[width] duration-base ease-standard"
-          style={{ width: `${progress.length ? (doneCount / progress.length) * 100 : 0}%` }}
+          className="h-full w-full origin-left bg-primary transition-transform duration-base ease-standard"
+          style={{ transform: `scaleX(${progress.length ? doneCount / progress.length : 0})` }}
         />
       </div>
       {assignment.dueAt ? (
