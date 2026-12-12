@@ -406,6 +406,7 @@
   },
   "first": {
     "title": "Where would you like to start?",
+    "dismiss": "Hide getting started",
     "study": {
       "label": "Study a word set",
       "hint": "Start right away, a few minutes"
