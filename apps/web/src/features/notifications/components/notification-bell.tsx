@@ -234,7 +234,11 @@ export function NotificationBell() {
           ) : null}
         </Button>
       </MenuTrigger>
-      <MenuContent className="flex h-[min(32rem,65dvh)] max-h-[min(34rem,var(--radix-dropdown-menu-content-available-height),75dvh)] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden bg-surface-solid bg-none p-0 backdrop-filter-none">
+      <MenuContent
+        side="bottom"
+        collisionPadding={{ top: 12, right: 12, bottom: 16, left: 12 }}
+        className="flex h-[min(32rem,65dvh)] max-h-[min(34rem,var(--radix-dropdown-menu-content-available-height),70dvh)] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden bg-surface-solid bg-none p-0 backdrop-filter-none"
+      >
         <div className="flex shrink-0 items-center gap-1 py-1.5 pr-1.5 pl-4">
           <span className="mr-auto text-h3">{t('notifications.title')}</span>
           {count > 0 ? (

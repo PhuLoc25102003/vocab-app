@@ -8,7 +8,17 @@ import { cn } from '@/lib/utils';
 const ITEM_CLASS =
   'flex min-h-11 cursor-pointer items-center gap-3 rounded-2xl px-3 text-body outline-none data-highlighted:bg-primary-soft data-disabled:cursor-default data-disabled:opacity-50';
 
-export const Menu = DropdownMenu.Root;
+/**
+ * Mặc định `modal={false}` để tránh `react-remove-scroll` gắn `overflow: hidden` + `margin-right`
+ * lên `body` (gây đẩy layout sang trái trên Windows và làm hỏng `sticky top-0` của TopBar khi
+ * đang cuộn dở trang).
+ */
+export function Menu({
+  modal = false,
+  ...props
+}: ComponentPropsWithoutRef<typeof DropdownMenu.Root>) {
+  return <DropdownMenu.Root modal={modal} {...props} />;
+}
 export const MenuTrigger = DropdownMenu.Trigger;
 export const MenuRadioGroup = DropdownMenu.RadioGroup;
 export const MenuSub = DropdownMenu.Sub;

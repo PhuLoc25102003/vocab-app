@@ -40,7 +40,7 @@ export function AccountMenu() {
   const shortName = formatShortName(name);
 
   return (
-    <DropdownMenu.Root>
+    <DropdownMenu.Root modal={false}>
       <DropdownMenu.Trigger className="glass-button-ghost flex min-h-11 min-w-11 shrink-0 items-center gap-2 rounded-full px-1 sm:pr-3">
         <UserAvatar name={name} src={user?.avatarUrl} className="size-9 text-small" />
         {/* Tên đọc được là "Tài khoản: <tên>", phần chữ hiện trên nút nằm trong đó. */}

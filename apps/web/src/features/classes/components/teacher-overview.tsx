@@ -274,7 +274,7 @@ export function TeacherOverview() {
   const header = (
     <PageHeader
       title={t('overview.title')}
-      actions={
+      primaryAction={
         overview.isSuccess ? (
           noClasses ? (
             <Button onClick={() => setDialog('create')}>
