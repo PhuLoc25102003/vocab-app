@@ -22,7 +22,8 @@
     "listen": "Listen",
     "slow": "{{label}} slowly",
     "slowLabel": "Slow",
-    "slowTitle": "Listen slowly"
+    "slowTitle": "Listen slowly",
+    "blocked": "Speaker is locked while the mic is on"
   },
   "calendar": {
     "weekdays": "Mo,Tu,We,Th,Fr,Sa,Su",
@@ -57,13 +58,15 @@
     "label": "Copy link"
   },
   "inAppBrowser": {
-    "title": "Open in Chrome or Safari",
-    "description": "You are inside Zalo's built-in browser, which may block your microphone (Speak mode) and feel less smooth.",
-    "guide": "Tap ⋮ (or ⋯) in the top corner → choose Open in browser (Chrome / Safari).",
-    "copyLink": "Copy link",
-    "copied": "Link copied — paste it into Chrome or Safari.",
-    "continueHere": "Continue here",
-    "dismiss": "Dismiss notice"
+    "description": "Open in your browser for faster pages and speaking practice.",
+    "guide": "Tap ⋯ or ⋮ in the corner, then choose “Open in browser”.",
+    "dismiss": "Dismiss notice",
+    "label": "Open in your browser",
+    "open": {
+      "chrome": "Open in Chrome",
+      "safari": "Open in Safari"
+    },
+    "guideCopied": "Link copied. Paste it in your browser, or tap ⋯ in the corner and choose “Open in browser”."
   },
   "dateTime": {
     "noDue": "No due date",
@@ -204,7 +207,7 @@
   },
   "session": {
     "login": "Sign in",
-    "myPage": "To my page",
+    "myPage": "Open app",
     "home": "To home"
   },
   "leaderboard": {
@@ -239,7 +242,7 @@
     "title": "Notifications",
     "open": "Notifications, {{count}} unread",
     "openNone": "Notifications",
-    "markAll": "Mark all as read",
+    "markAll": "Mark all read",
     "empty": "No notifications yet",
     "loading": "Loading notifications",
     "failed": "Could not load notifications",
@@ -254,7 +257,21 @@
       "STREAK_FROZEN": "You missed {{day}}, so a streak freeze was used automatically. Your streak is safe; see freezes left on the dashboard",
       "REVIEW_DUE_streak": "Your {{streakDays}}-day streak is about to end! {{count}} cards to review",
       "REVIEW_DUE_streakOnly": "Your {{streakDays}}-day streak is about to end! Study one session to keep it",
-      "TEACHER_REMINDER": "{{teacherName}} reminds you: {{count}} assignments left in {{className}}"
+      "TEACHER_REMINDER": "{{teacherName}} reminds you: {{count}} assignments left in {{className}}",
+      "JOIN_REQUEST": "{{studentName}} wants to join your class",
+      "JOIN_ACCEPTED": "{{teacherName}} accepted you into {{className}}"
+    },
+    "close": "Close notifications",
+    "filter": "Filter notifications",
+    "emptyFilter": "Nothing here",
+    "more": "Load more",
+    "filters": {
+      "all": "All",
+      "unread": "Unread",
+      "assignment": "Assignments",
+      "class": "Classes",
+      "review": "Reviews",
+      "reward": "Rewards"
     }
   },
   "push": {

@@ -27,6 +27,7 @@ import { classKeys, getTeacherOverview, listClassOptions } from '../api';
 import { dueText } from './class-work';
 import { formatDateTime } from '../format';
 import { AssignDialog } from './assign-dialog';
+import { TeacherJoinRequests } from './join-requests';
 import { CreateClassDialog } from './teacher-classes';
 import { useTranslation } from 'react-i18next';
 
@@ -172,10 +173,13 @@ export function startSteps({ classCount, studentCount, openAssignmentCount }: St
  */
 function GettingStarted({
   progress,
+  inviteHref,
   onCreate,
   onAssign,
 }: {
   progress: StartProgress;
+  /** Hộp mời của lớp đầu tiên, chưa có lớp thì về danh sách lớp. */
+  inviteHref: Route;
   onCreate: () => void;
   onAssign: () => void;
 }) {
@@ -196,7 +200,7 @@ function GettingStarted({
       label: t('overview.step2'),
       action: (
         <Button asChild variant={next === 1 ? 'primary' : 'secondary'}>
-          <Link href="/classes">
+          <Link href={inviteHref}>
             <Users aria-hidden className="size-4" />
             {t('overview.seeCode')}
           </Link>
@@ -325,6 +329,8 @@ export function TeacherOverview() {
     );
   }
   const data = overview.data;
+  const firstClass = classes.data?.[0];
+  const inviteHref = (firstClass ? `/classes/${firstClass.id}?invite=1` : '/classes') as Route;
   if (noClasses) {
     return (
       <>
@@ -332,6 +338,7 @@ export function TeacherOverview() {
         <TrialNotice />
         <GettingStarted
           progress={data}
+          inviteHref={inviteHref}
           onCreate={() => setDialog('create')}
           onAssign={() => setDialog('assign')}
         />
@@ -343,10 +350,12 @@ export function TeacherOverview() {
   return (
     <>
       {header}
+      <TeacherJoinRequests />
       <TrialNotice />
       {startSteps(data).every(Boolean) ? null : (
         <GettingStarted
           progress={data}
+          inviteHref={inviteHref}
           onCreate={() => setDialog('create')}
           onAssign={() => setDialog('assign')}
         />

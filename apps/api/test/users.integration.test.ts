@@ -253,6 +253,25 @@ describe('tài khoản', () => {
         .expect(201);
     });
 
+    it('học sinh đang ở trong lớp thì giữ vai trò, rời lớp rồi mới bật được', async () => {
+      const student = await prisma.user.findUniqueOrThrow({ where: { email: account.email } });
+      const owner = await prisma.user.create({
+        data: { email: 'co-lan@example.com', displayName: 'Cô Lan', role: 'TEACHER' },
+      });
+      const klass = await prisma.class.create({
+        data: { teacherId: owner.id, name: 'Lớp 6A', joinCode: 'ABC234' },
+      });
+      await prisma.classMember.create({ data: { classId: klass.id, userId: student.id } });
+
+      const { body } = await teacher().expect(409);
+      expect(body.error.code).toBe('STUDENT_IN_CLASS');
+      const unchanged = await prisma.user.findUniqueOrThrow({ where: { id: student.id } });
+      expect(unchanged.role).toBe('STUDENT');
+
+      await prisma.classMember.deleteMany({ where: { userId: student.id } });
+      await teacher().expect(200);
+    });
+
     it('giáo viên và ADMIN bấm lại thì giữ nguyên vai trò', async () => {
       await teacher().expect(200);
       const again = await teacher().expect(200);

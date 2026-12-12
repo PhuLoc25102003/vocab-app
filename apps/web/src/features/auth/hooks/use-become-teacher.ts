@@ -5,8 +5,11 @@ import { becomeTeacher } from '../api';
 import { useAuthStore } from '../store';
 import { ACCOUNT_KEY } from './use-account';
 
-/** Bật tài khoản giáo viên rồi cập nhật người dùng trong store để giao diện đổi ngay. */
-export function useBecomeTeacher() {
+/**
+ * Bật tài khoản giáo viên rồi cập nhật người dùng trong store để giao diện đổi ngay. `onDone` đặt ở
+ * đây vì đổi vai trò là nút tự gỡ khỏi trang, callback truyền vào `mutate` sẽ không chạy.
+ */
+export function useBecomeTeacher({ onDone }: { onDone?: () => void } = {}) {
   const { t } = useTranslation('account');
   const queryClient = useQueryClient();
   return useMutation({
@@ -18,6 +21,7 @@ export function useBecomeTeacher() {
         queryClient.invalidateQueries({ queryKey: ['classes'] }),
       ]);
       toast.success(t('becomeTeacher.done'));
+      onDone?.();
     },
   });
 }

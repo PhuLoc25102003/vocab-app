@@ -129,11 +129,43 @@ describe('SpeakModeView', () => {
 
     const mic = screen.getByRole('button', { name: 'Bấm để nói' });
     await userEvent.click(mic);
-    await screen.findByText('Đang nghe… hãy đọc to từ');
+    await screen.findByText('Đang nghe: apple');
     await userEvent.click(mic);
 
     expect(await screen.findByText(/Chính xác/)).toHaveTextContent('Bạn nói: apple');
     expect(onChecked).toHaveBeenCalledWith(expect.objectContaining({ value: 'apple' }));
+  });
+
+  it('micro đang mở thì khoá loa, nói xong mở lại', async () => {
+    installRecognizer(['hang']);
+    setup();
+    const sample = screen.getByRole('button', { name: 'Nghe mẫu' });
+    expect(sample).toBeEnabled();
+
+    const mic = screen.getByRole('button', { name: 'Bấm để nói' });
+    await userEvent.click(mic);
+    expect(sample).toBeDisabled();
+
+    await userEvent.click(mic);
+    await screen.findByRole('button', { name: 'Bấm để nói' });
+    expect(sample).toBeEnabled();
+  });
+
+  it('không nghe thấy gì hai lần liền thì chỉ cách kiểm tra micro', async () => {
+    installRecognizer(['no-speech', 'no-speech']);
+    setup();
+    await userEvent.click(screen.getByRole('button', { name: 'Bấm để nói' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent('Chưa nghe thấy gì');
+    await userEvent.click(screen.getByRole('button', { name: 'Bấm để nói' }));
+    expect(await screen.findByText(/ngắt tai nghe Bluetooth/)).toBeInTheDocument();
+  });
+
+  it('chỉ lệch b và p thì cho nói lại, chưa chấm sai', async () => {
+    installRecognizer([['bear']]);
+    const { onChecked } = setup({ prompt: 'pear', expected: 'pear' });
+    await userEvent.click(screen.getByRole('button', { name: 'Bấm để nói' }));
+    expect(await screen.findByText(/Máy nghe chưa rõ/)).toHaveTextContent('bear');
+    expect(onChecked).not.toHaveBeenCalled();
   });
 
   it('rời câu khi micro đang mở thì tắt micro', async () => {

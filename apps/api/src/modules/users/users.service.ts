@@ -61,10 +61,20 @@ export class UsersService {
     };
   }
 
-  /** Học sinh tự bật tài khoản giáo viên, không cần ADMIN duyệt. Giáo viên, ADMIN giữ nguyên. */
+  /**
+   * Học sinh tự bật tài khoản giáo viên, không cần ADMIN duyệt. Giáo viên, ADMIN giữ nguyên. Đang ở
+   * trong lớp của người khác thì không được, để học sinh của lớp không bấm nhầm mà đổi vai trò.
+   */
   async becomeTeacher(userId: string) {
     const { account, promoted } = await this.users.promoteToTeacher(userId);
     if (!account) throw unauthorizedError();
+    if (account.role === 'STUDENT') {
+      throw new AppError(
+        ERROR_CODES.STUDENT_IN_CLASS,
+        'Bạn đang là học sinh của một lớp. Hãy rời lớp trước khi bật tài khoản giáo viên',
+        HttpStatus.CONFLICT,
+      );
+    }
     if (promoted) await this.usage.record(userId, 'BECOME_TEACHER');
     return ok({ user: toAuthUser(account) });
   }

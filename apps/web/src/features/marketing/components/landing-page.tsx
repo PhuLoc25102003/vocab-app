@@ -174,7 +174,7 @@ function Hero() {
               <Link href="/explore">{t('hero.explore')}</Link>
             </Button>
             <Button asChild variant="ghost">
-              <Link href="/classes?teacher=1">{t('hero.teachers')}</Link>
+              <Link href="/teachers">{t('hero.teachers')}</Link>
             </Button>
           </div>
           <TrialNotice className="max-w-xl text-left" />

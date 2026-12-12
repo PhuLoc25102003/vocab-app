@@ -25,7 +25,9 @@ test('quên mật khẩu: xin liên kết, đặt mật khẩu mới, đăng nh�
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Mật khẩu', { exact: true }).fill(oldPassword);
   await page.getByRole('button', { name: 'Tạo tài khoản' }).click();
-  await page.waitForURL('**/login?registered=1');
+  await page.waitForURL('**/dashboard');
+  await page.context().clearCookies();
+  await page.goto('/login');
 
   await page.getByRole('link', { name: 'Quên mật khẩu?' }).click();
   await page.waitForURL('**/forgot-password');

@@ -22,7 +22,8 @@
     "listen": "Nghe",
     "slow": "{{label}} chậm",
     "slowLabel": "Nghe chậm",
-    "slowTitle": "Nghe chậm"
+    "slowTitle": "Nghe chậm",
+    "blocked": "Loa tạm khoá khi micro đang mở"
   },
   "calendar": {
     "weekdays": "T2,T3,T4,T5,T6,T7,CN",
@@ -57,13 +58,15 @@
     "label": "Sao chép đường dẫn"
   },
   "inAppBrowser": {
-    "title": "Mở bằng Chrome hoặc Safari",
-    "description": "Bạn đang dùng trình duyệt bên trong Zalo nên micro (Luyện nói) có thể bị chặn và thao tác kém mượt hơn.",
-    "guide": "Bấm nút ⋮ (hoặc ⋯) ở góc trên màn hình → chọn Mở bằng trình duyệt (Chrome / Safari).",
-    "copyLink": "Sao chép link",
-    "copied": "Đã sao chép link, hãy dán vào Chrome hoặc Safari.",
-    "continueHere": "Tiếp tục dùng ở đây",
-    "dismiss": "Đóng thông báo"
+    "description": "Mở bằng trình duyệt để chạy nhanh hơn và luyện nói được.",
+    "guide": "Bấm dấu ⋯ hoặc ⋮ ở góc màn hình rồi chọn “Mở bằng trình duyệt”.",
+    "dismiss": "Đóng thông báo",
+    "label": "Mở bằng trình duyệt ngoài",
+    "open": {
+      "chrome": "Mở bằng Chrome",
+      "safari": "Mở bằng Safari"
+    },
+    "guideCopied": "Đã sao chép link. Dán vào trình duyệt, hoặc bấm ⋯ ở góc màn hình rồi chọn “Mở bằng trình duyệt”."
   },
   "dateTime": {
     "noDue": "Không có hạn",
@@ -204,7 +207,7 @@
   },
   "session": {
     "login": "Đăng nhập",
-    "myPage": "Về trang của tôi",
+    "myPage": "Vào học",
     "home": "Về trang chủ"
   },
   "leaderboard": {
@@ -239,7 +242,7 @@
     "title": "Thông báo",
     "open": "Thông báo, {{count}} chưa đọc",
     "openNone": "Thông báo",
-    "markAll": "Đánh dấu đã đọc hết",
+    "markAll": "Đọc hết",
     "empty": "Chưa có thông báo nào",
     "loading": "Đang tải thông báo",
     "failed": "Không tải được thông báo",
@@ -254,7 +257,21 @@
       "STREAK_FROZEN": "Bạn chưa học ngày {{day}} nên app đã tự dùng 1 thẻ giữ chuỗi. Chuỗi vẫn còn, xem số thẻ còn lại ở Tổng quan",
       "REVIEW_DUE_streak": "Chuỗi {{streakDays}} ngày sắp mất! Còn {{count}} thẻ cần ôn",
       "REVIEW_DUE_streakOnly": "Chuỗi {{streakDays}} ngày sắp mất! Học một phiên để giữ chuỗi",
-      "TEACHER_REMINDER": "{{teacherName}} nhắc bạn: lớp {{className}} còn {{count}} bài chưa nộp"
+      "TEACHER_REMINDER": "{{teacherName}} nhắc bạn: lớp {{className}} còn {{count}} bài chưa nộp",
+      "JOIN_REQUEST": "{{studentName}} xin vào lớp của bạn",
+      "JOIN_ACCEPTED": "{{teacherName}} đã nhận bạn vào {{className}}"
+    },
+    "close": "Đóng thông báo",
+    "filter": "Lọc thông báo",
+    "emptyFilter": "Không có thông báo nào trong mục này",
+    "more": "Xem thêm",
+    "filters": {
+      "all": "Tất cả",
+      "unread": "Chưa đọc",
+      "assignment": "Bài tập",
+      "class": "Lớp học",
+      "review": "Ôn tập",
+      "reward": "Thành tích"
     }
   },
   "push": {

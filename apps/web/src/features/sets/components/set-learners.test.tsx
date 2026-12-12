@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getSetLearners, getSetTeacherInvite } from '../api';
+import { getSetLearners, getSetTeacherInvite, requestToJoinTeacher } from '../api';
 import { SetLearners } from './set-learners';
 import { TeacherClassInvite } from './teacher-class-invite';
 
@@ -11,6 +11,7 @@ vi.mock('../api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../api')>()),
   getSetLearners: vi.fn(),
   getSetTeacherInvite: vi.fn(),
+  requestToJoinTeacher: vi.fn(),
 }));
 
 function wrap(node: ReactNode) {
@@ -83,12 +84,29 @@ describe('TeacherClassInvite', () => {
   });
 
   it('hiện lời mời có tên giáo viên, ẩn rồi thì không hiện lại', async () => {
-    vi.mocked(getSetTeacherInvite).mockResolvedValue({ teacherName: 'Cô Lan' });
+    vi.mocked(getSetTeacherInvite).mockResolvedValue({
+      teacherId: 't1',
+      teacherName: 'Cô Lan',
+      requestStatus: null,
+    });
     wrap(<TeacherClassInvite setId="s1" />);
     expect(await screen.findByText(/Cô Lan có lớp trên app/)).toBeVisible();
     await userEvent.click(screen.getByRole('button', { name: 'Ẩn lời mời' }));
     expect(screen.queryByText(/Cô Lan có lớp trên app/)).not.toBeInTheDocument();
     expect(window.localStorage.getItem('teacher-invite-dismissed:s1')).toBe('1');
+  });
+
+  it('xin vào lớp ngay tại chỗ rồi báo đang chờ duyệt', async () => {
+    const invite = { teacherId: 't1', teacherName: 'Cô Lan', requestStatus: null };
+    vi.mocked(getSetTeacherInvite)
+      .mockResolvedValueOnce(invite)
+      .mockResolvedValue({ ...invite, requestStatus: 'pending' });
+    vi.mocked(requestToJoinTeacher).mockResolvedValue();
+    wrap(<TeacherClassInvite setId="s1" />);
+    await userEvent.click(await screen.findByRole('button', { name: 'Xin vào lớp' }));
+    expect(await screen.findByText(/Đã gửi yêu cầu tới Cô Lan/)).toBeVisible();
+    expect(vi.mocked(requestToJoinTeacher).mock.calls[0]?.[0]).toBe('t1');
+    expect(screen.queryByRole('button', { name: 'Xin vào lớp' })).not.toBeInTheDocument();
   });
 
   it('không có lời mời thì không hiện gì', async () => {

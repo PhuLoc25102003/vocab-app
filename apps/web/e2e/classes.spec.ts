@@ -15,9 +15,6 @@ const cards = [
   { term: 'fish', definition: 'con cá' },
 ];
 
-const visibleField = (page: Page, label: string) =>
-  page.getByLabel(label, { exact: true }).filter({ visible: true });
-
 function sql(input: string) {
   const result = spawnSync('node', ['e2e/run-sql.mjs'], { input, encoding: 'utf8' });
   expect(result.status, result.stderr).toBe(0);
@@ -29,10 +26,6 @@ async function signUp(page: Page, name: string, email: string) {
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Tạo tài khoản' }).click();
-  await page.waitForURL('**/login?registered=1');
-  await visibleField(page, 'Email').fill(email);
-  await visibleField(page, 'Mật khẩu').fill(password);
-  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
   await page.waitForURL('**/dashboard');
 }
 
@@ -74,6 +67,10 @@ test('giáo viên tạo lớp và giao bài, học sinh vào lớp bằng mã, l
   await createDialog.getByLabel('Tên lớp').fill(className);
   await createDialog.getByRole('button', { name: 'Tạo lớp' }).click();
   await teacher.waitForURL('**/classes/*');
+  // Tạo xong hộp mời mở sẵn, đóng lại để làm tiếp.
+  const inviteDialog = teacher.getByRole('dialog', { name: `Mời học sinh vào ${className}` });
+  await inviteDialog.getByRole('button', { name: 'Đóng' }).click();
+  await expect(inviteDialog).toBeHidden();
   await expect(teacher.getByRole('heading', { name: className })).toBeVisible();
   // Mã lớp nằm trong nhãn của nút sao chép cạnh chip mã.
   const copyLabel = await teacher

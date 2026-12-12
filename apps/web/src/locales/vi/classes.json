@@ -43,7 +43,7 @@
     "lowSubmissions": "{{due}} · mới nộp {{submitted}}/{{total}}",
     "missedStreak": "Bỏ lỡ {{count}} bài liền · {{className}}",
     "step1": "Tạo lớp và đặt tên dễ nhận ra, ví dụ \"10A1 - Tiếng Anh\".",
-    "step2": "Gửi mã lớp 6 ký tự cho học sinh để các em tham gia.",
+    "step2": "Gửi link mời vào nhóm lớp để học sinh vào lớp.",
     "step3": "Giao bộ từ kèm các chế độ và hạn nộp.",
     "startLabel": "Bắt đầu với lớp học",
     "startTitle": "Bắt đầu dạy trong 3 bước",
@@ -68,7 +68,7 @@
     "noRecent": "Chưa có học sinh nào nộp bài.",
     "late": " · trễ",
     "stepDone": "Đã xong",
-    "seeCode": "Xem mã lớp",
+    "seeCode": "Lấy link mời",
     "assignFirst": "Giao bộ từ"
   },
   "teacher": {
@@ -92,7 +92,7 @@
     "noArchived": "Chưa có lớp nào đã lưu trữ",
     "noArchivedHint": "Lớp bạn lưu trữ sẽ nằm ở đây.",
     "empty": "Bạn chưa có lớp nào",
-    "emptyHint": "Tạo lớp rồi gửi mã lớp cho học sinh để các em tham gia.",
+    "emptyHint": "Bấm Tạo lớp, rồi gửi link mời vào nhóm lớp cho học sinh.",
     "archived": "Lớp đã lưu trữ",
     "active": "Lớp đang dạy",
     "archivedTab": "Đã lưu trữ",
@@ -119,7 +119,7 @@
     "joined": "Đã vào lớp {{name}}",
     "codeNotFound": "Không có lớp nào dùng mã này. Hỏi lại giáo viên mã mới nhất.",
     "joinTitle": "Tham gia lớp",
-    "joinDescription": "Nhập mã {{length}} ký tự giáo viên gửi cho bạn.",
+    "joinDescription": "Nhập mã {{length}} ký tự hoặc dán link thầy cô gửi.",
     "code": "Mã lớp",
     "join": "Tham gia",
     "groups": {
@@ -160,7 +160,7 @@
     "joinedFailed": "Không tải được lớp đã tham gia",
     "joinedNoMatch": "Không có lớp nào khớp \"{{q}}\".",
     "noClasses": "Bạn chưa vào lớp nào",
-    "noClassesHint": "Bấm Tham gia lớp ở đầu trang rồi nhập mã giáo viên gửi.",
+    "noClassesHint": "Bấm Tham gia lớp ở đầu trang để nhập mã, dán link mời hoặc tìm thầy cô của bạn.",
     "joinedTitle": "Lớp đã tham gia",
     "colClass": "Lớp học",
     "colTeacher": "Giáo viên",
@@ -173,7 +173,32 @@
       "progress": "Tiến độ",
       "due": "Hạn nộp",
       "status": "Trạng thái"
-    }
+    },
+    "invitePreview": "{{name}}, giáo viên {{teacher}}",
+    "noCode": "Không có mã hay link?",
+    "findTeacher": "Tìm giáo viên của bạn",
+    "findTitle": "Tìm giáo viên",
+    "findHint": "Gửi yêu cầu, thầy cô duyệt là bạn vào lớp.",
+    "teacherName": "Tên giáo viên",
+    "search": "Tìm",
+    "searching": "Đang tìm giáo viên",
+    "searchFailed": "Không tìm được giáo viên",
+    "noTeacher": "Không thấy giáo viên nào tên \"{{q}}\". Hãy nhờ thầy cô gửi link mời vào nhóm lớp.",
+    "teacherSets": "{{count}} bộ từ công khai",
+    "ask": "Xin vào lớp",
+    "askFor": "Xin vào lớp của {{teacher}}",
+    "requestSent": "Đã gửi yêu cầu tới {{teacher}}",
+    "requestStatus": {
+      "pending": "Đã gửi",
+      "declined": "Chưa được nhận"
+    },
+    "requestsTitle": "Yêu cầu vào lớp",
+    "request": {
+      "pending": "Đang chờ {{teacher}} duyệt",
+      "declined": "{{teacher}} chưa nhận. Hãy xin link mời hoặc mã lớp."
+    },
+    "withdraw": "Rút lại",
+    "withdrawFrom": "Rút yêu cầu gửi {{teacher}}"
   },
   "sort": {
     "due": "Hạn gần nhất",
@@ -300,7 +325,7 @@
     "copyFailed": "Không sao chép được. Hãy chép tay mã lớp.",
     "inviteTitle": "Mời học sinh vào {{name}}",
     "inviteArchived": "Lớp đã lưu trữ nên mã không nhận thêm học sinh. Mở lại lớp để mời.",
-    "inviteHint": "Học sinh vào mục Lớp học, bấm \"Tham gia lớp\" rồi nhập mã này.",
+    "inviteHint": "Gửi link vào nhóm lớp. Học sinh bấm vào là vào lớp, không cần gõ mã.",
     "regenerate": "Đổi mã",
     "copy": "Sao chép mã",
     "saved": "Đã lưu lớp",
@@ -335,7 +360,12 @@
     "leaderboardSwitchHint": "Tắt nếu bạn không muốn học sinh so sánh XP với nhau. Bạn vẫn xem được.",
     "leaderboardSaved": "Đã lưu cài đặt bảng xếp hạng",
     "leaderboardSaveFailed": "Không lưu được, thử lại nhé",
-    "progressTab": "Tiến độ"
+    "progressTab": "Tiến độ",
+    "shareLink": "Gửi link mời",
+    "copyLink": "Sao chép link mời",
+    "linkCopied": "Đã sao chép link mời, dán vào nhóm lớp là xong",
+    "shareText": "Mời em vào {{name}} trên Nhớ Từ để học từ vựng:",
+    "codeHint": "Hoặc đọc mã này cho học sinh gõ tay"
   },
   "members": {
     "sort": {
@@ -370,7 +400,7 @@
     "failed": "Không tải được học sinh",
     "noMatch": "Không có học sinh nào khớp \"{{q}}\".",
     "empty": "Chưa có học sinh",
-    "emptyHint": "Gửi mã {{code}} cho học sinh để các em tham gia lớp.",
+    "emptyHint": "Bấm Mời học sinh để gửi link vào lớp, hoặc đọc mã {{code}} cho các em.",
     "name": "Tên",
     "joined": "Vào lớp",
     "lateCol": "Trễ",
@@ -618,5 +648,31 @@
       "bad": "Chưa đạt",
       "ungraded": "Chưa chấm ngữ pháp"
     }
+  },
+  "requests": {
+    "title": "{{count}} học sinh xin vào lớp",
+    "hint": "Chỉ nhận em bạn biết. Em được nhận sẽ thấy bài của lớp.",
+    "accept": "Nhận",
+    "acceptTo": "Nhận vào {{className}}",
+    "decline": "Từ chối",
+    "pickClass": "Chọn lớp cho {{student}}",
+    "accepted": "{{student}} đã vào {{className}}"
+  },
+  "landing": {
+    "metaTitle": "Lời mời vào lớp",
+    "metaDescription": "Thầy cô mời bạn vào lớp học từ vựng trên Nhớ Từ.",
+    "loading": "Đang mở lời mời",
+    "failed": "Không mở được lời mời",
+    "missingTitle": "Link mời không còn dùng được",
+    "missingHint": "Thầy cô có thể đã đổi mã lớp. Hãy xin link mới nhất.",
+    "explore": "Xem bộ từ có sẵn",
+    "title": "Bạn được mời vào {{name}}",
+    "description": "{{teacher}} sẽ giao bộ từ và theo dõi tiến độ của bạn. Miễn phí.",
+    "register": "Tạo tài khoản và vào lớp",
+    "login": "Tôi đã có tài khoản"
+  },
+  "linkCheck": {
+    "ok": "Link mời dùng được. Học sinh bấm vào sẽ được vào {{name}}. Tài khoản giáo viên không vào lớp bằng link.",
+    "failed": "Link mời này không còn dùng được. Mở lớp, bấm Mời học sinh để lấy link mới."
   }
 }

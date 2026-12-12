@@ -125,7 +125,7 @@ describe('TeacherOverview', () => {
 
     const steps = await screen.findByRole('region', { name: 'Bắt đầu dạy trong 3 bước' });
     expect(within(steps).getAllByText('Đã xong')).toHaveLength(1);
-    expect(within(steps).getByRole('link', { name: 'Xem mã lớp' })).toHaveAttribute(
+    expect(within(steps).getByRole('link', { name: 'Lấy link mời' })).toHaveAttribute(
       'href',
       '/classes',
     );

@@ -179,7 +179,7 @@ export class UsersRepository extends BaseRepository {
   /** Đổi học sinh thành giáo viên; `promoted` là `false` khi người đó vốn không phải học sinh. */
   async promoteToTeacher(id: string): Promise<{ account: Account | null; promoted: boolean }> {
     const { count } = await this.prisma.user.updateMany({
-      where: { id, deletedAt: null, role: 'STUDENT' },
+      where: { id, deletedAt: null, role: 'STUDENT', classMembers: { none: {} } },
       data: { role: 'TEACHER' },
     });
     const account = await this.prisma.user.findFirst({

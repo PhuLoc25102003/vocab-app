@@ -131,5 +131,6 @@ Góp ý ngày 2026-11-27: học sinh thấy ôn từ nhàm chán, cần lý do q
   - Học sinh rời lớp thì thông báo cũ của lớp vẫn còn nhưng không mở được bài, nói rõ lý do.
   - Danh sách trống hiện "Chưa có thông báo nào"; lỗi tải có nút thử lại.
   - Chỉ người nhận đọc và đánh dấu được thông báo của mình; id của người khác trả 404.
+  - Việc 7.74: bảng cao cố định, cuộn bên trong, mỗi lần tải 15 thông báo, tới cuối thì tải tiếp; lọc Tất cả, Chưa đọc, Bài tập, Lớp học, Ôn tập, Thành tích.
   - Thông báo quá 90 ngày tự xoá.
 - **Test:** integration tạo thông báo khi giao bài, quyền đọc và đánh dấu, đếm chưa đọc; component chuông bốn trạng thái, bàn phím (Esc đóng, focus quay về nút); thủ công 360 px, dark.

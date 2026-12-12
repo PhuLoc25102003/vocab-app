@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { describe, expect, it, vi } from 'vitest';
-import { AppNav } from './app-nav';
+import { AppNav, BottomNav } from './app-nav';
 
 vi.mock('next/navigation', () => ({
   usePathname: vi.fn(),
@@ -57,5 +57,17 @@ describe('AppNav', () => {
     render(<AppNav />);
 
     expect(screen.getByRole('link', { name: 'Lớp học' })).toHaveAttribute('aria-current', 'page');
+  });
+
+  it('thanh dưới đánh dấu mục đang mở, trang ngoài menu thì không có nút nổi', () => {
+    vi.mocked(useSearchParams).mockReturnValue(new URLSearchParams() as never);
+    vi.mocked(usePathname).mockReturnValue('/classes');
+    const { container, rerender } = render(<BottomNav />);
+    expect(screen.getByRole('link', { name: 'Lớp học' })).toHaveAttribute('aria-current', 'page');
+    expect(container.querySelectorAll('.glass-button-tint')).toHaveLength(1);
+
+    vi.mocked(usePathname).mockReturnValue('/account');
+    rerender(<BottomNav />);
+    expect(container.querySelectorAll('.glass-button-tint')).toHaveLength(0);
   });
 });

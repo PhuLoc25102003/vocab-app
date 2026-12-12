@@ -97,6 +97,22 @@ export function MenuRadioItem({
   );
 }
 
+/** Lựa chọn dạng viên, xếp ngang để lọc ngay trong menu. Đặt trong `MenuRadioGroup`. */
+export function MenuChip({
+  className,
+  ...props
+}: ComponentPropsWithoutRef<typeof DropdownMenu.RadioItem>) {
+  return (
+    <DropdownMenu.RadioItem
+      className={cn(
+        'flex min-h-11 shrink-0 cursor-pointer items-center rounded-full border border-border px-3.5 text-small whitespace-nowrap outline-none data-highlighted:border-primary data-[state=checked]:border-primary data-[state=checked]:bg-primary data-[state=checked]:font-semibold data-[state=checked]:text-primary-fg',
+        className,
+      )}
+      {...props}
+    />
+  );
+}
+
 export function MenuLabel({
   className,
   ...props

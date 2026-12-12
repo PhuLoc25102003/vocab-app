@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { joinRequestStatusSchema } from './join-request';
 import { vm } from '../validation';
 import type { Role } from './auth';
 import {
@@ -358,6 +359,13 @@ export type SetLearners = z.infer<typeof setLearnersSchema>;
 export const setLearnersResponseSchema = z.object({ data: setLearnersSchema });
 
 /** Lời mời vào lớp khi học bộ từ của một giáo viên có lớp. Không bao giờ chứa mã lớp. */
-export const setTeacherInviteSchema = z.object({ teacherName: z.string() }).nullable();
+export const setTeacherInviteSchema = z
+  .object({
+    teacherId: z.string(),
+    teacherName: z.string(),
+    /** Yêu cầu vào lớp đã gửi cho giáo viên này, `null` khi chưa gửi. */
+    requestStatus: joinRequestStatusSchema.nullable(),
+  })
+  .nullable();
 export type SetTeacherInvite = z.infer<typeof setTeacherInviteSchema>;
 export const setTeacherInviteResponseSchema = z.object({ data: setTeacherInviteSchema });

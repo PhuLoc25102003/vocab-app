@@ -18,7 +18,8 @@ import { useTypingFocus } from '@/lib/use-typing-focus';
 import { cn } from '@/lib/utils';
 import type { StudyBackend } from '../api';
 import { useAnswerSync } from '../hooks/use-answer-sync';
-import { STUDY_ROUND_SIZE, STUDY_VIEWS } from '../modes/views';
+import { STUDY_ROUND_SIZE } from '../modes/round-size';
+import { preloadStudyView, STUDY_VIEWS } from '../modes/views';
 import { studyKeys } from '../query-keys';
 import {
   clearSnapshot,
@@ -250,6 +251,7 @@ export function StudyShell({
 }: StudyShellProps) {
   const { t } = useTranslation('study');
   const queryClient = useQueryClient();
+  useEffect(() => preloadStudyView(mode), [mode]);
   const snapshotKey =
     backend.resumable && !initialCardIds
       ? studySnapshotKey(setId, mode, dueOnly, assignmentId)

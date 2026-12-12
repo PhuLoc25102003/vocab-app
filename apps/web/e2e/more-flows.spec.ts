@@ -28,10 +28,6 @@ async function signUp(page: Page, name: string, email: string) {
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Tạo tài khoản' }).click();
-  await page.waitForURL('**/login?registered=1');
-  await visibleField(page, 'Email').fill(email);
-  await visibleField(page, 'Mật khẩu').fill(password);
-  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
   await page.waitForURL('**/dashboard');
   await expect(page.getByRole('heading', { name: 'Tổng quan' })).toBeVisible();
 }
@@ -168,6 +164,7 @@ test.describe.serial('quản lý bộ từ và các chế độ học', () => {
     await page.goto(`${setPath}/study/flashcard`);
     for (let done = 0; done < cards.length; done += 1) {
       await progress(page, done);
+      await expect(page.getByRole('button', { name: /^Xem nghĩa/ })).toBeVisible();
       await page.keyboard.press('Space');
       await expect(page.getByRole('button', { name: /^Đã nhớ/ })).toBeVisible();
       await page.keyboard.press('2');
@@ -183,6 +180,7 @@ test.describe.serial('quản lý bộ từ và các chế độ học', () => {
     await expect(steps.locator('[aria-current="step"]')).toHaveText(/Xem thẻ/);
     for (let done = 0; done < cards.length; done += 1) {
       await progress(page, done);
+      await expect(page.getByRole('button', { name: /^Xem nghĩa/ })).toBeVisible();
       await page.keyboard.press('Space');
       await page.keyboard.press('2');
     }
@@ -200,6 +198,7 @@ test.describe.serial('quản lý bộ từ và các chế độ học', () => {
     await page.goto(`${setPath}/study/dictation`);
     for (let done = 0; done < cards.length; done += 1) {
       await progress(page, done);
+      await expect(page.getByLabel('Nhập từ bạn nghe được')).toBeVisible();
       const word = await page.evaluate(
         () => (window as unknown as { spokenWords: string[] }).spokenWords.at(-1) ?? '',
       );

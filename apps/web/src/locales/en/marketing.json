@@ -179,7 +179,7 @@
   },
   "shell": {
     "login": "Sign in",
-    "myPage": "My page"
+    "myPage": "Open app"
   },
   "demo": {
     "label": "Try a card",
@@ -220,5 +220,41 @@
     },
     "correct": "Pronounced right",
     "mastered": "Learned"
+  },
+  "teachers": {
+    "metaTitle": "For English teachers",
+    "title": "Assign vocabulary and see who has not studied.",
+    "description": "Create a class, share its code and assign ready-made word sets for grades 6 to 9. Students study on their phones; you see each student’s progress and the words they miss most.",
+    "start": "Create a free class",
+    "try": "Try it as a student",
+    "stepsTitle": "Start in 3 steps",
+    "steps": {
+      "create": {
+        "title": "Create a class",
+        "description": "Create an account, confirm you are a teacher and name your class."
+      },
+      "invite": {
+        "title": "Share the class code",
+        "description": "Post the 6-character code in your group chat. Students enter it to join."
+      },
+      "assign": {
+        "title": "Assign a word set",
+        "description": "Pick a ready-made set or make your own, then choose the study modes and due date."
+      }
+    },
+    "sample": {
+      "title": "Unit 1, due tonight",
+      "note": "Example of a class progress list",
+      "done": "Submitted",
+      "doing": "In progress",
+      "missed": "Not started",
+      "names": {
+        "done": "Minh Anh",
+        "doing": "Gia Huy",
+        "missed": "Bảo Ngọc"
+      }
+    },
+    "student": "Are you a student with a class code?",
+    "studentJoin": "Enter class code"
   }
 }

@@ -1,24 +1,35 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { Notification } from '@vocab/shared';
+import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { NOTIFICATION_GROUPS, type Notification, type NotificationGroup } from '@vocab/shared';
 import {
   Bell,
   BellRing,
   BookOpenCheck,
   CalendarClock,
+  CheckCheck,
   ClipboardList,
   type LucideIcon,
   Snowflake,
   Sparkles,
+  UserCheck,
+  UserPlus,
+  X,
 } from 'lucide-react';
 import type { Route } from 'next';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { isBadgeCode } from '@/components/common/badge-icon';
 import { Button } from '@/components/ui/button';
-import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/components/ui/menu';
+import {
+  Menu,
+  MenuChip,
+  MenuContent,
+  MenuItem,
+  MenuRadioGroup,
+  MenuTrigger,
+} from '@/components/ui/menu';
 import { subscribeRealtime } from '@/lib/realtime';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
@@ -27,7 +38,9 @@ import {
   listNotifications,
   markAllNotificationsRead,
   markNotificationRead,
+  NOTIFICATION_PAGE_SIZE,
   notificationKeys,
+  type NotificationFilter,
 } from '../api';
 
 const ICONS: Record<Notification['type'], LucideIcon> = {
@@ -37,6 +50,32 @@ const ICONS: Record<Notification['type'], LucideIcon> = {
   BADGE_EARNED: Sparkles,
   STREAK_FROZEN: Snowflake,
   TEACHER_REMINDER: BellRing,
+  JOIN_REQUEST: UserPlus,
+  JOIN_ACCEPTED: UserCheck,
+};
+
+const FILTERS = [
+  'all',
+  'unread',
+  'assignment',
+  'class',
+  'review',
+  'reward',
+] as const satisfies readonly NotificationFilter[];
+
+/** Màu biểu tượng theo nhóm, chỉ dùng khi chưa đọc; đọc rồi thì xám. */
+const GROUP_TONE: Record<NotificationGroup, string> = {
+  assignment: 'bg-warning text-warning-fg',
+  class: 'bg-primary text-primary-fg',
+  review: 'bg-success text-bg',
+  reward: 'bg-highlight text-highlight-fg',
+};
+
+const toneOf = (type: Notification['type']) => {
+  const group = (Object.keys(NOTIFICATION_GROUPS) as NotificationGroup[]).find((key) =>
+    (NOTIFICATION_GROUPS[key] as readonly string[]).includes(type),
+  );
+  return GROUP_TONE[group ?? 'class'];
 };
 
 /** Có thông báo mới thì server báo qua WebSocket; vẫn hỏi lại mỗi phút phòng khi mất kết nối. */
@@ -92,6 +131,13 @@ function useNotificationText() {
           className: value('className'),
           count: Number(value('count')) || 0,
         });
+      case 'JOIN_REQUEST':
+        return t('notifications.types.JOIN_REQUEST', { studentName: value('studentName') });
+      case 'JOIN_ACCEPTED':
+        return t('notifications.types.JOIN_ACCEPTED', {
+          teacherName: value('teacherName'),
+          className: value('className'),
+        });
       case 'STREAK_FROZEN':
         // Ngày dạng YYYY-MM-DD, hiện ngày/tháng cho dễ đọc.
         return t('notifications.types.STREAK_FROZEN', {
@@ -109,12 +155,16 @@ function useNotificationText() {
   return { text, ago };
 }
 
-/** Nút chuông trên header: số chưa đọc và danh sách thông báo mới nhất. */
+/**
+ * Nút chuông trên header. Bảng cao cố định, chừa khoảng trống bên dưới để bấm ra ngoài là đóng;
+ * danh sách cuộn bên trong và tải thêm khi tới cuối.
+ */
 export function NotificationBell() {
   const { t } = useTranslation('common');
   const router = useRouter();
   const queryClient = useQueryClient();
   const [open, setOpen] = useState(false);
+  const [filter, setFilter] = useState<NotificationFilter>('all');
   const { text, ago } = useNotificationText();
   const unread = useQuery({
     queryKey: notificationKeys.unread,
@@ -122,12 +172,27 @@ export function NotificationBell() {
     refetchInterval: POLL_MS,
     refetchOnWindowFocus: true,
   });
-  const list = useQuery({
-    queryKey: notificationKeys.list,
-    queryFn: listNotifications,
+  const list = useInfiniteQuery({
+    queryKey: notificationKeys.list(filter),
+    queryFn: ({ pageParam }) => listNotifications(filter, pageParam),
+    initialPageParam: 1,
+    getNextPageParam: ({ meta }) =>
+      meta.page * NOTIFICATION_PAGE_SIZE < meta.total ? meta.page + 1 : undefined,
     enabled: open,
     staleTime: 0,
   });
+  const { fetchNextPage, hasNextPage, isFetchingNextPage } = list;
+  const endRef = useCallback(
+    (node: HTMLElement | null) => {
+      if (!node || typeof IntersectionObserver === 'undefined') return;
+      const observer = new IntersectionObserver(([entry]) => {
+        if (entry?.isIntersecting) void fetchNextPage();
+      });
+      observer.observe(node);
+      return () => observer.disconnect();
+    },
+    [fetchNextPage],
+  );
   const refresh = () => void queryClient.invalidateQueries({ queryKey: notificationKeys.all });
   useEffect(
     () =>
@@ -142,7 +207,12 @@ export function NotificationBell() {
   const readAll = useMutation({ mutationFn: markAllNotificationsRead, onSettled: refresh });
 
   const count = unread.data ?? 0;
-  const items = list.data?.data ?? [];
+  // Có thông báo mới trong lúc cuộn thì trang sau lặp lại vài dòng cũ, lọc theo id.
+  const items = [
+    ...new Map(
+      (list.data?.pages ?? []).flatMap(({ data }) => data.map((item) => [item.id, item] as const)),
+    ).values(),
+  ];
 
   return (
     <Menu open={open} onOpenChange={setOpen}>
@@ -164,82 +234,126 @@ export function NotificationBell() {
           ) : null}
         </Button>
       </MenuTrigger>
-      <MenuContent className="w-[min(24rem,calc(100vw-2rem))]">
-        <div className="flex items-center justify-between gap-2 px-3 pb-1 pt-2">
-          <span className="text-h3">{t('notifications.title')}</span>
-        </div>
-        {count > 0 ? (
-          <MenuItem
-            onSelect={(event) => {
-              event.preventDefault();
-              readAll.mutate();
-            }}
-            className="text-small font-medium text-primary"
-          >
-            {t('notifications.markAll')}
-          </MenuItem>
-        ) : null}
-        <MenuSeparator />
-        {list.isPending ? (
-          <div
-            role="status"
-            aria-label={t('notifications.loading')}
-            className="flex flex-col gap-2 p-2"
-          >
-            <Skeleton className="h-12 w-full" />
-            <Skeleton className="h-12 w-full" />
-          </div>
-        ) : list.isError ? (
-          <div className="flex flex-col items-start gap-2 p-3">
-            <p className="text-small text-text-muted">{t('notifications.failed')}</p>
+      <MenuContent className="flex h-[min(32rem,65dvh)] w-[min(24rem,calc(100vw-2rem))] flex-col overflow-hidden bg-bg bg-none p-0 backdrop-filter-none">
+        <div className="flex shrink-0 items-center gap-1 py-1.5 pr-1.5 pl-4">
+          <span className="mr-auto text-h3">{t('notifications.title')}</span>
+          {count > 0 ? (
             <MenuItem
               onSelect={(event) => {
                 event.preventDefault();
-                void list.refetch();
+                readAll.mutate();
               }}
-              className="text-small font-medium text-primary"
+              className="gap-1.5 text-small font-medium text-primary"
             >
-              {t('notifications.retry')}
+              <CheckCheck aria-hidden className="size-4" />
+              {t('notifications.markAll')}
             </MenuItem>
-          </div>
-        ) : items.length === 0 ? (
-          <p className="px-3 py-6 text-center text-small text-text-muted">
-            {t('notifications.empty')}
-          </p>
-        ) : (
-          items.map((notification) => {
-            const Icon = ICONS[notification.type];
-            const isUnread = notification.readAt === null;
-            return (
+          ) : null}
+          <MenuItem aria-label={t('notifications.close')} className="size-11 justify-center px-0">
+            <X aria-hidden className="size-5" />
+          </MenuItem>
+        </div>
+        <MenuRadioGroup
+          aria-label={t('notifications.filter')}
+          value={filter}
+          onValueChange={(value) => setFilter(value as NotificationFilter)}
+          className="flex shrink-0 gap-1.5 overflow-x-auto border-b border-border px-3 pb-2 sm:flex-wrap"
+        >
+          {FILTERS.map((value) => (
+            <MenuChip key={value} value={value} onSelect={(event) => event.preventDefault()}>
+              {t(`notifications.filters.${value}`)}
+            </MenuChip>
+          ))}
+        </MenuRadioGroup>
+        <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto overscroll-contain p-1.5">
+          {list.isPending ? (
+            <div
+              role="status"
+              aria-label={t('notifications.loading')}
+              className="flex flex-col gap-2 p-2"
+            >
+              <Skeleton className="h-12 w-full" />
+              <Skeleton className="h-12 w-full" />
+            </div>
+          ) : list.isError ? (
+            <div className="flex flex-col items-start gap-2 p-3">
+              <p className="text-small text-text-muted">{t('notifications.failed')}</p>
               <MenuItem
-                key={notification.id}
-                onSelect={() => {
-                  if (isUnread) readOne.mutate(notification.id);
-                  if (notification.href) router.push(notification.href as Route);
+                onSelect={(event) => {
+                  event.preventDefault();
+                  void list.refetch();
                 }}
-                className="items-start py-2.5"
+                className="text-small font-medium text-primary"
               >
-                <span
-                  aria-hidden
-                  className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary"
-                >
-                  <Icon className="size-4" />
-                </span>
-                <span className="flex min-w-0 flex-1 flex-col">
-                  <span className={cn('break-words text-small', isUnread && 'font-semibold')}>
-                    {text(notification)}
-                  </span>
-                  <span className="text-tiny text-text-muted">{ago(notification.createdAt)}</span>
-                </span>
-                {isUnread ? (
-                  <span className="mt-2 size-2 shrink-0 rounded-full bg-primary">
-                    <span className="sr-only">{t('notifications.unread')}</span>
-                  </span>
-                ) : null}
+                {t('notifications.retry')}
               </MenuItem>
-            );
-          })
-        )}
+            </div>
+          ) : items.length === 0 ? (
+            <p className="px-3 py-6 text-center text-small text-text-muted">
+              {t(filter === 'all' ? 'notifications.empty' : 'notifications.emptyFilter')}
+            </p>
+          ) : (
+            items.map((notification) => {
+              const Icon = ICONS[notification.type];
+              const isUnread = notification.readAt === null;
+              return (
+                <MenuItem
+                  key={notification.id}
+                  onSelect={() => {
+                    if (isUnread) readOne.mutate(notification.id);
+                    if (notification.href) router.push(notification.href as Route);
+                  }}
+                  className={cn(
+                    'shrink-0 items-start py-2.5 data-highlighted:ring-2 data-highlighted:ring-primary data-highlighted:ring-inset',
+                    isUnread
+                      ? 'bg-primary-soft'
+                      : 'text-text-muted data-highlighted:bg-transparent',
+                  )}
+                >
+                  <span
+                    aria-hidden
+                    className={cn(
+                      'mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-full',
+                      isUnread ? toneOf(notification.type) : 'border border-border text-text-muted',
+                    )}
+                  >
+                    <Icon className="size-4" />
+                  </span>
+                  <span className="flex min-w-0 flex-1 flex-col">
+                    <span
+                      className={cn(
+                        'break-words text-small',
+                        isUnread && 'font-semibold text-text',
+                      )}
+                    >
+                      {text(notification)}
+                    </span>
+                    <span className="text-tiny text-text-muted">{ago(notification.createdAt)}</span>
+                  </span>
+                  {isUnread ? (
+                    <span className="mt-1.5 size-2.5 shrink-0 rounded-full bg-primary">
+                      <span className="sr-only">{t('notifications.unread')}</span>
+                    </span>
+                  ) : null}
+                </MenuItem>
+              );
+            })
+          )}
+          {hasNextPage ? (
+            <div key={items.length} ref={endRef} className="shrink-0">
+              <MenuItem
+                disabled={isFetchingNextPage}
+                onSelect={(event) => {
+                  event.preventDefault();
+                  void fetchNextPage();
+                }}
+                className="shrink-0 justify-center text-small font-medium text-primary"
+              >
+                {t(isFetchingNextPage ? 'notifications.loading' : 'notifications.more')}
+              </MenuItem>
+            </div>
+          ) : null}
+        </div>
       </MenuContent>
     </Menu>
   );

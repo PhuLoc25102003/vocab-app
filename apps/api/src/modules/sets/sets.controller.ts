@@ -91,7 +91,7 @@ export class SetsController {
   @Get(':id/teacher-invite')
   @ApiOperation({ summary: 'Lời mời vào lớp của chủ bộ từ, không có mã lớp' })
   teacherInvite(@Param('id') id: string, @CurrentUser() user: CurrentUserData) {
-    return this.setLearners.invite(id, user.id);
+    return this.setLearners.invite(id, user.id, user.role);
   }
 
   @OptionalAuth()

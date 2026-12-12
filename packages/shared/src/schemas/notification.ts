@@ -14,6 +14,10 @@ export const NOTIFICATION_TYPES = [
   'STREAK_FROZEN',
   /** Giáo viên nhắc làm bài (issue #496). `data`: `teacherName`, `className`, `count` bài chưa nộp. */
   'TEACHER_REMINDER',
+  /** Học sinh xin vào lớp của giáo viên. `data`: `studentId`, `studentName`. */
+  'JOIN_REQUEST',
+  /** Giáo viên đã nhận học sinh vào lớp. `data`: `teacherName`, `className`. */
+  'JOIN_ACCEPTED',
 ] as const;
 export const notificationTypeSchema = z.enum(NOTIFICATION_TYPES);
 export type NotificationType = z.infer<typeof notificationTypeSchema>;
@@ -36,8 +40,25 @@ export const notificationSchema = z.object({
 });
 export type Notification = z.infer<typeof notificationSchema>;
 
+/** Nhóm để lọc trong chuông. Loại mới phải thuộc đúng một nhóm. */
+export const NOTIFICATION_GROUPS = {
+  assignment: ['ASSIGNMENT_NEW', 'ASSIGNMENT_DUE', 'TEACHER_REMINDER'],
+  class: ['JOIN_REQUEST', 'JOIN_ACCEPTED'],
+  review: ['REVIEW_DUE'],
+  reward: ['BADGE_EARNED', 'STREAK_FROZEN'],
+} as const satisfies Record<string, readonly NotificationType[]>;
+export const notificationGroupSchema = z.enum(['assignment', 'class', 'review', 'reward']);
+export type NotificationGroup = z.infer<typeof notificationGroupSchema>;
+
 /** Luôn xếp mới nhất trước, `sort` bị bỏ qua. */
-export const notificationListQuerySchema = paginationSchema;
+export const notificationListQuerySchema = paginationSchema.extend({
+  group: notificationGroupSchema.optional(),
+  /** `true` chỉ lấy thông báo chưa đọc. */
+  unread: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((value) => value === 'true'),
+});
 export type NotificationListQuery = z.infer<typeof notificationListQuerySchema>;
 
 export const notificationListSchema = z.object({
@@ -56,6 +77,8 @@ export const PUSH_NOTIFICATION_TYPES = [
   'TEACHER_REMINDER',
   'ASSIGNMENT_DUE',
   'ASSIGNMENT_NEW',
+  'JOIN_REQUEST',
+  'JOIN_ACCEPTED',
   'REVIEW_DUE',
 ] as const satisfies readonly NotificationType[];
 

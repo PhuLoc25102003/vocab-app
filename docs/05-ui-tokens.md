@@ -32,32 +32,35 @@ Tránh: nền oải hương với nút tím xanh kiểu SaaS, gradient trang tr�
 
 Component chỉ dùng tên token. Cột tương phản ghi light / dark, đã đo theo công thức WCAG 2.x. Chữ cần ít nhất 4.5:1, viền điều khiển và icon cần ít nhất 3:1.
 
-| Token             | Light        | Dark      | Dùng cho                                 | Tương phản                |
-| ----------------- | ------------ | --------- | ---------------------------------------- | ------------------------- |
-| `--bg`            | `#FAFAF7`    | `#16141B` | Nền trang                                | –                         |
-| `--surface`       | `#FFFFFF`    | `#211E29` | Panel, input, mặt trước flashcard        | –                         |
-| `--border`        | `#E3DFEC`    | `#373240` | Đường chia, viền trang trí, ô lớn        | Không dùng cho điều khiển |
-| `--border-strong` | `#857E94`    | `#827B90` | Viền input, nút phụ, đáp án              | 3.88 / 4.04 trên surface  |
-| `--rule`          | `#F0EDF5`    | `#2A2632` | Dòng li nhỏ của `.paper-grid`            | Chỉ trang trí             |
-| `--text`          | `#211D2E`    | `#F2EFF5` | Chữ chính                                | 15.69 / 16.04 trên bg     |
-| `--text-muted`    | `#5F5A6E`    | `#B1ABBC` | Chữ phụ, placeholder                     | 6.33 / 8.19 trên bg       |
-| `--primary`       | `#5F1A9B`    | `#C9A4F4` | Nút chính, link, tiến độ                 | 9.53 / 8.78 trên bg       |
-| `--primary-hover` | `#4C1480`    | `#D9BDF8` | Hover của nút chính                      | 12.22 / 10.74 với chữ nút |
-| `--primary-fg`    | `#FFFFFF`    | `#1B1424` | Chữ trên nút chính                       | 9.96 / 8.62               |
-| `--primary-soft`  | `#F3EBFA`    | `#33264A` | Nền tag, mục đang chọn, hover nút phụ    | Chữ primary 8.58 / 6.66   |
-| `--board`         | `#1F4D45`    | `#1F4D45` | Mặt sau flashcard                        | –                         |
-| `--board-fg`      | `#F6F8F2`    | `#F6F8F2` | Chữ chính trên bảng                      | 8.90                      |
-| `--board-muted`   | `#BFD6CC`    | `#BFD6CC` | Ví dụ, chữ phụ trên bảng                 | 6.21                      |
-| `--danger`        | `#BF2A20`    | `#FF8B7F` | Chữ báo sai, lỗi form                    | 5.89 / 7.21 trên surface  |
-| `--danger-mark`   | `#DE3A2E`    | `#FF8B7F` | Đường gạch, viền, icon sai               | 4.42 / 7.21               |
-| `--danger-soft`   | `#FCEDEA`    | `#43211F` | Nền đáp án sai                           | Chữ danger 5.17 / 6.27    |
-| `--success`       | `#17774C`    | `#5CD6A2` | Chữ báo đúng                             | 5.56 / 9.04 trên surface  |
-| `--success-mark`  | `#259A66`    | `#5CD6A2` | Viền, icon đúng                          | 3.56 / 9.04               |
-| `--success-soft`  | `#E6F5EE`    | `#173A2C` | Nền đáp án đúng                          | Chữ success 4.94 / 6.91   |
-| `--highlight`     | `#FFE14D`    | `#FFE14D` | Highlight, streak                        | –                         |
-| `--highlight-fg`  | `#211D2E`    | `#211D2E` | Chữ trên highlight, không đổi theo theme | 12.60                     |
-| `--focus`         | `#5F1A9B`    | `#C9A4F4` | Vòng focus 2px                           | 9.53 / 8.78 trên bg       |
-| `--overlay`       | xám nhạt 45% | đen 45%   | Nền mờ sau dialog, kèm blur 8 px         | –                         |
+| Token             | Light        | Dark      | Dùng cho                                        | Tương phản                |
+| ----------------- | ------------ | --------- | ----------------------------------------------- | ------------------------- |
+| `--bg`            | `#FAFAF7`    | `#16141B` | Nền trang                                       | –                         |
+| `--surface`       | `#FFFFFF`    | `#211E29` | Panel, input, mặt trước flashcard               | –                         |
+| `--border`        | `#E3DFEC`    | `#373240` | Đường chia, viền trang trí, ô lớn               | Không dùng cho điều khiển |
+| `--border-strong` | `#857E94`    | `#827B90` | Viền input, nút phụ, đáp án                     | 3.88 / 4.04 trên surface  |
+| `--rule`          | `#F0EDF5`    | `#2A2632` | Dòng li nhỏ của `.paper-grid`                   | Chỉ trang trí             |
+| `--text`          | `#211D2E`    | `#F2EFF5` | Chữ chính                                       | 15.69 / 16.04 trên bg     |
+| `--text-muted`    | `#5F5A6E`    | `#B1ABBC` | Chữ phụ, placeholder                            | 6.33 / 8.19 trên bg       |
+| `--primary`       | `#5F1A9B`    | `#C9A4F4` | Nút chính, link, tiến độ                        | 9.53 / 8.78 trên bg       |
+| `--primary-hover` | `#4C1480`    | `#D9BDF8` | Hover của nút chính                             | 12.22 / 10.74 với chữ nút |
+| `--primary-fg`    | `#FFFFFF`    | `#1B1424` | Chữ trên nút chính                              | 9.96 / 8.62               |
+| `--primary-soft`  | `#F3EBFA`    | `#33264A` | Nền tag, mục đang chọn, hover nút phụ           | Chữ primary 8.58 / 6.66   |
+| `--board`         | `#1F4D45`    | `#1F4D45` | Mặt sau flashcard                               | –                         |
+| `--board-fg`      | `#F6F8F2`    | `#F6F8F2` | Chữ chính trên bảng                             | 8.90                      |
+| `--board-muted`   | `#BFD6CC`    | `#BFD6CC` | Ví dụ, chữ phụ trên bảng                        | 6.21                      |
+| `--danger`        | `#BF2A20`    | `#FF8B7F` | Chữ báo sai, lỗi form                           | 5.89 / 7.21 trên surface  |
+| `--danger-mark`   | `#DE3A2E`    | `#FF8B7F` | Đường gạch, viền, icon sai                      | 4.42 / 7.21               |
+| `--danger-soft`   | `#FCEDEA`    | `#43211F` | Nền đáp án sai                                  | Chữ danger 5.17 / 6.27    |
+| `--success`       | `#17774C`    | `#5CD6A2` | Chữ báo đúng                                    | 5.56 / 9.04 trên surface  |
+| `--success-mark`  | `#259A66`    | `#5CD6A2` | Viền, icon đúng                                 | 3.56 / 9.04               |
+| `--success-soft`  | `#E6F5EE`    | `#173A2C` | Nền đáp án đúng                                 | Chữ success 4.94 / 6.91   |
+| `--warning`       | `#92400e`    | `#fbbf24` | Cần chú ý: làm muộn, đang làm, máy chưa nghe rõ | –                         |
+| `--warning-fg`    | `#ffffff`    | `#1f1400` | Chữ trên nền `--warning`                        | –                         |
+| `--warning-soft`  | cam 16%      | vàng 15%  | Nền nhãn, khung nhắc; chữ dùng `--warning`      | –                         |
+| `--highlight`     | `#FFE14D`    | `#FFE14D` | Highlight, streak                               | –                         |
+| `--highlight-fg`  | `#211D2E`    | `#211D2E` | Chữ trên highlight, không đổi theo theme        | 12.60                     |
+| `--focus`         | `#5F1A9B`    | `#C9A4F4` | Vòng focus 2px                                  | 9.53 / 8.78 trên bg       |
+| `--overlay`       | xám nhạt 45% | đen 45%   | Nền mờ sau dialog, kèm blur 8 px                | –                         |
 
 Quy tắc:
 
@@ -318,9 +321,14 @@ Thanh tìm kiếm và sắp xếp:
 
 Kéo thả (`FolderDndArea`, thư viện `@dnd-kit/core`): mỗi thẻ có tay nắm chấm dọc 44 px cạnh nút thư mục (chỉ hiện trên màn hình từ 768 px `hidden md:flex`, ẩn trên cảm ứng/mobile để không vướng thao tác chạm và tránh nhầm với cuộn trang; mobile dùng menu ⋯ chuyển thư mục). Chuột kéo sau 8 px. Khi đang kéo, mọi thư mục nhận thả có viền gạch `primary`; thư mục dưới con trỏ đổi nền `primary`, chữ `primary-fg`. Lớp nổi đi theo con trỏ là chip tên bộ từ có đổ bóng `shadow-raised`. Thả vào "Chưa xếp thư mục" là gỡ khỏi thư mục. Tay nắm ẩn khỏi trình đọc màn hình và không nhận focus vì nút thư mục trên thẻ đã làm cùng việc bằng bàn phím.
 
+## Thanh trên và điều hướng
+
+- Thanh trên của mọi trang là `TopBar` (`components/common/top-bar.tsx`): dính liền mép trên, tràn hết bề ngang, viền dưới, nền `bg` 95%, không bo tròn, không kính. Nhãn nút trên thanh phải ngắn ("Vào học", "Đăng nhập"); thiếu chỗ thì tên thương hiệu co lại, trang không được tràn ngang.
+- Dưới 768 px, `BottomNav` là thanh kính `.glass-overlay` dính liền đáy, tràn hết bề ngang. Mục đang mở là nút kính tròn 52 px (`.glass-button-tint`) nổi tách khỏi thanh, mép thanh lõm cong ôm nút với khe hở đều 8 px. Đổi mục thì nút trượt bằng `transform`, khe trượt bằng `mask-position` (tấm kính giữ đúng bề rộng màn hình, rộng quá trình duyệt bỏ làm mờ), theo `--ease-liquid` (tắt khi giảm chuyển động). Không dùng thư viện. Từ 768 px điều hướng nằm trên `TopBar` (`AppNav`).
+
 ## Lớp nổi Liquid Glass
 
-Menu, menu chuột phải, ô chọn có tìm kiếm, lịch, toast, hộp thoại, thanh header và thanh điều hướng nổi dùng `.glass-overlay` trong `globals.css`:
+Menu, menu chuột phải, ô chọn có tìm kiếm, lịch, toast, hộp thoại dùng `.glass-overlay` trong `globals.css`:
 
 - Nền `--surface-overlay` kèm vệt sáng chéo `--glass-sheen`, `backdrop-filter: blur(30px) saturate(1.9)` để nội dung phía sau chỉ còn là mảng màu, chữ trên kính luôn rõ.
 - Viền `--glass-shadow`: mép trên và trái sáng gắt (`--glass-highlight`, `--glass-rim`), mép phải và dưới hắt nhẹ, quầng trong `--glass-thickness` tạo độ dày kính, viền tóc `--glass-hairline` và bóng đổ hai tầng.
@@ -331,7 +339,7 @@ Menu, menu chuột phải, ô chọn có tìm kiếm, lịch, toast, hộp tho�
 - Vân nước `--glass-texture`: SVG nhiễu fractal cắt thành dải đồng mức lượn sóng, ô 320 px, sáng dùng vân xám xanh 22%, tối dùng vân trắng 9%. Chạy trên mọi trình duyệt.
 - Khúc xạ: `LiquidGlassFilter` (`components/common/liquid-glass-filter.tsx`) gắn bộ lọc SVG `#liquid-glass` (nhiễu fractal làm bản đồ dịch chuyển) vào `body`; script đầu trang gắn `data-liquid` cho `<html>` khi trình duyệt là Chromium. Với chuột (`pointer: fine`), menu, hộp thoại và lịch (`.glass-overlay.glass-pop`) dùng `blur(4px) url(#liquid-glass) blur(8px)` để nền phía sau gợn sóng như nhìn qua nước. Safari, Firefox và màn hình cảm ứng giữ blur 30 px thường.
 - Nút (`Button`) cũng là kính, bo `rounded-full`: `primary` là `.glass-button-tint` (kính nhuộm `primary` 96% để chữ `primary-fg` đạt AA, vân nước trắng `--glass-texture-tint`), `secondary` là `.glass-button` (kính trong, viền `--glass-shadow-sm`), `ghost` là `.glass-button-ghost` (trong suốt, hiện kính khi rê chuột, focus hoặc đang mở menu), `danger` là kính trong viền `danger-mark` và lớp rê chuột `--glass-hover: var(--danger-soft)`. Nhấn xuống lún `scale: 0.96`, tắt khi giảm chuyển động. Nút không dùng bộ lọc khúc xạ để trang nhiều nút không nặng.
-- Hiệu năng: chỉ phần tử có nội dung chuyển động phía sau mới làm mờ nền (`backdrop-filter`): `.glass-overlay` cho header, thanh điều hướng, thanh dính, menu, hộp thoại. Nút, `.glass-surface` và `.paper-grid` nằm trên nền trơn nên không blur (trông như nhau, mà blur bắt trình duyệt tính lại cho từng phần tử ở mỗi khung hình cuộn). Bộ lọc khúc xạ chỉ bật cho lớp nổi tạm thời `.glass-overlay.glass-pop`. Đo cuộn trang Khám phá nhân 12 lần nội dung: từ 38 ms xuống 17 ms mỗi khung hình.
+- Hiệu năng: chỉ phần tử có nội dung chuyển động phía sau mới làm mờ nền (`backdrop-filter`): `.glass-overlay` cho header, thanh điều hướng, thanh dính, menu, hộp thoại. Nút, `.glass-surface` và `.paper-grid` nằm trên nền trơn nên không blur (trông như nhau, mà blur bắt trình duyệt tính lại cho từng phần tử ở mỗi khung hình cuộn). Bộ lọc khúc xạ chỉ bật cho lớp nổi tạm thời `.glass-overlay.glass-pop`. Đo cuộn trang Khám phá nhân 12 lần nội dung: từ 38 ms xuống 17 ms mỗi khung hình. Màn hình cảm ứng (`pointer: coarse`) bỏ vân nhiễu SVG `--glass-texture`. Android (`html[data-lite]`) dùng nền gần đặc thay cho `backdrop-filter` ở `.glass-overlay`, vì web không phân biệt được máy yếu với máy mạnh.
 - Mọi nút bấm viết tay cũng dùng các lớp này, bo `rounded-full` (ô lớn như đáp án, thẻ chế độ học `rounded-2xl`): tab và mục đang chọn `glass-button-tint`, còn lại `glass-button-ghost`; chip, ô đáp án trắc nghiệm và ghép cặp, nút ngày gợi ý `glass-button` (trạng thái đúng sai chỉ đổi `border-*` và `bg-*`, vân và viền kính giữ nguyên); mục điều hướng trên header và thanh dưới là `glass-button-ghost`, mục đang mở (`aria-current="page"`) tự hiện bong bóng kính. Nút có màu nền riêng như chip chế độ trên khối `board` dùng `.glass-rim`: giữ màu, chỉ thêm viền sáng, vệt sáng và vân nước. Không đặt `shadow-*` hay `ring-*` cùng lớp kính. Link chữ gạch chân giữ là link.
 - Tab và bộ lọc (thanh điều hướng, Bài tập / Học sinh, Còn hạn / Hết hạn / Tất cả, tab quản trị, danh sách thư mục): tab là `glass-button-ghost relative isolate`, tab đang chọn chứa `GlassTabIndicator` (`components/ui/glass-tabs.tsx`), cả nhóm bọc `GlassTabGroup`. Đổi tab thì bong bóng kính trượt và co giãn theo lò xo `LIQUID_SPRING` bằng Motion (ADR 0004). Kính trong thì chữ tab đang chọn `text-primary`, kính nhuộm (`tone="tint"`) thì `text-primary-fg`. Tab đang chọn cần `aria-current="page"` hoặc `aria-pressed="true"` để ghost không vẽ thêm kính khi rê chuột. Nhóm tab chuyển giữa các route phải nằm trong `layout.tsx` dùng chung (ví dụ `app/(app)/admin/layout.tsx` chứa nút quay lại, tiêu đề và `AdminNavTabs`), không đặt trong từng `page.tsx`: trang bị thay thì thanh tab bị tạo lại và bong bóng không có vị trí cũ để trượt. Nút quay lại (`BackLink`) là `glass-button` bo tròn.
 
@@ -340,6 +348,10 @@ Menu, menu chuột phải, ô chọn có tìm kiếm, lịch, toast, hộp tho�
 Dùng `Menu`, `MenuContent`, `MenuItem`, `MenuRadioItem` trong `components/ui/menu.tsx` (Radix Dropdown Menu), không tự viết danh sách nổi. Mục cao tối thiểu 44 px, nền `primary-soft` khi được chọn bằng chuột hoặc bàn phím, mục xoá dùng `danger` và đặt cuối sau một đường kẻ. Menu tự cuộn khi dài hơn khoảng trống trên màn hình.
 
 Header của trang chỉ có tối đa hai nút: một nút chính của trang và một nút menu "Thao tác khác" (icon ba chấm, có `aria-label`). Thao tác ít dùng như nhập thêm thẻ, tải về máy, xoá nằm trong menu. Thông tin có thể đổi nhanh như thư mục là chip trên dòng thông tin, bấm để mở menu chọn.
+
+`MenuChip` trong `MenuRadioGroup` là bộ lọc dạng viên ngay trong menu. Bảng thông báo dùng nền đặc `bg` (`surface` trong mờ, chữ phía sau sẽ xuyên qua) vì là danh sách để đọc, cao `min(32rem, 65dvh)` để luôn chừa chỗ bấm ra ngoài; dòng chưa đọc có nền `primary-soft`, chữ đậm, biểu tượng màu theo nhóm và chấm `primary`, dòng đã đọc chữ `text-muted`, biểu tượng xám.
+
+Trên điện thoại `PageHeader` gom `actions` vào nút ba chấm. Việc chính của trang (Tạo lớp, Tham gia lớp) truyền qua `primaryAction` để luôn hiện.
 
 ## Hộp thoại xác nhận
 

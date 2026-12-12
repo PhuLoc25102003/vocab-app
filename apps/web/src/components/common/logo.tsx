@@ -62,10 +62,12 @@ export function Logo({
   return (
     <Link
       href={href}
-      className="group flex min-h-11 min-w-11 shrink-0 items-center gap-1.5 font-card text-body font-bold tracking-tight text-text sm:gap-2.5 sm:text-h3"
+      className="group flex min-h-11 min-w-11 items-center gap-1.5 font-card text-body font-bold tracking-tight text-text sm:gap-2.5 sm:text-h3"
     >
       <LogoMark />
-      <span className={cn(compact && 'sr-only min-[400px]:not-sr-only')}>{BRAND_NAME}</span>
+      <span className={cn('min-w-0 truncate', compact && 'sr-only min-[400px]:not-sr-only')}>
+        {BRAND_NAME}
+      </span>
     </Link>
   );
 }

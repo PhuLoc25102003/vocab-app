@@ -1,5 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
-import { ERROR_CODES, SET_LEARNER_WINDOW_DAYS, type SetLearners } from '@vocab/shared';
+import { ERROR_CODES, SET_LEARNER_WINDOW_DAYS, type Role, type SetLearners } from '@vocab/shared';
 import { ok } from '../../common/base/pagination';
 import { AppError } from '../../common/errors/app-error';
 import { UsageService } from '../usage/usage.service';
@@ -41,11 +41,19 @@ export class SetLearnersService {
     return ok(result);
   }
 
-  /** Tên giáo viên để mời người học vào lớp; `null` khi không phải giáo viên có lớp hoặc đã ở lớp. */
-  async invite(setId: string, viewerId: string) {
-    const set = await this.learners.findInviteTeacher(setId);
+  /** Giáo viên để học sinh xin vào lớp; `null` khi không phải giáo viên có lớp hoặc đã ở lớp. */
+  async invite(setId: string, viewerId: string, viewerRole: Role) {
+    if (viewerRole !== 'STUDENT') return ok(null);
+    const set = await this.learners.findInviteTeacher(setId, viewerId);
     if (!set || set.ownerId === viewerId) return ok(null);
     const joined = await this.learners.countInClassesOf(set.ownerId, [viewerId]);
-    return ok(joined > 0 ? null : { teacherName: set.owner.displayName });
+    if (joined > 0) return ok(null);
+    const request = set.owner.classJoinRequests[0];
+    const requestStatus = request?.declinedAt ? 'declined' : 'pending';
+    return ok({
+      teacherId: set.ownerId,
+      teacherName: set.owner.displayName,
+      requestStatus: request ? requestStatus : null,
+    });
   }
 }

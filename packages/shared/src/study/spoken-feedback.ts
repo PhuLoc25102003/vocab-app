@@ -374,9 +374,36 @@ export function analyzeSpokenText(
 /** Âm cuối người Việt đọc đúng máy vẫn hay ghi lệch: nghe lệch thì vẫn cho qua, mất hẳn thì không. */
 const LENIENT_FINALS = new Set<SoundKey>(['th', 'dh', 'g']);
 
+/**
+ * Cặp phụ âm cùng khẩu hình, chỉ khác rung cổ họng hay bật hơi (b/p, d/t, g/k...). Máy nhận dạng
+ * đoán một từ đứng lẻ rất hay lẫn hai âm trong cặp nên lệch kiểu này chưa đủ để kết luận đọc sai.
+ */
+const VOICING_PAIRS: [RegExp, RegExp][] = [
+  [/^p+e?$/, /^b+e?$/],
+  [/^t+e?$/, /^d+e?$/],
+  [/^(c|k|ck|ke|que)$/, /^(g+|gue)$/],
+  [/^(f+|fe|ph|gh)$/, /^ve?$/],
+  [/^(s+|se|ce)$/, /^(z+|ze)$/],
+  [/^(ch|tch)$/, /^(j|g|ge|dge)$/],
+];
+
+function isVoicingSlip({ kind, expectedPart = '', heardPart = '' }: SpokenIssue): boolean {
+  return (
+    (kind === 'wrong_initial' || kind === 'wrong_final') &&
+    VOICING_PAIRS.some(
+      ([voiceless, voiced]) =>
+        (voiceless.test(expectedPart) && voiced.test(heardPart)) ||
+        (voiced.test(expectedPart) && voiceless.test(heardPart)),
+    )
+  );
+}
+
 /** Lỗi rõ ràng ở phương án đầu, không được lấy phương án sau để bỏ qua. */
-function blocksSecondGuess({ kind, sound }: SpokenIssue): boolean {
-  if (kind === 'wrong_final') return !sound || !LENIENT_FINALS.has(sound);
+function blocksOtherGuess(issue: SpokenIssue): boolean {
+  const { kind, sound } = issue;
+  if (kind === 'wrong_final') {
+    return !isVoicingSlip(issue) && (!sound || !LENIENT_FINALS.has(sound));
+  }
   return (
     kind === 'missing_final' ||
     kind === 'extra_final' ||
@@ -385,18 +412,38 @@ function blocksSecondGuess({ kind, sound }: SpokenIssue): boolean {
   );
 }
 
+/** Số phương án đầu đủ tin để tính đúng; các phương án sau chỉ đủ để cho nói lại. */
+const TRUSTED_GUESSES = 5;
+
+export interface SpokenVerdict {
+  /** `unclear`: máy còn phân vân, nên cho nói lại thay vì chấm sai. */
+  verdict: 'correct' | 'unclear' | 'wrong';
+  /** Câu đem chấm và gửi lên server. */
+  value: string;
+}
+
 /**
- * Chọn câu đem chấm trong các phương án của máy nhận dạng. Bình thường là câu máy tin nhất. Nếu câu
- * đó sai nhưng phương án thứ hai đúng thì lấy phương án thứ hai, trừ khi câu đầu cho thấy mất, thừa
- * hay sai âm cuối (cat thành cap, mouth thành mout) hoặc thiếu, thừa từ.
+ * Kết luận từ mọi phương án máy nhận dạng đưa ra (câu chắc nhất đứng đầu):
+ * - Câu đầu đúng, hoặc một trong các phương án đáng tin đúng mà câu đầu không cho thấy mất, thừa
+ *   hay sai hẳn âm cuối (cat thành cap, mouth thành mout): đúng.
+ * - Từ cần đọc có trong danh sách nhưng câu đầu có lỗi rõ, hoặc chỉ lệch một cặp âm máy hay lẫn
+ *   (pear, bear): chưa rõ.
+ * - Còn lại: sai.
  */
-export function pickSpokenTranscript(
+export function judgeSpokenTranscripts(
   expected: string,
   transcripts: string[],
   phonetic?: string,
-): string {
-  const [first = '', second] = transcripts;
-  if (!second || !gradeSpokenText(expected, second).isCorrect) return first;
+): SpokenVerdict {
+  const [first = ''] = transcripts;
   const { isCorrect, issues } = analyzeSpokenText(expected, first, phonetic);
-  return isCorrect || issues.some(blocksSecondGuess) ? first : second;
+  if (isCorrect) return { verdict: 'correct', value: first };
+
+  const match = transcripts.findIndex((text) => gradeSpokenText(expected, text).isCorrect);
+  if (match > 0 && match < TRUSTED_GUESSES && !issues.some(blocksOtherGuess)) {
+    return { verdict: 'correct', value: transcripts[match]! };
+  }
+  const [only] = issues;
+  const unclear = match > 0 || (issues.length === 1 && only !== undefined && isVoicingSlip(only));
+  return { verdict: unclear ? 'unclear' : 'wrong', value: first };
 }

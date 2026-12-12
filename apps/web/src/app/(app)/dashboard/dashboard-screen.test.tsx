@@ -32,6 +32,7 @@ vi.mock('@/features/stats/components/stats-overview', () => ({
   DueReviewBanner: () => <div data-testid="due-review">Due Review</div>,
 }));
 
+vi.mock('@/features/stats/components/new-learner-only', () => ({ NewLearnerOnly: () => null }));
 vi.mock('@/features/sets/components/recent-sets', () => ({
   RecentSets: () => <div data-testid="recent-sets">Recent Sets</div>,
 }));

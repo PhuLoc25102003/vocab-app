@@ -62,13 +62,15 @@ test.describe.serial('luồng chính', () => {
     await page.getByLabel('Email').fill(account.email);
     await page.getByLabel('Mật khẩu', { exact: true }).fill(account.password);
     await page.getByRole('button', { name: 'Tạo tài khoản' }).click();
-    await page.waitForURL('**/login?registered=1');
+    await page.waitForURL('**/dashboard');
     // Học sinh chỉ có bộ riêng tư, chủ bộ công khai phải là giáo viên.
     const promoted = spawnSync('node', ['e2e/run-sql.mjs'], {
       input: `UPDATE "User" SET role = 'TEACHER' WHERE email = '${account.email}';`,
       encoding: 'utf8',
     });
     expect(promoted.status, promoted.stderr).toBe(0);
+    await page.context().clearCookies();
+    await page.goto('/login');
     await logIn(page);
     await page.waitForURL('**/dashboard');
 
@@ -189,7 +191,7 @@ test.describe.serial('luồng chính', () => {
 
     expect(response?.status()).toBe(404);
     await expect(page.getByRole('heading', { name: 'Không tìm thấy trang' })).toBeVisible();
-    await page.getByRole('link', { name: 'Về trang của tôi' }).click();
+    await page.getByRole('link', { name: 'Vào học' }).click();
     await page.waitForURL('**/dashboard');
     await expect(page.getByRole('heading', { name: 'Tổng quan' })).toBeVisible();
   });

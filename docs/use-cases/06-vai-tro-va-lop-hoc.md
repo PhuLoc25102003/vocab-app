@@ -377,10 +377,26 @@ Mọi thay đổi theo kiểu thêm (quy tắc 13).
 ## 6b. Đợt thử giáo viên và báo cáo (issue #501)
 
 - Học sinh tự bật tài khoản giáo viên, không cần admin. Giáo viên mới thấy ba bước bắt đầu.
-- Bộ từ chia sẻ là cầu nối: chủ bộ thấy bao nhiêu người đã học và bao nhiêu em chưa ở lớp, người học thấy lời mời xin mã lớp.
+- Link chia sẻ cho giáo viên là `/teachers`: đăng ký xong mở sẵn hộp xác nhận, đồng ý là sang Tổng quan giáo viên. Người vào bằng link khác không tự gặp hộp này; học sinh đã ở trong lớp không thấy lời mời và API cũng từ chối.
+- Bộ từ chia sẻ là cầu nối: chủ bộ thấy bao nhiêu người đã học và bao nhiêu em chưa ở lớp, người học bấm xin vào lớp ngay tại trang bộ từ (việc 7.73).
 - Báo cáo là bằng chứng học tập: khi phụ huynh hỏi vì sao con kém, giáo viên mở báo cáo từng em, thấy em học bao nhiêu ngày so với trung vị lớp, bài nào bỏ lỡ, từ nào hay sai, rồi in hoặc lưu PDF gửi phụ huynh.
 - Cần chú ý khi: bỏ lỡ ít nhất 1 bài đã tới hạn, số ngày học dưới một nửa mức của lớp (tính trên số ngày đã ở lớp, chỉ xét khi lớp học ít nhất 1 ngày trong khoảng đó), hoặc 7 ngày gần nhất không học.
 - Mỗi tối Chủ nhật giáo viên nhận mail tóm tắt từng lớp. Admin xem khung "Giáo viên dùng thử" để biết có ai dùng các tính năng sẽ thu phí.
+
+## 6c. Vào lớp (việc 7.73)
+
+Ba cách, xếp theo mức dễ. Học sinh không phải tự đoán mã lấy ở đâu.
+
+| Cách                  | Ai bắt đầu               | Ở màn hình nào                                                             | Cần duyệt |
+| --------------------- | ------------------------ | -------------------------------------------------------------------------- | --------- |
+| Link mời `/join/<mã>` | Giáo viên                | Trang lớp, nút "Mời học sinh"; tự mở sau khi tạo lớp                       | Không     |
+| Mã lớp 6 ký tự        | Giáo viên đọc hoặc chiếu | `/classes` của học sinh, nút "Tham gia lớp"                                | Không     |
+| Xin vào lớp           | Học sinh                 | Trang bộ từ của giáo viên, hoặc "Tham gia lớp" rồi "Tìm giáo viên của bạn" | Có        |
+
+- Khách bấm link mời: thấy tên lớp và giáo viên, tạo tài khoản xong quay lại `/classes` với mã điền sẵn. Giáo viên tự bấm link của mình thì được báo link còn dùng được không.
+- Ô mã lớp nhận cả link dán vào, đủ 6 ký tự thì hiện tên lớp và giáo viên trước khi vào.
+- Giáo viên duyệt ở đầu Tổng quan và đầu `/classes`: một lớp thì bấm nhận luôn, nhiều lớp thì chọn lớp.
+- Học sinh thấy yêu cầu đang chờ ở `/classes`, rút lại được. Bị từ chối thì được gợi ý xin link hoặc mã.
 
 ## 7. Cách test chung
 

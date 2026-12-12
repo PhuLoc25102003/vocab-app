@@ -15,7 +15,7 @@ import { formatDateTime } from '../format';
 type Tone = 'good' | 'fix' | 'bad';
 const TONE = {
   good: { icon: CheckCircle2, className: 'bg-success-soft text-success' },
-  fix: { icon: CircleAlert, className: 'bg-warning-soft text-warning-fg' },
+  fix: { icon: CircleAlert, className: 'bg-warning-soft text-warning' },
   bad: { icon: CircleX, className: 'bg-danger-soft text-danger' },
 } as const;
 const PREVIEW = 8;

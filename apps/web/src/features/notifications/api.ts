@@ -4,6 +4,7 @@ import {
   pushConfigResponseSchema,
   unreadCountResponseSchema,
   xpSummaryResponseSchema,
+  type NotificationGroup,
   type NotificationList,
   type NotificationPrefs,
   type PushConfig,
@@ -12,22 +13,32 @@ import {
 } from '@vocab/shared';
 import { http } from '@/lib/http';
 
-/** Số thông báo hiện trong chuông mỗi lần mở. */
-export const NOTIFICATION_PAGE_SIZE = 20;
+/** Số thông báo tải mỗi lần cuộn tới cuối. */
+export const NOTIFICATION_PAGE_SIZE = 15;
+
+export type NotificationFilter = 'all' | 'unread' | NotificationGroup;
 
 export const notificationKeys = {
   all: ['notifications'] as const,
   unread: ['notifications', 'unread'] as const,
-  list: ['notifications', 'list'] as const,
+  list: (filter: NotificationFilter) => ['notifications', 'list', filter] as const,
 };
 
 export async function getUnreadCount(): Promise<number> {
   return unreadCountResponseSchema.parse(await http('/notifications/unread-count')).data.count;
 }
 
-export async function listNotifications(): Promise<NotificationList> {
-  const body = await http(`/notifications?page=1&limit=${NOTIFICATION_PAGE_SIZE}`);
-  return notificationListSchema.parse(body);
+export async function listNotifications(
+  filter: NotificationFilter,
+  page: number,
+): Promise<NotificationList> {
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(NOTIFICATION_PAGE_SIZE),
+  });
+  if (filter === 'unread') params.set('unread', 'true');
+  else if (filter !== 'all') params.set('group', filter);
+  return notificationListSchema.parse(await http(`/notifications?${params.toString()}`));
 }
 
 export async function markNotificationRead(id: string): Promise<void> {

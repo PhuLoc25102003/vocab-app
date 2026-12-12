@@ -82,7 +82,11 @@ describe('người học bộ từ chia sẻ và lời mời vào lớp', () => 
 
   it('lời mời trả tên giáo viên khi chủ có lớp và người xem chưa vào lớp, không có mã lớp', async () => {
     const { body } = await get(`${setId}/teacher-invite`, a.token).expect(200);
-    expect(body.data).toEqual({ teacherName: 'co-lan@example.com' });
+    expect(body.data).toEqual({
+      teacherId: teacher.id,
+      teacherName: 'co-lan@example.com',
+      requestStatus: null,
+    });
     expect(JSON.stringify(body)).not.toContain('ABC123');
   });
 

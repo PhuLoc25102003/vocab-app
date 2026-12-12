@@ -148,6 +148,36 @@ export function buildTtsUrl(text: string, lang: string, rate: SpeechRate): strin
   return `${base}/tts?${params.toString()}`;
 }
 
+/**
+ * Số phiên micro đang mở. Micro mở thì loa phải im: nếu không, học sinh bật micro rồi bấm loa cho
+ * máy đọc hộ; loa cũng chen vào làm máy nhận dạng nghe không ra giọng người học.
+ */
+let openMics = 0;
+const speakerListeners = new Set<() => void>();
+
+export function isSpeakerBlocked(): boolean {
+  return openMics > 0;
+}
+
+export function subscribeSpeakerBlocked(listener: () => void): () => void {
+  speakerListeners.add(listener);
+  return () => speakerListeners.delete(listener);
+}
+
+/** Tắt tiếng đang phát và khoá loa tới khi gọi hàm trả về. */
+export function blockSpeaker(): () => void {
+  stopSpeaking();
+  openMics += 1;
+  speakerListeners.forEach((notify) => notify());
+  let released = false;
+  return () => {
+    if (released) return;
+    released = true;
+    openMics -= 1;
+    speakerListeners.forEach((notify) => notify());
+  };
+}
+
 let sharedAudio: HTMLAudioElement | null = null;
 const MAX_PRELOADED_TTS = 100;
 const preloadedTtsUrls = new Set<string>();
@@ -245,7 +275,7 @@ function speakWithBrowserSynth(text: string, lang: string, rate: SpeechRate): bo
  * đều nghe đúng giọng chuẩn. Chỉ dùng `speechSynthesis` làm dự phòng khi API lỗi.
  */
 export function speak(text: string, lang = 'en-GB', options: { slow?: boolean } = {}): void {
-  if (!isSpeechSupported()) return;
+  if (!isSpeechSupported() || isSpeakerBlocked()) return;
   const cleanText = text.trim();
   if (!cleanText) return;
 
@@ -264,7 +294,7 @@ export function speak(text: string, lang = 'en-GB', options: { slow?: boolean } 
 
   let fallbackTriggered = false;
   const fallbackToBrowser = () => {
-    if (fallbackTriggered || isInAppBrowser()) return;
+    if (fallbackTriggered || isInAppBrowser() || isSpeakerBlocked()) return;
     fallbackTriggered = true;
     speakWithBrowserSynth(cleanText, target, rate);
   };

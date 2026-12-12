@@ -392,8 +392,31 @@
     "becomeTeacher": "Turn on a teacher account to see each student"
   },
   "invite": {
-    "text": "{{teacherName}} has a class on the app. Ask for the class code so they can see your progress.",
-    "join": "Enter class code",
-    "dismiss": "Hide invite"
+    "text": "{{teacherName}} has a class here. Ask to join to get assignments and have your progress followed.",
+    "join": "Ask to join",
+    "dismiss": "Hide invite",
+    "pending": "Request sent to {{teacherName}}. You will be notified once it is accepted.",
+    "declined": "{{teacherName}} did not accept the request. Ask for an invite link or a class code."
+  },
+  "try": {
+    "title": "Try it for 2 minutes, no account needed",
+    "description": "Start with “{{title}}”, {{count}} cards.",
+    "start": "Start now",
+    "teacher": "I am a teacher"
+  },
+  "first": {
+    "title": "Where would you like to start?",
+    "study": {
+      "label": "Study a word set",
+      "hint": "Start right away, a few minutes"
+    },
+    "join": {
+      "label": "Join your teacher’s class",
+      "hint": "With a code, a link, or by finding the teacher"
+    },
+    "teacher": {
+      "label": "I am a teacher",
+      "hint": "Create a class and assign work"
+    }
   }
 }

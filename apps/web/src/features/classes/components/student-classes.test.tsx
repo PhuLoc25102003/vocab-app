@@ -1,29 +1,46 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import type { JoinedClass, MyAssignment } from '@vocab/shared';
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HttpError } from '@/lib/http';
 import {
+  createJoinRequest,
+  getClassInvite,
   joinClass,
   leaveClass,
   listJoinedClasses,
   listJoinedClassOptions,
   listMyAssignments,
+  listMyJoinRequests,
+  searchTeachers,
+  withdrawJoinRequest,
 } from '../api';
 import { StudentClasses } from './student-classes';
 
-const navigation = vi.hoisted(() => ({ params: new URLSearchParams(), push: vi.fn() }));
+const navigation = vi.hoisted(() => ({
+  params: new URLSearchParams(),
+  push: vi.fn(),
+  replace: vi.fn(),
+}));
 vi.mock('next/navigation', () => ({
   useSearchParams: () => navigation.params,
-  useRouter: () => ({ push: navigation.push }),
+  useRouter: () => ({ push: navigation.push, replace: navigation.replace }),
 }));
 vi.mock('../api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../api')>();
   const listJoinedClassOptions = vi.fn();
+  const listMyJoinRequests = vi.fn(async () => []);
   return {
     ...actual,
     joinClass: vi.fn(),
+    createJoinRequest: vi.fn(),
+    getClassInvite: vi.fn(async () => ({ className: '10A1', teacherName: 'Cô Lan' })),
+    listMyJoinRequests,
+    searchTeachers: vi.fn(),
+    withdrawJoinRequest: vi.fn(),
+    myJoinRequestsQuery: { ...actual.myJoinRequestsQuery, queryFn: () => listMyJoinRequests() },
     leaveClass: vi.fn(),
     listJoinedClasses: vi.fn(),
     listJoinedClassOptions,
@@ -64,11 +81,11 @@ const page = <T,>(data: T[]) => ({
   counts: { todo: 0, done: 0, all: data.length },
 });
 
-function renderPage() {
+function renderPage(intro?: ReactNode) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   render(
     <QueryClientProvider client={client}>
-      <StudentClasses />
+      <StudentClasses intro={intro} />
     </QueryClientProvider>,
   );
 }
@@ -93,6 +110,24 @@ describe('StudentClasses', () => {
         assignment({ id: 'a1', setTitle: 'Đã xong', progressStatus: 'submitted' }),
       ]),
     );
+  });
+
+  it('chỉ người chưa vào lớp nào hoặc mở từ link giáo viên mới thấy lời mời giáo viên', async () => {
+    renderPage(<p>Lời mời giáo viên</p>);
+    expect(await screen.findByRole('option', { name: '10A1' })).toBeInTheDocument();
+    expect(screen.queryByText('Lời mời giáo viên')).not.toBeInTheDocument();
+    cleanup();
+
+    vi.mocked(listJoinedClassOptions).mockResolvedValue([]);
+    renderPage(<p>Lời mời giáo viên</p>);
+    expect(await screen.findByText('Lời mời giáo viên')).toBeInTheDocument();
+    cleanup();
+
+    vi.mocked(listJoinedClassOptions).mockResolvedValue([{ id: joined.id, name: joined.name }]);
+    navigation.params = new URLSearchParams('teacher=1');
+    renderPage(<p>Lời mời giáo viên</p>);
+    expect(screen.getByText('Lời mời giáo viên')).toBeInTheDocument();
+    navigation.params = new URLSearchParams();
   });
 
   it('giữ thứ tự máy chủ, hiện trạng thái bài nộp và số chế độ đã xong', async () => {
@@ -123,6 +158,63 @@ describe('StudentClasses', () => {
 
     await waitFor(() => expect(joinClass).toHaveBeenCalledWith({ joinCode: 'ABC234' }));
     await waitFor(() => expect(screen.queryByLabelText('Mã lớp')).not.toBeInTheDocument());
+  });
+
+  it('mở từ link mời: mã điền sẵn, hiện tên lớp, bấm là vào', async () => {
+    navigation.params = new URLSearchParams('join=ABC234');
+    vi.mocked(getClassInvite).mockResolvedValue({ className: '6A', teacherName: 'Cô Lan' });
+    vi.mocked(joinClass).mockResolvedValue({ ...joined, id: 'c2', name: '6A' });
+    renderPage();
+
+    const dialog = await screen.findByRole('dialog', { name: 'Tham gia lớp' });
+    expect(await within(dialog).findByText('6A, giáo viên Cô Lan')).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Tham gia' }));
+    await waitFor(() => expect(joinClass).toHaveBeenCalledWith({ joinCode: 'ABC234' }));
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith('/classes'));
+    navigation.params = new URLSearchParams();
+  });
+
+  it('dán cả link mời vào ô mã lớp thì lấy đúng mã', async () => {
+    renderPage();
+    await userEvent.click(screen.getByRole('button', { name: 'Tham gia lớp' }));
+    const input = screen.getByLabelText('Mã lớp');
+    await userEvent.click(input);
+    await userEvent.paste('https://nhotu.vn/join/ABC234');
+    expect(input).toHaveValue('ABC234');
+  });
+
+  it('không có mã: tìm giáo viên theo tên, xin vào lớp, rút lại được', async () => {
+    const request = {
+      id: 'r1',
+      teacherId: 't1',
+      teacherName: 'Cô Lan',
+      status: 'pending' as const,
+      createdAt: '2026-12-13T00:00:00.000Z',
+    };
+    vi.mocked(searchTeachers).mockResolvedValue([
+      { id: 't1', displayName: 'Cô Lan', publicSetCount: 3 },
+    ]);
+    vi.mocked(createJoinRequest).mockImplementation(async () => {
+      vi.mocked(listMyJoinRequests).mockResolvedValue([request]);
+      return request;
+    });
+    vi.mocked(withdrawJoinRequest).mockResolvedValue();
+    renderPage();
+
+    await userEvent.click(screen.getByRole('button', { name: 'Tham gia lớp' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Tìm giáo viên của bạn' }));
+    const dialog = screen.getByRole('dialog', { name: 'Tìm giáo viên' });
+    await userEvent.type(within(dialog).getByLabelText('Tên giáo viên'), 'lan');
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Tìm' }));
+    await userEvent.click(
+      await within(dialog).findByRole('button', { name: 'Xin vào lớp của Cô Lan' }),
+    );
+    expect(await within(dialog).findByText('Đã gửi')).toBeInTheDocument();
+    await userEvent.click(within(dialog).getByRole('button', { name: 'Đóng' }));
+
+    expect(screen.getByText('Đang chờ Cô Lan duyệt')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Rút yêu cầu gửi Cô Lan' }));
+    expect(vi.mocked(withdrawJoinRequest).mock.calls[0]?.[0]).toBe('r1');
   });
 
   it('báo lỗi mã sai định dạng và mã không có lớp', async () => {

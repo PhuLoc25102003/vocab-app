@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { AUDIT_VIEWS, applyAuditView, auditPage } from './audit';
 
 const stamp = Date.now();
@@ -14,9 +14,6 @@ const cards = [
   { term: 'bird', definition: 'con chim' },
 ];
 
-const visibleField = (page: Page, label: string) =>
-  page.getByLabel(label, { exact: true }).filter({ visible: true });
-
 function sql(input: string) {
   const result = spawnSync('node', ['e2e/run-sql.mjs'], { input, encoding: 'utf8' });
   expect(result.status, result.stderr).toBe(0);
@@ -29,10 +26,6 @@ test('chơi Mưa từ bằng bàn phím đến khi bắn hạ hết, xem kết q
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Tạo tài khoản' }).click();
-  await page.waitForURL('**/login?registered=1');
-  await visibleField(page, 'Email').fill(email);
-  await visibleField(page, 'Mật khẩu').fill(password);
-  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
   await page.waitForURL('**/dashboard');
   sql(`
     INSERT INTO "StudySet" (id, "ownerId", title, visibility, "cardCount", "updatedAt")

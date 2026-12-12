@@ -1,3 +1,5 @@
+import { blockSpeaker } from './speech';
+
 /** Phần nhỏ của Web Speech API mà app dùng, vì TypeScript chưa có sẵn kiểu này. */
 interface RecognitionAlternative {
   transcript: string;
@@ -66,6 +68,13 @@ const MAX_ALTERNATIVES = 10;
 const LOW_CONFIDENCE = 0.5;
 /** Sau khi bấm Dừng, chờ trình duyệt trả câu cuối tối đa chừng này rồi tự đóng. */
 const STOP_GRACE_MS = 1500;
+/** Trình duyệt không báo `audiostart` thì sau chừng này kể từ `start` mới coi là micro đã thu. */
+const AUDIO_START_FALLBACK_MS = 600;
+/**
+ * Chrome Android đánh dấu nhầm câu tạm là câu cuối (`isFinal`, độ chắc 0, chỉ một phương án). Chờ
+ * thêm chừng này để nhận câu cuối thật, có đủ các phương án để chấm.
+ */
+const FINAL_SETTLE_MS = 700;
 
 /**
  * Tiếng Anh luôn nhận bằng bộ `en-US`, kể cả khi giọng đọc mẫu chọn Anh-Anh: bộ này nhận giọng
@@ -82,6 +91,8 @@ export interface ListenOptions {
   stopSignal?: AbortSignal;
   /** Micro đã thật sự thu âm. Chỉ từ lúc này mới nên báo "Đang nghe", nói sớm hơn sẽ mất âm đầu. */
   onAudioStart?: () => void;
+  /** Câu máy đang nghe được, cập nhật liên tục để người học biết micro có bắt được tiếng. */
+  onInterim?: (transcript: string) => void;
   /** Kết quả sắp trả không đáng tin: chỉ là câu tạm, hoặc máy báo độ chắc thấp. */
   onUnsure?: () => void;
 }
@@ -92,7 +103,7 @@ export interface ListenOptions {
  * kết quả cuối (hay gặp trên Safari iOS và vài máy Android) vẫn còn câu tạm cuối cùng để chấm.
  */
 export function listenOnce(lang: string, options: ListenOptions = {}): Promise<string[]> {
-  const { signal, stopSignal, onAudioStart, onUnsure } = options;
+  const { signal, stopSignal, onAudioStart, onInterim, onUnsure } = options;
   const Constructor = recognitionConstructor();
   if (!Constructor) {
     return Promise.reject(new ListenError('unsupported'));
@@ -102,21 +113,31 @@ export function listenOnce(lang: string, options: ListenOptions = {}): Promise<s
   }
   return new Promise((resolve, reject) => {
     const recognition = new Constructor();
+    const releaseSpeaker = blockSpeaker();
     let settled = false;
     let stopRequested = false;
     let interim: string[] = [];
     let stopTimer: ReturnType<typeof setTimeout> | undefined;
+    let audioTimer: ReturnType<typeof setTimeout> | undefined;
+    let settleTimer: ReturnType<typeof setTimeout> | undefined;
+    /** Câu cuối còn ngờ là câu tạm, đang chờ câu cuối thật. */
+    let provisional: string[] = [];
     const finish = (action: () => void) => {
       if (!settled) {
         settled = true;
         clearTimeout(stopTimer);
+        clearTimeout(audioTimer);
+        clearTimeout(settleTimer);
+        releaseSpeaker();
         action();
       }
     };
     /** Hết phiên mà không có kết quả cuối: dùng câu tạm nếu có. */
     const finishWithInterim = (fallback: ListenFailure) =>
       finish(() => {
-        if (interim.length) {
+        if (provisional.length) {
+          resolve(provisional);
+        } else if (interim.length) {
           onUnsure?.();
           resolve(interim);
         } else {
@@ -136,14 +157,30 @@ export function listenOnce(lang: string, options: ListenOptions = {}): Promise<s
       }
     };
     recognition.onaudiostart = markAudioStart;
-    recognition.onstart = markAudioStart;
+    // `start` đến trước khi micro thu thật: báo "Đang nghe" lúc này thì mất âm đầu như /p/, /b/.
+    recognition.onstart = () => {
+      audioTimer = setTimeout(markAudioStart, AUDIO_START_FALLBACK_MS);
+    };
 
     recognition.onresult = (event) => {
-      const result = event.results[0];
-      if (!result) return;
+      const result = event.results[event.results.length - 1];
+      if (!result || settled) return;
       const transcripts = Array.from(result, ({ transcript }) => transcript.trim()).filter(Boolean);
       if (result.isFinal === false) {
-        if (transcripts.length) interim = transcripts;
+        if (transcripts.length) {
+          interim = transcripts;
+          onInterim?.(transcripts[0]!);
+        }
+        return;
+      }
+      if (result.isFinal && transcripts.length === 1 && result[0]?.confidence === 0) {
+        provisional = transcripts;
+        onInterim?.(transcripts[0]!);
+        clearTimeout(settleTimer);
+        settleTimer = setTimeout(() => {
+          finishWithInterim('no-speech');
+          recognition.abort();
+        }, FINAL_SETTLE_MS);
         return;
       }
       if (transcripts.length) {

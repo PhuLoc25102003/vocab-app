@@ -370,6 +370,7 @@ model AssignmentSubmission {
 
 - `User.hideFromLeaderboard`, `Class.leaderboardEnabled` (việc 7.5): bảng xếp hạng không có bảng riêng, cộng XP tuần từ `XpEvent` bằng một câu SQL có `row_number()` để vừa lấy top 50 vừa lấy hạng của người gọi.
 
+- `ClassJoinRequest` (việc 7.73, migration `add_class_join_requests`): học sinh xin vào lớp của một giáo viên, duy nhất theo `(teacherId, userId)`. Gắn với giáo viên chứ không gắn lớp để không lộ tên lớp. `declinedAt` khác `null` là đã bị từ chối, giữ 7 ngày rồi xoá khi em đó xin hoặc xem lại; được nhận thì xoá dòng và thêm `ClassMember` trong cùng transaction. Kèm hai giá trị enum `JOIN_REQUEST`, `JOIN_ACCEPTED`; chỉ thêm, deploy một lần.
 - `Notification` (việc 7.13): `type` là enum, `data` là JSON nhỏ (tên bộ, tên lớp, hạn, mã huy hiệu) để web dịch câu theo ngôn ngữ. Index `userId, createdAt` cho danh sách và `userId, readAt` cho số chưa đọc. Không có job dọn: thông báo quá 90 ngày bị xoá khi người nhận mở chuông. Issue #496 thêm giá trị enum `TEACHER_REMINDER` (giáo viên nhắc làm bài, `data`: `classId`, `className`, `teacherName`, `count`); chỉ thêm, deploy một lần.
 
 - `UsageEvent` (issue #501, migration `add_usage_events`, chỉ tạo bảng, enum `UsageEventType`, index `type, createdAt` và `userId`): mỗi lần dùng một tính năng sẽ thu phí trong đợt thử giáo viên (`BECOME_TEACHER`, `EXPORT_XLSX`, `PRINT_REPORT`, `SEND_REMINDER`, `VIEW_SET_LEARNERS`). Xoá người dùng thì xoá theo (`Cascade`). Chỉ dùng để đếm trên trang admin.
