@@ -28,6 +28,10 @@ interface FormDialogProps {
   onSubmit: (event: FormEvent<HTMLFormElement>) => void | Promise<void>;
   /** `lg` cho form có danh sách hoặc hai cột, ví dụ giao bài. */
   size?: 'md' | 'lg';
+  /** Ghi chú tóm tắt nằm bên trái nút hành động ở chân hộp thoại (trên desktop). */
+  footerNote?: ReactNode;
+  /** Ẩn nút gửi chính khi chưa đủ điều kiện hiển thị form (ví dụ chưa có bộ từ nào). */
+  hideSubmit?: boolean;
   children: ReactNode;
 }
 
@@ -50,6 +54,8 @@ export function FormDialog({
   dirty = false,
   onSubmit,
   size = 'md',
+  footerNote,
+  hideSubmit = false,
   children,
 }: FormDialogProps) {
   const titleId = useId();
@@ -148,13 +154,27 @@ export function FormDialog({
             )}
           >
             {error ? <FormError>{error}</FormError> : null}
-            <div className="grid grid-cols-2 gap-2 sm:flex sm:justify-end">
-              <Button type="button" variant="secondary" disabled={pending} onClick={requestClose}>
-                {cancelLabel ?? t('actions.cancel')}
-              </Button>
-              <Button type="submit" loading={pending}>
-                {submitLabel}
-              </Button>
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              {footerNote ? (
+                <div className="min-w-0 text-small text-text-muted">{footerNote}</div>
+              ) : (
+                <div className="hidden sm:block" />
+              )}
+              <div
+                className={cn(
+                  'gap-2 sm:flex sm:justify-end',
+                  hideSubmit ? 'flex justify-end' : 'grid grid-cols-2',
+                )}
+              >
+                <Button type="button" variant="secondary" disabled={pending} onClick={requestClose}>
+                  {cancelLabel ?? t('actions.cancel')}
+                </Button>
+                {hideSubmit ? null : (
+                  <Button type="submit" loading={pending}>
+                    {submitLabel}
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
         </form>

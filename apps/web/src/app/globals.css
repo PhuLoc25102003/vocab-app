@@ -474,11 +474,12 @@
   }
 
   /*
-   * Tab đang chọn (`aria-current="page"`, `aria-pressed="true"`) đã có bong bóng trượt
-   * `GlassTabIndicator` nên ghost không vẽ thêm kính lên nó.
+   * Tab đang chọn đã có bong bóng trượt `GlassTabIndicator` (`[data-tab-indicator]`) nên ghost
+   * không vẽ thêm kính lên nó; các nút bật/tắt khác dùng `aria-pressed` (như nút đổi giao diện
+   * sáng/tối) vẫn giữ đầy đủ hiệu ứng kính khi rê chuột ở cả hai chế độ màu.
    */
   .glass-button,
-  .glass-button-ghost:not([aria-current='page'], [aria-pressed='true']):is(
+  .glass-button-ghost:not(:has(> [data-tab-indicator])):is(
       :focus-visible,
       [data-state='open'],
       [aria-expanded='true']
@@ -513,7 +514,7 @@
 
   /* Chỉ áp hover trên thiết bị có con trỏ chính xác để tránh dính màu hover trên điện thoại cảm ứng. */
   @media (hover: hover) and (pointer: fine) {
-    .glass-button-ghost:not([aria-current='page'], [aria-pressed='true']):hover:not(:disabled) {
+    .glass-button-ghost:not(:has(> [data-tab-indicator])):hover:not(:disabled) {
       background-color: var(--surface-overlay);
       background-image:
         linear-gradient(var(--glass-layer), var(--glass-layer)), var(--glass-texture),
@@ -632,6 +633,8 @@
     margin-block: 6px;
     padding: 6px;
     max-height: min(17.5rem, 42dvh);
+    max-block-size: min(17.5rem, 42dvh);
+    max-block-size: calc-size(stretch, min(size, 17.5rem));
     overflow-y: auto;
     overscroll-behavior: contain;
     scrollbar-width: thin;

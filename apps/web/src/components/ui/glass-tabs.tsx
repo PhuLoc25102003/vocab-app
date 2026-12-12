@@ -81,6 +81,7 @@ export function GlassTabIndicator({
     <span
       ref={spanRef}
       aria-hidden
+      data-tab-indicator=""
       style={{ borderRadius: radius }}
       className={cn(
         'pointer-events-none absolute inset-0 -z-10 origin-top-left',
