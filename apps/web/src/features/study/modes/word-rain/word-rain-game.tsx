@@ -294,7 +294,9 @@ export function WordRainGame({
       if (now - hudAt > 100) {
         hudAt = now;
         const s = stateRef.current;
-        const hudKey = `${s.status}|${s.score}|${s.combo}|${s.wave}|${s.shields}|${s.lockedId ?? ''}|${s.typed}`;
+        const locked =
+          s.lockedKey === null ? null : s.targets.find((item) => item.key === s.lockedKey);
+        const hudKey = `${s.status}|${s.score}|${s.combo}|${s.wave}|${s.shields}|${s.lockedKey ?? ''}|${locked?.typed ?? ''}|${s.targets.length}`;
         if (hudKey !== lastHudKey) {
           lastHudKey = hudKey;
           setHud(s);
