@@ -65,6 +65,8 @@ Component chỉ dùng tên token. Cột tương phản ghi light / dark, đã đ
 Quy tắc:
 
 - Không dùng `-mark` cho chữ nhỏ.
+- Giao diện sáng: `--primary` `#1d56d8`, `--danger` `#b91c1c`, `--success` `#0e6b64` đạt ít nhất 4.9:1 trên nền `-soft` đặt trên `bg`. Nhạt hơn là chữ trong nhãn trượt AA.
+- E2E kiểm tra tương phản ở cả sáng và tối bằng cách lưu lựa chọn giao diện (`applyAuditView`), không dựa vào cài đặt hệ thống.
 - Đúng và sai luôn kèm icon và chữ, không chỉ báo bằng màu.
 - Chữ trên `bg-highlight` luôn dùng `text-highlight-fg`.
 - Viền của input, nút phụ và đáp án luôn dùng `border-border-strong`.
