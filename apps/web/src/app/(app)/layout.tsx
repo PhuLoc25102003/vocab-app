@@ -28,7 +28,7 @@ export default async function AppLayout({ children }: { children: ReactNode }) {
         {t('nav.skipToContent')}
       </a>
       <TopBar>
-        <Logo href="/dashboard" compact />
+        <Logo href="/dashboard" compact withNav />
         <div className="hidden shrink-0 md:flex">
           <Suspense fallback={<AppNavFallback />}>
             <AppNav />

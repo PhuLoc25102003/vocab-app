@@ -326,7 +326,7 @@ Kéo thả (`FolderDndArea`, thư viện `@dnd-kit/core`): mỗi thẻ có tay n
 
 ## Thanh trên và điều hướng
 
-- Thanh trên của mọi trang là `TopBar` (`components/common/top-bar.tsx`): dính liền mép trên, tràn hết bề ngang, viền dưới, không bo tròn, nền kính mờ `.glass-bar` (`bg` 88%, blur 20 px; Android nền đặc). Nhãn nút trên thanh phải ngắn ("Vào học", "Đăng nhập"); thiếu chỗ thì tên thương hiệu co lại, trang không được tràn ngang.
+- Thanh trên của mọi trang là `TopBar` (`components/common/top-bar.tsx`): dính liền mép trên, tràn hết bề ngang, viền dưới, không bo tròn, nền kính mờ `.glass-bar` (`bg` 88%, blur 20 px; Android nền đặc). Nhãn nút trên thanh phải ngắn ("Vào học", "Đăng nhập"); thiếu chỗ thì tên thương hiệu co lại, trang không được tràn ngang. Từ 768 px tới dưới 1024 px (điện thoại quay ngang, máy tính bảng) thanh có `AppNav` chỉ hiện biểu tượng (`Logo withNav`).
 - Dưới 768 px, `BottomNav` là thanh kính `.glass-overlay` dính liền đáy, tràn hết bề ngang. Mục đang mở là nút kính tròn 52 px (`.glass-button-tint`) nổi tách khỏi thanh, mép thanh lõm cong ôm nút với khe hở đều 8 px. Đổi mục thì nút trượt bằng `transform`, khe trượt bằng `mask-position` (tấm kính giữ đúng bề rộng màn hình, rộng quá trình duyệt bỏ làm mờ), theo `--ease-liquid` (tắt khi giảm chuyển động). Không dùng thư viện. Từ 768 px điều hướng nằm trên `TopBar` (`AppNav`).
 
 Giao diện mặc định là sáng cho mọi người, không theo cài đặt hệ thống; người đã chọn tối thì giữ tối (`lib/theme.ts`).

@@ -628,6 +628,7 @@ Thiết kế ở mục "5a. Danh sách lớn" của `docs/use-cases/06-vai-tro-v
 - [x] **7.78** Icon điều hướng đổi sang Phosphor, mục đang mở tô đặc; Bộ từ là chồng thẻ, Lớp học là mũ tốt nghiệp.
 - [x] **7.79** Giao diện mặc định sáng; trả lại kính mờ cho menu, hộp thoại, bảng thông báo (cả Android) và thanh trên, màu phủ đủ đậm để chữ rõ.
 - [x] **7.80** Nút "Tôi là giáo viên" ở Khám phá của khách đi thẳng tới đăng ký, không vòng về trang `/teachers`.
+- [x] **7.81** Quay ngang điện thoại không còn làm tên app rớt từng chữ và kéo cao thanh trên.
 
 ## Quyết định cần chốt
 
