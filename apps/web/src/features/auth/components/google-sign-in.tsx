@@ -44,6 +44,7 @@ function GoogleButton({ clientId, text }: { clientId: string; text: GoogleButton
   const frameRef = useRef<HTMLDivElement>(null);
   const slotRef = useRef<HTMLDivElement>(null);
   const submittingRef = useRef(false);
+  const redirectHandledRef = useRef(false);
   const [status, setStatus] = useState<'loading' | 'ready' | 'unavailable'>('loading');
   const [submitting, setSubmitting] = useState(redirectDone);
   const [authError, setAuthError] = useState<unknown | null>(null);
@@ -55,18 +56,21 @@ function GoogleButton({ clientId, text }: { clientId: string; text: GoogleButton
 
   // Quay về từ chế độ redirect: API đã đặt cookie refresh, chỉ cần lấy phiên rồi đi tiếp.
   useEffect(() => {
-    if (!redirectDone || submittingRef.current) {
+    if (!redirectDone || redirectHandledRef.current) {
       return;
     }
+    redirectHandledRef.current = true;
     submittingRef.current = true;
     void refreshSession().then((token) => {
+      // Next giữ trang này ẩn trong bộ nhớ, đăng xuất là hiện lại đúng trang cũ. Thành công cũng
+      // phải tắt trạng thái chờ, nếu không nút bị khoá mãi.
+      submittingRef.current = false;
+      setSubmitting(false);
       if (token) {
         router.refresh();
         router.replace(safeNextPath(takeGoogleNext()) as Route);
         return;
       }
-      submittingRef.current = false;
-      setSubmitting(false);
       setAuthError(new HttpError('', 500, ERROR_CODES.INTERNAL_ERROR));
     });
   }, [redirectDone, router]);
