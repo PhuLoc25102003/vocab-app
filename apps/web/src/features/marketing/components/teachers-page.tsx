@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next';
 import { SessionLink } from '@/components/common/session-link';
 import { TrialNotice } from '@/components/common/trial-notice';
 import { Button } from '@/components/ui/button';
-import { TEACHER_PATH } from '@/lib/teacher-path';
+import { TEACHER_PATH, TEACHER_REGISTER_PATH } from '@/lib/teacher-path';
 import { cn } from '@/lib/utils';
 import { MarketingShell } from './marketing-shell';
 import { wrap } from './rain-scene';
@@ -25,7 +25,7 @@ function StartLink() {
   return (
     <SessionLink
       guest={{
-        href: `/register?next=${encodeURIComponent(TEACHER_PATH)}` as Route,
+        href: TEACHER_REGISTER_PATH as Route,
         label: t('teachers.start'),
       }}
       member={{ href: TEACHER_PATH as Route, label: t('teachers.start') }}

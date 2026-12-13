@@ -74,7 +74,7 @@ describe('ExploreSets', () => {
     );
     expect(screen.getByRole('link', { name: 'Tôi là giáo viên' })).toHaveAttribute(
       'href',
-      '/teachers',
+      '/register?next=%2Fclasses%3Fteacher%3D1',
     );
     expect(listPublicSets).toHaveBeenCalledTimes(1);
   });
