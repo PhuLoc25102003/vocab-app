@@ -37,6 +37,12 @@
     "remaining": "{{count}} to do",
     "missedCount": "{{count}} missed"
   },
+  "feedback": {
+    "title": "How is the app working for you?",
+    "body": "If something is awkward or missing, message the person who builds it.",
+    "zalo": "Message on Zalo",
+    "later": "Later"
+  },
   "overview": {
     "submitted": "Submitted",
     "allGood": "Classes are on track, nothing to flag.",

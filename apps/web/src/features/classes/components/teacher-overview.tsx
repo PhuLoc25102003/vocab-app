@@ -28,6 +28,7 @@ import { dueText } from './class-work';
 import { formatDateTime } from '../format';
 import { AssignDialog } from './assign-dialog';
 import { TeacherJoinRequests } from './join-requests';
+import { TeacherFeedbackCard } from './teacher-feedback-card';
 import { CreateClassDialog } from './teacher-classes';
 import { useTranslation } from 'react-i18next';
 
@@ -462,6 +463,7 @@ export function TeacherOverview() {
           </ul>
         )}
       </Panel>
+      <TeacherFeedbackCard studentCount={data.studentCount} />
       {dialogs}
     </>
   );

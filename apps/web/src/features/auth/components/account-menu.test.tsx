@@ -1,13 +1,13 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { signOut } from '../session';
 import { useAuthStore } from '../store';
 import { AccountMenu, formatShortName } from './account-menu';
 
 vi.mock('../session', () => ({ signOut: vi.fn() }));
 
-const signIn = (role: 'STUDENT' | 'ADMIN') =>
+const signIn = (role: 'STUDENT' | 'TEACHER' | 'ADMIN') =>
   useAuthStore.getState().setSession({
     user: { id: 'u1', email: 'an@example.com', displayName: 'Nguyễn An', role },
     accessToken: 'token',
@@ -15,6 +15,7 @@ const signIn = (role: 'STUDENT' | 'ADMIN') =>
 
 describe('AccountMenu', () => {
   beforeEach(() => vi.clearAllMocks());
+  afterEach(() => vi.unstubAllEnvs());
 
   it('hiện tên và chữ cái đầu, mở menu bằng bàn phím', async () => {
     signIn('STUDENT');
@@ -69,6 +70,23 @@ describe('AccountMenu', () => {
       'href',
       '/admin/users',
     );
+  });
+
+  it.each([
+    ['TEACHER', 'https://zalo.me/123', true],
+    ['TEACHER', '', false],
+    ['STUDENT', 'https://zalo.me/123', false],
+  ] as const)('%s với link Zalo "%s": mục hỗ trợ hiện = %s', async (role, url, shown) => {
+    vi.stubEnv('NEXT_PUBLIC_SUPPORT_ZALO_URL', url);
+    signIn(role);
+    render(<AccountMenu />);
+
+    await userEvent.click(screen.getByRole('button', { name: /^Tài khoản:/ }));
+    await screen.findByRole('menuitem', { name: 'Đăng xuất' });
+
+    const item = screen.queryByRole('menuitem', { name: 'Hỗ trợ & góp ý' });
+    if (shown) expect(item).toHaveAttribute('href', url);
+    else expect(item).not.toBeInTheDocument();
   });
 
   it('formatShortName chỉ giữ lại tên đệm và tên chính khi tên có từ 3 từ trở lên', () => {

@@ -1,6 +1,7 @@
 {
   "title": "Account",
   "menuLabel": "Account: ",
+  "support": "Help & feedback",
   "manageUsers": "Management page",
   "loggingOut": "Signing out",
   "logout": "Sign out",
