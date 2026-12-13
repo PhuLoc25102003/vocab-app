@@ -106,6 +106,7 @@ Migration chỉ "thêm" an toàn (thêm cột cho phép null, thêm bảng); đ�
 | `NEXT_PUBLIC_GOOGLE_CLIENT_ID`                                         | Web                                 | Trùng `GOOGLE_CLIENT_ID`. Để trống thì ẩn nút Google                                                                            |
 | `NEXT_PUBLIC_API_URL`                                                  | Web                                 | URL backend; tiền tố `NEXT_PUBLIC_` nghĩa là lộ ra trình duyệt, không để secret ở đây                                           |
 | `API_INTERNAL_URL`                                                     | Web                                 | Địa chỉ API mà server của web gọi và chuyển tiếp `/api/v1` tới. Chỉ đặt khi web và API không chung tên miền, xem `08-deploy.md` |
+| `NEXT_PUBLIC_SUPPORT_ZALO_URL`                                         | Web                                 | Link Zalo hỗ trợ giáo viên, bắt đầu bằng `https://`. Để trống thì ẩn nút và thẻ liên hệ                                         |
 
 Khi deploy đăng nhập Google: thêm địa chỉ web `https` vào **Authorized JavaScript origins** của Google OAuth Client, đặt hai biến Client ID trên API và web rồi deploy lại, sau đó bấm **Publish app** trong mục Audience. Google không nhận origin có dấu `*`, nên link preview phải thêm từng cái nếu cần.
 

@@ -1,10 +1,11 @@
 'use client';
 
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
-import { ChevronDown, LogOut, ShieldCheck, UserRound } from 'lucide-react';
+import { ChevronDown, LogOut, MessageCircle, ShieldCheck, UserRound } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 import { UserAvatar } from '@/components/common/user-avatar';
+import { supportZaloUrl } from '@/lib/support';
 import { can } from '../permissions';
 import { signOut } from '../session';
 import { useAuthStore } from '../store';
@@ -38,6 +39,7 @@ export function AccountMenu() {
   const leaving = user !== null && leavingUser === user;
   const name = user?.displayName ?? t('title');
   const shortName = formatShortName(name);
+  const supportUrl = user?.role === 'TEACHER' ? supportZaloUrl() : null;
 
   return (
     <DropdownMenu.Root modal={false}>
@@ -75,6 +77,14 @@ export function AccountMenu() {
                 <ShieldCheck aria-hidden className="size-4" />
                 {t('manageUsers')}
               </Link>
+            </DropdownMenu.Item>
+          ) : null}
+          {supportUrl ? (
+            <DropdownMenu.Item asChild className={ITEM_CLASS}>
+              <a href={supportUrl} target="_blank" rel="noopener noreferrer">
+                <MessageCircle aria-hidden className="size-4" />
+                {t('support')}
+              </a>
             </DropdownMenu.Item>
           ) : null}
           <DropdownMenu.Separator className="mx-2 my-1 h-px bg-border" />

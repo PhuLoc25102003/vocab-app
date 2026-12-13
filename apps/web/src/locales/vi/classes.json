@@ -37,6 +37,12 @@
     "remaining": "Còn {{count}} bài cần làm",
     "missedCount": "{{count}} bài bỏ lỡ"
   },
+  "feedback": {
+    "title": "Bạn dùng app thấy thế nào?",
+    "body": "Có chỗ nào bất tiện hoặc còn thiếu, nhắn thẳng cho người làm app.",
+    "zalo": "Nhắn Zalo",
+    "later": "Để sau"
+  },
   "overview": {
     "submitted": "Đã nộp",
     "allGood": "Lớp đang ổn, chưa có gì cần nhắc.",
