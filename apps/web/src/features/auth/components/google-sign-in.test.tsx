@@ -1,5 +1,6 @@
 import { ERROR_CODES, type AuthSession } from '@vocab/shared';
 import { act, render, screen, waitFor } from '@testing-library/react';
+import { Activity } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HttpError } from '@/lib/http';
 import { createI18n } from '@/lib/i18n/config';
@@ -208,6 +209,35 @@ describe('GoogleSignIn', () => {
       expect(screen.getByRole('status')).toHaveTextContent('Đang đăng nhập bằng Google');
       await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith('/sets/1'));
       expect(navigation.refresh).toHaveBeenCalled();
+      expect(refreshSession).toHaveBeenCalledTimes(1);
+    });
+
+    it('đăng xuất rồi quay lại trang còn giữ trong bộ nhớ thì nút dùng được, cookie được gia hạn', async () => {
+      stubPointer(true);
+      navigation.params = new URLSearchParams('google=done');
+      vi.mocked(refreshSession).mockResolvedValue('token');
+      const client = stubGoogle();
+      const page = (mode: 'visible' | 'hidden') => (
+        <Activity mode={mode}>
+          <GoogleSignIn text="signin_with" />
+        </Activity>
+      );
+      const { container, rerender } = render(page('visible'));
+      await waitFor(() => expect(navigation.replace).toHaveBeenCalled());
+      await waitFor(() => expect(client.renderButton).toHaveBeenCalled());
+      rerender(page('hidden'));
+
+      navigation.params = new URLSearchParams();
+      const setCookie = vi.spyOn(document, 'cookie', 'set');
+      rerender(page('visible'));
+
+      expect(screen.queryByRole('status')).not.toBeInTheDocument();
+      expect(container.querySelector('[inert]')).toBeNull();
+      const { nonce } = client.initialize.mock.calls[0]?.[0] as { nonce: string };
+      await waitFor(() =>
+        expect(setCookie).toHaveBeenCalledWith(expect.stringContaining(`google_nonce=${nonce};`)),
+      );
+      expect(client.initialize).toHaveBeenCalledTimes(1);
       expect(refreshSession).toHaveBeenCalledTimes(1);
     });
 

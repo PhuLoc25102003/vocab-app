@@ -40,6 +40,7 @@ type CredentialHandler = (credential: string) => void;
 let loading: Promise<GoogleIdentityClient> | null = null;
 let initializedClient: GoogleIdentityClient | null = null;
 let credentialHandler: CredentialHandler | null = null;
+let redirectNonce: string | null = null;
 
 /** Next thay giá trị này lúc build. Để trống thì không hiện đăng nhập Google. */
 export function getGoogleClientId(): string {
@@ -134,15 +135,18 @@ export async function loadGoogleIdentity(clientId: string): Promise<GoogleIdenti
   if (initializedClient !== client) {
     const redirect = usesGoogleRedirect();
     const nonce = redirect ? crypto.randomUUID() : undefined;
-    if (nonce) {
-      writeNonceCookie(nonce);
-    }
+    redirectNonce = nonce ?? null;
     client.initialize({
       client_id: clientId,
       callback: ({ credential }) => credentialHandler?.(credential),
       ...(nonce ? { ux_mode: 'redirect', login_uri: redirectLoginUri(), nonce } : {}),
     });
     initializedClient = client;
+  }
+  // Cookie hết hạn sau một giờ. Mở lại trang đăng nhập (ví dụ sau khi đăng xuất) không khởi tạo lại
+  // script nên phải gia hạn, nếu không API từ chối token của Google.
+  if (redirectNonce) {
+    writeNonceCookie(redirectNonce);
   }
   return client;
 }
