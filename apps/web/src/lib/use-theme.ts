@@ -34,7 +34,7 @@ function syncThemeColorMeta(theme: Theme): void {
 }
 
 function syncTheme(): void {
-  const theme = readChosenTheme() ?? 'dark';
+  const theme = readChosenTheme() ?? 'light';
   document.documentElement.classList.toggle('dark', theme === 'dark');
   syncThemeColorMeta(theme);
   listeners.forEach((listener) => listener());
@@ -51,6 +51,8 @@ function subscribe(listener: () => void): () => void {
   if (listeners.size === 0) {
     window.addEventListener('storage', handleStorage);
     media.addEventListener('change', syncTheme);
+    // Thanh địa chỉ trình duyệt theo giao diện đã chọn, không theo cài đặt hệ thống.
+    syncThemeColorMeta(getSnapshot());
   }
   listeners.add(listener);
 
@@ -68,7 +70,7 @@ function getSnapshot(): Theme {
 }
 
 function getServerSnapshot(): Theme {
-  return 'dark';
+  return 'light';
 }
 
 function setTheme(theme: Theme): void {

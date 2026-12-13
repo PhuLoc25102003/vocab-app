@@ -109,7 +109,8 @@
 
 1. **Never set `modal={true}` on `Menu`, `ContextMenu`, or `AccountMenu`** — it breaks `TopBar` `sticky top-0` and shifts Windows layouts left via `react-remove-scroll`.
 2. **Never gate `<dialog>`'s `onKeyDown` `Escape` handler on `!event.defaultPrevented`** — a closing Radix `DropdownMenu`'s `DismissableLayer` runs `preventDefault()` in the `document` capture phase; inner widgets like `Combobox` already call `stopPropagation()`.
-3. **Never add `shadow-*` to `.glass-surface` / `.glass-overlay`** — use the design tokens; Tailwind shadows overwrite `--glass-shadow` refraction rims.
+3. **Keep floating glass legible:** `.glass-pop` uses an 88% tint plus blur on every device; sticky bars (`.glass-bar`, `BottomNav`) stay solid on Android. Do not put `bg-*` or `backdrop-filter-none` on them.
+   **Never add `shadow-*` to `.glass-surface` / `.glass-overlay`** — use the design tokens; Tailwind shadows overwrite `--glass-shadow` refraction rims.
 4. **Only use tokens defined in `globals.css` `@theme`** — e.g. `bg-bg`, `bg-surface`, `bg-surface-solid`, `text-danger-fg` (not `bg-muted`, `bg-bg-subtle`, or `text-2xl`).
 5. **Single primary page CTA goes in `<PageHeader primaryAction={...}>`**, not `actions={...}` (which collapses into a mobile `⋮` menu).
 6. **Keep `t()` for all Vietnamese UI strings** — `npm run lint` runs `scripts/check-hardcoded-vi.mjs` and fails on hardcoded Vietnamese in `.tsx`.

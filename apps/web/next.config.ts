@@ -11,6 +11,7 @@ const nextConfig: NextConfig = {
     turbopackFileSystemCacheForBuild: false,
     optimizePackageImports: [
       'lucide-react',
+      '@phosphor-icons/react',
       '@radix-ui/react-dropdown-menu',
       '@radix-ui/react-context-menu',
       '@dnd-kit/core',
