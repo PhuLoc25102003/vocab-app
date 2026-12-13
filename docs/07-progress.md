@@ -25,8 +25,8 @@ Tỉ lệ tính theo số đầu việc, không phản ánh khối lượng củ
 | 4. Luyện nói và offline | Luyện phát âm, học khi mất mạng            |       6 |       6 | Xong       |
 | 5. Vai trò và lớp học   | Tổng quan theo vai trò, giao và nộp bài    |      39 |      39 | Xong       |
 | 6. Đa ngôn ngữ          | Toàn bộ giao diện tiếng Việt và tiếng Anh  |      22 |      22 | Xong       |
-| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      79 |      79 | Xong       |
-| **Toàn dự án**          |                                            | **266** | **270** | **99%**    |
+| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      82 |      82 | Xong       |
+| **Toàn dự án**          |                                            | **269** | **273** | **99%**    |
 
 ## Cách cập nhật
 
@@ -624,6 +624,9 @@ Thiết kế ở mục "5a. Danh sách lớn" của `docs/use-cases/06-vai-tro-v
 - [x] **7.74** Bảng thông báo: cao cố định và bấm ra ngoài để đóng, tải dần khi cuộn, lọc theo loại, phân biệt rõ đã đọc và chưa đọc.
 - [x] **7.75** Thanh trên dính liền hết bề ngang và không còn tràn khung khi đã đăng nhập; điều hướng điện thoại dính liền đáy, mục đang mở là nút tròn nổi.
 - [x] **7.76** Kênh liên hệ cho giáo viên: mục "Hỗ trợ & góp ý" trong menu tài khoản và thẻ hỏi thăm một lần ở Tổng quan khi có từ 3 học sinh, mở Zalo theo `NEXT_PUBLIC_SUPPORT_ZALO_URL`.
+- [x] **7.77** Web thật dùng CSS mới nhất: tắt cache build của Turbopack vì bản build lấy lại `globals.css` cũ (bảng thông báo trong suốt, thiếu token mới); thống kê giáo viên ở trang admin viết lại cho dễ hiểu, ô số liệu Tổng quan dùng chung `StatTile`.
+- [x] **7.78** Icon điều hướng đổi sang Phosphor, mục đang mở tô đặc; Bộ từ là chồng thẻ, Lớp học là mũ tốt nghiệp.
+- [x] **7.79** Giao diện mặc định sáng; trả lại kính mờ cho menu, hộp thoại, bảng thông báo (cả Android) và thanh trên, màu phủ đủ đậm để chữ rõ.
 
 ## Quyết định cần chốt
 

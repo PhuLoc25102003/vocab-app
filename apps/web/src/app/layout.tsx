@@ -37,10 +37,7 @@ const notoSerif = Noto_Serif({
 
 // Bàn phím máy mở thì thu cả trang lại thay vì phủ lên; viewportFit cover để dùng được safe-area trên iOS.
 export const viewport: Viewport = {
-  themeColor: [
-    { media: '(prefers-color-scheme: light)', color: BRAND_COLORS.background },
-    { media: '(prefers-color-scheme: dark)', color: BRAND_COLORS.darkBackground },
-  ],
+  themeColor: BRAND_COLORS.background,
   viewportFit: 'cover',
   interactiveWidget: 'resizes-content',
 };
@@ -101,7 +98,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html
       lang={DEFAULT_LOCALE}
       translate="no"
-      className={`${beVietnamPro.variable} ${literata.variable} ${notoSerif.variable} dark notranslate h-full antialiased`}
+      className={`${beVietnamPro.variable} ${literata.variable} ${notoSerif.variable} notranslate h-full antialiased`}
       // Script bên dưới đổi class của <html> trước khi React hydrate.
       suppressHydrationWarning
     >

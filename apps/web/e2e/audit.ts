@@ -1,5 +1,5 @@
 import AxeBuilder from '@axe-core/playwright';
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 
 const WCAG_TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
 const MIN_TARGET_PX = 44;
@@ -14,6 +14,14 @@ export type AuditView = (typeof AUDIT_VIEWS)[number];
 export async function applyAuditView(page: Page, view: AuditView) {
   await page.setViewportSize({ width: view.width, height: view.height });
   await page.emulateMedia({ colorScheme: view.colorScheme });
+  // App theo lựa chọn đã lưu chứ không theo cài đặt hệ thống, nên phải chọn như người dùng.
+  if (page.url() === 'about:blank') await page.goto('/');
+  await page.evaluate((theme) => {
+    localStorage.setItem('vocab-theme', theme);
+    window.dispatchEvent(new StorageEvent('storage', { key: 'vocab-theme' }));
+  }, view.colorScheme);
+  const dark = page.locator('html.dark');
+  await expect(dark).toHaveCount(view.colorScheme === 'dark' ? 1 : 0);
 }
 
 /** Trả về danh sách lỗi của màn hình đang mở, rỗng là đạt. */

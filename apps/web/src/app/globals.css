@@ -20,18 +20,18 @@
   --rule: rgb(37 99 235 / 0.1);
   --text: #0f172a;
   --text-muted: #475569;
-  --primary: #2563eb;
-  --primary-hover: #1d4ed8;
+  --primary: #1d56d8;
+  --primary-hover: #1a48bd;
   --primary-fg: #ffffff;
   --primary-soft: rgb(37 99 235 / 0.1);
   --board: #0f3d3e;
   --board-fg: #f0fdfa;
   --board-muted: #99f6e4;
-  --danger: #dc2626;
+  --danger: #b91c1c;
   --danger-fg: #ffffff;
   --danger-mark: #ef4444;
   --danger-soft: rgb(239 68 68 / 0.12);
-  --success: #0f766e;
+  --success: #0e6b64;
   --success-fg: #ffffff;
   --success-mark: #0d9488;
   --success-soft: rgb(13 148 136 / 0.13);
@@ -40,7 +40,7 @@
   --warning-soft: rgb(245 158 11 / 0.16);
   --highlight: #fde047;
   --highlight-fg: #0f172a;
-  --focus: #2563eb;
+  --focus: #1d56d8;
   /* Thẻ nổi trên trang giới thiệu, đăng nhập: trắng ở light, than chì sáng hơn nền ở dark. */
   --stage-card: #ffffff;
   /* Mưa từ: khung chơi luôn là bầu trời đêm ở cả hai giao diện để thẻ và tia laser nổi bật. */
@@ -432,6 +432,31 @@
    */
   html[data-lite] .glass-overlay {
     background-color: color-mix(in oklab, var(--bg) 96%, var(--text));
+    backdrop-filter: none;
+  }
+
+  /*
+   * Lớp nổi tạm thời (menu, hộp thoại, bảng thông báo): màu phủ 88% để chữ xám vẫn đạt tương phản
+   * khi nằm trên ảnh và cả khi trình duyệt không làm mờ được nền. Chỉ hiện lúc mở nên Android
+   * cũng giữ được blur mà không chậm cuộn trang.
+   */
+  .glass-overlay.glass-pop,
+  html[data-lite] .glass-overlay.glass-pop {
+    background-color: color-mix(in oklab, var(--surface-solid) 88%, transparent);
+  }
+
+  html[data-lite] .glass-overlay.glass-pop {
+    backdrop-filter: blur(16px) saturate(1.8);
+  }
+
+  /* Thanh trên dính màn hình: kính mờ, riêng Android nền đặc vì blur bị tính lại khi cuộn. */
+  .glass-bar {
+    background-color: color-mix(in oklab, var(--bg) 88%, transparent);
+    backdrop-filter: blur(20px) saturate(1.8);
+  }
+
+  html[data-lite] .glass-bar {
+    background-color: var(--bg);
     backdrop-filter: none;
   }
 

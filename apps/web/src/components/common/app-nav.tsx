@@ -1,13 +1,13 @@
 'use client';
 
 import {
-  BookOpen,
-  CalendarCheck,
-  Compass,
-  LayoutDashboard,
-  School,
-  type LucideIcon,
-} from 'lucide-react';
+  CalendarCheckIcon,
+  CardsIcon,
+  GraduationCapIcon,
+  CompassIcon,
+  SquaresFourIcon,
+  type Icon as PhosphorIcon,
+} from '@phosphor-icons/react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
@@ -15,13 +15,14 @@ import { GlassTabGroup, GlassTabIndicator } from '@/components/ui/glass-tabs';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 
+/** Icon Phosphor vì có cặp nét và đặc: mục đang mở dùng `weight="fill"`. Nơi khác dùng Lucide. */
 const NAV_ITEMS = [
-  { href: '/dashboard', label: 'dashboard', icon: LayoutDashboard },
-  { href: '/sets', label: 'sets', icon: BookOpen },
-  { href: '/explore', label: 'explore', icon: Compass },
-  { href: '/review', label: 'review', icon: CalendarCheck },
-  { href: '/classes', label: 'classes', icon: School },
-] as const satisfies readonly { href: Route; label: string; icon: LucideIcon }[];
+  { href: '/dashboard', label: 'dashboard', icon: SquaresFourIcon },
+  { href: '/sets', label: 'sets', icon: CardsIcon },
+  { href: '/explore', label: 'explore', icon: CompassIcon },
+  { href: '/review', label: 'review', icon: CalendarCheckIcon },
+  { href: '/classes', label: 'classes', icon: GraduationCapIcon },
+] as const satisfies readonly { href: Route; label: string; icon: PhosphorIcon }[];
 
 function isCurrent(
   pathname: string,
@@ -79,7 +80,11 @@ function NavLinks({ current }: { current: number }) {
                 )}
               >
                 {index === current ? <GlassTabIndicator /> : null}
-                <Icon aria-hidden className="size-4.5 shrink-0 lg:size-5" />
+                <Icon
+                  aria-hidden
+                  weight={index === current ? 'fill' : 'bold'}
+                  className="size-4.5 shrink-0 lg:size-5"
+                />
                 <span className="whitespace-nowrap">{t(`nav.${label}`)}</span>
               </Link>
             </li>
@@ -156,7 +161,7 @@ export function BottomNav() {
         >
           <div className="flex w-1/5 justify-center">
             <span className="glass-button-tint flex size-[52px] items-center justify-center rounded-full text-primary-fg">
-              <ActiveIcon className="size-6" />
+              <ActiveIcon weight="fill" className="size-7" />
             </span>
           </div>
         </div>
@@ -174,6 +179,7 @@ export function BottomNav() {
             >
               <Icon
                 aria-hidden
+                weight="bold"
                 className={cn('size-6 shrink-0', index === current && 'invisible')}
               />
               <span className="max-w-full truncate px-0.5">{t(`nav.${label}`)}</span>

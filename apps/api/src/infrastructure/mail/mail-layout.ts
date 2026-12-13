@@ -25,17 +25,17 @@ export const MAIL_COLORS = {
   /** `--text-muted` */
   muted: '#475569',
   /** `--primary` */
-  primary: '#2563eb',
+  primary: '#1d56d8',
   /** `--primary-fg` */
   primaryFg: '#ffffff',
   /** `--primary-soft` */
   primarySoft: 'rgba(37,99,235,0.10)',
   /** `--danger` */
-  danger: '#dc2626',
+  danger: '#b91c1c',
   /** `--danger-soft` */
   dangerSoft: 'rgba(239,68,68,0.12)',
   /** `--success` */
-  success: '#0f766e',
+  success: '#0e6b64',
   /** `--success-soft` */
   successSoft: 'rgba(13,148,136,0.13)',
   /** `--highlight`, màu ngọn lửa chuỗi ngày trên web */

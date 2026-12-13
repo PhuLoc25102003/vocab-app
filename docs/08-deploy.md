@@ -47,6 +47,10 @@ Lần deploy đầu khi tạo project luôn lên Production. Các lần sau ch�
 
 Gói Free giới hạn 100 lần deploy mỗi ngày, mỗi lần push lên nhánh PR từng tạo một bản Preview và làm hết lượt (`api-deployments-free-per-day`). `apps/web/vercel.json` đặt `ignoreCommand` chạy `scripts/vercel-ignore-build.sh`: chỉ build khi push vào `develop` hoặc `main` và có thay đổi ở `apps/web`, `packages/shared`, `package.json`, `package-lock.json` hoặc `turbo.json` kể từ bản deploy thành công gần nhất của nhánh (`VERCEL_GIT_PREVIOUS_SHA`; không có thì so với commit trước). So với bản deploy gần nhất vì merge kiểu rebase đẩy nhiều commit một lúc, commit cuối có thể chỉ đổi API. Nhánh PR không có bản Preview, CI (Verify, E2E) vẫn kiểm tra như cũ. Cần Preview cho một nhánh thì bấm **Redeploy** trên Vercel hoặc tạm thêm nhánh vào script.
 
+`next.config.ts` tắt `turbopackFileSystemCacheForBuild`: Vercel giữ `.next/cache` giữa các lần build, bản build ngày 2026-12-13 ghép code mới với `globals.css` cũ, nghi do cache này (chưa tái hiện được trên máy). Nếu giao diện trên web thật khác máy local, so file CSS đang chạy với `globals.css` trước khi sửa code.
+
+Sau khi bấm **Instant Rollback**, hoặc khi tắt tự gán tên miền, bản deploy mới build xong nhưng không lên tên miền chính. Vào **Deployments**, mở bản mới nhất và chọn **Promote to Production**.
+
 Hiện web chạy ở `https://vocab-app-nine-psi.vercel.app`.
 
 ## Tính lại XP

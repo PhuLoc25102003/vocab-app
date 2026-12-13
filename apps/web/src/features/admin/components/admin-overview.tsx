@@ -11,7 +11,6 @@ import {
   Lock,
   ShieldCheck,
   Users,
-  type LucideIcon,
 } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
@@ -19,9 +18,9 @@ import { useId, useState, type ReactNode } from 'react';
 import { ErrorState } from '@/components/common/error-state';
 import { LoadingState } from '@/components/common/loading-state';
 import { PageHeader } from '@/components/common/page-header';
+import { StatTile } from '@/components/common/stat-tile';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { cn } from '@/lib/utils';
 import { getAdminStats } from '../api';
 import { ADMIN_STATS_QUERY_KEY, HideSetButton } from './hide-set-button';
 import { useTranslation } from 'react-i18next';
@@ -38,45 +37,6 @@ const formatShortDate = (day: string, locale: string) =>
     : `${day.slice(8, 10)}/${day.slice(5, 7)}`;
 const formatNum = (value: number, locale: string) =>
   new Intl.NumberFormat(locale === 'en' ? 'en-US' : 'vi-VN').format(value);
-
-function Tile({
-  label,
-  value,
-  note,
-  icon: Icon,
-  iconColor,
-  iconBg,
-}: {
-  label: string;
-  value: number;
-  note?: string;
-  icon?: LucideIcon;
-  iconColor?: string;
-  iconBg?: string;
-}) {
-  const { i18n } = useTranslation();
-  return (
-    <div className="glass-surface grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1.5 rounded-xl border border-border p-4 transition-colors duration-fast hover:border-primary/60 sm:p-5">
-      <dt className="col-span-2 row-start-2 font-medium text-text">{label}</dt>
-      <dd className="col-start-1 row-start-1 text-h2 font-bold tabular-nums text-text">
-        {formatNum(value, i18n.language)}
-      </dd>
-      {note ? <dd className="col-span-2 row-start-3 text-small text-text-muted">{note}</dd> : null}
-      {Icon ? (
-        <span
-          aria-hidden
-          className={cn(
-            'col-start-2 row-start-1 flex size-8 items-center justify-center rounded-md',
-            iconBg,
-            iconColor,
-          )}
-        >
-          <Icon className="size-4" />
-        </span>
-      ) : null}
-    </div>
-  );
-}
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -198,68 +158,81 @@ function TodoRow({
   );
 }
 
-/** Tổng quan ADMIN (việc 5.22): "Hệ thống có tăng trưởng không, có gì cần xử lý?". */
-/**
- * Đợt thử giáo viên (issue #501): có bao nhiêu giáo viên, dạy mấy lớp, lớp đông cỡ nào và có ai
- * dùng các tính năng sẽ thu phí trong 30 ngày. Loại chưa ai dùng vẫn hiện số 0 để dễ so.
- */
-function TrialUsage({ usage, locale }: { usage: AdminStats['usage']; locale: string }) {
-  const { t } = useTranslation('admin');
-  const byType = new Map(usage.events30d.map((row) => [row.type, row]));
+/** Một dòng số liệu: tên và giải thích bên trái, con số bên phải. */
+function StatRow({ label, hint, value }: { label: string; hint: string; value: string }) {
   return (
-    <Panel title={t('panels.trial')}>
-      <dl className="grid grid-cols-1 gap-3 sm:grid-cols-3">
-        {(
-          [
-            ['teachers', usage.teachers],
-            ['twoClasses', usage.teachersWithTwoClasses],
-            ['classSize', usage.medianClassSize],
-          ] as const
-        ).map(([key, value]) => (
-          <div key={key} className="flex flex-col gap-0.5">
-            <dt className="text-small text-text-muted">{t(`trial.${key}`)}</dt>
-            <dd className="text-h2 font-bold tabular-nums">{formatNum(value, locale)}</dd>
-          </div>
-        ))}
-      </dl>
-      <table className="w-full border-collapse text-small">
-        <caption className="sr-only">{t('trial.caption')}</caption>
-        <thead>
-          <tr className="border-b border-border-strong text-left text-text-muted">
-            <th scope="col" className="py-2 pr-3 font-medium">
-              {t('trial.feature')}
-            </th>
-            <th scope="col" className="py-2 pr-3 text-right font-medium">
-              {t('trial.count')}
-            </th>
-            <th scope="col" className="py-2 text-right font-medium">
-              {t('trial.users')}
-            </th>
-          </tr>
-        </thead>
-        <tbody>
-          {USAGE_EVENT_TYPES.map((type) => {
-            const row = byType.get(type);
-            return (
-              <tr key={type} className="border-b border-border last:border-b-0">
-                <th scope="row" className="py-2 pr-3 text-left font-normal">
-                  {t(`trial.events.${type}`)}
-                </th>
-                <td className="py-2 pr-3 text-right tabular-nums">
-                  {formatNum(row?.count ?? 0, locale)}
-                </td>
-                <td className="py-2 text-right tabular-nums">
-                  {formatNum(row?.users ?? 0, locale)}
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </Panel>
+    <div className="grid grid-cols-[1fr_auto] items-center gap-x-4 border-b border-border py-3 last:border-b-0">
+      <dt className="font-medium">{label}</dt>
+      <dd className="col-start-2 row-span-2 row-start-1 text-h3 font-bold tabular-nums">{value}</dd>
+      <dd className="col-start-1 text-small text-text-muted">{hint}</dd>
+    </div>
   );
 }
 
+/**
+ * Giáo viên có dùng thật không (issue #501): bao nhiêu người, dạy mấy lớp, lớp đông cỡ nào và ai
+ * dùng các tính năng dự kiến thu phí trong 30 ngày. Tính năng nhiều người dùng nhất lên đầu;
+ * tính năng chưa ai dùng vẫn hiện để dễ so.
+ */
+function TeacherUsage({ usage, locale }: { usage: AdminStats['usage']; locale: string }) {
+  const { t } = useTranslation('admin');
+  const byType = new Map(usage.events30d.map((row) => [row.type, row]));
+  const features = USAGE_EVENT_TYPES.filter((type) => type !== 'BECOME_TEACHER')
+    .map((type) => ({
+      type,
+      count: byType.get(type)?.count ?? 0,
+      users: byType.get(type)?.users ?? 0,
+    }))
+    .sort((a, b) => b.users - a.users || b.count - a.count);
+  return (
+    <div className="grid gap-4 lg:grid-cols-2">
+      <Panel title={t('panels.teachers')}>
+        <dl className="flex flex-col">
+          <StatRow
+            label={t('teachers.total')}
+            hint={t('teachers.totalHint', { count: byType.get('BECOME_TEACHER')?.users ?? 0 })}
+            value={formatNum(usage.teachers, locale)}
+          />
+          <StatRow
+            label={t('teachers.twoClasses')}
+            hint={t('teachers.twoClassesHint', { total: formatNum(usage.teachers, locale) })}
+            value={formatNum(usage.teachersWithTwoClasses, locale)}
+          />
+          <StatRow
+            label={t('teachers.classSize')}
+            hint={t('teachers.classSizeHint')}
+            value={formatNum(usage.medianClassSize, locale)}
+          />
+        </dl>
+      </Panel>
+      <Panel title={t('panels.features')}>
+        <p className="text-small text-text-muted">{t('features.description')}</p>
+        <ul className="flex flex-col">
+          {features.map(({ type, count, users }) => (
+            <li
+              key={type}
+              className="flex min-h-11 items-center justify-between gap-4 border-b border-border py-2 last:border-b-0"
+            >
+              <span>{t(`features.events.${type}`)}</span>
+              {users > 0 ? (
+                <span className="flex shrink-0 flex-col items-end text-right tabular-nums">
+                  <span className="font-semibold">{t('features.users', { count: users })}</span>
+                  <span className="text-small text-text-muted">
+                    {t('features.uses', { count })}
+                  </span>
+                </span>
+              ) : (
+                <span className="shrink-0 text-small text-text-muted">{t('features.unused')}</span>
+              )}
+            </li>
+          ))}
+        </ul>
+      </Panel>
+    </div>
+  );
+}
+
+/** Tổng quan ADMIN (việc 5.22): "Hệ thống có tăng trưởng không, có gì cần xử lý?". */
 export function AdminOverview() {
   const { t, i18n } = useTranslation('admin');
   const stats = useQuery({ queryKey: ADMIN_STATS_QUERY_KEY, queryFn: getAdminStats });
@@ -301,36 +274,32 @@ export function AdminOverview() {
         }
       />
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Tile
+        <StatTile
           label={t('tiles.users')}
-          value={data.users}
-          note={t('tiles.newUsers', { count: data.newUsers })}
+          value={formatNum(data.users, i18n.language)}
+          hint={t('tiles.newUsers', { count: data.newUsers })}
           icon={Users}
-          iconColor="text-primary"
-          iconBg="bg-primary-soft"
+          tone="primary"
         />
-        <Tile
+        <StatTile
           label={t('tiles.active')}
-          value={data.activeUsers}
-          note={t('tiles.activeNote')}
+          value={formatNum(data.activeUsers, i18n.language)}
+          hint={t('tiles.activeNote')}
           icon={Activity}
-          iconColor="text-success"
-          iconBg="bg-success-soft"
+          tone="success"
         />
-        <Tile
+        <StatTile
           label={t('tiles.sets')}
-          value={data.sets}
-          note={t('tiles.publicSets', { count: formatNum(data.publicSets, i18n.language) })}
+          value={formatNum(data.sets, i18n.language)}
+          hint={t('tiles.publicSets', { count: formatNum(data.publicSets, i18n.language) })}
           icon={Library}
-          iconColor="text-text-muted"
-          iconBg="bg-bg"
+          tone="neutral"
         />
-        <Tile
+        <StatTile
           label={t('tiles.sessions')}
-          value={data.sessions}
+          value={formatNum(data.sessions, i18n.language)}
           icon={BookMarked}
-          iconColor="text-highlight-fg"
-          iconBg="bg-highlight"
+          tone="highlight"
         />
       </dl>
       <Panel title={t('panels.last30')}>
@@ -347,7 +316,7 @@ export function AdminOverview() {
           />
         </div>
       </Panel>
-      <TrialUsage usage={data.usage} locale={i18n.language} />
+      <TeacherUsage usage={data.usage} locale={i18n.language} />
       <div className="grid gap-4 lg:grid-cols-2">
         <Panel title={t('panels.todo')}>
           <ul className="flex flex-col">
