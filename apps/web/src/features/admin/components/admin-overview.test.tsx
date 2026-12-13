@@ -82,9 +82,13 @@ describe('AdminOverview', () => {
       'href',
       '/admin/users',
     );
-    const trial = screen.getByRole('region', { name: 'Giáo viên dùng thử' });
-    expect(within(trial).getByText('22')).toBeVisible();
-    expect(within(trial).getByRole('row', { name: /In báo cáo 9 4/ })).toBeVisible();
-    expect(within(trial).getByRole('row', { name: /Xuất báo cáo Excel 0 0/ })).toBeVisible();
+    const teachers = screen.getByRole('region', { name: 'Giáo viên' });
+    expect(teachers).toHaveTextContent('Dạy từ 2 lớp trở lên3Trong tổng số 14 giáo viên');
+    expect(teachers).toHaveTextContent('Số học sinh mỗi lớp22');
+    const features = screen.getByRole('region', { name: 'Tính năng giáo viên đã dùng' });
+    const rows = within(features).getAllByRole('listitem');
+    expect(rows).toHaveLength(4);
+    expect(rows[0]).toHaveTextContent('In báo cáo4 người9 lần');
+    expect(rows[1]).toHaveTextContent('Chưa ai dùng');
   });
 });

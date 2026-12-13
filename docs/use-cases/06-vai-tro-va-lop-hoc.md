@@ -381,7 +381,7 @@ Mọi thay đổi theo kiểu thêm (quy tắc 13).
 - Bộ từ chia sẻ là cầu nối: chủ bộ thấy bao nhiêu người đã học và bao nhiêu em chưa ở lớp, người học bấm xin vào lớp ngay tại trang bộ từ (việc 7.73).
 - Báo cáo là bằng chứng học tập: khi phụ huynh hỏi vì sao con kém, giáo viên mở báo cáo từng em, thấy em học bao nhiêu ngày so với trung vị lớp, bài nào bỏ lỡ, từ nào hay sai, rồi in hoặc lưu PDF gửi phụ huynh.
 - Cần chú ý khi: bỏ lỡ ít nhất 1 bài đã tới hạn, số ngày học dưới một nửa mức của lớp (tính trên số ngày đã ở lớp, chỉ xét khi lớp học ít nhất 1 ngày trong khoảng đó), hoặc 7 ngày gần nhất không học.
-- Mỗi tối Chủ nhật giáo viên nhận mail tóm tắt từng lớp. Admin xem khung "Giáo viên dùng thử" để biết có ai dùng các tính năng sẽ thu phí.
+- Mỗi tối Chủ nhật giáo viên nhận mail tóm tắt từng lớp. Admin xem khung "Giáo viên" và "Tính năng giáo viên đã dùng" để biết có ai dùng các tính năng sẽ thu phí.
 
 ## 6c. Vào lớp (việc 7.73)
 

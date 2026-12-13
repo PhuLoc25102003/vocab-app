@@ -11,7 +11,6 @@ import {
   Plus,
   Send,
   Users,
-  type LucideIcon,
 } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
@@ -19,6 +18,7 @@ import { useState, type ReactNode } from 'react';
 import { ErrorState } from '@/components/common/error-state';
 import { LoadingState } from '@/components/common/loading-state';
 import { PageHeader } from '@/components/common/page-header';
+import { StatTile } from '@/components/common/stat-tile';
 import { TrialNotice } from '@/components/common/trial-notice';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -34,42 +34,6 @@ import { useTranslation } from 'react-i18next';
 
 /** Tổng quan chỉ cần vài bài nộp mới nhất; chi tiết xem ở trang lớp. */
 const RECENT_VISIBLE = 5;
-
-function Tile({
-  label,
-  value,
-  note,
-  icon: Icon,
-  iconColor,
-  iconBg,
-}: {
-  label: string;
-  value: string;
-  note?: string;
-  icon?: LucideIcon;
-  iconColor?: string;
-  iconBg?: string;
-}) {
-  return (
-    <div className="glass-surface grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1.5 rounded-xl border border-border p-4 transition-colors duration-fast hover:border-primary/60 sm:p-5">
-      <dt className="col-span-2 row-start-2 font-medium text-text">{label}</dt>
-      <dd className="col-start-1 row-start-1 text-h2 font-bold tabular-nums text-text">{value}</dd>
-      {note ? <dd className="col-span-2 row-start-3 text-small text-text-muted">{note}</dd> : null}
-      {Icon ? (
-        <span
-          aria-hidden
-          className={cn(
-            'col-start-2 row-start-1 flex size-8 items-center justify-center rounded-md',
-            iconBg,
-            iconColor,
-          )}
-        >
-          <Icon className="size-4" />
-        </span>
-      ) : null}
-    </div>
-  );
-}
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -362,38 +326,34 @@ export function TeacherOverview() {
         />
       )}
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Tile
+        <StatTile
           label={t('overview.classes')}
           value={String(data.classCount)}
           icon={GraduationCap}
-          iconColor="text-primary"
-          iconBg="bg-primary-soft"
+          tone="primary"
         />
-        <Tile
+        <StatTile
           label={t('overview.students')}
           value={String(data.studentCount)}
-          note={
+          hint={
             data.newStudents ? t('overview.newStudents', { count: data.newStudents }) : undefined
           }
           icon={Users}
-          iconColor="text-text-muted"
-          iconBg="bg-bg"
+          tone="neutral"
         />
-        <Tile
+        <StatTile
           label={t('overview.open')}
           value={String(data.openAssignmentCount)}
-          note={data.dueSoonCount ? t('overview.dueSoon', { count: data.dueSoonCount }) : undefined}
+          hint={data.dueSoonCount ? t('overview.dueSoon', { count: data.dueSoonCount }) : undefined}
           icon={ClipboardList}
-          iconColor="text-highlight-fg"
-          iconBg="bg-highlight"
+          tone="highlight"
         />
-        <Tile
+        <StatTile
           label={t('overview.onTime')}
           value={data.onTimeRate === null ? t('overview.none') : `${data.onTimeRate}%`}
-          note={t('overview.last30')}
+          hint={t('overview.last30')}
           icon={CheckCircle2}
-          iconColor="text-success"
-          iconBg="bg-success-soft"
+          tone="success"
         />
       </dl>
       <div className="grid gap-4 lg:grid-cols-2">

@@ -6,6 +6,9 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   experimental: {
+    // Vercel khôi phục `.next/cache` giữa các lần build. Bản build ngày 2026-12-13 có code mới nhưng
+    // `globals.css` cũ, nghi do cache này (xem docs/08-deploy.md), nên build lại từ đầu cho chắc.
+    turbopackFileSystemCacheForBuild: false,
     optimizePackageImports: [
       'lucide-react',
       '@radix-ui/react-dropdown-menu',

@@ -36,7 +36,8 @@
     "roles": "Vai trò",
     "newUsers": "Người dùng mới",
     "newPublic": "Bộ công khai mới",
-    "trial": "Giáo viên dùng thử"
+    "teachers": "Giáo viên",
+    "features": "Tính năng giáo viên đã dùng"
   },
   "charts": {
     "signups": "Đăng ký mới",
@@ -306,20 +307,24 @@
     "noTeacherMatch": "Không tìm thấy giáo viên hoặc lớp học nào khớp với từ khoá.",
     "noUnassignedMatch": "Không tìm thấy học sinh nào khớp với bộ lọc."
   },
-  "trial": {
-    "caption": "Số lần dùng các tính năng sẽ thu phí trong 30 ngày",
-    "teachers": "Giáo viên",
-    "twoClasses": "Có từ 2 lớp",
-    "classSize": "Sĩ số trung vị",
-    "feature": "Tính năng (30 ngày)",
-    "count": "Lần dùng",
-    "users": "Số người",
+  "teachers": {
+    "total": "Tổng số giáo viên",
+    "totalHint": "{{count}} người mới trong 30 ngày",
+    "twoClasses": "Dạy từ 2 lớp trở lên",
+    "twoClassesHint": "Trong tổng số {{total}} giáo viên",
+    "classSize": "Số học sinh mỗi lớp",
+    "classSizeHint": "Mức ở giữa: nửa số lớp đông hơn, nửa số lớp ít hơn"
+  },
+  "features": {
+    "description": "30 ngày qua, gồm các tính năng dự kiến thu phí.",
+    "users": "{{count}} người",
+    "uses": "{{count}} lần",
+    "unused": "Chưa ai dùng",
     "events": {
-      "BECOME_TEACHER": "Bật tài khoản giáo viên",
-      "EXPORT_XLSX": "Xuất báo cáo Excel",
+      "EXPORT_XLSX": "Xuất báo cáo ra Excel",
       "PRINT_REPORT": "In báo cáo",
-      "SEND_REMINDER": "Gửi lời nhắc học sinh",
-      "VIEW_SET_LEARNERS": "Thấy người học ngoài lớp"
+      "SEND_REMINDER": "Gửi lời nhắc cho học sinh",
+      "VIEW_SET_LEARNERS": "Xem người ngoài lớp đang học bộ từ của mình"
     }
   }
 }

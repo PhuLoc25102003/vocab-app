@@ -35,7 +35,8 @@
     "roles": "Roles",
     "newUsers": "New users",
     "newPublic": "New public sets",
-    "trial": "Teacher trial"
+    "teachers": "Teachers",
+    "features": "Features teachers used"
   },
   "charts": {
     "signups": "New sign-ups",
@@ -306,20 +307,24 @@
     "noTeacherMatch": "No teachers or classes match your search.",
     "noUnassignedMatch": "No unassigned students match this filter."
   },
-  "trial": {
-    "caption": "Uses of features that will be paid, last 30 days",
-    "teachers": "Teachers",
-    "twoClasses": "With 2+ classes",
-    "classSize": "Median class size",
-    "feature": "Feature (30 days)",
-    "count": "Uses",
-    "users": "People",
+  "teachers": {
+    "total": "Total teachers",
+    "totalHint": "+{{count}} in 30 days",
+    "twoClasses": "Teaching 2 or more classes",
+    "twoClassesHint": "Out of {{total}} teachers",
+    "classSize": "Students per class",
+    "classSizeHint": "The middle value: half the classes are bigger, half are smaller"
+  },
+  "features": {
+    "description": "Last 30 days. These are the features planned for a paid plan.",
+    "users": "People: {{count}}",
+    "uses": "Uses: {{count}}",
+    "unused": "Not used yet",
     "events": {
-      "BECOME_TEACHER": "Turned on a teacher account",
-      "EXPORT_XLSX": "Exported a report to Excel",
-      "PRINT_REPORT": "Printed a report",
-      "SEND_REMINDER": "Sent student reminders",
-      "VIEW_SET_LEARNERS": "Saw learners outside class"
+      "EXPORT_XLSX": "Export a report to Excel",
+      "PRINT_REPORT": "Print a report",
+      "SEND_REMINDER": "Send students a reminder",
+      "VIEW_SET_LEARNERS": "See people outside class studying their sets"
     }
   }
 }

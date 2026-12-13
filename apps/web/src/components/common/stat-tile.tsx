@@ -37,7 +37,7 @@ export function StatTile({
   return (
     <div
       className={cn(
-        'glass-surface grid grid-cols-[1fr_auto] items-center gap-x-2 gap-y-1.5 rounded-xl border border-border-strong p-4 transition-colors duration-fast ease-standard hover:border-primary/60 sm:p-5',
+        'glass-surface grid grid-cols-[1fr_auto] content-start items-center gap-x-2 gap-y-1.5 rounded-xl border border-border-strong p-4 transition-colors duration-fast ease-standard hover:border-primary/60 sm:p-5',
         className,
       )}
     >
