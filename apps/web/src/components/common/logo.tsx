@@ -54,18 +54,28 @@ function LogoMark() {
 export function Logo({
   href,
   compact = false,
+  withNav = false,
 }: {
   href: Route;
   /** Thanh có nhiều nút: màn hình rất hẹp chỉ hiện biểu tượng để không tràn ngang. */
   compact?: boolean;
+  /** Cùng thanh với `AppNav`: từ 768 px tới dưới 1024 px chỉ còn chỗ cho biểu tượng. */
+  withNav?: boolean;
 }) {
   return (
     <Link
       href={href}
+      aria-label={BRAND_NAME}
       className="group flex min-h-11 min-w-11 items-center gap-1.5 font-card text-body font-bold tracking-tight text-text sm:gap-2.5 sm:text-h3"
     >
       <LogoMark />
-      <span className={cn('min-w-0 truncate', compact && 'sr-only min-[400px]:not-sr-only')}>
+      <span
+        className={cn(
+          'min-w-0 truncate',
+          compact && 'hidden min-[400px]:block',
+          withNav && 'md:hidden lg:block',
+        )}
+      >
         {BRAND_NAME}
       </span>
     </Link>

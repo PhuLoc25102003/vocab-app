@@ -6,6 +6,7 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/components/ui/button';
+import { TEACHER_REGISTER_PATH } from '@/lib/teacher-path';
 
 /** Bộ vừa phải để học thử hết trong vài phút và đủ thẻ cho mọi chế độ (kể cả Mưa từ). */
 const TRY_MIN_IDEAL_CARDS = 8;
@@ -54,7 +55,10 @@ export function pickTrySet<T extends TrySetCandidate>(sets: T[]) {
   return best;
 }
 
-/** Đầu trang Khám phá của khách: một nút vào học ngay, và lối riêng cho giáo viên. */
+/**
+ * Đầu trang Khám phá của khách: một nút vào học ngay, và lối giáo viên đi thẳng tới đăng
+ * ký. Không dẫn về `/teachers` vì trang đó có nút quay lại đây, người dùng sẽ đi vòng.
+ */
 export function TrySetBanner({ sets }: { sets: PublicSetSummary[] }) {
   const { t } = useTranslation('sets');
   const set = pickTrySet(sets);
@@ -80,7 +84,7 @@ export function TrySetBanner({ sets }: { sets: PublicSetSummary[] }) {
           </Link>
         </Button>
         <Button asChild variant="secondary">
-          <Link href="/teachers">{t('try.teacher')}</Link>
+          <Link href={TEACHER_REGISTER_PATH as Route}>{t('try.teacher')}</Link>
         </Button>
       </div>
     </section>
