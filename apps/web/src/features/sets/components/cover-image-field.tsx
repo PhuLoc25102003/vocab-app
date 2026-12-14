@@ -6,7 +6,6 @@ import { useController, useWatch, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { getUploadConfig, uploadKeys } from '@/lib/uploads';
 import { ImagePicker } from './image-picker';
-import { PasteHint } from './paste-hint';
 
 interface CoverImageFieldProps {
   control: Control<SetFormInput, unknown, SetFormValues>;
@@ -44,13 +43,6 @@ export function CoverImageField({ control, error }: CoverImageFieldProps) {
       canUpload={canUpload}
       canSearch={canSearch}
       error={error}
-      hint={
-        canUpload ? (
-          <PasteHint keyboard={t('cover.hintWithPaste')} touch={t('cover.hint')} />
-        ) : (
-          t('cover.hint')
-        )
-      }
       frameClassName="md:aspect-video"
       imageWidth={960}
       className="min-w-0 md:flex-4"

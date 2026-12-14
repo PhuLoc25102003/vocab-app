@@ -373,8 +373,6 @@
   },
   "cover": {
     "label": "Cover image (optional)",
-    "hint": "A picture of the topic, shown in lists and on the set page.",
-    "hintWithPaste": "Click to choose an image or press Ctrl+V to paste. Shown in lists and on the set page.",
     "alt": "Set cover image",
     "add": "Add cover image",
     "change": "Change cover image"

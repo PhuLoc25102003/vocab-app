@@ -373,8 +373,6 @@
   },
   "cover": {
     "label": "Ảnh bìa (không bắt buộc)",
-    "hint": "Ảnh minh hoạ chủ đề, hiện ở danh sách và trang bộ từ.",
-    "hintWithPaste": "Bấm để chọn ảnh hoặc nhấn Ctrl+V để dán. Hiện ở danh sách và trang bộ từ.",
     "alt": "Ảnh bìa của bộ từ",
     "add": "Thêm ảnh bìa",
     "change": "Đổi ảnh bìa"
