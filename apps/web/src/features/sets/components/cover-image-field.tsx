@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { optimizeImageUrl } from '@/lib/cloudinary';
 import { getUploadConfig, uploadKeys } from '@/lib/uploads';
 import { translateValidation } from '@/lib/validation-message';
+import { PasteHint } from './paste-hint';
 import { useImageUpload } from '../hooks/use-image-upload';
 
 interface CoverImageFieldProps {
@@ -127,7 +128,14 @@ export function CoverImageField({ control, error }: CoverImageFieldProps) {
             </p>
           ) : (
             <p className="text-small text-text-muted">
-              {t(canUpload ? 'cover.hintWithPaste' : 'cover.hint')}
+              {canUpload ? (
+                <PasteHint
+                  keyboard={t('cover.hintWithPaste')}
+                  touch={t(canPaste ? 'cover.hintWithPasteTouch' : 'cover.hint')}
+                />
+              ) : (
+                t('cover.hint')
+              )}
             </p>
           )}
         </div>

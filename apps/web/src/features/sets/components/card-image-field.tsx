@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { optimizeImageUrl } from '@/lib/cloudinary';
 import { ImageSearchDialog } from '@/components/common/image-search-dialog';
 import { useTranslation } from 'react-i18next';
+import { PasteHint } from './paste-hint';
 import { useImageUpload } from '../hooks/use-image-upload';
 
 interface CardImageFieldProps {
@@ -176,7 +177,14 @@ export function CardImageField({
         </p>
       ) : (
         <p className="text-small text-text-muted">
-          {t(canUpload ? 'image.rulesWithPaste' : 'image.rulesWithSearch')}
+          {canUpload ? (
+            <PasteHint
+              keyboard={t('image.rulesWithPaste')}
+              touch={t(canPaste ? 'image.rulesWithPasteTouch' : 'image.rulesWithSearch')}
+            />
+          ) : (
+            t('image.rulesWithSearch')
+          )}
         </p>
       )}
 

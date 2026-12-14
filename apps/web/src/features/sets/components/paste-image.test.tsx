@@ -188,6 +188,16 @@ describe('dán ảnh vào bộ từ', () => {
     expect(await inCard(1).findByText(/không cho đọc ảnh đã sao chép/)).toBeInTheDocument();
   });
 
+  it('màn hình cảm ứng có hướng dẫn riêng, không nhắc Ctrl+V', async () => {
+    stubClipboard(() => Promise.resolve([]));
+    await renderEditor();
+
+    const hint = inCard(1).getByText(/nhấn giữ ảnh/i);
+    expect(hint).toHaveClass('pointer-coarse:inline');
+    expect(hint).not.toHaveTextContent('Ctrl+V');
+    expect(inCard(1).getByText(/Ctrl\+V/)).toHaveClass('pointer-coarse:hidden');
+  });
+
   it('trình duyệt không hỗ trợ đọc bộ nhớ tạm thì ẩn nút', async () => {
     await renderEditor();
 
