@@ -59,12 +59,18 @@ async function renderEditor(images = true) {
       <EditSet id="s1" />
     </QueryClientProvider>,
   );
-  await screen.findByRole('button', { name: 'Tìm ảnh cho thẻ 2' });
+  await screen.findByRole('button', { name: 'Thêm ảnh cho thẻ 2' });
 }
 const inCard = (number: number) => within(screen.getByRole('listitem', { name: `Thẻ ${number}` }));
 const term = (number: number) => inCard(number).getByLabelText('Từ');
 
-/** Bộ nhớ tạm giả cho nút "Dán ảnh"; `undefined` là trình duyệt không hỗ trợ. */
+/** Bấm vào khung ảnh của thẻ để mở menu. */
+async function openMenu(number: number) {
+  await userEvent.click(inCard(number).getByRole('button', { name: /ảnh cho thẻ/ }));
+  return screen.findByRole('menu');
+}
+
+/** Bộ nhớ tạm giả cho mục "Dán ảnh"; `undefined` là trình duyệt không hỗ trợ. */
 function stubClipboard(read: (() => Promise<unknown>) | undefined) {
   Object.defineProperty(navigator, 'clipboard', { configurable: true, value: read && { read } });
 }
@@ -84,7 +90,7 @@ describe('dán ảnh vào bộ từ', () => {
 
     expect(await inCard(2).findByRole('img', { name: 'Ảnh của thẻ 2' })).toHaveAttribute(
       'src',
-      optimizeImageUrl(url('dan'), 320),
+      optimizeImageUrl(url('dan'), 480),
     );
     expect(inCard(1).queryByRole('img')).not.toBeInTheDocument();
     expect(screen.queryByRole('img', { name: 'Ảnh bìa của bộ từ' })).not.toBeInTheDocument();
@@ -95,13 +101,20 @@ describe('dán ảnh vào bộ từ', () => {
 
     fireEvent.paste(screen.getByLabelText('Tên bộ từ'), clipboard([png()]));
     expect(await screen.findByRole('img', { name: 'Ảnh bìa của bộ từ' })).toBeInTheDocument();
-
-    const frame = screen.getByRole('group', { name: /Khung ảnh bìa/ });
-    frame.focus();
-    expect(frame).toHaveFocus();
-    fireEvent.paste(frame, clipboard([png()]));
+    fireEvent.paste(screen.getByRole('button', { name: 'Đổi ảnh bìa' }), clipboard([png()]));
     await waitFor(() => expect(uploadCardImage).toHaveBeenCalledTimes(2));
     expect(inCard(1).queryByRole('img')).not.toBeInTheDocument();
+  });
+
+  it('Ctrl+V khi menu ảnh đang mở cũng đưa ảnh vào thẻ rồi đóng menu', async () => {
+    await renderEditor();
+    const menu = await openMenu(2);
+
+    fireEvent.paste(menu, clipboard([png()]));
+
+    expect(await inCard(2).findByRole('img', { name: 'Ảnh của thẻ 2' })).toBeInTheDocument();
+    expect(uploadCardImage).toHaveBeenCalledTimes(1);
+    expect(screen.queryByRole('menu')).not.toBeInTheDocument();
   });
 
   it('có chữ trong bộ nhớ tạm thì để trình duyệt dán chữ, không tải ảnh', async () => {
@@ -113,13 +126,14 @@ describe('dán ảnh vào bộ từ', () => {
     expect(uploadCardImage).not.toHaveBeenCalled();
   });
 
-  it('chưa bật kho ảnh thì không nhận ảnh dán và không có nút', async () => {
+  it('chưa bật kho ảnh thì không nhận ảnh dán, menu chỉ còn tìm ảnh', async () => {
     stubClipboard(() => Promise.resolve([]));
     await renderEditor(false);
 
     expect(fireEvent.paste(term(1), clipboard([png()]))).toBe(true);
     expect(uploadCardImage).not.toHaveBeenCalled();
-    expect(screen.queryByRole('button', { name: /Dán ảnh/ })).not.toBeInTheDocument();
+    await openMenu(1);
+    expect(screen.getAllByRole('menuitem').map((item) => item.textContent)).toEqual(['Tìm ảnh']);
   });
 
   it('dán loại ảnh không nhận thì báo lỗi tại thẻ', async () => {
@@ -157,10 +171,10 @@ describe('dán ảnh vào bộ từ', () => {
     await act(async () => finish[1]?.(url('sau')));
     await act(async () => finish[0]?.(url('truoc')));
 
-    expect(inCard(1).getByRole('img')).toHaveAttribute('src', optimizeImageUrl(url('sau'), 320));
+    expect(inCard(1).getByRole('img')).toHaveAttribute('src', optimizeImageUrl(url('sau'), 480));
   });
 
-  it('nút Dán ảnh đọc bộ nhớ tạm rồi tải ảnh lên', async () => {
+  it('mục Dán ảnh đọc bộ nhớ tạm rồi tải ảnh lên', async () => {
     stubClipboard(() =>
       Promise.resolve([
         { types: ['text/html', 'image/png'], getType: () => Promise.resolve(png()) },
@@ -168,39 +182,45 @@ describe('dán ảnh vào bộ từ', () => {
     );
     await renderEditor();
 
-    fireEvent.click(inCard(1).getByRole('button', { name: 'Dán ảnh cho thẻ 1' }));
+    await openMenu(1);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Dán ảnh' }));
 
     expect(await inCard(1).findByRole('img', { name: 'Ảnh của thẻ 1' })).toBeInTheDocument();
     expect(vi.mocked(uploadCardImage).mock.calls[0]?.[0].type).toBe('image/png');
   });
 
-  it('nút Dán ảnh báo rõ khi chưa có ảnh hoặc bị chặn quyền', async () => {
+  it('mục Dán ảnh báo rõ khi chưa có ảnh hoặc bị chặn quyền', async () => {
     const read = vi.fn().mockResolvedValue([{ types: ['text/plain'] }]);
     stubClipboard(read);
     await renderEditor();
-    const paste = () =>
-      fireEvent.click(inCard(1).getByRole('button', { name: 'Dán ảnh cho thẻ 1' }));
+    const paste = async () => {
+      await openMenu(1);
+      fireEvent.click(screen.getByRole('menuitem', { name: 'Dán ảnh' }));
+    };
 
-    paste();
+    await paste();
     expect(await inCard(1).findByText(/Chưa có ảnh nào được sao chép/)).toBeInTheDocument();
     read.mockRejectedValue(new DOMException('denied', 'NotAllowedError'));
-    paste();
+    await paste();
     expect(await inCard(1).findByText(/không cho đọc ảnh đã sao chép/)).toBeInTheDocument();
   });
 
-  it('màn hình cảm ứng có hướng dẫn riêng, không nhắc Ctrl+V', async () => {
-    stubClipboard(() => Promise.resolve([]));
+  it('trình duyệt không hỗ trợ đọc bộ nhớ tạm thì ẩn mục Dán ảnh', async () => {
     await renderEditor();
 
-    const hint = inCard(1).getByText(/nhấn giữ ảnh/i);
-    expect(hint).toHaveClass('pointer-coarse:inline');
-    expect(hint).not.toHaveTextContent('Ctrl+V');
-    expect(inCard(1).getByText(/Ctrl\+V/)).toHaveClass('pointer-coarse:hidden');
+    await openMenu(1);
+    expect(screen.getByRole('menuitem', { name: 'Tải từ máy' })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Dán ảnh' })).not.toBeInTheDocument();
   });
 
-  it('trình duyệt không hỗ trợ đọc bộ nhớ tạm thì ẩn nút', async () => {
+  it('hướng dẫn dán ảnh chỉ hiện một lần cho cả danh sách thẻ, cảm ứng không nhắc Ctrl+V', async () => {
+    stubClipboard(() => Promise.resolve([]));
     await renderEditor();
+    const cards = within(screen.getByRole('region', { name: 'Thẻ (2)' }));
 
-    expect(screen.queryByRole('button', { name: /Dán ảnh/ })).not.toBeInTheDocument();
+    expect(cards.getByText(/Ctrl\+V/)).toHaveClass('pointer-coarse:hidden');
+    const touch = cards.getByText(/nhấn giữ ảnh/i);
+    expect(touch).toHaveClass('pointer-coarse:inline');
+    expect(touch).not.toHaveTextContent('Ctrl+V');
   });
 });

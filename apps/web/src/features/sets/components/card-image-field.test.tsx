@@ -98,15 +98,16 @@ describe('ảnh của thẻ trong trình sửa', () => {
 
     expect(cardGroup(1).getByRole('img', { name: 'Ảnh của thẻ 1' })).toHaveAttribute(
       'src',
-      optimizeImageUrl(IMAGE, 320),
+      optimizeImageUrl(IMAGE, 480),
     );
     await userEvent.upload(fileInput(2), png(2000));
     expect(await cardGroup(2).findByRole('img', { name: 'Ảnh của thẻ 2' })).toHaveAttribute(
       'src',
-      optimizeImageUrl('https://res.cloudinary.com/demo/image/upload/cards/u1/le.webp', 320),
+      optimizeImageUrl('https://res.cloudinary.com/demo/image/upload/cards/u1/le.webp', 480),
     );
     expect(cardGroup(2).getByRole('button', { name: 'Đổi ảnh cho thẻ 2' })).toBeInTheDocument();
-    await userEvent.click(cardGroup(1).getByRole('button', { name: 'Gỡ ảnh khỏi thẻ 1' }));
+    await userEvent.click(cardGroup(1).getByRole('button', { name: 'Đổi ảnh cho thẻ 1' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Gỡ ảnh' }));
     expect(cardGroup(1).queryByRole('img')).not.toBeInTheDocument();
 
     const cards = await saveCards();

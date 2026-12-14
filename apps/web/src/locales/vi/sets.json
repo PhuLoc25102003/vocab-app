@@ -78,7 +78,9 @@
     "limit": "Một bộ từ có tối đa {{max}} thẻ.",
     "removeTitle": "Xoá thẻ {{number}}?",
     "removeDescription": "Thẻ sẽ bị bỏ khỏi bộ từ khi bạn lưu, kèm tiến độ học của thẻ đó.",
-    "removeConfirm": "Xoá thẻ"
+    "removeConfirm": "Xoá thẻ",
+    "pasteHint": "Thêm ảnh nhanh: chụp màn hình hoặc sao chép ảnh rồi nhấn Ctrl+V ngay trong thẻ. Chỉ dùng ảnh bạn có quyền sử dụng.",
+    "pasteHintTouch": "Thêm ảnh nhanh: nhấn giữ ảnh trên web, chọn sao chép, rồi chạm vào ô ảnh của thẻ để dán. Chỉ dùng ảnh bạn có quyền sử dụng."
   },
   "image": {
     "type": "Chỉ nhận ảnh PNG, JPEG hoặc WebP.",
@@ -88,24 +90,17 @@
     "alt": "Ảnh của thẻ {{number}}",
     "changeFor": "Đổi ảnh cho thẻ {{number}}",
     "addFor": "Thêm ảnh cho thẻ {{number}}",
-    "uploadFor": "Tải từ máy cho thẻ {{number}}",
     "searchFor": "Tìm ảnh cho thẻ {{number}}",
     "searchAnotherFor": "Tìm ảnh khác cho thẻ {{number}}",
     "searchOnline": "Tìm ảnh",
     "searchAnother": "Tìm ảnh khác",
     "uploading": "Đang tải ảnh",
     "uploadFromDevice": "Tải từ máy",
-    "uploadFile": "Tải từ máy",
     "change": "Đổi ảnh",
     "add": "Thêm ảnh",
     "removeFor": "Gỡ ảnh khỏi thẻ {{number}}",
     "remove": "Gỡ ảnh",
-    "rules": "PNG, JPEG hoặc WebP, tối đa 15 MB. Ảnh lớn được tự thu nhỏ.",
-    "rulesWithSearch": "Tìm ảnh miễn phí từ Unsplash/Pixabay hoặc tải lên ảnh PNG, JPEG, WebP tối đa 15 MB (ảnh lớn được tự thu nhỏ).",
-    "rulesWithPaste": "Chụp màn hình hoặc sao chép ảnh rồi nhấn Ctrl+V ngay trong thẻ này. Nhận PNG, JPEG, WebP tối đa 15 MB. Chỉ dùng ảnh bạn có quyền sử dụng.",
     "paste": "Dán ảnh",
-    "rulesWithPasteTouch": "Nhấn giữ ảnh trên web, chọn sao chép, rồi quay lại bấm \"Dán ảnh\". Ảnh đã lưu trong máy thì bấm \"Tải từ máy\". Chỉ dùng ảnh bạn có quyền sử dụng.",
-    "pasteFor": "Dán ảnh cho thẻ {{number}}",
     "clipboardEmpty": "Chưa có ảnh nào được sao chép. Hãy chụp màn hình hoặc sao chép một ảnh rồi thử lại.",
     "clipboardBlocked": "Trình duyệt không cho đọc ảnh đã sao chép. Hãy cho phép khi được hỏi, nhấn Ctrl+V hoặc tải ảnh từ máy.",
     "searchTitle": "Tìm ảnh minh hoạ",
@@ -379,12 +374,10 @@
   "cover": {
     "label": "Ảnh bìa (không bắt buộc)",
     "hint": "Ảnh minh hoạ chủ đề, hiện ở danh sách và trang bộ từ.",
-    "hintWithPaste": "Hiện ở danh sách và trang bộ từ. Bấm vào khung ảnh rồi nhấn Ctrl+V để dán ảnh. Chỉ dùng ảnh bạn có quyền sử dụng.",
-    "hintWithPasteTouch": "Hiện ở danh sách và trang bộ từ. Nhấn giữ ảnh trên web, chọn sao chép, rồi bấm \"Dán ảnh\". Chỉ dùng ảnh bạn có quyền sử dụng.",
-    "pasteFrame": "Khung ảnh bìa, nhấn Ctrl+V để dán ảnh",
+    "hintWithPaste": "Hiện ở danh sách và trang bộ từ. Bấm vào khung để chọn ảnh, hoặc nhấn Ctrl+V để dán ảnh đã sao chép. Chỉ dùng ảnh bạn có quyền sử dụng.",
     "alt": "Ảnh bìa của bộ từ",
-    "search": "Tìm ảnh bìa",
-    "remove": "Gỡ ảnh bìa"
+    "add": "Thêm ảnh bìa",
+    "change": "Đổi ảnh bìa"
   },
   "learners": {
     "title": "Người đã học bộ này",

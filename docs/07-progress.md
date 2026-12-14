@@ -630,7 +630,7 @@ Thiết kế ở mục "5a. Danh sách lớn" của `docs/use-cases/06-vai-tro-v
 - [x] **7.80** Nút "Tôi là giáo viên" ở Khám phá của khách đi thẳng tới đăng ký, không vòng về trang `/teachers`.
 - [x] **7.81** Quay ngang điện thoại không còn làm tên app rớt từng chữ và kéo cao thanh trên.
 - [x] **7.82** Đăng xuất trên điện thoại không còn kẹt ở "Đang đăng nhập bằng Google…": trang đăng nhập được Next giữ trong bộ nhớ nên phải tắt trạng thái chờ cả khi thành công; gia hạn cookie nonce khi mở lại trang.
-- [x] **7.83** Dán ảnh thẳng vào thẻ và ảnh bìa: chụp màn hình hoặc sao chép ảnh rồi Ctrl+V trong thẻ (hoặc khung ảnh bìa, ô tên, ô mô tả), hay bấm nút "Dán ảnh"; có chữ trong bộ nhớ tạm thì vẫn dán chữ; hai ô ảnh dùng chung hook `useImageUpload`, đổi chỗ thẻ trong lúc tải thì ảnh vẫn theo đúng thẻ.
+- [x] **7.83** Dán ảnh thẳng vào thẻ và ảnh bìa: chụp màn hình hoặc sao chép ảnh rồi Ctrl+V trong thẻ (hoặc khung ảnh bìa, ô tên, ô mô tả), hay chọn "Dán ảnh" trong menu của ô ảnh; ô ảnh (`ImagePicker`) là một khung bấm mở menu tìm, tải, dán, gỡ, nằm cạnh các ô nhập trên máy tính và thành một hàng gọn trên điện thoại; có chữ trong bộ nhớ tạm thì vẫn dán chữ; hai ô ảnh dùng chung hook `useImageUpload`, đổi chỗ thẻ trong lúc tải thì ảnh vẫn theo đúng thẻ.
 
 ## Quyết định cần chốt
 

@@ -66,23 +66,29 @@ export function useImageUpload({ enabled, fieldRef, onChange }: UseImageUploadOp
     [],
   );
 
+  /** Nhận ảnh từ sự kiện dán, trả `true` khi đã lấy ảnh. */
+  const handlePaste = useCallback(
+    (event: ClipboardEvent): boolean => {
+      const data = event.clipboardData;
+      // Word, Excel chép kèm cả ảnh lẫn chữ: có chữ thì để trình duyệt dán chữ như thường.
+      if (!enabled || !data || data.getData('text/plain')) return false;
+      const image = [...data.files].find((file) => file.type.startsWith('image/'));
+      if (!image) return false;
+      event.preventDefault();
+      void upload(image);
+      return true;
+    },
+    [enabled, upload],
+  );
+
   useEffect(() => {
     const scope = fieldRef.current?.closest<HTMLElement>(PASTE_SCOPE);
     if (!enabled || !scope) return;
-    const onPaste = (event: ClipboardEvent) => {
-      const data = event.clipboardData;
-      // Word, Excel chép kèm cả ảnh lẫn chữ: có chữ thì để trình duyệt dán chữ như thường.
-      if (!data || data.getData('text/plain')) return;
-      const image = [...data.files].find((file) => file.type.startsWith('image/'));
-      if (!image) return;
-      event.preventDefault();
-      void upload(image);
-    };
-    scope.addEventListener('paste', onPaste);
-    return () => scope.removeEventListener('paste', onPaste);
-  }, [enabled, fieldRef, upload]);
+    scope.addEventListener('paste', handlePaste);
+    return () => scope.removeEventListener('paste', handlePaste);
+  }, [enabled, fieldRef, handlePaste]);
 
-  /** Nút "Dán ảnh": trình duyệt có thể hỏi quyền ở lần đầu. */
+  /** Mục "Dán ảnh": trình duyệt có thể hỏi quyền ở lần đầu. */
   const pasteFromClipboard = async () => {
     setError(null);
     try {
@@ -117,5 +123,5 @@ export function useImageUpload({ enabled, fieldRef, onChange }: UseImageUploadOp
   const canPaste =
     enabled && typeof navigator !== 'undefined' && typeof navigator.clipboard?.read === 'function';
 
-  return { uploading, error, canPaste, choose, onFileChange, pasteFromClipboard };
+  return { uploading, error, canPaste, choose, onFileChange, pasteFromClipboard, handlePaste };
 }

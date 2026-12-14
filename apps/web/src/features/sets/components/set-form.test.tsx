@@ -273,7 +273,8 @@ describe('EditSet', () => {
       'src',
       cover,
     );
-    await userEvent.click(screen.getByRole('button', { name: 'Gỡ ảnh bìa' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Đổi ảnh bìa' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Gỡ ảnh' }));
     expect(screen.queryByRole('img', { name: 'Ảnh bìa của bộ từ' })).not.toBeInTheDocument();
     await save();
 

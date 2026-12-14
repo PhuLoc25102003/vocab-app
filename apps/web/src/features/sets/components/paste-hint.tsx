@@ -3,7 +3,7 @@ interface PasteHintProps {
   touch: string;
 }
 
-/** Hướng dẫn dán ảnh: máy tính nhắc Ctrl+V, màn hình cảm ứng nhắc nút "Dán ảnh". */
+/** Hướng dẫn dán ảnh: máy tính nhắc Ctrl+V, màn hình cảm ứng có lời riêng. */
 export function PasteHint({ keyboard, touch }: PasteHintProps) {
   return (
     <>
