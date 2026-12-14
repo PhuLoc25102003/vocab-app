@@ -14,6 +14,7 @@ Khi có tên miền chung, ví dụ `app.` và `api.` cùng một tên miền, c
 2. Nút **Connect**, mục Postgres database: bật Connection pooling để lấy `DATABASE_URL` (tên máy có `-pooler`), tắt để lấy `DIRECT_URL`.
 3. Migration dùng `DIRECT_URL` (`apps/api/prisma.config.ts`), app dùng `DATABASE_URL`.
 4. Lộ mật khẩu thì vào **Roles**, **Reset password**, rồi cập nhật hai biến trên Render.
+5. Gói Free cho 100 CU-giờ mỗi tháng (khoảng 400 giờ thức ở 0,25 CU), hết hạn mức thì database dừng đến kỳ sau. Neon ngủ sau 5 phút không có truy vấn, nên không để job hay monitor nào truy vấn database đều đặn: health check và UptimeRobot chỉ gọi `/api/v1/health`, không gọi `/api/v1/health/db`. Giữ mức tối đa của autoscaling ở 0,25 CU.
 
 ## Render (API)
 
@@ -222,8 +223,8 @@ Khi đổi địa chỉ web, cập nhật **Authorized JavaScript origins**, **A
 
 ## Kiểm tra sau khi deploy
 
-1. `https://<tên>.onrender.com/api/v1/health` trả `{"status":"ok","db":"up"}`.
-2. `https://<web>.vercel.app/api/v1/health` trả cùng kết quả, tức chuyển tiếp đã chạy.
+1. `https://<tên>.onrender.com/api/v1/health/db` trả `{"status":"ok","db":"up"}`.
+2. `https://<web>.vercel.app/api/v1/health/db` trả cùng kết quả, tức chuyển tiếp đã chạy.
 3. Đăng ký, đăng nhập, tải lại trang vẫn còn đăng nhập, kể cả trên Safari. Cookie `refresh_token` có `HttpOnly`, `Secure`, `SameSite=Lax`.
 4. Trang đăng nhập có nút Google và đăng nhập Google được, cả trên máy tính (popup) lẫn điện thoại (chuyển trang rồi quay về trang đích).
 5. `/privacy` và `/terms` mở được, footer trang chủ có link tới hai trang.

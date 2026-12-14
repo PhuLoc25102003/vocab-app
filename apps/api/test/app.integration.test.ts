@@ -2,7 +2,7 @@ import { Controller, Get, HttpStatus, Query } from '@nestjs/common';
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { ERROR_CODES, paginationSchema, type Pagination } from '@vocab/shared';
 import request from 'supertest';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { ok, paginated } from '../src/common/base/pagination';
 import { Public } from '../src/common/decorators/public.decorator';
 import { AppError } from '../src/common/errors/app-error';
@@ -66,8 +66,16 @@ describe('API', () => {
     expect(await prisma.user.count()).toBe(0);
   });
 
-  it('GET /health trả trạng thái của API và database', async () => {
+  it('GET /health không truy vấn database để Neon được ngủ', async () => {
+    const query = vi.spyOn(prisma, '$queryRaw');
     const response = await api().get('/api/v1/health').expect(200);
+    expect(response.body).toEqual({ status: 'ok' });
+    expect(query).not.toHaveBeenCalled();
+    query.mockRestore();
+  });
+
+  it('GET /health/db trả trạng thái của database', async () => {
+    const response = await api().get('/api/v1/health/db').expect(200);
     expect(response.body).toEqual({ status: 'ok', db: 'up' });
   });
 

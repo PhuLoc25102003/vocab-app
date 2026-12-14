@@ -2,9 +2,13 @@ import { z } from 'zod';
 
 export const healthResponseSchema = z.object({
   status: z.literal('ok'),
-  db: z.literal('up'),
 });
 export type HealthResponse = z.infer<typeof healthResponseSchema>;
+
+export const databaseHealthResponseSchema = healthResponseSchema.extend({
+  db: z.literal('up'),
+});
+export type DatabaseHealthResponse = z.infer<typeof databaseHealthResponseSchema>;
 
 export const apiErrorSchema = z.object({
   error: z.object({

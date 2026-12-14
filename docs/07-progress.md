@@ -25,8 +25,8 @@ Tỉ lệ tính theo số đầu việc, không phản ánh khối lượng củ
 | 4. Luyện nói và offline | Luyện phát âm, học khi mất mạng            |       6 |       6 | Xong       |
 | 5. Vai trò và lớp học   | Tổng quan theo vai trò, giao và nộp bài    |      39 |      39 | Xong       |
 | 6. Đa ngôn ngữ          | Toàn bộ giao diện tiếng Việt và tiếng Anh  |      22 |      22 | Xong       |
-| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      86 |      86 | Xong       |
-| **Toàn dự án**          |                                            | **273** | **277** | **99%**    |
+| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      87 |      87 | Xong       |
+| **Toàn dự án**          |                                            | **274** | **278** | **99%**    |
 
 ## Cách cập nhật
 
@@ -631,6 +631,7 @@ Thiết kế ở mục "5a. Danh sách lớn" của `docs/use-cases/06-vai-tro-v
 - [x] **7.81** Quay ngang điện thoại không còn làm tên app rớt từng chữ và kéo cao thanh trên.
 - [x] **7.82** Đăng xuất trên điện thoại không còn kẹt ở "Đang đăng nhập bằng Google…": trang đăng nhập được Next giữ trong bộ nhớ nên phải tắt trạng thái chờ cả khi thành công; gia hạn cookie nonce khi mở lại trang.
 - [x] **7.83** Dán ảnh thẳng vào thẻ và ảnh bìa: chụp màn hình hoặc sao chép ảnh rồi Ctrl+V trong thẻ (hoặc khung ảnh bìa, ô tên, ô mô tả), hay chọn "Dán ảnh" trong menu của ô ảnh; ô ảnh (`ImagePicker`) là một khung bấm mở menu tìm, tải, dán, gỡ, nằm cạnh các ô nhập trên máy tính và thành một hàng gọn trên điện thoại; có chữ trong bộ nhớ tạm thì vẫn dán chữ; hai ô ảnh dùng chung hook `useImageUpload`, đổi chỗ thẻ trong lúc tải thì ảnh vẫn theo đúng thẻ.
+- [x] **7.84** Health check không chạm database: `/health` chỉ báo API còn chạy, kiểm tra database chuyển sang `/health/db`, để Neon được ngủ và không hết hạn mức compute (tháng 12/2026 dùng 80% sau nửa tháng).
 
 ## Quyết định cần chốt
 
