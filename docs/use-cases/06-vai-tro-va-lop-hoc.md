@@ -412,6 +412,7 @@ Góp ý của giáo viên: gửi link mà học sinh phải tạo tài khoản t
 
 - Giáo viên mở ở trang bộ từ (cả bộ riêng tư) hoặc `/classes/quizzes`, rồi chiếu QR, gửi link `/quiz/<mã>` hoặc đọc mã để nhập ở `/quiz`.
 - Trang phòng tự cập nhật: ai đang làm, điểm từng em, câu sai, tỉ lệ đúng theo kỹ năng, từ nhiều em sai. Sau 30 phút không có ai vào hay nộp thì ngừng tự cập nhật để database được ngủ.
+- Em đã đăng nhập được điền sẵn tên tài khoản và sửa được, vì tên hiển thị có thể là biệt danh. Điểm không lưu vào tài khoản; cần theo dõi lâu dài thì dùng bài giao.
 - Học sinh tải lại trang hoặc rớt mạng thì làm tiếp trên máy đó. Hết giờ bài tự nộp.
 - Không chống được em mở tab khác tra từ hoặc điền tên bạn, nên dùng để kiểm tra nhanh tại lớp, không thay bài thi.
 

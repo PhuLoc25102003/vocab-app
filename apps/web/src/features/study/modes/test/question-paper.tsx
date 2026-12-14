@@ -32,8 +32,10 @@ interface QuestionPaperProps {
   /** Gọi khi học sinh nộp bài và đã đồng ý với các câu bỏ trống. */
   onSubmit: () => void;
   pending?: boolean;
-  /** Thông tin thêm trên thanh nộp bài, ví dụ đồng hồ đếm ngược. */
-  status?: ReactNode;
+  /** Đồng hồ của phòng kiểm tra, nằm đầu hàng nộp bài. */
+  timer?: ReactNode;
+  /** Lỗi nộp bài, nằm ngay trên hàng nộp bài. */
+  error?: ReactNode;
 }
 
 /**
@@ -47,7 +49,8 @@ export function QuestionPaper({
   onChange,
   onSubmit,
   pending = false,
-  status,
+  timer,
+  error,
 }: QuestionPaperProps) {
   const { t } = useTranslation('study');
   const [confirmBlank, setConfirmBlank] = useState(false);
@@ -269,7 +272,7 @@ export function QuestionPaper({
       </ol>
 
       {/* Thanh nộp bài dính dưới: bấm số câu đã làm để mở bảng nhảy tới từng câu, ở đâu cũng dùng được. */}
-      <div className="glass-sticky-bar sticky bottom-4 z-20 mt-4 flex flex-col gap-3 rounded-sheet p-4 group-data-[typing=true]/study:hidden">
+      <div className="glass-sticky-bar sticky bottom-4 z-20 mt-4 flex flex-col gap-3 rounded-sheet px-4 py-3 group-data-[typing=true]/study:hidden">
         <div
           id={paletteId}
           className={cn(
@@ -306,47 +309,47 @@ export function QuestionPaper({
             </div>
           </div>
         </div>
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex min-w-0 flex-col gap-1">
-            {status}
-            <button
-              type="button"
-              aria-expanded={paletteOpen}
-              aria-controls={paletteId}
-              onClick={() => setPaletteOpen((open) => !open)}
-              className="-mx-2 flex min-h-11 items-center gap-2 rounded-md px-2 text-left text-small font-semibold hover:bg-primary-soft"
-            >
-              <ClipboardCheck aria-hidden className="size-5 shrink-0 text-primary" />
-              <span className="min-w-0 flex-1">
-                {t('test.answeredCount', { answered: answeredCount, total: items.length })}
-              </span>
-              {blankCount === 0 ? (
-                <Check aria-label={t('test.allAnswered')} className="size-4 text-success" />
-              ) : null}
-              <ChevronUp
-                aria-hidden
-                className={cn(
-                  'size-4 shrink-0 text-text-muted transition-transform duration-fast motion-reduce:transition-none',
-                  paletteOpen ? '' : 'rotate-180',
-                )}
-              />
-            </button>
-            <span aria-hidden className="h-1 overflow-hidden rounded-full bg-border">
-              <span
-                className="block h-full w-full origin-left bg-primary transition-transform duration-base ease-standard"
-                style={{ transform: `scaleX(${answeredCount / (items.length || 1)})` }}
-              />
+        <span aria-hidden className="h-1 overflow-hidden rounded-full bg-border">
+          <span
+            className="block h-full w-full origin-left bg-primary transition-transform duration-base ease-standard"
+            style={{ transform: `scaleX(${answeredCount / (items.length || 1)})` }}
+          />
+        </span>
+        {error}
+        {confirmBlank ? <FormError>{t('test.blank', { count: blankCount })}</FormError> : null}
+        {/* Một hàng trên điện thoại để không che câu hỏi: thời gian, số câu đã làm, nộp bài. */}
+        <div className="flex items-center gap-2 sm:gap-4">
+          {timer}
+          <button
+            type="button"
+            aria-expanded={paletteOpen}
+            aria-controls={paletteId}
+            onClick={() => setPaletteOpen((open) => !open)}
+            className="flex min-h-11 min-w-11 shrink-0 items-center gap-1.5 rounded-md px-2 text-left text-small font-semibold hover:bg-primary-soft sm:gap-2"
+          >
+            <ClipboardCheck aria-hidden className="size-5 shrink-0 text-primary max-sm:hidden" />
+            <span className="max-sm:sr-only">
+              {t('test.answeredCount', { answered: answeredCount, total: items.length })}
             </span>
-            {confirmBlank ? (
-              <FormError>{t('test.blank', { count: blankCount })}</FormError>
-            ) : (
-              <p className="text-tiny text-text-muted">{t('test.intro')}</p>
-            )}
-          </div>
+            <span aria-hidden className="tabular-nums sm:hidden">
+              {answeredCount}/{items.length}
+            </span>
+            {blankCount === 0 ? (
+              <Check aria-label={t('test.allAnswered')} className="size-4 shrink-0 text-success" />
+            ) : null}
+            <ChevronUp
+              aria-hidden
+              className={cn(
+                'size-4 shrink-0 text-text-muted transition-transform duration-fast motion-reduce:transition-none',
+                paletteOpen ? 'rotate-180' : '',
+              )}
+            />
+          </button>
+          <p className="text-tiny text-text-muted max-sm:sr-only">{t('test.intro')}</p>
           <Button
             type="submit"
             loading={pending}
-            className="h-11 w-full shrink-0 px-8 font-semibold sm:w-auto"
+            className="ml-auto h-11 shrink-0 px-5 font-semibold sm:px-8"
           >
             {t(confirmBlank ? 'test.submitAnyway' : 'test.submit')}
           </Button>

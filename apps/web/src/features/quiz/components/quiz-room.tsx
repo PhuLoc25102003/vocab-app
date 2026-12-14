@@ -38,8 +38,10 @@ export interface QuizPaperProps {
   onChange: (id: string, value: string) => void;
   onSubmit: () => void;
   pending: boolean;
-  /** Đồng hồ đếm ngược và lỗi nộp bài, nằm trên thanh nộp bài. */
-  status: ReactNode;
+  /** Đồng hồ đếm ngược, `null` khi không giới hạn thời gian. */
+  timer: ReactNode;
+  /** Lỗi nộp bài. */
+  error: ReactNode;
 }
 type RenderPaper = (props: QuizPaperProps) => ReactNode;
 
@@ -59,27 +61,57 @@ function RoomLoading() {
 }
 
 /** Học sinh làm bài kiểm tra nhanh: điền tên, làm bài, xem điểm. Không cần tài khoản. */
-export function QuizRoom({ code, renderPaper }: { code: string; renderPaper: RenderPaper }) {
+export function QuizRoom({
+  code,
+  accountName,
+  renderPaper,
+}: {
+  code: string;
+  /** Tên tài khoản để điền sẵn, học sinh sửa được. `null` với khách hoặc khi chưa biết. */
+  accountName: string | null;
+  renderPaper: RenderPaper;
+}) {
   // Bài đang làm nằm trong localStorage, chỉ đọc được sau khi trang chạy ở trình duyệt.
   const mounted = useSyncExternalStore(
     subscribe,
     () => true,
     () => false,
   );
-  return mounted ? <Room key={code} code={code} renderPaper={renderPaper} /> : <RoomLoading />;
+  return mounted ? (
+    <Room key={code} code={code} accountName={accountName} renderPaper={renderPaper} />
+  ) : (
+    <RoomLoading />
+  );
 }
 
-function Room({ code, renderPaper }: { code: string; renderPaper: RenderPaper }) {
+function Room({
+  code,
+  accountName,
+  renderPaper,
+}: {
+  code: string;
+  accountName: string | null;
+  renderPaper: RenderPaper;
+}) {
   const [attempt, setAttempt] = useState(() => loadAttempt(code));
+  const [shared, setShared] = useState(false);
   const update = (next: QuizAttempt | null) => {
     saveAttempt(code, next);
     setAttempt(next);
   };
 
-  if (!attempt) return <JoinRoom code={code} onJoined={update} />;
+  if (!attempt)
+    return <JoinRoom code={code} accountName={shared ? null : accountName} onJoined={update} />;
   if (attempt.result) {
     return (
-      <QuizResultView attempt={attempt} result={attempt.result} onRestart={() => update(null)} />
+      <QuizResultView
+        attempt={attempt}
+        result={attempt.result}
+        onRestart={() => {
+          setShared(true);
+          update(null);
+        }}
+      />
     );
   }
   return (
@@ -92,7 +124,15 @@ function Room({ code, renderPaper }: { code: string; renderPaper: RenderPaper })
   );
 }
 
-function JoinRoom({ code, onJoined }: { code: string; onJoined: (attempt: QuizAttempt) => void }) {
+function JoinRoom({
+  code,
+  accountName,
+  onJoined,
+}: {
+  code: string;
+  accountName: string | null;
+  onJoined: (attempt: QuizAttempt) => void;
+}) {
   const { t } = useTranslation('quiz');
   const invite = useQuery({
     queryKey: quizKeys.invite(code),
@@ -104,6 +144,11 @@ function JoinRoom({ code, onJoined }: { code: string; onJoined: (attempt: QuizAt
     resolver: zodResolver(joinQuizSchema),
     defaultValues: { name: '' },
   });
+  // Phiên khôi phục xong sau khi form đã hiện: chỉ điền khi học sinh chưa tự gõ. Bấm "Bạn khác làm
+  // trên máy này" thì để trống, vì người kế tiếp không phải chủ tài khoản.
+  useEffect(() => {
+    if (accountName && !form.getFieldState('name').isDirty) form.setValue('name', accountName);
+  }, [accountName, form]);
 
   if (invite.isPending) return <RoomLoading />;
   if (invite.isError) {
@@ -271,31 +316,33 @@ function TakeQuiz({
         onChange: (id, value) => onChange({ ...attempt, values: { ...values, [id]: value } }),
         onSubmit: () => submit.mutate(),
         pending: submit.isPending,
-        status: (
-          <>
-            {left === null ? null : (
-              <p
-                role="timer"
-                className={cn(
-                  'flex items-center gap-2 font-semibold tabular-nums',
-                  hurry ? 'text-danger' : 'text-text',
-                )}
-              >
-                {hurry ? (
-                  <TriangleAlert aria-hidden className="size-4 shrink-0" />
-                ) : (
-                  <Clock aria-hidden className="size-4 shrink-0" />
-                )}
+        timer:
+          left === null ? null : (
+            <p
+              role="timer"
+              className={cn(
+                'flex shrink-0 items-center gap-1.5 font-semibold tabular-nums',
+                hurry ? 'text-danger' : 'text-text',
+              )}
+            >
+              {hurry ? (
+                <TriangleAlert aria-hidden className="size-4 shrink-0" />
+              ) : (
+                <Clock aria-hidden className="size-4 shrink-0" />
+              )}
+              <span className="max-sm:sr-only">
                 {left === 0 ? t('take.timeUp') : t('take.left', { time: formatClock(left) })}
-              </p>
-            )}
-            {submit.isError ? (
-              <FormError>
-                {t('take.submitFailed', { reason: formErrorMessage(submit.error) })}
-              </FormError>
-            ) : null}
-          </>
-        ),
+              </span>
+              <span aria-hidden className="sm:hidden">
+                {formatClock(left)}
+              </span>
+            </p>
+          ),
+        error: submit.isError ? (
+          <FormError>
+            {t('take.submitFailed', { reason: formErrorMessage(submit.error) })}
+          </FormError>
+        ) : null,
       })}
     </div>
   );

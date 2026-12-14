@@ -37,7 +37,7 @@ const paper: QuizPaper = {
 };
 const answers = [{ questionId: 'q1', value: 'apple' }];
 
-function Paper({ questions, values, onChange, onSubmit, status }: QuizPaperProps) {
+function Paper({ questions, values, onChange, onSubmit, timer, error }: QuizPaperProps) {
   return (
     <div>
       {questions.map(({ id, prompt }) => (
@@ -48,17 +48,22 @@ function Paper({ questions, values, onChange, onSubmit, status }: QuizPaperProps
           onChange={(event) => onChange(id, event.target.value)}
         />
       ))}
-      {status}
+      {timer}
+      {error}
       <button onClick={onSubmit}>Nộp bài</button>
     </div>
   );
 }
 
-function renderRoom() {
+function renderRoom(accountName: string | null = null) {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
   return render(
     <QueryClientProvider client={client}>
-      <QuizRoom code={CODE} renderPaper={(props) => <Paper {...props} />} />
+      <QuizRoom
+        code={CODE}
+        accountName={accountName}
+        renderPaper={(props) => <Paper {...props} />}
+      />
     </QueryClientProvider>,
   );
 }
@@ -93,6 +98,23 @@ describe('QuizRoom', () => {
     expect(joinQuiz).toHaveBeenCalledWith(CODE, { name: 'Minh Anh' });
     expect(submitQuiz).toHaveBeenCalledWith('e1', { token: 'secret', answers });
     expect(screen.getByText('Bạn trả lời: apple')).toBeInTheDocument();
+  });
+
+  it('đã đăng nhập thì điền sẵn tên và sửa được, bạn khác dùng chung máy thì để trống', async () => {
+    vi.mocked(submitQuiz).mockResolvedValue({ correct: 1, total: 1, review: null });
+    const user = userEvent.setup();
+    renderRoom('bong_bong');
+
+    const name = await screen.findByLabelText(/Họ tên/);
+    expect(name).toHaveValue('bong_bong');
+    await user.clear(name);
+    await user.type(name, 'Minh Anh');
+    await user.click(screen.getByRole('button', { name: 'Bắt đầu làm bài' }));
+    expect(joinQuiz).toHaveBeenCalledWith(CODE, { name: 'Minh Anh' });
+
+    await user.click(await screen.findByRole('button', { name: 'Nộp bài' }));
+    await user.click(await screen.findByRole('button', { name: 'Bạn khác làm trên máy này' }));
+    expect(await screen.findByLabelText(/Họ tên/)).toHaveValue('');
   });
 
   it('bắt điền tên và báo khi tên đã có người dùng', async () => {

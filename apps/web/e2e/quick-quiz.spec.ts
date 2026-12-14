@@ -114,6 +114,12 @@ test('giáo viên mở phòng từ bộ riêng tư, học sinh không tài kho�
   });
   issues.push(...(await auditViews(teacher, 'detail')));
 
+  // Trang công khai không có AuthGate, người đã đăng nhập vẫn được điền sẵn tên.
+  const member = await teacher.context().newPage();
+  await member.goto(`/quiz/${code}`);
+  await expect(member.getByLabel('Họ tên của bạn')).toHaveValue('Cô Hoa');
+  await member.close();
+
   // Ở 360 px các nút này nằm trong menu ba chấm.
   await applyAuditView(teacher, AUDIT_VIEWS[0]);
   await teacher.getByRole('button', { name: 'Đóng phòng' }).click();

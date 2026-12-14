@@ -129,7 +129,7 @@
     "submitAnyway": "Submit anyway",
     "submit": "Submit",
     "badgeChoice": "Multiple choice",
-    "badgeWrite": "Written",
+    "badgeWrite": "Type the word",
     "answeredCount": "Answered {{answered}}/{{total}} questions",
     "inputPlaceholder": "Type the corresponding term…",
     "jumpTo": "Questions",
