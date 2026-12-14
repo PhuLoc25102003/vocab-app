@@ -384,7 +384,7 @@ export function StudentClasses({
       <PageHeader
         title={t('page.title')}
         primaryAction={
-          <div className="flex flex-col items-end gap-2 sm:flex-row">
+          <>
             <Button asChild variant="secondary">
               <Link href="/quiz">
                 <ClipboardCheck aria-hidden className="size-4" />
@@ -395,7 +395,7 @@ export function StudentClasses({
               <LogIn aria-hidden className="size-4" />
               {t('student.joinTitle')}
             </Button>
-          </div>
+          </>
         }
       />
       <JoinDialog

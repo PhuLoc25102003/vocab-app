@@ -10,7 +10,7 @@ import { useTranslation } from 'react-i18next';
 interface PageHeaderProps {
   title: string;
   description?: string;
-  /** Việc chính của trang, luôn hiện. Trên điện thoại `actions` bị gom vào menu nên đừng để ở đó. */
+  /** Việc chính của trang, luôn hiện; nhiều nút thì bọc trong fragment. Trên điện thoại `actions` bị gom vào menu nên đừng để ở đó. */
   primaryAction?: ReactNode;
   /** Các nút hành động khác của trang, tối đa một nút primary. */
   actions?: ReactNode;
@@ -36,6 +36,8 @@ export function PageHeader({
     <header
       className={cn(
         'glass-surface flex min-h-[60px] sm:min-h-[64px] items-center justify-between gap-3 rounded-xl border border-border px-4 py-2.5 sm:px-5 sm:py-3 transition-colors duration-fast',
+        // Điện thoại: nút xuống dòng riêng, không ép tiêu đề và mô tả thành cột hẹp.
+        primaryAction && 'max-sm:flex-wrap max-sm:py-4',
         className,
       )}
     >
@@ -50,7 +52,11 @@ export function PageHeader({
           <p className="wrap-anywhere text-small text-text-muted">{description}</p>
         ) : null}
       </div>
-      {primaryAction ? <div className="shrink-0">{primaryAction}</div> : null}
+      {primaryAction ? (
+        <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:*:grow sm:shrink-0">
+          {primaryAction}
+        </div>
+      ) : null}
       {actions ? (
         <div className="flex items-center gap-2 shrink-0">
           {/* Desktop inline actions */}

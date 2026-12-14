@@ -29,6 +29,7 @@ import { Dialog } from '@/components/ui/dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formErrorMessage } from '@/lib/form-errors';
 import { HttpError } from '@/lib/http';
+import { cn } from '@/lib/utils';
 import {
   deleteQuizEntry,
   deleteQuizRoom,
@@ -63,12 +64,28 @@ function QuizQr({ code, className }: { code: string; className: string }) {
   );
 }
 
+/** Địa chỉ vào thẳng phòng, đứng riêng một dòng để bấm hoặc chép không dính chữ khác. */
+function RoomLink({ code, className }: { code: string; className?: string }) {
+  return (
+    <a
+      href={quizPath(code)}
+      target="_blank"
+      rel="noreferrer"
+      className={cn(
+        'inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4 wrap-anywhere',
+        className,
+      )}
+    >
+      {`${window.location.host}${quizPath(code)}`}
+    </a>
+  );
+}
+
 function SharePanel({ room }: { room: QuizRoomDetail }) {
   const { t } = useTranslation(['quiz', 'common']);
   const titleId = useId();
   const [projecting, setProjecting] = useState(false);
   const shareable = useSyncExternalStore(subscribe, canShare, () => false);
-  const address = `${window.location.host}/quiz`;
   const share = async () => {
     try {
       await navigator.share({
@@ -87,7 +104,10 @@ function SharePanel({ room }: { room: QuizRoomDetail }) {
     >
       <QuizQr code={room.code} className="size-44 shrink-0 rounded-md" />
       <div className="flex w-full min-w-0 flex-col items-center gap-3 sm:items-start">
-        <p className="text-center text-text-muted sm:text-left">{t('share.hint', { address })}</p>
+        <div className="flex flex-col items-center text-center sm:items-start sm:text-left">
+          <p className="text-text-muted">{t('share.hint')}</p>
+          <RoomLink code={room.code} />
+        </div>
         <p className="font-mono text-card tracking-[0.25em] text-primary">{room.code}</p>
         <div className="flex flex-wrap justify-center gap-2 sm:justify-start">
           <Button onClick={() => setProjecting(true)}>
@@ -129,7 +149,10 @@ function SharePanel({ room }: { room: QuizRoomDetail }) {
             code={room.code}
             className="aspect-square h-auto w-full max-w-[min(55dvh,28rem)] rounded-md"
           />
-          <p className="text-h3">{t('share.hint', { address })}</p>
+          <div className="flex flex-col items-center">
+            <p>{t('share.hint')}</p>
+            <RoomLink code={room.code} className="text-h3" />
+          </div>
           <p className="font-mono text-hero tracking-[0.2em] text-primary">{room.code}</p>
         </div>
       </Dialog>
