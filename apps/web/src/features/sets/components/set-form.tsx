@@ -84,15 +84,25 @@ function SetDetailsFields({ initialValues, register, control, errors }: SetDetai
       data-image-paste
       className="glass-surface flex flex-col gap-4 rounded-xl border border-border p-5"
     >
-      <FormField label={t('form.title')} error={errors.title?.message} {...register('title')} />
-      <TextareaField
-        label={t('form.description')}
-        rows={2}
-        className="max-h-60 min-h-16 field-sizing-content"
-        error={errors.description?.message}
-        {...register('description')}
-      />
-      <CoverImageField control={control} error={errors.coverImageUrl?.message} />
+      {/* Từ `md` chia 7:3 để ảnh bìa cao bằng hai ô nhập; không có ảnh bìa thì ô nhập rộng hết. */}
+      <div className="flex flex-col gap-4 md:flex-row md:gap-5">
+        <div className="flex min-w-0 flex-col gap-4 md:flex-7">
+          <FormField
+            label={t('form.title')}
+            required
+            error={errors.title?.message}
+            {...register('title')}
+          />
+          <TextareaField
+            label={t('form.description')}
+            rows={2}
+            className="max-h-60 min-h-16 field-sizing-content md:min-h-40"
+            error={errors.description?.message}
+            {...register('description')}
+          />
+        </div>
+        <CoverImageField control={control} error={errors.coverImageUrl?.message} />
+      </div>
       {visibilityOptions.length > 1 ? (
         <VisibilityField
           options={visibilityOptions}

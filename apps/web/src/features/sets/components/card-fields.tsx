@@ -181,11 +181,13 @@ export function CardFields({ control, register, setFocus, errors }: CardFieldsPr
                   <div className="grid min-w-0 flex-1 items-start gap-3 sm:grid-cols-2">
                     <FormField
                       label={t('cards.term')}
+                      required
                       error={cardErrors?.term?.message}
                       {...register(`cards.${index}.term`)}
                     />
                     <TextareaField
                       label={t('cards.definition')}
+                      required
                       rows={1}
                       className="h-11 min-h-11 leading-snug"
                       error={cardErrors?.definition?.message}

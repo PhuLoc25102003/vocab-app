@@ -33,7 +33,7 @@ interface ImagePickerProps {
   canSearch: boolean;
   hint?: ReactNode;
   error?: string;
-  /** Bề rộng và tỉ lệ khung ảnh từ `md`. */
+  /** Tỉ lệ khung ảnh từ `md`, mặc định rộng hết ô. */
   frameClassName: string;
   className?: string;
 }
@@ -76,7 +76,7 @@ export function ImagePicker({
   return (
     <div ref={fieldRef} className={cn('flex flex-col gap-1.5', className)}>
       <span className="text-small font-medium">{label}</span>
-      <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-4">
+      <div className="flex flex-col gap-2">
         <Menu open={menuOpen} onOpenChange={setMenuOpen}>
           <MenuTrigger asChild>
             <button

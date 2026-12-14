@@ -51,7 +51,8 @@ export function CoverImageField({ control, error }: CoverImageFieldProps) {
           t('cover.hint')
         )
       }
-      frameClassName="md:aspect-video md:w-60"
+      frameClassName="md:aspect-video"
+      className="min-w-0 md:flex-3"
     />
   );
 }

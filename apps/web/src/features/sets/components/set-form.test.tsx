@@ -262,6 +262,32 @@ describe('EditSet', () => {
     expect(replaceCards).toHaveBeenCalledWith('s1', { cards: [] });
   });
 
+  it('đánh dấu sao các trường bắt buộc, trường tuỳ chọn thì không', async () => {
+    vi.mocked(getSet).mockResolvedValue({
+      ...detail,
+      cards: [
+        {
+          id: 'c1',
+          position: 0,
+          term: 'apple',
+          definition: 'quả táo',
+          phonetic: null,
+          example: null,
+          imageUrl: null,
+          audioUrl: null,
+        },
+      ],
+    });
+    renderWithQuery(<EditSet id="s1" />);
+
+    expect(await screen.findByLabelText('Tên bộ từ')).toBeRequired();
+    expect(screen.getByLabelText('Từ')).toBeRequired();
+    expect(screen.getByLabelText('Nghĩa')).toBeRequired();
+    expect(screen.getByLabelText('Mô tả (không bắt buộc)')).not.toBeRequired();
+    expect(screen.getByLabelText('Ví dụ (không bắt buộc)')).not.toBeRequired();
+    expect(screen.getAllByText('*')).toHaveLength(3);
+  });
+
   it('hiện ảnh bìa đang có và gửi null khi gỡ ảnh bìa', async () => {
     const cover = 'https://images.unsplash.com/photo-1?w=800';
     vi.mocked(getSet).mockResolvedValue({ ...detail, coverImageUrl: cover });

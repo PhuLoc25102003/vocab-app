@@ -29,7 +29,7 @@ export function CardImageField({ control, index, ...props }: CardImageFieldProps
       addLabel={t('image.addFor', { number })}
       changeLabel={t('image.changeFor', { number })}
       searchQuery={term || ''}
-      frameClassName="md:aspect-4/3 md:w-44"
+      frameClassName="md:aspect-4/3"
       className="md:w-44"
       {...props}
     />
