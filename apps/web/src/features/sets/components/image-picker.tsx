@@ -35,6 +35,8 @@ interface ImagePickerProps {
   error?: string;
   /** Tỉ lệ khung ảnh từ `md`, mặc định rộng hết ô. */
   frameClassName: string;
+  /** Bề rộng ảnh tải về (px), khoảng gấp đôi khung để nét trên màn hình mật độ cao. */
+  imageWidth: number;
   className?: string;
 }
 
@@ -55,6 +57,7 @@ export function ImagePicker({
   hint,
   error,
   frameClassName,
+  imageWidth,
   className,
 }: ImagePickerProps) {
   const { t } = useTranslation('sets');
@@ -93,7 +96,7 @@ export function ImagePicker({
                 <span className="relative aspect-4/3 w-20 shrink-0 overflow-hidden rounded-md bg-bg md:absolute md:inset-0 md:aspect-auto md:w-full md:rounded-none">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
-                    src={optimizeImageUrl(value, 480)}
+                    src={optimizeImageUrl(value, imageWidth)}
                     alt={alt}
                     loading="lazy"
                     decoding="async"

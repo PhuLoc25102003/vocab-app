@@ -52,7 +52,8 @@ export function CoverImageField({ control, error }: CoverImageFieldProps) {
         )
       }
       frameClassName="md:aspect-video"
-      className="min-w-0 md:flex-3"
+      imageWidth={960}
+      className="min-w-0 md:flex-4"
     />
   );
 }

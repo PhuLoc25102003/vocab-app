@@ -84,9 +84,9 @@ function SetDetailsFields({ initialValues, register, control, errors }: SetDetai
       data-image-paste
       className="glass-surface flex flex-col gap-4 rounded-xl border border-border p-5"
     >
-      {/* Từ `md` chia 7:3 để ảnh bìa cao bằng hai ô nhập; không có ảnh bìa thì ô nhập rộng hết. */}
+      {/* Từ `md` chia 6:4, ô Mô tả giãn cho bằng cột ảnh; không có ảnh bìa thì ô nhập rộng hết. */}
       <div className="flex flex-col gap-4 md:flex-row md:gap-5">
-        <div className="flex min-w-0 flex-col gap-4 md:flex-7">
+        <div className="flex min-w-0 flex-col gap-4 md:flex-6 md:[&_textarea]:flex-1 md:[&>:last-child]:flex-1">
           <FormField
             label={t('form.title')}
             required
@@ -96,7 +96,7 @@ function SetDetailsFields({ initialValues, register, control, errors }: SetDetai
           <TextareaField
             label={t('form.description')}
             rows={2}
-            className="max-h-60 min-h-16 field-sizing-content md:min-h-40"
+            className="max-h-60 min-h-16 field-sizing-content md:max-h-80"
             error={errors.description?.message}
             {...register('description')}
           />

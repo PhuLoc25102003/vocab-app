@@ -30,6 +30,7 @@ export function CardImageField({ control, index, ...props }: CardImageFieldProps
       changeLabel={t('image.changeFor', { number })}
       searchQuery={term || ''}
       frameClassName="md:aspect-4/3"
+      imageWidth={480}
       className="md:w-44"
       {...props}
     />

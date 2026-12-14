@@ -171,7 +171,7 @@ Xoá mềm dùng thông báo có nút "Hoàn tác" thay cho hộp xác nhận. C
 
 Tailwind có `bg-game-sky`, `bg-game-panel`, `text-game-ink`, `text-game-ink-muted`, `border-game-glow`. Chữ đã gõ và mục tiêu đang khoá dùng `--highlight`, mục tiêu lớn dùng `--danger`.
 
-- Ô chọn ảnh `ImagePicker` (7.83), dùng chung cho ảnh thẻ và ảnh bìa: khung ảnh là nút duy nhất, bấm mở `Menu` (tìm, tải, dán, gỡ), không xếp nhiều nút cạnh ảnh. Từ `md` là khung ảnh (thẻ 4:3 rộng `w-44` bên phải các ô nhập, ảnh bìa 16:9 ở cột phải, chia 7:3 với ô Tên và Mô tả), bút sửa nền `bg-scrim/60` ở góc; dưới `md` là một hàng gồm ảnh nhỏ, chữ và bút. Chưa có ảnh thì viền đứt. Hướng dẫn dán chỉ hiện một lần ở đầu danh sách thẻ.
+- Ô chọn ảnh `ImagePicker` (7.83), dùng chung cho ảnh thẻ và ảnh bìa: khung ảnh là nút duy nhất, bấm mở `Menu` (tìm, tải, dán, gỡ), không xếp nhiều nút cạnh ảnh. Từ `md` là khung ảnh (thẻ 4:3 rộng `w-44` bên phải các ô nhập, ảnh bìa 16:9 ở cột phải, chia 6:4 với ô Tên và Mô tả), bút sửa nền `bg-scrim/60` ở góc; dưới `md` là một hàng gồm ảnh nhỏ, chữ và bút. Chưa có ảnh thì viền đứt. Hướng dẫn dán chỉ hiện một lần ở đầu danh sách thẻ.
 - Trường bắt buộc: truyền `required` cho `FormField`, `TextareaField`, `SelectField` để hiện dấu sao `text-danger` sau nhãn; dấu sao nằm ngoài `label` và `aria-hidden` để tên ô không đổi.
 - Ảnh bìa bộ từ (7.52): trên thẻ bộ từ, ảnh phủ cả thẻ, chữ đặt trên lớp phủ tối nên luôn sáng ở cả light và dark:
 
