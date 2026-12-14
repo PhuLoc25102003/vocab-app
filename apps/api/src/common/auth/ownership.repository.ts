@@ -2,7 +2,7 @@ import { Injectable } from '@nestjs/common';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 import { BaseRepository } from '../base/base.repository';
 
-export type OwnedResource = 'set' | 'session' | 'folder' | 'class' | 'quizRoom';
+export type OwnedResource = 'set' | 'session' | 'folder' | 'class' | 'quizRoom' | 'quizEntry';
 
 @Injectable()
 export class OwnershipRepository extends BaseRepository {
@@ -42,6 +42,15 @@ export class OwnershipRepository extends BaseRepository {
         select: { teacherId: true },
       });
       return room?.teacherId ?? null;
+    }
+
+    // Bài của khách không có chủ, chỉ xem lại được bằng token trên máy đã làm.
+    if (resource === 'quizEntry') {
+      const entry = await this.prisma.quizEntry.findUnique({
+        where: { id },
+        select: { userId: true },
+      });
+      return entry?.userId ?? null;
     }
 
     const session = await this.prisma.studySession.findUnique({

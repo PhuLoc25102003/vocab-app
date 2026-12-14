@@ -505,7 +505,12 @@ export function QuizDetail({ id }: { id: string }) {
       {back}
       <RoomActions room={room.data} />
       {room.data.open ? (
-        <SharePanel room={room.data} />
+        <>
+          <SharePanel room={room.data} />
+          {room.data.showAnswers ? null : (
+            <p className="text-text-muted">{t('detail.answersNote')}</p>
+          )}
+        </>
       ) : (
         <p role="status" className="rounded-xl border border-border bg-primary-soft p-4">
           {t('detail.closedNote')}

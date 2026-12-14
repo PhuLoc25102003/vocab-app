@@ -380,6 +380,8 @@ model QuizRoom {
 model QuizEntry {
   id          String    @id @default(cuid())
   roomId      String
+  /// Có khi học sinh vào phòng lúc đang đăng nhập, để xem lại bài trong tài khoản. Giáo viên không thấy.
+  userId      String?
   name        String
   /// Tên chữ thường, để hai em không dùng chung một tên trong phòng.
   nameKey     String
@@ -392,8 +394,10 @@ model QuizEntry {
   answers     Json      @default("[]")
 
   room QuizRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([roomId, nameKey])
+  @@index([userId, submittedAt])
 }
 ```
 
@@ -407,7 +411,7 @@ model QuizEntry {
 - Xoá bộ từ là soft delete (`deletedAt`). `SetsPurgeService` xoá hẳn bộ có `deletedAt` quá 30 ngày, kèm thẻ, phiên học, câu trả lời và tiến độ theo cascade. Job chạy khoảng 1 phút sau khi API khởi động và mỗi 24 giờ (Render gói Free ngủ khi rảnh nên không dùng giờ cố định), xoá theo lô 200 bộ, giữ `pg_try_advisory_xact_lock` để nhiều instance không chạy trùng, ghi log số bộ đã xoá. MVP không có thùng rác, bộ đã xoá không khôi phục được.
 - Import lớn dùng `createMany` trong một transaction, tối đa 2.000 thẻ một lần.
 - `Class`, `ClassMember`, `Assignment` (việc 3.1) là nền cho lớp học, chưa có API. `Class.joinCode` duy nhất toàn hệ thống, giáo viên đổi mã bằng cách ghi mã mới. Lớp lưu trữ có `archivedAt`, không xoá. `ClassMember` có khoá chính `(classId, userId)` nên một học sinh không vào một lớp hai lần. `Assignment.dueAt` lưu UTC, `null` là không có hạn. Xoá giáo viên hoặc lớp thì xoá theo thành viên và bài giao; xoá học sinh chỉ xoá tư cách thành viên; bộ từ bị xoá hẳn (sau 30 ngày soft delete) thì bài giao của bộ đó bị xoá theo.
-- `QuizRoom`, `QuizEntry` (việc 7.85): phòng kiểm tra cho khách không tài khoản. Đề nằm trong `QuizRoom.questions` nên không có khoá ngoại tới bộ từ. `(roomId, nameKey)` duy nhất để mỗi tên làm một lần. Xoá giáo viên hoặc phòng thì xoá theo bài làm.
+- `QuizRoom`, `QuizEntry` (việc 7.85): phòng kiểm tra cho khách không tài khoản. Đề nằm trong `QuizRoom.questions` nên không có khoá ngoại tới bộ từ. `(roomId, nameKey)` duy nhất để mỗi tên làm một lần. Xoá giáo viên hoặc phòng thì xoá theo bài làm. `QuizEntry.userId` (việc 7.86) chỉ có khi em vào phòng lúc đang đăng nhập; xoá tài khoản thì xoá theo các bài này.
 - Việc 5.10: `Assignment.modes` là danh sách chế độ phải làm theo thứ tự, thay cho `mode` (cột `mode` giữ đến lần deploy sau rồi mới xoá; bài cũ được backfill `[mode]`, bài mới ghi cả hai). `StudySession.assignmentId` (null được) gắn phiên học với bài giao, xoá bài giao thì `SET NULL`. `AssignmentSubmission` khoá chính `(assignmentId, userId)` nên mỗi học sinh nộp một lần; `score` là phần trăm chốt lúc nộp (null khi chỉ có Flashcard), `late` khi nộp sau `dueAt`; xoá bài giao hoặc người dùng thì xoá theo bài nộp. Migration backfill bài nộp từ phiên đã xong cùng bộ, cùng chế độ sau lúc giao của thành viên lớp: thời điểm là lần xong đầu, điểm là phiên tốt nhất.
 
 - `XpEvent` và `User.dailyGoalXp` (việc 7.1): mỗi lô đáp án được cộng XP tạo một dòng trong cùng transaction với `Attempt` và `CardProgress`. Quy tắc tính nằm ở `packages/shared/src/study/xp.ts`. Không lưu tổng XP trên `User`: tổng, XP hôm nay và XP tuần (bảng xếp hạng) đều cộng từ bảng này theo index `userId, createdAt` và `createdAt`. Lệnh `npm run xp:recompute -w @vocab/api -- [--apply]` (việc 7.32) chấm lại XP từ `Attempt` theo luật hiện tại và thay các dòng có `sessionId` của từng người; dòng của phiên đã xoá không còn đáp án nên giữ nguyên. Migration `daily_goal_levels` (việc 7.29) đổi mức mục tiêu từ 10/20/50 sang 50/100/200/300 và chuyển người dùng cũ theo bậc (10 → 50, 20 → 100, 50 → 200); API cũ còn chạy trong lúc deploy vẫn đọc được giá trị mới, chỉ chưa chọn được mức mới.

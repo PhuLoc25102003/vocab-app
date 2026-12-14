@@ -40,7 +40,8 @@
     "time": "Time limit",
     "noLimit": "No time limit",
     "minutes": "{{count}} minutes",
-    "showAnswers": "Show answers after submitting"
+    "showAnswers": "Show answers right after submitting",
+    "showAnswersHint": "When off, students only see their mark until the room closes."
   },
   "list": {
     "title": "Quiz rooms",
@@ -77,7 +78,8 @@
     "delete": "Delete room",
     "deleted": "Room deleted",
     "deleteTitle": "Delete \"{{title}}\"?",
-    "deleteHint": "All answers and marks in this room will be lost for good."
+    "deleteHint": "All answers and marks in this room will be lost for good.",
+    "answersNote": "Students can see the answers once you close the room."
   },
   "entries": {
     "title": "Student results",
@@ -151,7 +153,21 @@
     "wrong": "Wrong",
     "yours": "You answered: {{value}}",
     "blank": "You left this blank",
-    "hidden": "Your teacher has not shared the answers.",
-    "another": "Another student on this device"
+    "hidden": "Answers appear when your teacher closes the room.",
+    "another": "Another student on this device",
+    "saved": "Your teacher has your answers. You can review this quiz on the Classes page.",
+    "check": "Check for answers"
+  },
+  "mine": {
+    "title": "Quizzes you took",
+    "description": "Quick quizzes you took while signed in.",
+    "loading": "Loading quizzes",
+    "failed": "Could not load your quizzes",
+    "empty": "No quizzes yet",
+    "emptyHint": "Sign in before joining a quiz room and your result is kept here.",
+    "all": "See all",
+    "back": "Back to quizzes you took",
+    "missing": "Quiz not found",
+    "missingHint": "Your teacher deleted the room or this attempt."
   }
 }

@@ -40,7 +40,8 @@
     "time": "Thời gian làm bài",
     "noLimit": "Không giới hạn thời gian",
     "minutes": "{{count}} phút",
-    "showAnswers": "Cho xem đáp án sau khi nộp"
+    "showAnswers": "Cho xem đáp án ngay sau khi nộp",
+    "showAnswersHint": "Tắt thì học sinh chỉ thấy điểm, đáp án hiện khi phòng đóng."
   },
   "list": {
     "title": "Phòng kiểm tra",
@@ -77,7 +78,8 @@
     "delete": "Xoá phòng",
     "deleted": "Đã xoá phòng",
     "deleteTitle": "Xoá phòng \"{{title}}\"?",
-    "deleteHint": "Mọi bài làm và điểm trong phòng sẽ mất, không khôi phục được."
+    "deleteHint": "Mọi bài làm và điểm trong phòng sẽ mất, không khôi phục được.",
+    "answersNote": "Học sinh sẽ xem được đáp án khi bạn đóng phòng."
   },
   "entries": {
     "title": "Kết quả học sinh",
@@ -151,7 +153,21 @@
     "wrong": "Sai",
     "yours": "Bạn trả lời: {{value}}",
     "blank": "Bạn bỏ trống câu này",
-    "hidden": "Giáo viên chưa cho xem đáp án.",
-    "another": "Bạn khác làm trên máy này"
+    "hidden": "Đáp án sẽ hiện khi giáo viên đóng phòng.",
+    "another": "Bạn khác làm trên máy này",
+    "saved": "Giáo viên đã nhận được bài. Bạn xem lại bài này ở trang Lớp học.",
+    "check": "Xem đã có đáp án chưa"
+  },
+  "mine": {
+    "title": "Bài kiểm tra đã làm",
+    "description": "Các bài kiểm tra nhanh bạn làm khi đang đăng nhập.",
+    "loading": "Đang tải bài kiểm tra",
+    "failed": "Không tải được bài kiểm tra",
+    "empty": "Chưa có bài nào",
+    "emptyHint": "Đăng nhập trước khi vào phòng kiểm tra thì bài được lưu ở đây.",
+    "all": "Xem tất cả",
+    "back": "Về bài kiểm tra đã làm",
+    "missing": "Không tìm thấy bài kiểm tra",
+    "missingHint": "Giáo viên đã xoá phòng hoặc lượt làm này."
   }
 }

@@ -113,7 +113,7 @@ export class QuizRepository extends BaseRepository {
     const [items, total] = await Promise.all([
       this.prisma.quizEntry.findMany({
         where,
-        omit: { tokenHash: true, nameKey: true },
+        omit: { tokenHash: true, nameKey: true, userId: true },
         orderBy: [{ startedAt: 'asc' }, { id: 'asc' }],
         ...toSkipTake(query),
       }),
@@ -137,14 +137,52 @@ export class QuizRepository extends BaseRepository {
     });
   }
 
-  createEntry(data: { roomId: string; name: string; nameKey: string; tokenHash: string }) {
+  createEntry(data: {
+    roomId: string;
+    userId: string | null;
+    name: string;
+    nameKey: string;
+    tokenHash: string;
+  }) {
     return this.prisma.quizEntry.create({ data, select: { id: true } });
   }
 
   findEntryByToken(id: string, tokenHash: string) {
     return this.prisma.quizEntry.findFirst({
       where: { id, tokenHash },
-      include: { room: { select: { questions: true, showAnswers: true } } },
+      include: { room: { select: { questions: true, showAnswers: true, closesAt: true } } },
+    });
+  }
+
+  async findSubmittedByUser(userId: string, query: Pagination) {
+    const where = { userId, submittedAt: { not: null } };
+    const [items, total] = await Promise.all([
+      this.prisma.quizEntry.findMany({
+        where,
+        select: {
+          id: true,
+          correct: true,
+          submittedAt: true,
+          room: {
+            select: {
+              title: true,
+              questionCount: true,
+              teacher: { select: { displayName: true } },
+            },
+          },
+        },
+        orderBy: [{ submittedAt: 'desc' }, { id: 'desc' }],
+        ...toSkipTake(query),
+      }),
+      this.prisma.quizEntry.count({ where }),
+    ]);
+    return { items, total };
+  }
+
+  findSubmittedEntry(id: string) {
+    return this.prisma.quizEntry.findFirst({
+      where: { id, submittedAt: { not: null } },
+      include: { room: { include: { teacher: { select: { displayName: true } } } } },
     });
   }
 

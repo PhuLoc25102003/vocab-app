@@ -33,6 +33,7 @@ const paper: QuizPaper = {
   termLang: 'en',
   defLang: 'vi',
   timeLimitMinutes: 5,
+  saved: false,
   questions: [{ id: 'q1', skill: 'WRITE', prompt: 'quả táo' }],
 };
 const answers = [{ questionId: 'q1', value: 'apple' }];
@@ -95,7 +96,7 @@ describe('QuizRoom', () => {
     await user.click(screen.getByRole('button', { name: 'Nộp bài' }));
 
     expect(await screen.findByText('Đúng 0/1 câu')).toBeInTheDocument();
-    expect(joinQuiz).toHaveBeenCalledWith(CODE, { name: 'Minh Anh' });
+    expect(joinQuiz).toHaveBeenCalledWith(CODE, { name: 'Minh Anh' }, true);
     expect(submitQuiz).toHaveBeenCalledWith('e1', { token: 'secret', answers });
     expect(screen.getByText('Bạn trả lời: apple')).toBeInTheDocument();
   });
@@ -110,11 +111,16 @@ describe('QuizRoom', () => {
     await user.clear(name);
     await user.type(name, 'Minh Anh');
     await user.click(screen.getByRole('button', { name: 'Bắt đầu làm bài' }));
-    expect(joinQuiz).toHaveBeenCalledWith(CODE, { name: 'Minh Anh' });
+    expect(joinQuiz).toHaveBeenCalledWith(CODE, { name: 'Minh Anh' }, true);
 
     await user.click(await screen.findByRole('button', { name: 'Nộp bài' }));
     await user.click(await screen.findByRole('button', { name: 'Bạn khác làm trên máy này' }));
-    expect(await screen.findByLabelText(/Họ tên/)).toHaveValue('');
+    const next = await screen.findByLabelText(/Họ tên/);
+    expect(next).toHaveValue('');
+    await user.type(next, 'Gia Bảo');
+    await user.click(screen.getByRole('button', { name: 'Bắt đầu làm bài' }));
+    // Không gắn bài của bạn khác vào tài khoản của chủ máy.
+    expect(joinQuiz).toHaveBeenLastCalledWith(CODE, { name: 'Gia Bảo' }, false);
   });
 
   it('bắt điền tên và báo khi tên đã có người dùng', async () => {
@@ -158,6 +164,25 @@ describe('QuizRoom', () => {
     await user.click(screen.getByRole('button', { name: 'Nộp bài' }));
     expect(await screen.findByText(/Chưa nộp được/)).toBeInTheDocument();
     expect(loadAttempt(CODE)?.values).toEqual({ q1: 'apple' });
+  });
+
+  it('chưa có đáp án thì hỏi lại được, phòng đóng xong là hiện', async () => {
+    const hidden = { correct: 0, total: 1, review: null };
+    vi.mocked(submitQuiz)
+      .mockResolvedValueOnce(hidden)
+      .mockResolvedValueOnce({
+        ...hidden,
+        review: [{ ...answers[0]!, isCorrect: false, term: 'orange', expected: 'orange' }],
+      });
+    saveAttempt(CODE, { paper, startedAt: Date.now(), values: {}, result: hidden });
+    const user = userEvent.setup();
+    renderRoom();
+
+    expect(screen.getByText('Đáp án sẽ hiện khi giáo viên đóng phòng.')).toBeInTheDocument();
+    await vi.waitFor(() => expect(submitQuiz).toHaveBeenCalledTimes(1));
+    await user.click(await screen.findByRole('button', { name: 'Xem đã có đáp án chưa' }));
+    expect(await screen.findByText('orange')).toBeInTheDocument();
+    expect(submitQuiz).toHaveBeenLastCalledWith('e1', { token: 'secret', answers: [] });
   });
 
   it('hết giờ thì tự nộp đúng một lần', async () => {

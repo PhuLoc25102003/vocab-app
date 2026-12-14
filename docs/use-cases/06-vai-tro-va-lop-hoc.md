@@ -412,7 +412,9 @@ Góp ý của giáo viên: gửi link mà học sinh phải tạo tài khoản t
 
 - Giáo viên mở ở trang bộ từ (cả bộ riêng tư) hoặc `/classes/quizzes`, rồi chiếu QR, gửi link `/quiz/<mã>` hoặc đọc mã để nhập ở `/quiz`.
 - Trang phòng tự cập nhật: ai đang làm, điểm từng em, câu sai, tỉ lệ đúng theo kỹ năng, từ nhiều em sai. Sau 30 phút không có ai vào hay nộp thì ngừng tự cập nhật để database được ngủ.
-- Em đã đăng nhập được điền sẵn tên tài khoản và sửa được, vì tên hiển thị có thể là biệt danh. Điểm không lưu vào tài khoản; cần theo dõi lâu dài thì dùng bài giao.
+- Em đã đăng nhập được điền sẵn tên tài khoản và sửa được, vì tên hiển thị có thể là biệt danh. Bài được lưu vào tài khoản, xem lại ở khung "Bài kiểm tra đã làm" trang Lớp học (việc 7.86). Bạn khác làm tiếp trên cùng máy thì không điền tên và không lưu. Khách chỉ xem lại bằng link phòng trên cùng máy.
+- Tắt "Cho xem đáp án ngay" thì học sinh chỉ thấy điểm, đáp án hiện khi phòng đóng, để em nộp sớm không chỉ bài cho em đang làm.
+- Không bắt buộc gán phòng cho lớp, vì cần mở được trong vài giây và dùng cho lớp chưa có trên app. Giáo viên ghi lớp vào tên bài.
 - Học sinh tải lại trang hoặc rớt mạng thì làm tiếp trên máy đó. Hết giờ bài tự nộp.
 - Không chống được em mở tab khác tra từ hoặc điền tên bạn, nên dùng để kiểm tra nhanh tại lớp, không thay bài thi.
 

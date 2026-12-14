@@ -20,7 +20,7 @@ export const PRIVACY_SECTIONS_EN: LegalSection[] = [
       'Account details: email, display name and a hashed password. We never store your password in readable form.',
       'When you sign in with Google, we only receive your email, name and Google account ID. We do not read your Gmail, contacts or other Google data.',
       'Content you create: folders, sets, cards and the study progress of each card.',
-      'When you take a quick quiz without signing in: the name you type, your answers and your score. Only the teacher who opened the room can see them, and they can delete them at any time.',
+      'When you take a quick quiz: the name you type, your answers and your score. The teacher who opened the room can see them and can delete them at any time. If you are signed in, the quiz is linked to your account so you can review it.',
       'Sign-in sessions: the IP address and browser name of each sign-in, so you can sign out everywhere and so unusual access can be spotted.',
     ],
   },
