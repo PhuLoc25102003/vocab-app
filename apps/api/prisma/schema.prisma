@@ -111,6 +111,7 @@ model User {
   gameHighScores      GameHighScore[]
   usageEvents         UsageEvent[]
   quizRooms           QuizRoom[]
+  quizEntries         QuizEntry[]
 }
 
 model RefreshSession {
@@ -562,6 +563,8 @@ model QuizRoom {
 model QuizEntry {
   id          String    @id @default(cuid())
   roomId      String
+  /// Có khi học sinh vào phòng lúc đang đăng nhập, để xem lại bài trong tài khoản. Giáo viên không thấy.
+  userId      String?
   name        String
   /// Tên chữ thường, để hai em không dùng chung một tên trong phòng.
   nameKey     String
@@ -574,6 +577,8 @@ model QuizEntry {
   answers     Json      @default("[]")
 
   room QuizRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([roomId, nameKey])
+  @@index([userId, submittedAt])
 }

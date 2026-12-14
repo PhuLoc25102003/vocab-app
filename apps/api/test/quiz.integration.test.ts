@@ -1,5 +1,7 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import {
+  myQuizResultDetailResponseSchema,
+  myQuizResultListSchema,
   quizEntryListSchema,
   quizInviteResponseSchema,
   quizPaperResponseSchema,
@@ -163,13 +165,59 @@ describe('phòng kiểm tra nhanh', () => {
     expect((await call('get', '/quiz-rooms', other)).body.data).toEqual([]);
   });
 
-  it('giáo viên tắt xem đáp án thì kết quả không có đáp án', async () => {
+  it('tắt xem đáp án ngay thì đợi phòng đóng mới có đáp án', async () => {
     const room = await createRoom({ showAnswers: false });
     const paper = await join(room.code, 'An');
-    const res = await call('post', `/quiz/entries/${paper.entryId}/submit`)
+    const submit = () =>
+      call('post', `/quiz/entries/${paper.entryId}/submit`)
+        .send({ token: paper.token, answers: [] })
+        .expect(200);
+    expect((await submit()).body.data).toEqual({ correct: 0, total: 5, review: null });
+
+    await call('patch', `/quiz-rooms/${room.id}`, teacher).send({ open: false }).expect(200);
+    expect((await submit()).body.data.review).toHaveLength(5);
+    await call('patch', `/quiz-rooms/${room.id}`, teacher).send({ open: true }).expect(200);
+    expect((await submit()).body.data.review).toBeNull();
+  });
+
+  it('vào phòng khi đang đăng nhập thì xem lại được trong tài khoản, người khác thì không', async () => {
+    const room = await createRoom({ showAnswers: false });
+    const joined = await call('post', `/quiz/${room.code}/entries`, student)
+      .send({ name: 'Minh Anh 6A' })
+      .expect(201);
+    const paper = quizPaperResponseSchema.parse(joined.body).data;
+    expect(paper.saved).toBe(true);
+    const mine = async () =>
+      myQuizResultListSchema.parse((await call('get', '/quiz-results', student).expect(200)).body);
+    // Chưa nộp thì chưa có gì để xem lại.
+    expect((await mine()).data).toEqual([]);
+    await call('get', `/quiz-results/${paper.entryId}`, student).expect(404);
+    await call('post', `/quiz/entries/${paper.entryId}/submit`)
       .send({ token: paper.token, answers: [] })
       .expect(200);
-    expect(res.body.data).toEqual({ correct: 0, total: 5, review: null });
+    expect((await mine()).data).toMatchObject([
+      { id: paper.entryId, title: 'Kiểm tra Unit 1', teacherName: 'Cô Lan', correct: 0, total: 5 },
+    ]);
+
+    const path = `/quiz-results/${paper.entryId}`;
+    const detail = async () =>
+      myQuizResultDetailResponseSchema.parse((await call('get', path, student).expect(200)).body)
+        .data;
+    expect((await detail()).review).toBeNull();
+    await call('patch', `/quiz-rooms/${room.id}`, teacher).send({ open: false }).expect(200);
+    expect(await detail()).toMatchObject({ name: 'Minh Anh 6A', total: 5 });
+    expect((await detail()).review).toHaveLength(5);
+
+    await call('get', '/quiz-results').expect(401);
+    await call('get', path).expect(401);
+    await call('get', path, other).expect(403);
+    const guestRoom = await createRoom();
+    const guest = await join(guestRoom.code, 'Khách');
+    expect(guest.saved).toBe(false);
+    await call('get', `/quiz-results/${guest.entryId}`, student).expect(404);
+    // Giáo viên không biết em nào có tài khoản.
+    const entries = await call('get', `/quiz-rooms/${room.id}/entries`, teacher).expect(200);
+    expect(entries.body.data[0]).not.toHaveProperty('userId');
   });
 
   it('trùng tên bị chặn cho tới khi giáo viên xoá lượt cũ', async () => {

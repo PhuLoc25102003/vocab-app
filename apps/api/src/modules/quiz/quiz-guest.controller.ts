@@ -8,7 +8,9 @@ import {
   type SubmitQuizInput,
 } from '@vocab/shared';
 import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
-import { Public } from '../../common/decorators/public.decorator';
+import { OptionalUser } from '../../common/decorators/current-user.decorator';
+import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
+import { OptionalAuth, Public } from '../../common/decorators/public.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { QuizService } from './quiz.service';
 
@@ -26,13 +28,15 @@ export class QuizGuestController {
   }
 
   @Post(':code/entries')
+  @OptionalAuth()
   @ApiOperation({ summary: 'Điền tên để vào phòng, trả đề không có đáp án và token nộp bài' })
   @ApiZodBody(joinQuizSchema)
   join(
     @Param('code', new ZodValidationPipe(quizCodeSchema)) code: string,
     @Body(new ZodValidationPipe(joinQuizSchema)) dto: JoinQuizInput,
+    @OptionalUser() user: CurrentUserData | null,
   ) {
-    return this.quiz.join(code, dto.name);
+    return this.quiz.join(code, dto.name, user?.id ?? null);
   }
 
   @Post('entries/:entryId/submit')

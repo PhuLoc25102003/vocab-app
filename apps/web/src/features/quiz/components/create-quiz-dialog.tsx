@@ -60,6 +60,7 @@ export function CreateQuizDialog({
   const router = useRouter();
   const queryClient = useQueryClient();
   const answersId = useId();
+  const answersHintId = useId();
   const usable = QUIZ_SKILLS.filter((skill) => skill !== 'CLOZE' || set?.canCloze !== false);
   const sets = useQuery({
     queryKey: quizKeys.mySets,
@@ -238,9 +239,15 @@ export function CreateQuizDialog({
         </SelectField>
       </div>
       <div className="flex items-center justify-between gap-3">
-        <span id={answersId}>{t('create.showAnswers')}</span>
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <span id={answersId}>{t('create.showAnswers')}</span>
+          <span id={answersHintId} className="text-small text-text-muted">
+            {t('create.showAnswersHint')}
+          </span>
+        </div>
         <Switch
           aria-labelledby={answersId}
+          aria-describedby={answersHintId}
           checked={showAnswers}
           onCheckedChange={setShowAnswers}
         />

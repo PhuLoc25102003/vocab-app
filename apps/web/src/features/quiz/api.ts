@@ -1,4 +1,6 @@
 import {
+  myQuizResultDetailResponseSchema,
+  myQuizResultListSchema,
   quizEntryListSchema,
   quizInviteResponseSchema,
   quizPaperResponseSchema,
@@ -8,6 +10,8 @@ import {
   setOptionListResponseSchema,
   type CreateQuizRoomInput,
   type JoinQuizInput,
+  type MyQuizResultDetail,
+  type MyQuizResultList,
   type QuizEntry,
   type QuizInvite,
   type QuizPaper,
@@ -17,7 +21,8 @@ import {
   type SetOption,
   type SubmitQuizInput,
 } from '@vocab/shared';
-import { http } from '@/lib/http';
+import { accessToken, http, HttpError } from '@/lib/http';
+import { hasSessionMarker } from '@/lib/session-marker';
 
 export const QUIZ_PAGE_SIZE = 20;
 
@@ -27,6 +32,10 @@ export const quizKeys = {
   detail: (id: string) => ['quiz-rooms', 'detail', id] as const,
   entries: (id: string) => ['quiz-rooms', 'entries', id] as const,
   mySets: ['quiz-rooms', 'my-sets'] as const,
+  myResults: (page: number, limit: number) => ['quiz-results', 'list', page, limit] as const,
+  myResult: (id: string) => ['quiz-results', 'detail', id] as const,
+  /** Hỏi lại kết quả của bài trên máy này, vì đáp án có thể vừa được mở. */
+  review: (entryId: string) => ['quiz-results', 'review', entryId] as const,
   invite: (code: string) => ['quiz-invite', code] as const,
 };
 
@@ -67,18 +76,45 @@ export async function listMySetsForQuiz(): Promise<SetOption[]> {
   return setOptionListResponseSchema.parse(await http('/sets/options')).data;
 }
 
-/** Ba route của học sinh không cần đăng nhập nên không gửi token. */
+export async function listMyQuizResults(page: number, limit: number): Promise<MyQuizResultList> {
+  return myQuizResultListSchema.parse(await http(`/quiz-results?page=${page}&limit=${limit}`));
+}
+
+export async function getMyQuizResult(id: string): Promise<MyQuizResultDetail> {
+  const body = await http(`/quiz-results/${encodeURIComponent(id)}`);
+  return myQuizResultDetailResponseSchema.parse(body).data;
+}
+
+/** Ba route của học sinh dùng được khi chưa đăng nhập. */
 export async function getQuizInvite(code: string): Promise<QuizInvite> {
   const body = await http(`/quiz/${encodeURIComponent(code)}`, { skipAuth: true });
   return quizInviteResponseSchema.parse(body).data;
 }
 
-export async function joinQuiz(code: string, dto: JoinQuizInput): Promise<QuizPaper> {
-  const body = await http(`/quiz/${encodeURIComponent(code)}/entries`, {
-    method: 'POST',
-    body: JSON.stringify(dto),
-    skipAuth: true,
-  });
+/** `asMember` gửi kèm phiên đăng nhập nếu có, để bài được lưu vào tài khoản. */
+export async function joinQuiz(
+  code: string,
+  dto: JoinQuizInput,
+  asMember: boolean,
+): Promise<QuizPaper> {
+  const send = (skipAuth: boolean) =>
+    http(`/quiz/${encodeURIComponent(code)}/entries`, {
+      method: 'POST',
+      body: JSON.stringify(dto),
+      skipAuth,
+    });
+  let body: unknown;
+  if (asMember && hasSessionMarker()) {
+    // Trang công khai khôi phục phiên song song với form, bấm nhanh thì phải đợi nó xong.
+    if (!(await accessToken())) await accessToken({ refresh: true });
+    body = await send(false).catch((error: unknown) => {
+      // Phiên hỏng không được chặn em vào làm bài.
+      if (error instanceof HttpError && error.status === 401) return send(true);
+      throw error;
+    });
+  } else {
+    body = await send(true);
+  }
   return quizPaperResponseSchema.parse(body).data;
 }
 

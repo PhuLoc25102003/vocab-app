@@ -96,6 +96,10 @@ export function isLateEntry(
   );
 }
 
+/** Tắt "xem đáp án ngay" thì đợi phòng đóng, để em nộp sớm không chỉ bài cho em đang làm. */
+const canSeeAnswers = (room: { showAnswers: boolean; closesAt: Date }, now: Date) =>
+  room.showAnswers || room.closesAt <= now;
+
 function toResult(questions: QuizQuestion[], graded: QuizGradedAnswer[], showAnswers: boolean) {
   const answers = new Map(graded.map((answer) => [answer.questionId, answer]));
   return {
@@ -238,7 +242,7 @@ export class QuizService {
   }
 
   /** Cả lớp chung câu hỏi để so được từ nào khó, chỉ đảo thứ tự câu và lựa chọn để khó chép bài. */
-  async join(code: string, name: string, now = new Date()) {
+  async join(code: string, name: string, userId: string | null = null, now = new Date()) {
     const room = await this.findRoom(code);
     if (room.closesAt <= now) {
       throw new AppError(
@@ -255,7 +259,7 @@ export class QuizService {
       );
     }
     const token = randomBytes(32).toString('base64url');
-    const entry = await this.createEntry(room.id, name, token);
+    const entry = await this.createEntry({ roomId: room.id, userId, name }, token);
     // Schema của đề bỏ `expected` và `term`, nên đáp án không ra khỏi API.
     const questions = quizPaperQuestionSchema
       .array()
@@ -272,15 +276,18 @@ export class QuizService {
       defLang: room.defLang,
       timeLimitMinutes: room.timeLimitMinutes,
       questions,
+      saved: userId !== null,
     });
   }
 
-  private async createEntry(roomId: string, name: string, token: string) {
+  private async createEntry(
+    entry: { roomId: string; userId: string | null; name: string },
+    token: string,
+  ) {
     try {
       return await this.quiz.createEntry({
-        roomId,
-        name,
-        nameKey: name.normalize('NFC').toLowerCase(),
+        ...entry,
+        nameKey: entry.name.normalize('NFC').toLowerCase(),
         tokenHash: hashToken(token),
       });
     } catch (error) {
@@ -297,7 +304,7 @@ export class QuizService {
     const tokenHash = hashToken(token);
     const entry = await this.quiz.findEntryByToken(entryId, tokenHash);
     if (!entry) throw entryNotFound();
-    const { showAnswers } = entry.room;
+    const showAnswers = canSeeAnswers(entry.room, now);
     const questions = readQuestions(entry.room.questions);
     if (entry.submittedAt) {
       return ok(toResult(questions, readAnswers(entry.answers), showAnswers));
@@ -310,5 +317,42 @@ export class QuizService {
     const saved = await this.quiz.findEntryByToken(entryId, tokenHash);
     if (!saved) throw entryNotFound();
     return ok(toResult(questions, readAnswers(saved.answers), showAnswers));
+  }
+
+  /** Bài đã nộp khi đang đăng nhập, mới nhất trước. */
+  async listMine(userId: string, query: Pagination) {
+    const { items, total } = await this.quiz.findSubmittedByUser(userId, query);
+    return paginated(
+      items.map(({ id, correct, submittedAt, room }) => ({
+        id,
+        title: room.title,
+        teacherName: room.teacher.displayName,
+        correct,
+        total: room.questionCount,
+        submittedAt: submittedAt!.toISOString(),
+      })),
+      total,
+      query,
+    );
+  }
+
+  async getMine(id: string, now = new Date()) {
+    const entry = await this.quiz.findSubmittedEntry(id);
+    if (!entry?.submittedAt) throw entryNotFound();
+    const { room } = entry;
+    return ok({
+      id: entry.id,
+      title: room.title,
+      teacherName: room.teacher.displayName,
+      submittedAt: entry.submittedAt.toISOString(),
+      name: entry.name,
+      termLang: room.termLang,
+      defLang: room.defLang,
+      ...toResult(
+        readQuestions(room.questions),
+        readAnswers(entry.answers),
+        canSeeAnswers(room, now),
+      ),
+    });
   }
 }

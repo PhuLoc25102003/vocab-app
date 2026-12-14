@@ -364,9 +364,12 @@ function JoinedClasses({ view }: { view: ClassesView }) {
 /**
  * `intro` là khung mời bật tài khoản giáo viên do trang truyền vào. Học sinh đã ở trong lớp không
  * thấy, trừ khi mở từ link dành cho giáo viên. `?join=1` mở sẵn ô nhập mã lớp, `?join=<mã>` (đến
- * từ link mời) điền sẵn mã.
+ * từ link mời) điền sẵn mã. `quizResults` là các bài kiểm tra nhanh đã làm, thuộc feature quiz.
  */
-export function StudentClasses({ intro }: { intro?: ReactNode } = {}) {
+export function StudentClasses({
+  intro,
+  quizResults,
+}: { intro?: ReactNode; quizResults?: ReactNode } = {}) {
   const { t } = useTranslation('classes');
   const searchParams = useSearchParams();
   const router = useRouter();
@@ -409,6 +412,7 @@ export function StudentClasses({ intro }: { intro?: ReactNode } = {}) {
       <MyJoinRequests />
       {showIntro ? intro : null}
       <MyAssignments view={view} />
+      {quizResults}
       <JoinedClasses view={view} />
     </>
   );

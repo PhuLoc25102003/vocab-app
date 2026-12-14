@@ -41,6 +41,11 @@ const RESOURCES: Record<
     notFoundCode: ERROR_CODES.QUIZ_NOT_FOUND,
     notFoundMessage: 'Không tìm thấy phòng kiểm tra',
   },
+  quizEntry: {
+    adminBypass: false,
+    notFoundCode: ERROR_CODES.QUIZ_ENTRY_NOT_FOUND,
+    notFoundMessage: 'Không tìm thấy bài kiểm tra',
+  },
 };
 
 /** Chạy sau `RolesGuard`. Chỉ áp dụng cho route có @CheckOwnership(). */

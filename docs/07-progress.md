@@ -25,8 +25,8 @@ Tỉ lệ tính theo số đầu việc, không phản ánh khối lượng củ
 | 4. Luyện nói và offline | Luyện phát âm, học khi mất mạng            |       6 |       6 | Xong       |
 | 5. Vai trò và lớp học   | Tổng quan theo vai trò, giao và nộp bài    |      39 |      39 | Xong       |
 | 6. Đa ngôn ngữ          | Toàn bộ giao diện tiếng Việt và tiếng Anh  |      22 |      22 | Xong       |
-| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      88 |      88 | Xong       |
-| **Toàn dự án**          |                                            | **275** | **279** | **99%**    |
+| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      89 |      89 | Xong       |
+| **Toàn dự án**          |                                            | **276** | **280** | **99%**    |
 
 ## Cách cập nhật
 
@@ -633,6 +633,7 @@ Thiết kế ở mục "5a. Danh sách lớn" của `docs/use-cases/06-vai-tro-v
 - [x] **7.83** Dán ảnh thẳng vào thẻ và ảnh bìa: chụp màn hình hoặc sao chép ảnh rồi Ctrl+V trong thẻ (hoặc khung ảnh bìa, ô tên, ô mô tả), hay chọn "Dán ảnh" trong menu của ô ảnh; ô ảnh (`ImagePicker`) là một khung bấm mở menu tìm, tải, dán, gỡ, nằm cạnh các ô nhập trên máy tính và thành một hàng gọn trên điện thoại; có chữ trong bộ nhớ tạm thì vẫn dán chữ; hai ô ảnh dùng chung hook `useImageUpload`, đổi chỗ thẻ trong lúc tải thì ảnh vẫn theo đúng thẻ.
 - [x] **7.84** Health check không chạm database: `/health` chỉ báo API còn chạy, kiểm tra database chuyển sang `/health/db`, để Neon được ngủ và không hết hạn mức compute (tháng 12/2026 dùng 80% sau nửa tháng).
 - [x] **7.85** Kiểm tra nhanh: giáo viên tạo phòng từ bộ từ (cả bộ riêng tư), học sinh vào bằng QR, link hoặc mã và chỉ điền tên; đề tổng hợp hoặc từng kỹ năng, thống kê theo em, kỹ năng và từ hay sai (`docs/use-cases/06-vai-tro-va-lop-hoc.md` mục 6d).
+- [x] **7.86** Xem lại bài kiểm tra nhanh: đáp án hiện khi phòng đóng nếu giáo viên tắt xem ngay; em đang đăng nhập có khung "Bài kiểm tra đã làm" ở trang Lớp học.
 
 ## Quyết định cần chốt
 

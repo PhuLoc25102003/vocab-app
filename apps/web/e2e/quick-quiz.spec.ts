@@ -55,7 +55,7 @@ test('giáo viên mở phòng từ bộ riêng tư, học sinh không tài kho�
   browser,
   baseURL,
 }) => {
-  test.setTimeout(240_000);
+  test.setTimeout(300_000);
   const teacher = await (await browser.newContext({ baseURL })).newPage();
   await teacher.goto('/register');
   await teacher.getByLabel('Tên hiển thị').fill('Cô Hoa');
@@ -128,8 +128,46 @@ test('giáo viên mở phòng từ bộ riêng tư, học sinh không tài kho�
   await late.goto(`/quiz/${code}`);
   await expect(late.getByText('Phòng đã đóng')).toBeVisible();
 
+  // Em đã đăng nhập làm phòng tắt xem đáp án ngay: có đáp án khi phòng đóng, xem lại trong tài khoản.
+  await teacher.goto(`/sets/${setId}`);
+  await teacher.getByRole('button', { name: 'Kiểm tra nhanh' }).click();
+  await teacher.getByRole('switch', { name: /Cho xem đáp án/ }).click();
+  await teacher.getByRole('button', { name: 'Tạo phòng' }).click();
+  await teacher.waitForURL('**/classes/quizzes/*');
+  const second = (
+    await teacher
+      .getByText(/^[A-Z0-9]{6}$/)
+      .filter({ visible: true })
+      .first()
+      .innerText()
+  ).trim();
+  const pupil = await (await browser.newContext({ baseURL })).newPage();
+  await pupil.goto('/register');
+  await pupil.getByLabel('Tên hiển thị').fill('Gia Bảo');
+  await pupil.getByLabel('Email').fill(`e2e-quiz-hs-${stamp}@example.com`);
+  await pupil.getByLabel('Mật khẩu', { exact: true }).fill('mat-khau-e2e-123');
+  await pupil.getByRole('button', { name: 'Tạo tài khoản' }).click();
+  await pupil.waitForURL('**/dashboard');
+  await pupil.goto(`/quiz/${second}`);
+  await expect(pupil.getByLabel('Họ tên của bạn')).toHaveValue('Gia Bảo');
+  await pupil.getByRole('button', { name: 'Bắt đầu làm bài' }).click();
+  await answerAll(pupil);
+  await pupil.getByRole('button', { name: 'Nộp bài' }).click();
+  await expect(pupil.getByText('Đáp án sẽ hiện khi giáo viên đóng phòng.')).toBeVisible();
+  issues.push(...(await auditViews(pupil, 'hidden')));
+  await teacher.getByRole('button', { name: 'Đóng phòng' }).click();
+  await expect(teacher.getByRole('button', { name: 'Mở lại phòng' })).toBeVisible();
+  await pupil.getByRole('button', { name: 'Xem đã có đáp án chưa' }).click();
+  await expect(pupil.getByRole('heading', { name: 'Xem lại bài' })).toBeVisible();
+  await pupil.goto('/classes');
+  await expect(pupil.getByRole('link', { name: title })).toBeVisible();
+  issues.push(...(await auditViews(pupil, 'classes')));
+  await pupil.getByRole('link', { name: title }).click();
+  await expect(pupil.getByRole('heading', { name: 'Xem lại bài' })).toBeVisible();
+  issues.push(...(await auditViews(pupil, 'mine')));
+
   await teacher.goto('/classes/quizzes');
-  await expect(teacher.getByText('1/1 em đã nộp')).toBeVisible();
+  await expect(teacher.getByText('1/1 em đã nộp')).toHaveCount(2);
   issues.push(...(await auditViews(teacher, 'list')));
   expect(issues).toEqual([]);
 });

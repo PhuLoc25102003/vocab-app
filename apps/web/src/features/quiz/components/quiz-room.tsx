@@ -5,13 +5,12 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import {
   ERROR_CODES,
   joinQuizSchema,
-  quizMark,
   type JoinQuizInput,
   type QuizAttempt,
   type QuizPaperQuestion,
   type QuizResult,
 } from '@vocab/shared';
-import { Check, ClipboardCheck, Clock, ListChecks, TriangleAlert, X } from 'lucide-react';
+import { ClipboardCheck, Clock, ListChecks, TriangleAlert } from 'lucide-react';
 import Link from 'next/link';
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { useForm } from 'react-hook-form';
@@ -29,6 +28,7 @@ import { useTypingFocus } from '@/lib/use-typing-focus';
 import { cn } from '@/lib/utils';
 import { getQuizInvite, joinQuiz, quizKeys, submitQuiz } from '../api';
 import { formatClock, loadAttempt, remainingMs, saveAttempt } from '../attempt';
+import { QuizResultCard } from './quiz-result-card';
 
 /** Phần hiện câu hỏi, do tầng trang ghép từ chế độ Kiểm tra của feature study. */
 export interface QuizPaperProps {
@@ -101,7 +101,7 @@ function Room({
   };
 
   if (!attempt)
-    return <JoinRoom code={code} accountName={shared ? null : accountName} onJoined={update} />;
+    return <JoinRoom code={code} accountName={accountName} shared={shared} onJoined={update} />;
   if (attempt.result) {
     return (
       <QuizResultView
@@ -127,10 +127,13 @@ function Room({
 function JoinRoom({
   code,
   accountName,
+  shared,
   onJoined,
 }: {
   code: string;
   accountName: string | null;
+  /** Bạn khác làm tiếp trên máy này: không điền tên, không lưu vào tài khoản của chủ máy. */
+  shared: boolean;
   onJoined: (attempt: QuizAttempt) => void;
 }) {
   const { t } = useTranslation('quiz');
@@ -139,16 +142,17 @@ function JoinRoom({
     queryFn: () => getQuizInvite(code),
     retry: (count, error) => !(error instanceof HttpError) && count < 2,
   });
-  const join = useMutation({ mutationFn: (dto: JoinQuizInput) => joinQuiz(code, dto) });
+  const join = useMutation({ mutationFn: (dto: JoinQuizInput) => joinQuiz(code, dto, !shared) });
   const form = useForm<{ name: string }, unknown, JoinQuizInput>({
     resolver: zodResolver(joinQuizSchema),
     defaultValues: { name: '' },
   });
-  // Phiên khôi phục xong sau khi form đã hiện: chỉ điền khi học sinh chưa tự gõ. Bấm "Bạn khác làm
-  // trên máy này" thì để trống, vì người kế tiếp không phải chủ tài khoản.
+  // Phiên khôi phục xong sau khi form đã hiện: chỉ điền khi học sinh chưa tự gõ.
   useEffect(() => {
-    if (accountName && !form.getFieldState('name').isDirty) form.setValue('name', accountName);
-  }, [accountName, form]);
+    if (accountName && !shared && !form.getFieldState('name').isDirty) {
+      form.setValue('name', accountName);
+    }
+  }, [accountName, shared, form]);
 
   if (invite.isPending) return <RoomLoading />;
   if (invite.isError) {
@@ -350,71 +354,34 @@ function TakeQuiz({
 
 function QuizResultView({
   attempt: { paper },
-  result: { correct, total, review },
+  result,
   onRestart,
 }: {
   attempt: QuizAttempt;
   result: QuizResult;
   onRestart: () => void;
 }) {
-  const { t, i18n } = useTranslation('quiz');
-  const mark = new Intl.NumberFormat(i18n.language).format(quizMark(correct, total));
-  // Câu sai lên trước vì là phần cần ôn lại.
-  const ordered = review
-    ? [...review].sort((a, b) => Number(a.isCorrect) - Number(b.isCorrect))
-    : null;
+  const { t } = useTranslation('quiz');
+  // Bài đã nộp nên gửi lại chỉ trả kết quả cũ, kèm đáp án nếu phòng đã đóng.
+  const latest = useQuery({
+    queryKey: quizKeys.review(paper.entryId),
+    queryFn: () => submitQuiz(paper.entryId, { token: paper.token, answers: [] }),
+    enabled: result.review === null,
+    staleTime: 0,
+    refetchOnWindowFocus: true,
+    retry: false,
+  });
   return (
     <div className="mx-auto flex w-full max-w-[800px] flex-col gap-6">
-      <section
-        aria-labelledby="quiz-result"
-        className="glass-surface flex flex-col items-center gap-3 rounded-xl border border-border p-6 text-center sm:p-8"
-      >
-        <h1 id="quiz-result" className="text-h2 wrap-anywhere">
-          {t('result.title', { name: paper.name })}
-        </h1>
-        <p className="font-card text-hero text-primary tabular-nums">{mark}</p>
-        <p role="status">{t('result.score', { correct, total })}</p>
-        <p className="text-small text-text-muted">{t('result.sent')}</p>
-      </section>
-      {ordered ? (
-        <section aria-labelledby="quiz-review" className="flex flex-col gap-3">
-          <h2 id="quiz-review" className="text-h3">
-            {t('result.review')}
-          </h2>
-          <ul className="glass-surface flex flex-col divide-y divide-border rounded-xl border border-border px-4">
-            {ordered.map(({ questionId, isCorrect, term, expected, value }) => (
-              <li key={questionId} className="flex items-start gap-3 py-3">
-                {isCorrect ? (
-                  <Check
-                    aria-label={t('result.right')}
-                    className="mt-0.5 size-5 shrink-0 text-success"
-                  />
-                ) : (
-                  <X
-                    aria-label={t('result.wrong')}
-                    className="mt-0.5 size-5 shrink-0 text-danger"
-                  />
-                )}
-                <div className="flex min-w-0 flex-col gap-0.5 wrap-anywhere">
-                  <p>
-                    <span lang={paper.termLang} className="font-semibold">
-                      {term}
-                    </span>
-                    {expected === term ? null : <span lang={paper.defLang}> · {expected}</span>}
-                  </p>
-                  {isCorrect ? null : (
-                    <p className="text-small text-text-muted">
-                      {value ? t('result.yours', { value }) : t('result.blank')}
-                    </p>
-                  )}
-                </div>
-              </li>
-            ))}
-          </ul>
-        </section>
-      ) : (
-        <p className="text-center text-text-muted">{t('result.hidden')}</p>
-      )}
+      <QuizResultCard
+        name={paper.name}
+        termLang={paper.termLang}
+        defLang={paper.defLang}
+        result={latest.data ?? result}
+        note={t(paper.saved ? 'result.saved' : 'result.sent')}
+        checking={latest.isFetching}
+        onCheckAnswers={() => void latest.refetch()}
+      />
       <Button variant="secondary" className="self-center" onClick={onRestart}>
         {t('result.another')}
       </Button>

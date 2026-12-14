@@ -19,7 +19,7 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
       'Thông tin tài khoản: email, tên hiển thị và mật khẩu đã được băm. Chúng tôi không lưu mật khẩu ở dạng đọc được.',
       'Khi bạn đăng nhập bằng Google, chúng tôi chỉ nhận email, tên và mã định danh tài khoản Google của bạn. Chúng tôi không đọc Gmail, danh bạ hay dữ liệu Google khác.',
       'Nội dung bạn tạo: thư mục, bộ từ, thẻ từ và tiến độ học của từng thẻ.',
-      'Khi bạn làm bài trong phòng kiểm tra nhanh mà không đăng nhập: tên bạn tự điền, câu trả lời và điểm. Chỉ giáo viên mở phòng xem được và có thể xoá bất cứ lúc nào.',
+      'Khi bạn làm bài trong phòng kiểm tra nhanh: tên bạn tự điền, câu trả lời và điểm. Giáo viên mở phòng xem được và có thể xoá bất cứ lúc nào. Nếu bạn đang đăng nhập, bài được gắn với tài khoản để bạn xem lại.',
       'Phiên đăng nhập: địa chỉ IP và tên trình duyệt của mỗi lần đăng nhập, để bạn đăng xuất được trên mọi thiết bị và để phát hiện truy cập bất thường.',
     ],
   },

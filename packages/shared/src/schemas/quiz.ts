@@ -64,7 +64,7 @@ export const createQuizRoomSchema = z.object({
     .refine((skills) => new Set(skills).size === skills.length),
   questionCount: z.number().int().min(1).max(QUIZ_MAX_QUESTIONS),
   timeLimitMinutes: z.number().int().min(1).max(QUIZ_MAX_MINUTES).nullable(),
-  /** Nộp xong học sinh xem được đáp án đúng. */
+  /** Nộp xong xem được đáp án ngay. Tắt thì đợi tới khi phòng đóng. */
   showAnswers: z.boolean(),
 });
 export type CreateQuizRoomInput = z.infer<typeof createQuizRoomSchema>;
@@ -183,6 +183,8 @@ export const quizPaperSchema = z.object({
   defLang: z.string(),
   timeLimitMinutes: z.number().int().nullable(),
   questions: z.array(quizPaperQuestionSchema),
+  /** Bài được lưu vào tài khoản, học sinh xem lại được ở trang Lớp học. */
+  saved: z.boolean().default(false),
 });
 export type QuizPaper = z.infer<typeof quizPaperSchema>;
 export const quizPaperResponseSchema = z.object({ data: quizPaperSchema });
@@ -203,13 +205,38 @@ export type SubmitQuizInput = z.infer<typeof submitQuizSchema>;
 export const quizResultSchema = z.object({
   correct: z.number().int(),
   total: z.number().int(),
-  /** `null` khi giáo viên không cho xem đáp án. */
+  /** `null` khi giáo viên tắt xem đáp án ngay và phòng chưa đóng. */
   review: z
     .array(quizGradedAnswerSchema.extend({ term: z.string(), expected: z.string() }))
     .nullable(),
 });
 export type QuizResult = z.infer<typeof quizResultSchema>;
 export const quizResultResponseSchema = z.object({ data: quizResultSchema });
+
+/** Bài kiểm tra nhanh đã nộp khi đang đăng nhập. */
+export const myQuizResultSchema = z.object({
+  id: z.string(),
+  title: z.string(),
+  teacherName: z.string(),
+  correct: z.number().int(),
+  total: z.number().int(),
+  submittedAt: z.string(),
+});
+export type MyQuizResult = z.infer<typeof myQuizResultSchema>;
+export const myQuizResultListSchema = z.object({
+  data: z.array(myQuizResultSchema),
+  meta: paginationMetaSchema,
+});
+export type MyQuizResultList = z.infer<typeof myQuizResultListSchema>;
+
+export const myQuizResultDetailSchema = myQuizResultSchema.extend({
+  name: z.string(),
+  termLang: z.string(),
+  defLang: z.string(),
+  review: quizResultSchema.shape.review,
+});
+export type MyQuizResultDetail = z.infer<typeof myQuizResultDetailSchema>;
+export const myQuizResultDetailResponseSchema = z.object({ data: myQuizResultDetailSchema });
 
 /** Bài đang làm lưu trên máy học sinh: lỡ tải lại trang hay rớt mạng thì làm tiếp, không mất chữ. */
 export const quizAttemptSchema = z.object({
