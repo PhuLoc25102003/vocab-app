@@ -1,5 +1,5 @@
 import { Injectable, Logger, ServiceUnavailableException } from '@nestjs/common';
-import { ERROR_CODES, type HealthResponse } from '@vocab/shared';
+import { ERROR_CODES, type DatabaseHealthResponse } from '@vocab/shared';
 import { HealthRepository } from './health.repository';
 
 @Injectable()
@@ -8,7 +8,7 @@ export class HealthService {
 
   constructor(private readonly repository: HealthRepository) {}
 
-  async check(): Promise<HealthResponse> {
+  async checkDatabase(): Promise<DatabaseHealthResponse> {
     try {
       await this.repository.ping();
     } catch (error) {

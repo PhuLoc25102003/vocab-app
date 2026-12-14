@@ -2,7 +2,7 @@
 
 Nguồn: tách từ `spec-source.md`, đã đối chiếu với code. REST, tiền tố `/api/v1`, cổng local 4000.
 
-**Đã có:** `GET /health`, `POST /auth/register`, `POST /auth/login`, `POST /auth/google`, `POST /auth/google/redirect`, `POST /auth/refresh`, `POST /auth/logout`, `POST /auth/logout-all`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `GET`, `PATCH`, `DELETE /users/me`, các endpoint `/sets`, `/study/sessions`, `GET /review/due`, `GET /review/hard`, `GET /ai/config`, `POST /ai/cards`, `GET /stats/overview`, `GET /stats/streak`, `GET /stats/xp`, `PUT /stats/xp/goal`, `GET /stats/weekly`, `GET /stats/badges`, `GET /leaderboard`, `GET /leaderboard/classes/:id`, `PUT /leaderboard/visibility`, `GET /notifications`, `GET /notifications/unread-count`, `PATCH /notifications/:id/read`, `POST /notifications/read-all`, `POST /internal/jobs/daily-reminders`, `GET /push/config`, `POST /push/subscriptions`, `POST /push/subscriptions/remove`, `POST /notifications/unsubscribe`, `GET /notifications/prefs`, `PUT /notifications/prefs`, `POST /push/test`, `GET /sets/:id/word-rain/high-score`, `POST /study/sessions/:id/word-rain/score`, `POST /study/sessions/:id/sentences`, `GET /classes/:id/assignments/:assignmentId/sentences`. Các endpoint còn lại là hợp đồng cần làm theo.
+**Đã có:** `GET /health`, `GET /health/db`, `POST /auth/register`, `POST /auth/login`, `POST /auth/google`, `POST /auth/google/redirect`, `POST /auth/refresh`, `POST /auth/logout`, `POST /auth/logout-all`, `POST /auth/forgot-password`, `POST /auth/reset-password`, `GET`, `PATCH`, `DELETE /users/me`, các endpoint `/sets`, `/study/sessions`, `GET /review/due`, `GET /review/hard`, `GET /ai/config`, `POST /ai/cards`, `GET /stats/overview`, `GET /stats/streak`, `GET /stats/xp`, `PUT /stats/xp/goal`, `GET /stats/weekly`, `GET /stats/badges`, `GET /leaderboard`, `GET /leaderboard/classes/:id`, `PUT /leaderboard/visibility`, `GET /notifications`, `GET /notifications/unread-count`, `PATCH /notifications/:id/read`, `POST /notifications/read-all`, `POST /internal/jobs/daily-reminders`, `GET /push/config`, `POST /push/subscriptions`, `POST /push/subscriptions/remove`, `POST /notifications/unsubscribe`, `GET /notifications/prefs`, `PUT /notifications/prefs`, `POST /push/test`, `GET /sets/:id/word-rain/high-score`, `POST /study/sessions/:id/word-rain/score`, `POST /study/sessions/:id/sentences`, `GET /classes/:id/assignments/:assignmentId/sentences`. Các endpoint còn lại là hợp đồng cần làm theo.
 
 ## Danh sách endpoint
 
@@ -112,7 +112,8 @@ Nguồn: tách từ `spec-source.md`, đã đối chiếu với code. REST, ti�
 | GET    | /push/config                                     | Đã đăng nhập                | Web Push có bật không, khoá công khai VAPID                |
 | POST   | /push/subscriptions                              | Đã đăng nhập                | Lưu đăng ký thông báo đẩy của trình duyệt                  |
 | POST   | /push/subscriptions/remove                       | Đã đăng nhập                | Huỷ đăng ký thông báo đẩy                                  |
-| GET    | /health                                          | Công khai                   | Kiểm tra API + kết nối DB                                  |
+| GET    | /health                                          | Công khai                   | Kiểm tra API còn chạy, không chạm DB                       |
+| GET    | /health/db                                       | Công khai                   | Kiểm tra kết nối DB, chỉ gọi tay                           |
 | GET    | /admin/users                                     | ADMIN                       | Quản lý người dùng                                         |
 
 ## Chuẩn request / response
@@ -281,8 +282,8 @@ Lỗi (do `AllExceptionsFilter` trả về):
 
 ## Khác biệt đang có trong code
 
-- `GET /health` trả trực tiếp `{ "status": "ok", "db": "up" }`, không bọc `data`. Đây là ngoại lệ có chủ đích và `healthResponseSchema` đang kiểm tra đúng dạng này.
-- Khi database lỗi, `/health` trả 503 với mã `DB_UNAVAILABLE`.
+- `GET /health` trả trực tiếp `{ "status": "ok" }`, `GET /health/db` trả `{ "status": "ok", "db": "up" }`, không bọc `data`. `/health` không truy vấn database vì Render và monitor gọi liên tục sẽ giữ Neon thức và làm hết hạn mức compute. Đây là ngoại lệ có chủ đích và `healthResponseSchema`, `databaseHealthResponseSchema` mô tả đúng dạng này.
+- Khi database lỗi, `/health/db` trả 503 với mã `DB_UNAVAILABLE`.
 - Chưa có interceptor bọc response. Endpoint nghiệp vụ tự trả `{ data }` hoặc `{ data, meta }` qua helper `ok()` và `paginated()` trong `common/base/pagination.ts` (mẫu trong skill `api-endpoint`).
 - `details` là `null` khi lỗi không có chi tiết. `requestId` là UUID, đồng thời nằm trong header `x-request-id`.
 - `lib/http.ts` trả nguyên body, nên `features/*/api.ts` tự lấy `.data`. Nó tự gắn access token, gặp 401 thì refresh một lần rồi gửi lại request. Route của phiên đăng nhập dùng `skipAuth`.
