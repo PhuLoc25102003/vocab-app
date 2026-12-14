@@ -11,7 +11,7 @@ import {
   type ClassListItem,
   type CreateClassInput,
 } from '@vocab/shared';
-import { ChevronRight, Plus, Users } from 'lucide-react';
+import { ChevronRight, ClipboardCheck, Plus, Users } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -369,10 +369,18 @@ export function TeacherClasses() {
       <PageHeader
         title={t('page.title')}
         primaryAction={
-          <Button onClick={() => setCreating(true)}>
-            <Plus aria-hidden className="size-4" />
-            {t('teacher.createTitle')}
-          </Button>
+          <div className="flex flex-col items-end gap-2 sm:flex-row">
+            <Button asChild variant="secondary">
+              <Link href="/classes/quizzes">
+                <ClipboardCheck aria-hidden className="size-4" />
+                {t('teacher.quizzes')}
+              </Link>
+            </Button>
+            <Button onClick={() => setCreating(true)}>
+              <Plus aria-hidden className="size-4" />
+              {t('teacher.createTitle')}
+            </Button>
+          </div>
         }
       />
       <CreateClassDialog open={creating} onOpenChange={setCreating} />

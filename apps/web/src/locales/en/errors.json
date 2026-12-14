@@ -62,7 +62,12 @@
     "REQUEST_ERROR": "The request failed. Try again.",
     "INTERNAL_ERROR": "Something went wrong on our side. Try again later.",
     "SERVICE_UNAVAILABLE": "The service is busy. Try again later.",
-    "DB_UNAVAILABLE": "The service is busy. Try again later."
+    "DB_UNAVAILABLE": "The service is busy. Try again later.",
+    "QUIZ_NOT_FOUND": "Quiz room not found. Check the code.",
+    "QUIZ_CLOSED": "This quiz room is closed. Ask your teacher.",
+    "QUIZ_NAME_TAKEN": "That name is already in the room. Add your surname or class, or ask your teacher to delete the old attempt.",
+    "QUIZ_FULL": "The room is full. Ask your teacher to open another one.",
+    "QUIZ_ENTRY_NOT_FOUND": "This attempt no longer exists. Join the room again."
   },
   "globalErrorTitle": "An error occurred",
   "globalErrorDesc": "Please try again. If the error persists, reload after a few minutes."

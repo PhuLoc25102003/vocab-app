@@ -35,6 +35,12 @@ const RESOURCES: Record<
     notFoundCode: ERROR_CODES.CLASS_NOT_FOUND,
     notFoundMessage: 'Không tìm thấy lớp',
   },
+  // Kết quả có tên học sinh, chỉ giáo viên tạo phòng xem.
+  quizRoom: {
+    adminBypass: false,
+    notFoundCode: ERROR_CODES.QUIZ_NOT_FOUND,
+    notFoundMessage: 'Không tìm thấy phòng kiểm tra',
+  },
 };
 
 /** Chạy sau `RolesGuard`. Chỉ áp dụng cho route có @CheckOwnership(). */

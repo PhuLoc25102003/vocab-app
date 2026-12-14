@@ -203,7 +203,7 @@ test.describe.serial('quản lý bộ từ và các chế độ học', () => {
         () => (window as unknown as { spokenWords: string[] }).spokenWords.at(-1) ?? '',
       );
       await page.getByLabel('Nhập từ bạn nghe được').fill(word);
-      await page.getByRole('button', { name: 'Kiểm tra' }).click();
+      await page.getByRole('button', { name: 'Kiểm tra', exact: true }).click();
       await expect(page.getByRole('status').getByText('Chính xác')).toBeVisible();
       await page.getByRole('button', { name: 'Câu tiếp theo' }).click();
     }
@@ -237,7 +237,7 @@ test.describe.serial('quản lý bộ từ và các chế độ học', () => {
         const prompt = await page.locator('p[lang="vi"]').first().innerText();
         const card = cards.find(({ definition }) => definition === prompt);
         await answerBox.fill(correct ? (card?.term ?? '') : 'sai');
-        await page.getByRole('button', { name: 'Kiểm tra' }).click();
+        await page.getByRole('button', { name: 'Kiểm tra', exact: true }).click();
       } else {
         const term = await page.getByRole('heading', { level: 1 }).innerText();
         const card = cards.find((item) => item.term === term);

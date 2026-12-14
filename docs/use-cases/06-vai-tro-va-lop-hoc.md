@@ -398,6 +398,24 @@ Ba cách, xếp theo mức dễ. Học sinh không phải tự đoán mã lấy 
 - Giáo viên duyệt ở đầu Tổng quan và đầu `/classes`: một lớp thì bấm nhận luôn, nhiều lớp thì chọn lớp.
 - Học sinh thấy yêu cầu đang chờ ở `/classes`, rút lại được. Bị từ chối thì được gợi ý xin link hoặc mã.
 
+## 6d. Kiểm tra nhanh (việc 7.85)
+
+Góp ý của giáo viên: gửi link mà học sinh phải tạo tài khoản thì quá chậm để kiểm tra đầu giờ.
+
+| Câu hỏi                   | Chọn                                                          | Vì sao                                                                                 |
+| ------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Tổng hợp hay từng kỹ năng | Mặc định tổng hợp Trắc nghiệm, Gõ từ, Nghe viết, Điền vào câu | Một em có thể nhận ra nghĩa mà không viết được; bỏ chọn còn một kỹ năng là kiểm tra lẻ |
+| Có Luyện nói, Viết câu    | Không                                                         | Lớp ồn, cần micro; Viết câu tốn lượt AI                                                |
+| Mỗi từ hỏi mấy lần        | Một lần, chia đều kỹ năng                                     | Bài ngắn, câu sau không lộ đáp án câu trước                                            |
+| Đề mỗi em                 | Cùng câu hỏi, khác thứ tự câu và lựa chọn                     | Công bằng khi so điểm, khó nhìn bài                                                    |
+| Nhận ra học sinh          | Tên tự điền, không trùng trong phòng                          | Không cần tài khoản; điền nhầm thì giáo viên xoá lượt làm                              |
+
+- Giáo viên mở ở trang bộ từ (cả bộ riêng tư) hoặc `/classes/quizzes`, rồi chiếu QR, gửi link `/quiz/<mã>` hoặc đọc mã để nhập ở `/quiz`.
+- Trang phòng tự cập nhật: ai đang làm, điểm từng em, câu sai, tỉ lệ đúng theo kỹ năng, từ nhiều em sai. Sau 30 phút không có ai vào hay nộp thì ngừng tự cập nhật để database được ngủ.
+- Em đã đăng nhập được điền sẵn tên tài khoản và sửa được, vì tên hiển thị có thể là biệt danh. Điểm không lưu vào tài khoản; cần theo dõi lâu dài thì dùng bài giao.
+- Học sinh tải lại trang hoặc rớt mạng thì làm tiếp trên máy đó. Hết giờ bài tự nộp.
+- Không chống được em mở tab khác tra từ hoặc điền tên bạn, nên dùng để kiểm tra nhanh tại lớp, không thay bài thi.
+
 ## 7. Cách test chung
 
 - Unit: tính trạng thái bài (Chưa làm, Đang làm, Đã nộp, Nộp trễ, Bỏ lỡ) theo giờ Việt Nam, điểm bài, quy tắc vào lớp sau hạn.

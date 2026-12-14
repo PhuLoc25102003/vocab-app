@@ -110,7 +110,8 @@
     "colOpenAssignments": "Bài đang mở",
     "colOnTime": "Đúng hạn",
     "colJoinCode": "Mã tham gia",
-    "pageDescription": "Lớp bạn đang dạy. Học sinh tham gia bằng mã lớp."
+    "pageDescription": "Lớp bạn đang dạy. Học sinh tham gia bằng mã lớp.",
+    "quizzes": "Kiểm tra nhanh"
   },
   "copy": {
     "done": "Đã sao chép mã {{code}}",
@@ -204,7 +205,8 @@
       "declined": "{{teacher}} chưa nhận. Hãy xin link mời hoặc mã lớp."
     },
     "withdraw": "Rút lại",
-    "withdrawFrom": "Rút yêu cầu gửi {{teacher}}"
+    "withdrawFrom": "Rút yêu cầu gửi {{teacher}}",
+    "quiz": "Vào phòng kiểm tra"
   },
   "sort": {
     "due": "Hạn gần nhất",

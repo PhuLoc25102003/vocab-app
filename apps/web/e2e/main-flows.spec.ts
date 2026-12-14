@@ -24,7 +24,7 @@ async function logIn(page: Page) {
 }
 
 async function currentCard(page: Page) {
-  await expect(page.getByRole('button', { name: 'Kiểm tra' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Kiểm tra', exact: true })).toBeVisible();
   for (const card of cards) {
     const prompt = page.getByText(card.definition, { exact: true }).filter({ visible: true });
     if ((await prompt.count()) > 0) {
@@ -36,7 +36,7 @@ async function currentCard(page: Page) {
 
 async function submitWrittenAnswer(page: Page, answer: string, feedback: string) {
   await page.getByLabel('Nhập từ').fill(answer);
-  await page.getByRole('button', { name: 'Kiểm tra' }).click();
+  await page.getByRole('button', { name: 'Kiểm tra', exact: true }).click();
   await expect(page.getByRole('status').getByText(feedback)).toBeVisible();
   await page.getByRole('button', { name: 'Câu tiếp theo' }).click();
 }

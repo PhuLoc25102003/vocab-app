@@ -10,8 +10,9 @@ import {
   myAssignmentListQuerySchema,
   paginationSchema,
 } from '@vocab/shared';
-import { LogIn, LogOut } from 'lucide-react';
+import { ClipboardCheck, LogIn, LogOut } from 'lucide-react';
 import type { Route } from 'next';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
@@ -380,10 +381,18 @@ export function StudentClasses({ intro }: { intro?: ReactNode } = {}) {
       <PageHeader
         title={t('page.title')}
         primaryAction={
-          <Button onClick={() => setJoining(true)}>
-            <LogIn aria-hidden className="size-4" />
-            {t('student.joinTitle')}
-          </Button>
+          <div className="flex flex-col items-end gap-2 sm:flex-row">
+            <Button asChild variant="secondary">
+              <Link href="/quiz">
+                <ClipboardCheck aria-hidden className="size-4" />
+                {t('student.quiz')}
+              </Link>
+            </Button>
+            <Button onClick={() => setJoining(true)}>
+              <LogIn aria-hidden className="size-4" />
+              {t('student.joinTitle')}
+            </Button>
+          </div>
         }
       />
       <JoinDialog

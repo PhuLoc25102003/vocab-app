@@ -29,6 +29,7 @@ import { JobsModule } from './modules/jobs/jobs.module';
 import { NotificationsModule } from './modules/notifications/notifications.module';
 import { ProgressModule } from './modules/progress/progress.module';
 import { SetsModule } from './modules/sets/sets.module';
+import { QuizModule } from './modules/quiz/quiz.module';
 import { StudyModule } from './modules/study/study.module';
 import { TtsModule } from './modules/tts/tts.module';
 import { UploadsModule } from './modules/uploads/uploads.module';
@@ -57,6 +58,7 @@ import { PresenceModule } from './modules/presence/presence.module';
     AdminModule,
     ImportModule,
     StudyModule,
+    QuizModule,
     ProgressModule,
     LeaderboardModule,
     NotificationsModule,

@@ -42,7 +42,9 @@
     "aiTextRequired": "Hãy gõ ít nhất một từ hoặc cụm từ.",
     "aiTextTooLong": "Tối đa {{max}} ký tự mỗi lần.",
     "duplicateCard": "Thẻ bị trùng trong danh sách",
-    "gradeRange": "Lớp kết thúc phải từ lớp bắt đầu trở lên"
+    "gradeRange": "Lớp kết thúc phải từ lớp bắt đầu trở lên",
+    "quizCodeInvalid": "Mã phòng gồm {{length}} chữ và số, không có I, O, 0, 1",
+    "skillsMin": "Chọn ít nhất một kỹ năng"
   },
   "fields": {
     "setTitle": "tên bộ từ",
@@ -59,7 +61,10 @@
     "joinCode": "mã lớp",
     "hideReason": "lý do ẩn",
     "lockReason": "lý do khoá",
-    "folderName": "tên thư mục"
+    "folderName": "tên thư mục",
+    "quizCode": "mã phòng",
+    "quizTitle": "tên bài kiểm tra",
+    "studentName": "họ tên"
   },
   "fieldTitles": {
     "setTitle": "tên bộ từ",
@@ -73,7 +78,9 @@
     "displayName": "Tên hiển thị",
     "className": "Tên lớp",
     "classDescription": "Mô tả",
-    "folderName": "Tên thư mục"
+    "folderName": "Tên thư mục",
+    "quizTitle": "Tên bài kiểm tra",
+    "studentName": "Họ tên"
   },
   "dailyGoalInvalid": "Mục tiêu mỗi ngày phải là 10, 20 hoặc 50 XP."
 }

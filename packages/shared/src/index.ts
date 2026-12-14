@@ -16,6 +16,8 @@ export * from './schemas/class';
 export * from './schemas/join-request';
 export * from './schemas/class-report';
 export * from './schemas/usage';
+export * from './schemas/quiz';
+export * from './quiz';
 export * from './classes';
 export * from './schemas/leaderboard';
 export * from './schemas/notification';

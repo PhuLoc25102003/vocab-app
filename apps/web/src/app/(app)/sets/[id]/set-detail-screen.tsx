@@ -8,26 +8,46 @@ import { Button } from '@/components/ui/button';
 import { Can } from '@/features/auth/components/can';
 import { useAuthStore } from '@/features/auth/store';
 import { SetFolderPicker } from '@/features/folders/components/set-folder-picker';
+import { QuickQuizButton } from '@/features/quiz/components/create-quiz-dialog';
 import { SetDetail } from '@/features/sets/components/set-detail';
 import { SetDetailActions } from '@/features/sets/components/set-menu';
 import { SetLearners } from '@/features/sets/components/set-learners';
 import { TeacherClassInvite } from '@/features/sets/components/teacher-class-invite';
 import { CardMasteryBadge } from '@/features/stats/components/card-mastery';
 import { SetProgressSummary } from '@/features/stats/components/set-progress';
-import type { SetDetail as SetDetailData } from '@vocab/shared';
+import { makeCloze, type SetDetail as SetDetailData } from '@vocab/shared';
 import { useTranslation } from 'react-i18next';
 import { useSetModeration } from '../../use-set-moderation';
 
 /** Cùng danh sách thao tác với thẻ bộ từ: chủ bộ quản lý, người khác sao chép và chia sẻ. */
 function DetailActions({ set }: { set: SetDetailData }) {
   const moderation = useSetModeration(set);
+  // Bộ riêng tư của người khác không tạo phòng được, API cũng chặn.
+  const canQuiz =
+    set.cards.length > 0 && (moderation.owner || (set.visibility === 'PUBLIC' && !set.hiddenAt));
   return (
-    <SetDetailActions
-      set={set}
-      owner={moderation.owner}
-      extraItems={moderation.extraItems}
-      extraDialogs={moderation.extraDialogs}
-    />
+    <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+      {canQuiz ? (
+        <Can action="manage-classes" fallback={null}>
+          <QuickQuizButton
+            set={{
+              id: set.id,
+              title: set.title,
+              cardCount: set.cards.length,
+              canCloze: set.cards.some(
+                ({ example, term }) => example && makeCloze(example, term) !== null,
+              ),
+            }}
+          />
+        </Can>
+      ) : null}
+      <SetDetailActions
+        set={set}
+        owner={moderation.owner}
+        extraItems={moderation.extraItems}
+        extraDialogs={moderation.extraDialogs}
+      />
+    </div>
   );
 }
 
