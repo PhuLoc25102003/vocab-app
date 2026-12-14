@@ -80,7 +80,10 @@ function SetDetailsFields({ initialValues, register, control, errors }: SetDetai
     initialValues.visibility,
   );
   return (
-    <div className="glass-surface flex flex-col gap-4 rounded-xl border border-border p-5">
+    <div
+      data-image-paste
+      className="glass-surface flex flex-col gap-4 rounded-xl border border-border p-5"
+    >
       <FormField label={t('form.title')} error={errors.title?.message} {...register('title')} />
       <TextareaField
         label={t('form.description')}

@@ -1,16 +1,14 @@
 'use client';
 
 import { IMAGE_CONTENT_TYPES, type SetFormInput, type SetFormValues } from '@vocab/shared';
-import { ImagePlus, RefreshCw, Search, X } from 'lucide-react';
-import { useRef, useState, type ChangeEvent } from 'react';
+import { ClipboardPaste, ImagePlus, RefreshCw, Search, X } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { useController, useWatch, type Control } from 'react-hook-form';
 import { Button } from '@/components/ui/button';
 import { optimizeImageUrl } from '@/lib/cloudinary';
-import { formErrorMessage } from '@/lib/form-errors';
-import { HttpError } from '@/lib/http';
-import { checkImageFile, ImageTooLargeError, uploadCardImage } from '@/lib/uploads';
 import { ImageSearchDialog } from '@/components/common/image-search-dialog';
 import { useTranslation } from 'react-i18next';
+import { useImageUpload } from '../hooks/use-image-upload';
 
 interface CardImageFieldProps {
   control: Control<SetFormInput, unknown, SetFormValues>;
@@ -20,7 +18,7 @@ interface CardImageFieldProps {
   error?: string;
 }
 
-/** Ảnh của một thẻ: tìm trực tuyến qua Unsplash / Pixabay hoặc tải lên kho ảnh. */
+/** Ảnh của một thẻ: tìm trực tuyến qua Unsplash / Pixabay, tải từ máy hoặc dán từ bộ nhớ tạm. */
 export function CardImageField({
   control,
   index,
@@ -31,40 +29,37 @@ export function CardImageField({
   const { t } = useTranslation('sets');
   const number = index + 1;
   const inputRef = useRef<HTMLInputElement>(null);
-  const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
+  const fieldRef = useRef<HTMLDivElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
 
   const term = useWatch({ control, name: `cards.${index}.term` });
   const { field } = useController({ control, name: `cards.${index}.imageUrl` });
   const imageUrl = field.value ?? null;
+  const {
+    uploading,
+    error: uploadError,
+    canPaste,
+    choose,
+    onFileChange,
+    pasteFromClipboard,
+  } = useImageUpload({ enabled: canUpload, fieldRef, onChange: field.onChange });
   const message = uploadError ?? error;
-
-  const onSelect = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
-    const problem = checkImageFile(file);
-    setUploadError(problem && t(problem));
-    if (problem) return;
-    setUploading(true);
-    try {
-      field.onChange(await uploadCardImage(file));
-    } catch (failure) {
-      setUploadError(
-        failure instanceof ImageTooLargeError
-          ? t('image.tooLarge')
-          : failure instanceof HttpError
-            ? formErrorMessage(failure)
-            : t('image.uploadFailed'),
-      );
-    } finally {
-      setUploading(false);
-    }
-  };
+  const pasteButton = canPaste ? (
+    <Button
+      type="button"
+      variant="secondary"
+      className="gap-1.5 border border-border font-medium"
+      disabled={uploading}
+      aria-label={t('image.pasteFor', { number })}
+      onClick={() => void pasteFromClipboard()}
+    >
+      <ClipboardPaste aria-hidden className="size-4 text-text-muted" />
+      {t('image.paste')}
+    </Button>
+  ) : null;
 
   return (
-    <div className="flex flex-col gap-2.5 sm:col-span-2">
+    <div ref={fieldRef} className="flex flex-col gap-2.5 sm:col-span-2">
       <span className="text-small font-medium">{t('image.label')}</span>
 
       {canUpload ? (
@@ -75,7 +70,7 @@ export function CardImageField({
           className="sr-only"
           tabIndex={-1}
           aria-hidden
-          onChange={(event) => void onSelect(event)}
+          onChange={onFileChange}
         />
       ) : null}
 
@@ -126,16 +121,15 @@ export function CardImageField({
               </Button>
             ) : null}
 
+            {pasteButton}
+
             {!uploading ? (
               <Button
                 type="button"
                 variant="secondary"
                 className="h-9 gap-1.5 border border-border font-medium text-danger hover:border-danger/40 hover:bg-danger-soft hover:text-danger"
                 aria-label={t('image.removeFor', { number })}
-                onClick={() => {
-                  setUploadError(null);
-                  field.onChange(null);
-                }}
+                onClick={() => choose(null)}
               >
                 <X aria-hidden className="size-4" />
                 {t('image.remove')}
@@ -171,6 +165,8 @@ export function CardImageField({
               {t(uploading ? 'image.uploading' : canSearch ? 'image.uploadFile' : 'image.add')}
             </Button>
           ) : null}
+
+          {pasteButton}
         </div>
       )}
 
@@ -179,7 +175,9 @@ export function CardImageField({
           {message}
         </p>
       ) : (
-        <p className="text-small text-text-muted">{t('image.rulesWithSearch')}</p>
+        <p className="text-small text-text-muted">
+          {t(canUpload ? 'image.rulesWithPaste' : 'image.rulesWithSearch')}
+        </p>
       )}
 
       {canSearch ? (
@@ -187,10 +185,7 @@ export function CardImageField({
           open={searchOpen}
           onOpenChange={setSearchOpen}
           initialQuery={term || ''}
-          onSelectImage={(url) => {
-            setUploadError(null);
-            field.onChange(url);
-          }}
+          onSelectImage={choose}
         />
       ) : null}
     </div>

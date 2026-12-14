@@ -102,6 +102,11 @@
     "remove": "Gỡ ảnh",
     "rules": "PNG, JPEG hoặc WebP, tối đa 15 MB. Ảnh lớn được tự thu nhỏ.",
     "rulesWithSearch": "Tìm ảnh miễn phí từ Unsplash/Pixabay hoặc tải lên ảnh PNG, JPEG, WebP tối đa 15 MB (ảnh lớn được tự thu nhỏ).",
+    "rulesWithPaste": "Chụp màn hình hoặc sao chép ảnh rồi nhấn Ctrl+V ngay trong thẻ này. Nhận PNG, JPEG, WebP tối đa 15 MB. Chỉ dùng ảnh bạn có quyền sử dụng.",
+    "paste": "Dán ảnh",
+    "pasteFor": "Dán ảnh cho thẻ {{number}}",
+    "clipboardEmpty": "Chưa có ảnh nào được sao chép. Hãy chụp màn hình hoặc sao chép một ảnh rồi thử lại.",
+    "clipboardBlocked": "Trình duyệt không cho đọc ảnh đã sao chép. Hãy cho phép khi được hỏi, nhấn Ctrl+V hoặc tải ảnh từ máy.",
     "searchTitle": "Tìm ảnh minh hoạ",
     "searchDescription": "Tìm và chọn ảnh trực tuyến cho từ vựng từ Unsplash hoặc Pixabay",
     "searchPlaceholder": "Nhập từ khoá (vd: apple, school)...",
@@ -373,6 +378,8 @@
   "cover": {
     "label": "Ảnh bìa (không bắt buộc)",
     "hint": "Ảnh minh hoạ chủ đề, hiện ở danh sách và trang bộ từ.",
+    "hintWithPaste": "Hiện ở danh sách và trang bộ từ. Bấm vào khung ảnh rồi nhấn Ctrl+V để dán ảnh. Chỉ dùng ảnh bạn có quyền sử dụng.",
+    "pasteFrame": "Khung ảnh bìa, nhấn Ctrl+V để dán ảnh",
     "alt": "Ảnh bìa của bộ từ",
     "search": "Tìm ảnh bìa",
     "remove": "Gỡ ảnh bìa"

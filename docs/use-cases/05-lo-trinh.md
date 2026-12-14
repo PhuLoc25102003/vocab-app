@@ -21,9 +21,9 @@ Các việc này chưa bắt đầu. Trước khi làm, viết chi tiết thêm 
 ### UC-X3. Ảnh và âm thanh cho thẻ
 
 - **Việc:** 2.5a (API, xong), 2.5b (trình sửa và trang bộ từ, xong), 2.5c (ảnh khi học, xong), 2.6. **Người dùng:** chủ bộ từ. **Cách làm:** lưu trữ qua interface `ObjectStorage`, bản Cloudinary tự ký tham số tải lên (không cần SDK) khi có đủ `CLOUDINARY_*`, test dùng khoá giả vì ký không cần mạng. Thiếu khoá Cloudinary thì API trả 503 cho `POST /uploads/presign` và web ẩn nút thêm ảnh. TTS (2.6) cần chọn dịch vụ đọc văn bản, chưa có thì giữ giọng đọc của trình duyệt.
-- **Phải có:** tham số tải lên đã ký, ảnh PNG, JPEG, WebP (web thu nhỏ ảnh gốc tới 15 MB), xem trước, xoá ảnh; âm thanh TTS được lưu lại và dùng chung cho cùng từ, cùng ngôn ngữ.
+- **Phải có:** tham số tải lên đã ký, ảnh PNG, JPEG, WebP (web thu nhỏ ảnh gốc tới 15 MB), xem trước, xoá ảnh; dán ảnh chụp màn hình hoặc ảnh đã sao chép bằng Ctrl+V hay nút "Dán ảnh" (7.83); âm thanh TTS được lưu lại và dùng chung cho cùng từ, cùng ngôn ngữ.
 - **Ngoại lệ:** sai loại hoặc quá dung lượng; tải lên dở; dịch vụ lưu trữ lỗi thì quay về Web Speech; CSP phải cho phép domain ảnh.
-- **Test đã có:** `cloudinary.test`, `uploads.integration` (ký tham số, quyền, loại và dung lượng ảnh, ảnh ngoài kho), `card-image-field.test` (chọn, tải lên, xem trước, gỡ, lỗi), `security-headers.test`.
+- **Test đã có:** `cloudinary.test`, `uploads.integration` (ký tham số, quyền, loại và dung lượng ảnh, ảnh ngoài kho), `card-image-field.test` (chọn, tải lên, xem trước, gỡ, lỗi), `paste-image.test` (dán vào thẻ, ảnh bìa, ưu tiên chữ, quyền bộ nhớ tạm), `security-headers.test`.
 - **Còn thiếu:** E2E tải ảnh thật lên Cloudinary cần tài khoản Cloudinary.
 
 ### UC-X3b. Tìm và chọn ảnh minh hoạ trực tuyến qua Unsplash API

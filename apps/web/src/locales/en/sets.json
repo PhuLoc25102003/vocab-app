@@ -102,6 +102,11 @@
     "remove": "Remove image",
     "rules": "PNG, JPEG or WebP, up to 15 MB. Large images are resized automatically.",
     "rulesWithSearch": "Find free images on Unsplash/Pixabay or upload a PNG, JPEG or WebP up to 15 MB (large images are resized automatically).",
+    "rulesWithPaste": "Take a screenshot or copy an image, then press Ctrl+V inside this card. PNG, JPEG or WebP, up to 15 MB. Only use images you have the right to use.",
+    "paste": "Paste image",
+    "pasteFor": "Paste image for card {{number}}",
+    "clipboardEmpty": "No copied image found. Take a screenshot or copy an image, then try again.",
+    "clipboardBlocked": "The browser blocked access to the copied image. Allow it when asked, press Ctrl+V, or upload from your device.",
     "searchTitle": "Search illustration",
     "searchDescription": "Search and select photos for vocabulary from Unsplash or Pixabay",
     "searchPlaceholder": "Enter keyword (e.g. apple, school)...",
@@ -373,6 +378,8 @@
   "cover": {
     "label": "Cover image (optional)",
     "hint": "A picture of the topic, shown in lists and on the set page.",
+    "hintWithPaste": "Shown in lists and on the set page. Click the image frame and press Ctrl+V to paste. Only use images you have the right to use.",
+    "pasteFrame": "Cover image frame, press Ctrl+V to paste an image",
     "alt": "Set cover image",
     "search": "Find a cover",
     "remove": "Remove cover"

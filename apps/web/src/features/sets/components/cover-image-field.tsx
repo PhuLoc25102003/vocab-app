@@ -2,23 +2,16 @@
 
 import { useQuery } from '@tanstack/react-query';
 import { IMAGE_CONTENT_TYPES, type SetFormInput, type SetFormValues } from '@vocab/shared';
-import { ImagePlus, Search, Upload, X } from 'lucide-react';
-import { useRef, useState, type ChangeEvent } from 'react';
+import { ClipboardPaste, ImagePlus, Search, Upload, X } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { useController, useWatch, type Control } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
 import { ImageSearchDialog } from '@/components/common/image-search-dialog';
 import { Button } from '@/components/ui/button';
 import { optimizeImageUrl } from '@/lib/cloudinary';
-import { formErrorMessage } from '@/lib/form-errors';
-import { HttpError } from '@/lib/http';
-import {
-  checkImageFile,
-  getUploadConfig,
-  ImageTooLargeError,
-  uploadCardImage,
-  uploadKeys,
-} from '@/lib/uploads';
+import { getUploadConfig, uploadKeys } from '@/lib/uploads';
 import { translateValidation } from '@/lib/validation-message';
+import { useImageUpload } from '../hooks/use-image-upload';
 
 interface CoverImageFieldProps {
   control: Control<SetFormInput, unknown, SetFormValues>;
@@ -26,14 +19,14 @@ interface CoverImageFieldProps {
 }
 
 /**
- * Ảnh bìa của bộ từ: tìm trên Unsplash / Pixabay theo tên bộ hoặc tải từ máy.
+ * Ảnh bìa của bộ từ: tìm trên Unsplash / Pixabay theo tên bộ, tải từ máy
+ * hoặc dán từ bộ nhớ tạm.
  * Kho ảnh và tìm ảnh đều tắt thì chỉ còn xem và gỡ ảnh đang có.
  */
 export function CoverImageField({ control, error }: CoverImageFieldProps) {
   const { t } = useTranslation('sets');
   const inputRef = useRef<HTMLInputElement>(null);
-  const [uploading, setUploading] = useState(false);
-  const [uploadError, setUploadError] = useState<string | null>(null);
+  const fieldRef = useRef<HTMLDivElement>(null);
   const [searchOpen, setSearchOpen] = useState(false);
   const uploads = useQuery({
     queryKey: uploadKeys.config,
@@ -45,43 +38,29 @@ export function CoverImageField({ control, error }: CoverImageFieldProps) {
   const title = useWatch({ control, name: 'title' });
   const { field } = useController({ control, name: 'coverImageUrl' });
   const coverUrl = field.value ?? null;
+  const {
+    uploading,
+    error: uploadError,
+    canPaste,
+    choose,
+    onFileChange,
+    pasteFromClipboard,
+  } = useImageUpload({ enabled: canUpload, fieldRef, onChange: field.onChange });
   const message = uploadError ?? translateValidation(error);
 
   if (!coverUrl && !canUpload && !canSearch) return null;
 
-  const choose = (url: string | null) => {
-    setUploadError(null);
-    field.onChange(url);
-  };
-
-  const onFile = async (event: ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    event.target.value = '';
-    if (!file) return;
-    const problem = checkImageFile(file);
-    setUploadError(problem && t(problem));
-    if (problem) return;
-    setUploading(true);
-    try {
-      choose(await uploadCardImage(file));
-    } catch (failure) {
-      setUploadError(
-        failure instanceof ImageTooLargeError
-          ? t('image.tooLarge')
-          : failure instanceof HttpError
-            ? formErrorMessage(failure)
-            : t('image.uploadFailed'),
-      );
-    } finally {
-      setUploading(false);
-    }
-  };
-
   return (
-    <div className="flex flex-col gap-2">
+    <div ref={fieldRef} className="flex flex-col gap-2">
       <span className="text-small font-medium">{t('cover.label')}</span>
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg border border-border bg-primary-soft sm:w-48">
+        {/* Nhận focus để bấm vào khung rồi Ctrl+V được ngay. */}
+        <div
+          {...(canUpload
+            ? { role: 'group', tabIndex: 0, 'aria-label': t('cover.pasteFrame') }
+            : {})}
+          className="relative aspect-video w-full shrink-0 overflow-hidden rounded-lg border border-border bg-primary-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:w-48"
+        >
           {coverUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
@@ -119,6 +98,17 @@ export function CoverImageField({ control, error }: CoverImageFieldProps) {
                 {t(uploading ? 'image.uploading' : 'image.uploadFromDevice')}
               </Button>
             ) : null}
+            {canPaste ? (
+              <Button
+                type="button"
+                variant="secondary"
+                disabled={uploading}
+                onClick={() => void pasteFromClipboard()}
+              >
+                <ClipboardPaste aria-hidden className="size-4 text-text-muted" />
+                {t('image.paste')}
+              </Button>
+            ) : null}
             {coverUrl && !uploading ? (
               <Button
                 type="button"
@@ -136,7 +126,9 @@ export function CoverImageField({ control, error }: CoverImageFieldProps) {
               {message}
             </p>
           ) : (
-            <p className="text-small text-text-muted">{t('cover.hint')}</p>
+            <p className="text-small text-text-muted">
+              {t(canUpload ? 'cover.hintWithPaste' : 'cover.hint')}
+            </p>
           )}
         </div>
       </div>
@@ -148,7 +140,7 @@ export function CoverImageField({ control, error }: CoverImageFieldProps) {
           className="sr-only"
           tabIndex={-1}
           aria-hidden
-          onChange={(event) => void onFile(event)}
+          onChange={onFileChange}
         />
       ) : null}
       {canSearch ? (

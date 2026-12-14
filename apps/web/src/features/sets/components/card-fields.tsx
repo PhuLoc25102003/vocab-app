@@ -132,6 +132,7 @@ export function CardFields({ control, register, setFocus, errors }: CardFieldsPr
               <li
                 key={field.key}
                 data-card={index}
+                data-image-paste
                 aria-labelledby={titleId}
                 className="flex flex-col gap-3 rounded-xl border border-border-strong/50 bg-surface p-4 shadow-2xs [contain-intrinsic-size:auto_260px] [content-visibility:auto]"
               >
