@@ -110,6 +110,7 @@ model User {
   emailLogs           EmailLog[]
   gameHighScores      GameHighScore[]
   usageEvents         UsageEvent[]
+  quizRooms           QuizRoom[]
 }
 
 model RefreshSession {
@@ -528,4 +529,51 @@ model UsageEvent {
 
   @@index([type, createdAt])
   @@index([userId])
+}
+
+/// Phòng kiểm tra nhanh: học sinh vào bằng mã, link hoặc QR và chỉ điền tên, không cần tài khoản.
+/// `questions` chụp lại đề lúc tạo nên bộ từ riêng tư vẫn dùng được, sửa bộ từ không đổi đề.
+model QuizRoom {
+  id               String      @id @default(cuid())
+  teacherId        String
+  code             String      @unique
+  title            String
+  termLang         String
+  defLang          String
+  /// Tập con của StudyMode: MCQ, WRITE, DICTATION, CLOZE.
+  skills           StudyMode[]
+  /// Mảng `QuizQuestion` trong `@vocab/shared`, có đáp án nên không trả cho học sinh.
+  questions        Json
+  questionCount    Int
+  /// Phút làm bài, null là không giới hạn.
+  timeLimitMinutes Int?
+  showAnswers      Boolean     @default(true)
+  /// Qua mốc này thì không ai vào thêm được; giáo viên đóng sớm bằng cách đặt về hiện tại.
+  closesAt         DateTime
+  createdAt        DateTime    @default(now())
+
+  teacher User        @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  entries QuizEntry[]
+
+  @@index([teacherId, createdAt])
+}
+
+/// Một học sinh trong phòng kiểm tra, chỉ có tên tự điền.
+model QuizEntry {
+  id          String    @id @default(cuid())
+  roomId      String
+  name        String
+  /// Tên chữ thường, để hai em không dùng chung một tên trong phòng.
+  nameKey     String
+  /// SHA-256 của token nộp bài, token chỉ trình duyệt của em đó giữ.
+  tokenHash   String
+  startedAt   DateTime  @default(now())
+  submittedAt DateTime?
+  correct     Int       @default(0)
+  /// Mảng `QuizGradedAnswer`, ghi lúc nộp.
+  answers     Json      @default("[]")
+
+  room QuizRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, nameKey])
 }

@@ -110,7 +110,8 @@
     "colOpenAssignments": "Open assignments",
     "colOnTime": "On time",
     "colJoinCode": "Join code",
-    "pageDescription": "Classes you teach. Students join with the class code."
+    "pageDescription": "Classes you teach. Students join with the class code.",
+    "quizzes": "Quick quiz"
   },
   "copy": {
     "done": "Copied code {{code}}",
@@ -204,7 +205,8 @@
       "declined": "{{teacher}} did not accept. Ask for an invite link or a code."
     },
     "withdraw": "Withdraw",
-    "withdrawFrom": "Withdraw the request to {{teacher}}"
+    "withdrawFrom": "Withdraw the request to {{teacher}}",
+    "quiz": "Join a quiz"
   },
   "sort": {
     "due": "Due soonest",

@@ -176,6 +176,9 @@ function Hero() {
             <Button asChild variant="ghost">
               <Link href="/teachers">{t('hero.teachers')}</Link>
             </Button>
+            <Button asChild variant="ghost">
+              <Link href="/quiz">{t('hero.quiz')}</Link>
+            </Button>
           </div>
           <TrialNotice className="max-w-xl text-left" />
           <ul className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-small">

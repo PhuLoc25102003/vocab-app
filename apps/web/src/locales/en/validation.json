@@ -42,7 +42,9 @@
     "aiTextRequired": "Type at least one word or phrase.",
     "aiTextTooLong": "Up to {{max}} characters at a time.",
     "duplicateCard": "This card appears twice in the list",
-    "gradeRange": "The last grade must not be below the first grade"
+    "gradeRange": "The last grade must not be below the first grade",
+    "quizCodeInvalid": "The room code has {{length}} letters and digits, without I, O, 0 or 1",
+    "skillsMin": "Pick at least one skill"
   },
   "fields": {
     "setTitle": "the set name",
@@ -59,7 +61,10 @@
     "joinCode": "the class code",
     "hideReason": "a reason for hiding",
     "lockReason": "a reason for locking",
-    "folderName": "a folder name"
+    "folderName": "a folder name",
+    "quizCode": "the room code",
+    "quizTitle": "the quiz name",
+    "studentName": "your name"
   },
   "fieldTitles": {
     "setTitle": "The set name",
@@ -73,7 +78,9 @@
     "displayName": "The display name",
     "className": "The class name",
     "classDescription": "The description",
-    "folderName": "The folder name"
+    "folderName": "The folder name",
+    "quizTitle": "Quiz name",
+    "studentName": "Name"
   },
   "dailyGoalInvalid": "Daily goal must be 10, 20 or 50 XP."
 }

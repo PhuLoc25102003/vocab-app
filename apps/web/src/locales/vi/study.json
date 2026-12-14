@@ -134,7 +134,12 @@
     "inputPlaceholder": "Nhập từ tương ứng…",
     "jumpTo": "Câu hỏi",
     "imageAlt": "Ảnh minh hoạ",
-    "allAnswered": "Đã trả lời tất cả các câu!"
+    "allAnswered": "Đã trả lời tất cả các câu!",
+    "badgeDictation": "Nghe viết",
+    "badgeCloze": "Điền vào câu",
+    "dictationPrompt": "Nghe và gõ lại từ",
+    "hint": "Nghĩa: {{hint}}",
+    "listenQuestion": "Nghe câu {{number}}"
   },
   "write": {
     "imageAlt": "Ảnh minh hoạ cho nghĩa"

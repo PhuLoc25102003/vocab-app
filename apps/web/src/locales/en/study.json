@@ -134,7 +134,12 @@
     "inputPlaceholder": "Type the corresponding term…",
     "jumpTo": "Questions",
     "imageAlt": "Illustration",
-    "allAnswered": "All questions answered!"
+    "allAnswered": "All questions answered!",
+    "badgeDictation": "Dictation",
+    "badgeCloze": "Fill in the sentence",
+    "dictationPrompt": "Listen and type the word",
+    "hint": "Meaning: {{hint}}",
+    "listenQuestion": "Listen to question {{number}}"
   },
   "write": {
     "imageAlt": "Illustration for the meaning"

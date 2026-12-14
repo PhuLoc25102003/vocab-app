@@ -62,7 +62,12 @@
     "REQUEST_ERROR": "Yêu cầu bị lỗi. Hãy thử lại.",
     "INTERNAL_ERROR": "Máy chủ gặp lỗi. Hãy thử lại sau.",
     "SERVICE_UNAVAILABLE": "Dịch vụ đang bận. Hãy thử lại sau.",
-    "DB_UNAVAILABLE": "Dịch vụ đang bận. Hãy thử lại sau."
+    "DB_UNAVAILABLE": "Dịch vụ đang bận. Hãy thử lại sau.",
+    "QUIZ_NOT_FOUND": "Không tìm thấy phòng kiểm tra.",
+    "QUIZ_CLOSED": "Phòng kiểm tra đã đóng.",
+    "QUIZ_NAME_TAKEN": "Tên này đã có trong phòng. Hãy thêm họ hoặc lớp, hoặc nhờ giáo viên xoá lượt làm cũ.",
+    "QUIZ_FULL": "Phòng đã đủ người.",
+    "QUIZ_ENTRY_NOT_FOUND": "Lượt làm bài này không còn."
   },
   "globalErrorTitle": "Đã có lỗi xảy ra",
   "globalErrorDesc": "Hãy thử lại. Nếu vẫn lỗi, tải lại trang sau ít phút."

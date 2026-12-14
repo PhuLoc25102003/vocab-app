@@ -8,6 +8,7 @@ import study from '@/locales/vi/study.json';
 import sets from '@/locales/vi/sets.json';
 import explore from '@/locales/vi/explore.json';
 import streak from '@/locales/vi/streak.json';
+import quiz from '@/locales/vi/quiz.json';
 import errors from '@/locales/vi/errors.json';
 import validation from '@/locales/vi/validation.json';
 
@@ -23,6 +24,7 @@ export const vi = {
   sets,
   explore,
   streak,
+  quiz,
   errors,
   validation,
 } as const;
