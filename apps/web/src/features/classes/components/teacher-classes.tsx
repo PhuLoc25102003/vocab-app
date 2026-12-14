@@ -369,7 +369,7 @@ export function TeacherClasses() {
       <PageHeader
         title={t('page.title')}
         primaryAction={
-          <div className="flex flex-col items-end gap-2 sm:flex-row">
+          <>
             <Button asChild variant="secondary">
               <Link href="/classes/quizzes">
                 <ClipboardCheck aria-hidden className="size-4" />
@@ -380,7 +380,7 @@ export function TeacherClasses() {
               <Plus aria-hidden className="size-4" />
               {t('teacher.createTitle')}
             </Button>
-          </div>
+          </>
         }
       />
       <CreateClassDialog open={creating} onOpenChange={setCreating} />

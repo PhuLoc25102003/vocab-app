@@ -57,7 +57,7 @@
   },
   "share": {
     "title": "Invite students",
-    "hint": "Scan the QR or go to {{address}} and enter the code",
+    "hint": "Scan the QR or open this address:",
     "qrAlt": "QR code for room {{code}}",
     "project": "Show full size",
     "send": "Send link",

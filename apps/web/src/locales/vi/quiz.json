@@ -57,7 +57,7 @@
   },
   "share": {
     "title": "Mời học sinh vào phòng",
-    "hint": "Quét QR hoặc vào {{address}} rồi nhập mã",
+    "hint": "Quét QR hoặc mở địa chỉ này:",
     "qrAlt": "Mã QR vào phòng {{code}}",
     "project": "Chiếu lên bảng",
     "send": "Gửi link",
