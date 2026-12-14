@@ -78,7 +78,9 @@
     "limit": "A set can have at most {{max}} cards.",
     "removeTitle": "Delete card {{number}}?",
     "removeDescription": "The card and its progress will be removed from the set when you save.",
-    "removeConfirm": "Delete card"
+    "removeConfirm": "Delete card",
+    "pasteHint": "Add images faster: take a screenshot or copy an image, then press Ctrl+V inside a card. Only use images you have the right to use.",
+    "pasteHintTouch": "Add images faster: press and hold an image on the web, copy it, then tap the card's image box to paste. Only use images you have the right to use."
   },
   "image": {
     "type": "Only PNG, JPEG or WebP images are accepted.",
@@ -88,20 +90,19 @@
     "alt": "Image for card {{number}}",
     "changeFor": "Change image for card {{number}}",
     "addFor": "Add image for card {{number}}",
-    "uploadFor": "Upload from device for card {{number}}",
     "searchFor": "Search image for card {{number}}",
     "searchAnotherFor": "Search another image for card {{number}}",
     "searchOnline": "Search image",
     "searchAnother": "Find another image",
     "uploading": "Uploading image",
     "uploadFromDevice": "Upload from device",
-    "uploadFile": "Upload from device",
     "change": "Change image",
     "add": "Add image",
     "removeFor": "Remove the image from card {{number}}",
     "remove": "Remove image",
-    "rules": "PNG, JPEG or WebP, up to 15 MB. Large images are resized automatically.",
-    "rulesWithSearch": "Find free images on Unsplash/Pixabay or upload a PNG, JPEG or WebP up to 15 MB (large images are resized automatically).",
+    "paste": "Paste image",
+    "clipboardEmpty": "No copied image found. Take a screenshot or copy an image, then try again.",
+    "clipboardBlocked": "The browser blocked access to the copied image. Allow it when asked, press Ctrl+V, or upload from your device.",
     "searchTitle": "Search illustration",
     "searchDescription": "Search and select photos for vocabulary from Unsplash or Pixabay",
     "searchPlaceholder": "Enter keyword (e.g. apple, school)...",
@@ -372,10 +373,9 @@
   },
   "cover": {
     "label": "Cover image (optional)",
-    "hint": "A picture of the topic, shown in lists and on the set page.",
     "alt": "Set cover image",
-    "search": "Find a cover",
-    "remove": "Remove cover"
+    "add": "Add cover image",
+    "change": "Change cover image"
   },
   "learners": {
     "title": "People who studied this set",

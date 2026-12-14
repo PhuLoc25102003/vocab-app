@@ -21,6 +21,7 @@ import { Button } from '@/components/ui/button';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import { getUploadConfig, uploadKeys } from '@/lib/uploads';
 import { CardImageField } from './card-image-field';
+import { PasteHint } from './paste-hint';
 import { translateValidation } from '@/lib/validation-message';
 import { useTranslation } from 'react-i18next';
 
@@ -110,6 +111,11 @@ export function CardFields({ control, register, setFocus, errors }: CardFieldsPr
           {t('cards.title')} <span className="tabular-nums">({fields.length})</span>
         </h2>
         <p className="text-small text-text-muted">{t('cards.hint')}</p>
+        {canUpload ? (
+          <p className="text-small text-text-muted">
+            <PasteHint keyboard={t('cards.pasteHint')} touch={t('cards.pasteHintTouch')} />
+          </p>
+        ) : null}
       </div>
       {listError ? (
         <p role="alert" className="text-small text-danger">
@@ -132,6 +138,7 @@ export function CardFields({ control, register, setFocus, errors }: CardFieldsPr
               <li
                 key={field.key}
                 data-card={index}
+                data-image-paste
                 aria-labelledby={titleId}
                 className="flex flex-col gap-3 rounded-xl border border-border-strong/50 bg-surface p-4 shadow-2xs [contain-intrinsic-size:auto_260px] [content-visibility:auto]"
               >
@@ -170,32 +177,36 @@ export function CardFields({ control, register, setFocus, errors }: CardFieldsPr
                     </Button>
                   </div>
                 </div>
-                <div className="grid items-start gap-3 sm:grid-cols-2">
-                  <FormField
-                    label={t('cards.term')}
-                    error={cardErrors?.term?.message}
-                    {...register(`cards.${index}.term`)}
-                  />
-                  <TextareaField
-                    label={t('cards.definition')}
-                    rows={1}
-                    className="h-11 min-h-11 leading-snug"
-                    error={cardErrors?.definition?.message}
-                    {...register(`cards.${index}.definition`)}
-                  />
-                  <FormField
-                    label={t('cards.phonetic')}
-                    className="font-phonetic"
-                    error={cardErrors?.phonetic?.message}
-                    {...register(`cards.${index}.phonetic`)}
-                  />
-                  <TextareaField
-                    label={t('cards.example')}
-                    rows={1}
-                    className="h-11 min-h-11 leading-snug"
-                    error={cardErrors?.example?.message}
-                    {...register(`cards.${index}.example`)}
-                  />
+                <div className="flex flex-col gap-3 md:flex-row md:gap-4">
+                  <div className="grid min-w-0 flex-1 items-start gap-3 sm:grid-cols-2">
+                    <FormField
+                      label={t('cards.term')}
+                      required
+                      error={cardErrors?.term?.message}
+                      {...register(`cards.${index}.term`)}
+                    />
+                    <TextareaField
+                      label={t('cards.definition')}
+                      required
+                      rows={1}
+                      className="h-11 min-h-11 leading-snug"
+                      error={cardErrors?.definition?.message}
+                      {...register(`cards.${index}.definition`)}
+                    />
+                    <FormField
+                      label={t('cards.phonetic')}
+                      className="font-phonetic"
+                      error={cardErrors?.phonetic?.message}
+                      {...register(`cards.${index}.phonetic`)}
+                    />
+                    <TextareaField
+                      label={t('cards.example')}
+                      rows={1}
+                      className="h-11 min-h-11 leading-snug"
+                      error={cardErrors?.example?.message}
+                      {...register(`cards.${index}.example`)}
+                    />
+                  </div>
                   {imagesEnabled ? (
                     <CardImageField
                       control={control}
