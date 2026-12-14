@@ -65,7 +65,7 @@ async function doWriting(page: Page) {
     const shown = await page.locator('p.text-h1').filter({ visible: true }).innerText();
     const card = cards.find((item) => item.definition === shown.trim());
     await page.getByLabel('Nhập từ').fill(card?.term ?? '');
-    await page.getByRole('button', { name: 'Kiểm tra' }).click();
+    await page.getByRole('button', { name: 'Kiểm tra', exact: true }).click();
     await page.getByRole('button', { name: 'Câu tiếp theo' }).click();
   }
 }
