@@ -1,6 +1,7 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { flushSync } from 'react-dom';
 import { BRAND_COLORS } from './brand';
 import { DARK_MODE_QUERY, THEME_STORAGE_KEY, type Theme } from './theme';
 
@@ -81,6 +82,37 @@ function setTheme(theme: Theme): void {
     // Không lưu được thì lựa chọn chỉ có tác dụng trong phiên hiện tại.
   }
   syncTheme();
+}
+
+/** Lần đổi mới nhất: bấm liên tiếp thì lần trước không được gỡ dấu hiệu của lần sau. */
+let changing: object | null = null;
+
+/**
+ * Đổi giao diện, màu mới mở ra thành hình tròn từ giữa `origin` (nút vừa bấm). Trình duyệt chưa có
+ * View Transitions hoặc người dùng giảm chuyển động thì đổi ngay.
+ */
+export async function revealTheme(theme: Theme, origin: Element): Promise<void> {
+  const root = document.documentElement;
+  const isStill = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (isStill || typeof document.startViewTransition !== 'function') {
+    setTheme(theme);
+    return;
+  }
+  const { left, top, width, height } = origin.getBoundingClientRect();
+  root.style.setProperty('--theme-x', `${left + width / 2}px`);
+  root.style.setProperty('--theme-y', `${top + height / 2}px`);
+  root.dataset.themeChanging = '';
+  const turn = {};
+  changing = turn;
+  try {
+    // `flushSync`: icon của nút đổi xong trước khi trình duyệt chụp trang mới.
+    await document.startViewTransition(() => flushSync(() => setTheme(theme))).finished;
+  } finally {
+    if (changing === turn) {
+      changing = null;
+      delete root.dataset.themeChanging;
+    }
+  }
 }
 
 export function useTheme(): { theme: Theme; setTheme: (theme: Theme) => void } {

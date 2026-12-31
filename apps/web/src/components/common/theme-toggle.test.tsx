@@ -42,6 +42,48 @@ describe('ThemeToggle', () => {
     expect(localStorage.getItem(THEME_STORAGE_KEY)).toBe('light');
   });
 
+  it('màu mới mở ra từ nút vừa bấm, bấm liên tiếp vẫn đúng giao diện và gỡ dấu hiệu khi xong', async () => {
+    const root = document.documentElement;
+    const done: (() => void)[] = [];
+    const start = vi.fn((change: () => void) => {
+      change();
+      return { finished: new Promise<void>((resolve) => done.push(resolve)) };
+    });
+    Object.assign(document, { startViewTransition: start });
+    try {
+      render(<ThemeToggle />);
+      const button = screen.getByRole('button', { name: 'Giao diện tối' });
+      await userEvent.click(button);
+      expect(root).toHaveClass('dark');
+      expect(root.style.getPropertyValue('--theme-x')).toBe('0px');
+
+      await userEvent.click(button);
+      expect(root).not.toHaveClass('dark');
+      expect(start).toHaveBeenCalledTimes(2);
+
+      await act(async () => done[0]?.());
+      expect(root).toHaveAttribute('data-theme-changing');
+      await act(async () => done[1]?.());
+      expect(root).not.toHaveAttribute('data-theme-changing');
+    } finally {
+      Reflect.deleteProperty(document, 'startViewTransition');
+    }
+  });
+
+  it('giảm chuyển động thì đổi ngay, không chạy hiệu ứng', async () => {
+    const start = vi.fn();
+    Object.assign(document, { startViewTransition: start });
+    mockSystemTheme(true);
+    try {
+      render(<ThemeToggle />);
+      await userEvent.click(screen.getByRole('button', { name: 'Giao diện tối' }));
+      expect(document.documentElement).toHaveClass('dark');
+      expect(start).not.toHaveBeenCalled();
+    } finally {
+      Reflect.deleteProperty(document, 'startViewTransition');
+    }
+  });
+
   it('cập nhật khi tab khác đổi giao diện', () => {
     render(<ThemeToggle />);
 
