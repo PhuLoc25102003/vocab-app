@@ -108,7 +108,7 @@ export function MemberResults({ classId, userId }: { classId: string; userId: st
   };
 
   const go = (patch: { status?: Group; q?: string; page?: number }) => {
-    router.push(hrefFor({ page: 1, ...patch }));
+    router.push(hrefFor({ page: 1, ...patch }), { scroll: false });
   };
 
   if (member.isPending || results.isPending) {
@@ -251,7 +251,6 @@ export function MemberResults({ classId, userId }: { classId: string; userId: st
             count={rows.length}
             toolbar={
               <ListToolbar
-                key={q}
                 tabs={[
                   {
                     label: t('memberResults.all'),

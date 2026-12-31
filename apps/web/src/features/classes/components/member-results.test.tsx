@@ -157,7 +157,9 @@ describe('MemberResults', () => {
     const searchInput = await screen.findByRole('searchbox', { name: 'Tìm bài theo tên bộ từ' });
     await userEvent.type(searchInput, 'Unit 1{enter}');
 
-    expect(navigation.push).toHaveBeenCalledWith('/classes/c1/members/u1?q=Unit+1');
+    expect(navigation.push).toHaveBeenCalledWith('/classes/c1/members/u1?q=Unit+1', {
+      scroll: false,
+    });
   });
 
   it('lớp chưa giao bài thì báo trống', async () => {

@@ -192,7 +192,7 @@ function Matrix({ classId, data }: { classId: string; data: Progress }) {
           <tr>
             <th
               scope="col"
-              className="sticky left-0 z-10 border-b border-border bg-surface px-4 py-2 text-left font-semibold sm:px-2"
+              className="sticky left-0 z-10 border-b border-border bg-surface-solid px-4 py-2 text-left font-semibold sm:px-2"
             >
               {t('classProgress.student')}
             </th>
@@ -223,7 +223,7 @@ function Matrix({ classId, data }: { classId: string; data: Progress }) {
             <tr key={student.userId} className="hover:bg-primary-soft">
               <th
                 scope="row"
-                className="sticky left-0 z-10 max-w-32 border-b border-border bg-surface px-4 py-1 text-left font-medium sm:max-w-48 sm:px-2"
+                className="sticky left-0 z-10 max-w-32 border-b border-border bg-surface-solid px-4 py-1 text-left font-medium sm:max-w-48 sm:px-2"
               >
                 <Link
                   href={`/classes/${classId}/members/${student.userId}` as Route}

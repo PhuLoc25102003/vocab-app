@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { paginationSchema, quizMark, type QuizRoom } from '@vocab/shared';
 import { ChevronRight, Plus } from 'lucide-react';
 import type { Route } from 'next';
@@ -78,7 +78,11 @@ export function QuizList() {
     .catch(1)
     .parse(useSearchParams().get('page') ?? undefined);
   const [creating, setCreating] = useState(false);
-  const rooms = useQuery({ queryKey: quizKeys.list(page), queryFn: () => listQuizRooms(page) });
+  const rooms = useQuery({
+    queryKey: quizKeys.list(page),
+    queryFn: () => listQuizRooms(page),
+    placeholderData: keepPreviousData,
+  });
 
   let body;
   if (rooms.isPending) body = <QuizzesLoading />;
@@ -119,6 +123,7 @@ export function QuizList() {
       <ListPanel
         title={t('list.rooms')}
         count={rooms.data?.meta.total}
+        busy={rooms.isPlaceholderData}
         footer={
           rooms.data && rooms.data.meta.total > 0 ? (
             <ListPager

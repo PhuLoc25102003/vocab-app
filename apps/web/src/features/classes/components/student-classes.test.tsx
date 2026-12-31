@@ -312,12 +312,12 @@ describe('StudentClasses', () => {
       screen.getByRole('searchbox', { name: 'Tìm theo tên bộ từ' }),
       'unit{Enter}',
     );
-    expect(navigation.push).toHaveBeenLastCalledWith('/classes?q=unit');
+    expect(navigation.push).toHaveBeenLastCalledWith('/classes?q=unit', { scroll: false });
     await screen.findByRole('option', { name: '10A1' });
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Lọc theo lớp' }), 'c1');
-    expect(navigation.push).toHaveBeenLastCalledWith('/classes?class=c1');
+    expect(navigation.push).toHaveBeenLastCalledWith('/classes?class=c1', { scroll: false });
     await userEvent.type(screen.getByRole('searchbox', { name: 'Tìm lớp theo tên' }), '10a{Enter}');
-    expect(navigation.push).toHaveBeenLastCalledWith('/classes?bpage=3&cq=10a');
+    expect(navigation.push).toHaveBeenLastCalledWith('/classes?bpage=3&cq=10a', { scroll: false });
     navigation.params = new URLSearchParams();
   });
 

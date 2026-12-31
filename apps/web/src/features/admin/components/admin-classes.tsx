@@ -17,7 +17,13 @@ import {
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { DataTableContainer, DataTableHeader, DataTableRow } from '@/components/common/data-table';
+import {
+  DataTableContainer,
+  DataTableHeader,
+  DataTableRow,
+  TABLE_ROW_CLASS,
+  tableCols,
+} from '@/components/common/data-table';
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
 import { ListNoMatch, ListPager, ListPanel } from '@/components/common/list-panel';
@@ -96,7 +102,7 @@ function TeacherClassRow({ item }: { item: AdminClassItem }) {
 
   return (
     <div className="rounded-xl border border-border bg-surface p-3">
-      <div style={{ gridTemplateColumns: CLASS_GRID }} className="grid items-center gap-4">
+      <div style={tableCols(CLASS_GRID)} className={TABLE_ROW_CLASS}>
         {/* Tên lớp */}
         <div className="min-w-0">
           <span className="font-semibold text-text text-body truncate block" title={item.name}>
@@ -173,9 +179,10 @@ function TeacherClassRow({ item }: { item: AdminClassItem }) {
           {item.members.length === 0 ? (
             <p className="py-1 text-small text-text-muted">{t('classes.noStudents')}</p>
           ) : (
-            <DataTableContainer minWidth="min-w-[600px]">
+            <DataTableContainer minWidth={600}>
               <DataTableHeader
                 gridTemplateColumns={CLASS_STUDENT_GRID}
+                className="static"
                 columns={[
                   { label: t('classes.thStudent') },
                   { label: t('classes.thEmail') },
@@ -191,8 +198,8 @@ function TeacherClassRow({ item }: { item: AdminClassItem }) {
                   return (
                     <div
                       key={member.id}
-                      style={{ gridTemplateColumns: CLASS_STUDENT_GRID }}
-                      className="grid items-center gap-3 py-2 text-small"
+                      style={tableCols(CLASS_STUDENT_GRID)}
+                      className={cn(TABLE_ROW_CLASS, 'gap-y-1 py-2 text-small')}
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <UserAvatar
@@ -230,8 +237,8 @@ function TeacherRow({ teacher }: { teacher: AdminTeacherItem }) {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <li className="flex flex-col border-b border-border py-3 last:border-b-0 px-3 transition-colors duration-fast hover:bg-primary-soft/50">
-      <div style={{ gridTemplateColumns: TEACHER_GRID }} className="grid items-center gap-4">
+    <li className="flex flex-col border-b border-border py-3 last:border-b-0 lg:px-3 transition-colors duration-fast hover:bg-primary-soft/50">
+      <div style={tableCols(TEACHER_GRID)} className={TABLE_ROW_CLASS}>
         {/* Cột 1: Thông tin Giáo viên */}
         <div className="flex items-center gap-3 min-w-0">
           <UserAvatar
@@ -296,9 +303,10 @@ function TeacherRow({ teacher }: { teacher: AdminTeacherItem }) {
           {teacher.classes.length === 0 ? (
             <p className="py-2 text-small text-text-muted">{t('classes.noClassesForTeacher')}</p>
           ) : (
-            <DataTableContainer minWidth="min-w-[960px]">
+            <DataTableContainer minWidth={960}>
               <DataTableHeader
                 gridTemplateColumns={CLASS_GRID}
+                className="static"
                 columns={[
                   { label: t('classes.thClassName') },
                   { label: t('classes.thJoinCode') },
@@ -689,7 +697,7 @@ export function AdminClasses() {
             />
           )
         ) : (
-          <DataTableContainer minWidth="min-w-[710px]">
+          <DataTableContainer minWidth={710}>
             <DataTableHeader
               gridTemplateColumns={TEACHER_GRID}
               columns={[
@@ -799,7 +807,7 @@ export function AdminClasses() {
             />
           )
         ) : (
-          <DataTableContainer minWidth="min-w-[940px]">
+          <DataTableContainer minWidth={940}>
             <DataTableHeader
               gridTemplateColumns={UNASSIGNED_GRID}
               columns={[

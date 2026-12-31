@@ -117,7 +117,9 @@ describe('AdminUsers', () => {
     const search = screen.getByRole('searchbox', { name: 'Tìm theo email hoặc tên' });
     await userEvent.clear(search);
     await userEvent.type(search, 'lan{Enter}');
-    expect(navigation.push).toHaveBeenCalledWith('/admin/users?q=lan&role=TEACHER');
+    expect(navigation.push).toHaveBeenCalledWith('/admin/users?q=lan&role=TEACHER', {
+      scroll: false,
+    });
   });
 
   it('lọc theo trạng thái và vai trò, bỏ qua giá trị sai trên URL', async () => {
@@ -143,9 +145,13 @@ describe('AdminUsers', () => {
       screen.getByRole('combobox', { name: 'Lọc theo vai trò' }),
       'TEACHER',
     );
-    expect(navigation.push).toHaveBeenCalledWith('/admin/users?role=TEACHER&status=locked');
+    expect(navigation.push).toHaveBeenCalledWith('/admin/users?role=TEACHER&status=locked', {
+      scroll: false,
+    });
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Sắp xếp' }), 'displayName');
-    expect(navigation.push).toHaveBeenCalledWith('/admin/users?status=locked&sort=displayName');
+    expect(navigation.push).toHaveBeenCalledWith('/admin/users?status=locked&sort=displayName', {
+      scroll: false,
+    });
   });
 
   it('báo không có quyền khi API trả 403', async () => {

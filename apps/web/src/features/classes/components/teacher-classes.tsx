@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   classListQuerySchema,
   type ClassSort,
@@ -150,7 +150,7 @@ function ClassRow({ item }: { item: ClassListItem }) {
     <DataTableRow
       as="li"
       gridTemplateColumns={TEACHER_CLASS_GRID}
-      className="relative items-center gap-4 py-3 hover:bg-primary-soft sm:px-3"
+      className="relative hover:bg-primary-soft"
     >
       <DataTableCell className="flex min-w-0 items-center gap-3">
         <span
@@ -227,11 +227,12 @@ function ClassList({ view }: { view: ClassesView }) {
   const { t } = useTranslation('classes');
   const router = useRouter();
   const go = (patch: Partial<ClassesView>) =>
-    router.push(classesHref({ ...view, page: 1, ...patch }));
+    router.push(classesHref({ ...view, page: 1, ...patch }), { scroll: false });
   const classes = useQuery({
     queryKey: classKeys.list(view.archived, view.page, view.q, view.sort),
     queryFn: () =>
       listClasses(view.archived, view.page, { q: view.q || undefined, sort: view.sort }),
+    placeholderData: keepPreviousData,
   });
   const total = classes.data?.meta.total;
 
@@ -263,7 +264,7 @@ function ClassList({ view }: { view: ClassesView }) {
     }
   } else {
     body = (
-      <DataTableContainer minWidth="min-w-[900px]">
+      <DataTableContainer minWidth={900}>
         <DataTableHeader
           gridTemplateColumns={TEACHER_CLASS_GRID}
           columns={[
@@ -290,9 +291,9 @@ function ClassList({ view }: { view: ClassesView }) {
     <ListPanel
       title={t(view.archived ? 'teacher.archived' : 'teacher.active')}
       count={total}
+      busy={classes.isPlaceholderData}
       toolbar={
         <ListToolbar
-          key={view.q}
           tabs={[false, true].map((archived) => ({
             label: t(archived ? 'teacher.archivedTab' : 'teacher.activeTab'),
             href: classesHref({ ...view, archived, page: 1 }),

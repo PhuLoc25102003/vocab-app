@@ -1,6 +1,6 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ASSIGNMENT_WINDOWS, type AssignmentWindow, type ClassAssignment } from '@vocab/shared';
 import {
   CalendarClock,
@@ -104,7 +104,7 @@ function TeacherAssignmentRow({
     <DataTableRow
       as="li"
       gridTemplateColumns={ASSIGNMENT_GRID}
-      className="relative items-center gap-4 py-3 hover:bg-primary-soft sm:px-3"
+      className="relative hover:bg-primary-soft"
     >
       <DataTableCell className="flex min-w-0 flex-col">
         <Link
@@ -198,7 +198,7 @@ export function ClassAssignments({
   const [assigning, setAssigning] = useState(false);
   const [now] = useState(() => Date.now());
   const go = (patch: Partial<AssignmentsView>) =>
-    router.push(hrefFor({ ...view, page: 1, ...patch }));
+    router.push(hrefFor({ ...view, page: 1, ...patch }), { scroll: false });
   const filter: AssignmentFilter = {
     status: view.status,
     q: view.q || undefined,
@@ -207,6 +207,7 @@ export function ClassAssignments({
   const assignments = useQuery({
     queryKey: classKeys.assignmentsPage(classId, view.page, filter),
     queryFn: () => listAssignments(classId, view.page, filter),
+    placeholderData: keepPreviousData,
   });
 
   let body;
@@ -243,7 +244,7 @@ export function ClassAssignments({
     }
   } else {
     body = (
-      <DataTableContainer minWidth="min-w-[900px]">
+      <DataTableContainer minWidth={900}>
         <DataTableHeader
           gridTemplateColumns={ASSIGNMENT_GRID}
           columns={[
@@ -268,6 +269,7 @@ export function ClassAssignments({
     <ListPanel
       title={t('assignments.title')}
       count={assignments.data?.meta.total}
+      busy={assignments.isPlaceholderData}
       actions={
         archived ? null : (
           <Button onClick={() => setAssigning(true)}>
@@ -278,7 +280,6 @@ export function ClassAssignments({
       }
       toolbar={
         <ListToolbar
-          key={view.q}
           tabs={ASSIGNMENT_WINDOWS.map((status) => ({
             label: t(`assignments.${status}`),
             href: hrefFor({ ...view, status, page: 1 }),

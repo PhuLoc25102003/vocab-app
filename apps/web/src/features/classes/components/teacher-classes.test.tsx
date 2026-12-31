@@ -38,11 +38,13 @@ const page = (data: ClassListItem[]) => ({
 
 function renderPage() {
   const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  render(
+  const tree = () => (
     <QueryClientProvider client={client}>
       <TeacherClasses />
-    </QueryClientProvider>,
+    </QueryClientProvider>
   );
+  const { rerender } = render(tree());
+  return { rerender: () => rerender(tree()) };
 }
 
 describe('TeacherClasses', () => {
@@ -91,13 +93,34 @@ describe('TeacherClasses', () => {
       screen.getByRole('combobox', { name: 'Sắp xếp lớp' }),
       '-memberCount',
     );
-    expect(navigation.push).toHaveBeenLastCalledWith('/classes?archived=1&q=10a&sort=-memberCount');
+    expect(navigation.push).toHaveBeenLastCalledWith(
+      '/classes?archived=1&q=10a&sort=-memberCount',
+      { scroll: false },
+    );
     const search = screen.getByRole('searchbox', { name: 'Tìm lớp theo tên' });
     await userEvent.clear(search);
     await userEvent.type(search, 'toán{Enter}');
     expect(navigation.push).toHaveBeenLastCalledWith(
       `/classes?archived=1&q=${encodeURIComponent('toán')}&sort=name`,
+      { scroll: false },
     );
+  });
+
+  it('kết quả tìm về thì ô tìm vẫn giữ con trỏ, đang chờ thì danh sách cũ còn nguyên', async () => {
+    vi.mocked(listClasses).mockResolvedValue(page([klass()]));
+    const view = renderPage();
+    await screen.findByRole('list', { name: 'Lớp đang dạy' });
+    const search = screen.getByRole('searchbox', { name: 'Tìm lớp theo tên' });
+    await userEvent.type(search, '10a{Enter}');
+
+    vi.mocked(listClasses).mockReturnValue(new Promise(() => undefined));
+    navigation.params = new URLSearchParams('q=10a');
+    view.rerender();
+
+    expect(listClasses).toHaveBeenLastCalledWith(false, 1, { q: '10a', sort: '-createdAt' });
+    expect(screen.getByRole('searchbox', { name: 'Tìm lớp theo tên' })).toHaveFocus();
+    const list = screen.getByRole('list', { name: 'Lớp đang dạy' });
+    expect(list.closest('[aria-busy="true"]')).not.toBeNull();
   });
 
   it('tìm không ra lớp thì cho xoá bộ lọc', async () => {

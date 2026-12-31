@@ -137,12 +137,16 @@ describe('ClassAssignments', () => {
       screen.getByRole('searchbox', { name: 'Tìm theo tên bộ từ' }),
       'unit{Enter}',
     );
-    expect(navigation.push).toHaveBeenLastCalledWith('/x?s=closed&q=unit&o=due&p=1');
+    expect(navigation.push).toHaveBeenLastCalledWith('/x?s=closed&q=unit&o=due&p=1', {
+      scroll: false,
+    });
     await userEvent.selectOptions(
       screen.getByRole('combobox', { name: 'Sắp xếp bài đã giao' }),
       '-createdAt',
     );
-    expect(navigation.push).toHaveBeenLastCalledWith('/x?s=closed&q=&o=-createdAt&p=1');
+    expect(navigation.push).toHaveBeenLastCalledWith('/x?s=closed&q=&o=-createdAt&p=1', {
+      scroll: false,
+    });
   });
 
   it('tìm không ra bài thì cho xoá bộ lọc', async () => {

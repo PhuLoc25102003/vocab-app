@@ -257,6 +257,7 @@ function TabLink({ href, current, children }: { href: Route; current: boolean; c
   return (
     <Link
       href={href}
+      scroll={false}
       aria-current={current ? 'page' : undefined}
       className="glass-button-ghost relative isolate inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-4 font-medium text-text-muted hover:text-text aria-[current=page]:text-primary"
     >
@@ -374,7 +375,6 @@ export function ClassDetail({ id }: { id: string }) {
         />
       ) : (
         <ClassMembers
-          key={`${memberQuery}:${memberSort}`}
           klass={klass.data}
           page={page}
           query={memberQuery}
@@ -382,7 +382,9 @@ export function ClassDetail({ id }: { id: string }) {
           hrefFor={(next) =>
             classHref({ tab: 'students', page: next, q: memberQuery, sort: memberSort })
           }
-          onSearch={({ q, sort }) => router.push(classHref({ tab: 'students', q, sort }))}
+          onSearch={({ q, sort }) =>
+            router.push(classHref({ tab: 'students', q, sort }), { scroll: false })
+          }
           clearHref={classHref({ tab: 'students' })}
         />
       )}

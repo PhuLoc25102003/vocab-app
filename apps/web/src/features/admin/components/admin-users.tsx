@@ -1,6 +1,6 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ADMIN_USER_SORTS,
   adminUserQuerySchema,
@@ -373,10 +373,11 @@ export function AdminUsers() {
   const searchParams = useSearchParams();
   const view = readView(new URLSearchParams(searchParams.toString()));
   const go = (patch: Partial<AdminUsersView>) =>
-    router.push(usersHref({ ...view, page: 1, ...patch }));
+    router.push(usersHref({ ...view, page: 1, ...patch }), { scroll: false });
   const users = useQuery({
     queryKey: adminKeys.userList(view),
     queryFn: () => listAdminUsers(view),
+    placeholderData: keepPreviousData,
   });
   useLivePresence();
 
@@ -407,7 +408,7 @@ export function AdminUsers() {
     );
   } else {
     body = (
-      <DataTableContainer minWidth="min-w-[980px]">
+      <DataTableContainer minWidth={980}>
         <DataTableHeader
           gridTemplateColumns={USER_GRID}
           columns={[
@@ -431,9 +432,9 @@ export function AdminUsers() {
     <ListPanel
       title={t('users.list')}
       count={users.data?.meta.total}
+      busy={users.isPlaceholderData}
       toolbar={
         <ListToolbar
-          key={view.q}
           tabs={STATUS_TABS.map((status) => ({
             label: t(`users.status.${status ?? 'all'}`),
             href: usersHref({ ...view, status, page: 1 }),

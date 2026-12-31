@@ -25,8 +25,8 @@ interface ListPanelProps {
   toolbar?: ReactNode;
   /** Thường là `ListPager`. */
   footer?: ReactNode;
-  /** Tuỳ chỉnh class cho vùng thân danh sách. */
-  bodyClassName?: string;
+  /** Đang tải bộ lọc hoặc trang mới: dữ liệu cũ ở nguyên chỗ và mờ đi, khung không sập. */
+  busy?: boolean;
   children: ReactNode;
 }
 
@@ -36,7 +36,7 @@ export function ListPanel({
   actions,
   toolbar,
   footer,
-  bodyClassName,
+  busy = false,
   children,
 }: ListPanelProps) {
   const { i18n } = useTranslation();
@@ -60,10 +60,12 @@ export function ListPanel({
         </div>
         {toolbar}
       </div>
+      {/* Không đặt chiều cao hay vùng cuộn riêng: con trỏ nằm trên bảng thì trang vẫn cuộn. */}
       <div
+        aria-busy={busy}
         className={cn(
-          'flex min-w-0 flex-col px-4 pt-0 pb-2 lg:min-h-[260px] lg:max-h-[calc(100dvh-280px)] lg:overflow-y-auto lg:overscroll-contain',
-          bodyClassName,
+          'flex min-w-0 flex-col px-4 pb-2 transition-opacity duration-fast ease-standard',
+          busy && 'opacity-60',
         )}
       >
         {children}
@@ -120,17 +122,18 @@ export function ListToolbar({ tabs, search, filters }: ListToolbarProps) {
     search?.onSearch(draft.trim());
   };
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
       {tabs ? (
         <nav
           aria-label={t('list.statusFilter')}
-          className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 sm:flex-wrap"
+          className="flex max-w-full items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 sm:flex-wrap"
         >
           <GlassTabGroup>
             {tabs.map((tab) => (
               <Link
                 key={tab.key ?? `${tab.label}-${tab.href}`}
                 href={tab.href}
+                scroll={false}
                 aria-current={tab.current ? 'page' : undefined}
                 className="glass-button-ghost relative isolate inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-small font-medium text-text-muted hover:text-text aria-[current=page]:text-primary"
               >
@@ -146,7 +149,7 @@ export function ListToolbar({ tabs, search, filters }: ListToolbarProps) {
         </nav>
       ) : null}
       {search || filters ? (
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center lg:min-w-80 lg:flex-1">
           {search ? (
             <form role="search" onSubmit={submit} className="relative min-w-0 flex-1">
               <Search

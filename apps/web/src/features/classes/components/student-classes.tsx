@@ -1,6 +1,6 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ASSIGNMENT_GROUPS,
   type AssignmentGroup,
@@ -104,7 +104,7 @@ function MyAssignments({ view }: { view: ClassesView }) {
   const { t } = useTranslation('classes');
   const router = useRouter();
   const go = (patch: Partial<ClassesView>) =>
-    router.push(viewHref({ ...view, bpage: 1, ...patch }));
+    router.push(viewHref({ ...view, bpage: 1, ...patch }), { scroll: false });
   const filter: MyAssignmentFilter = {
     group: view.group,
     classId: view.classId || undefined,
@@ -114,6 +114,7 @@ function MyAssignments({ view }: { view: ClassesView }) {
   const assignments = useQuery({
     queryKey: classKeys.myAssignmentsQuery(view.bpage, filter),
     queryFn: () => listMyAssignments(view.bpage, filter),
+    placeholderData: keepPreviousData,
   });
   const classes = useQuery(joinedClassOptionsQuery);
   const filtered = Boolean(view.classId || view.q);
@@ -160,9 +161,9 @@ function MyAssignments({ view }: { view: ClassesView }) {
     <ListPanel
       title={t('student.title')}
       count={assignments.data?.meta.total}
+      busy={assignments.isPlaceholderData}
       toolbar={
         <ListToolbar
-          key={view.q}
           tabs={ASSIGNMENT_GROUPS.map((group) => ({
             label: t(`student.groups.${group}`),
             href: viewHref({ ...view, group, bpage: 1 }),
@@ -228,11 +229,7 @@ function JoinedRow({ item }: { item: JoinedClass }) {
   const leave = useMutation({ mutationFn: () => leaveClass(item.id) });
 
   return (
-    <DataTableRow
-      as="li"
-      gridTemplateColumns={JOINED_CLASS_GRID}
-      className="items-center gap-4 py-3 sm:px-3"
-    >
+    <DataTableRow as="li" gridTemplateColumns={JOINED_CLASS_GRID}>
       <DataTableCell className="flex min-w-0 flex-col">
         <span className="font-medium text-text truncate" title={item.name}>
           {item.name}
@@ -285,6 +282,7 @@ function JoinedClasses({ view }: { view: ClassesView }) {
   const joined = useQuery({
     queryKey: classKeys.joinedQuery(view.cpage, view.cq, JOINED_PAGE_SIZE),
     queryFn: () => listJoinedClasses(view.cpage, { q: view.cq || undefined }),
+    placeholderData: keepPreviousData,
   });
 
   let body;
@@ -313,7 +311,7 @@ function JoinedClasses({ view }: { view: ClassesView }) {
     );
   } else {
     body = (
-      <DataTableContainer minWidth="min-w-[590px]">
+      <DataTableContainer minWidth={590}>
         <DataTableHeader
           gridTemplateColumns={JOINED_CLASS_GRID}
           columns={[
@@ -335,13 +333,13 @@ function JoinedClasses({ view }: { view: ClassesView }) {
     <ListPanel
       title={t('student.joinedTitle')}
       count={joined.data?.meta.total}
+      busy={joined.isPlaceholderData}
       toolbar={
         <ListToolbar
-          key={view.cq}
           search={{
             label: t('teacher.search'),
             value: view.cq,
-            onSearch: (cq) => router.push(viewHref({ ...view, cq, cpage: 1 })),
+            onSearch: (cq) => router.push(viewHref({ ...view, cq, cpage: 1 }), { scroll: false }),
           }}
         />
       }

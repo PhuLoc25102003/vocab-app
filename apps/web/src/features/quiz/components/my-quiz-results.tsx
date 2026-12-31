@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import { paginationSchema, quizMark, type MyQuizResult } from '@vocab/shared';
 import type { Route } from 'next';
 import Link from 'next/link';
@@ -81,7 +81,7 @@ export function RecentQuizResults() {
     <ListPanel
       title={t('mine.title')}
       count={results.data?.meta.total}
-      bodyClassName="lg:min-h-0"
+
       actions={
         results.data && results.data.meta.total > RECENT ? (
           <Button asChild variant="ghost">
@@ -112,6 +112,7 @@ export function MyQuizResults() {
   const results = useQuery({
     queryKey: quizKeys.myResults(page, QUIZ_PAGE_SIZE),
     queryFn: () => listMyQuizResults(page, QUIZ_PAGE_SIZE),
+    placeholderData: keepPreviousData,
   });
 
   let body;
@@ -145,6 +146,7 @@ export function MyQuizResults() {
       <ListPanel
         title={t('mine.title')}
         count={results.data?.meta.total}
+        busy={results.isPlaceholderData}
         footer={
           results.data && results.data.meta.total > 0 ? (
             <ListPager
