@@ -440,7 +440,7 @@ Số định dạng theo locale bằng `Intl.NumberFormat`.
   - _Danh sách không có cột_: `RowLines` gồm hai hàng, tên và giá trị chính ở hàng trên, thông tin phụ và hạn hoặc ngày ở hàng dưới.
   - Tên xuống tối đa hai dòng (`ROW_TITLE_CLASS`), thông tin phụ một dòng rồi cắt. Trạng thái bình thường như "Đang hoạt động" không cần nhắc lại ở bảng người dùng, lý do khoá hoặc ẩn có hàng riêng.
   - Ngày và giờ lấy từ `lib/format-date.ts`.
-- **Tìm kiếm tức thì với Debounce 300ms:** Mọi ô tìm kiếm danh sách (`SetSearchForm`, `ListToolbar`) loại bỏ nút submit thủ công, tích hợp debounce 300ms tự động cập nhật kết quả khi gõ và ấn Enter để tìm kiếm tức thì.
+- **Tìm kiếm tức thì với Debounce 300ms:** Mọi ô tìm kiếm danh sách (`SetSearchForm`, `ListToolbar`) loại bỏ nút submit thủ công, tích hợp debounce 300ms tự động cập nhật kết quả khi gõ và ấn Enter để tìm kiếm tức thì. Cả hai dùng chung `lib/use-debounced-search.ts`: từ khoá đã gửi thì không gửi lại, nếu không người dùng bấm sang trang khác sẽ bị kéo về trang tìm.
 - **Cuộn ngang thanh tab lọc:** Các tab lọc danh mục và trạng thái (`ListToolbar`, `AdminClasses`, `ClassDetail`) sử dụng `overflow-x-auto no-scrollbar py-0.5 sm:flex-wrap` kèm `shrink-0 whitespace-nowrap`, không bao giờ bị rớt dòng lộn xộn trên màn hình hẹp.
 - **Cân đối chế độ học & Kỹ năng trên mobile:** `ReviewModePicker` chia 3 chế độ/hàng trên PC và 2 chế độ/hàng trên mobile; `StudyModeGrid` hiển thị 1 cột duy nhất trên mobile (`grid-cols-1 sm:grid-cols-2 lg:grid-cols-3`) để tránh bẻ đôi từ ngữ ("Flashca\nrd").
 - **Chuẩn hóa nút Sao chép mã lớp (`JoinCodeBadge`):** Dùng chung component dạng pill bo góc tím nhạt (`bg-primary-soft`, `text-primary`, icon `Copy` -> `Check` khi sao chép kèm toast) giữa bảng ngoài và trang chi tiết lớp học.
