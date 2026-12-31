@@ -123,10 +123,10 @@ export function UserActivityDialog({ user, tab, onTabChange }: UserActivityDialo
                 onKeyDown={(event) => onTabKey(event, index)}
                 className={cn(
                   'glass-button-ghost relative isolate inline-flex min-h-11 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-small font-medium',
-                  current === value ? 'text-primary-fg' : 'text-text-muted hover:text-text',
+                  current === value ? 'text-primary' : 'text-text-muted hover:text-text',
                 )}
               >
-                {current === value ? <GlassTabIndicator tone="tint" /> : null}
+                {current === value ? <GlassTabIndicator /> : null}
                 {value === 'activity' ? (
                   <Activity aria-hidden className="size-4" />
                 ) : (

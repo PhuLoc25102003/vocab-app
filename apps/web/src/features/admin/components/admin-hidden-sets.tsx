@@ -62,7 +62,7 @@ function SetRow({ item }: { item: AdminSetItem }) {
       <div className="flex flex-col gap-1 min-w-0">
         <Link
           href={`/sets/${item.id}` as Route}
-          className="font-semibold text-primary hover:underline truncate block"
+          className="font-semibold text-primary hover:underline truncate block max-lg:leading-[2.75rem]"
           title={item.title}
         >
           {item.title}

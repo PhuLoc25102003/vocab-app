@@ -37,7 +37,13 @@ import {
   ListToolbar,
 } from '@/components/common/list-panel';
 import { LoadingState } from '@/components/common/loading-state';
-import { Button } from '@/components/ui/button';
+import {
+  MenuItem,
+  MenuLabel,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+} from '@/components/ui/menu';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formErrorMessage } from '@/lib/form-errors';
@@ -52,6 +58,7 @@ import {
   type AdminUsersView,
 } from '../api';
 import { LockDialog } from './lock-dialog';
+import { afterMenuCloses, ROW_LEAD_CLASS, RowMenu } from './row-actions';
 import { DeleteUserDialog, RoleChangeDialog } from './user-action-dialogs';
 import { UserActivityDialog, useTimeAgo, type ActivityTab } from './user-activity-dialog';
 
@@ -89,7 +96,7 @@ function readView(params: URLSearchParams): AdminUsersView {
 }
 
 const USER_GRID =
-  'minmax(200px, 1.4fr) minmax(140px, 1fr) minmax(130px, 0.9fr) minmax(110px, 0.8fr) minmax(300px, 1.5fr)';
+  'minmax(200px, 1.4fr) minmax(140px, 1fr) minmax(130px, 0.9fr) minmax(110px, 0.8fr) 44px';
 
 function RoleBadge({ role }: { role: Role }) {
   const { t } = useTranslation('admin');
@@ -136,10 +143,16 @@ function UserRow({ user }: { user: AdminUser }) {
   const [deleting, setDeleting] = useState(false);
   const locked = user.lockedAt !== null;
 
+  const presence = user.isOnline
+    ? t('users.online')
+    : user.lastActiveAt
+      ? t('users.offlineAgo', { ago: ago(user.lastActiveAt) })
+      : t('users.offline');
+
   return (
-    <DataTableRow gridTemplateColumns={USER_GRID}>
+    <DataTableRow gridTemplateColumns={USER_GRID} className="relative">
       {/* Cột 1: Người dùng (Avatar + Tên + Email + Chỉ báo online) */}
-      <div className="flex items-center gap-3 min-w-0">
+      <div className={cn('flex min-w-0 items-center gap-3', ROW_LEAD_CLASS)}>
         <div className="relative shrink-0">
           <UserAvatar
             name={user.displayName}
@@ -150,8 +163,8 @@ function UserRow({ user }: { user: AdminUser }) {
             )}
           />
           <span
-            title={user.isOnline ? t('users.online') : t('users.offline')}
-            aria-label={user.isOnline ? t('users.online') : t('users.offline')}
+            aria-hidden
+            title={presence}
             className={cn(
               'absolute bottom-0 right-0 size-3 rounded-full border-2 border-surface',
               user.isOnline ? 'bg-success' : 'bg-border/90',
@@ -183,7 +196,7 @@ function UserRow({ user }: { user: AdminUser }) {
           <button
             type="button"
             onClick={() => setActivityTab('activity')}
-            aria-label={t('users.openActivity', { name: user.displayName })}
+            aria-label={`${presence}. ${t('users.openActivity', { name: user.displayName })}`}
             className={cn(
               'glass-button-ghost relative inline-flex w-fit cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-tiny font-medium',
               'after:absolute after:-inset-x-1 after:-inset-y-3 after:content-[""]',
@@ -197,11 +210,7 @@ function UserRow({ user }: { user: AdminUser }) {
                 user.isOnline ? 'bg-success' : 'bg-text-muted/60',
               )}
             />
-            {user.isOnline
-              ? t('users.online')
-              : user.lastActiveAt
-                ? t('users.offlineAgo', { ago: ago(user.lastActiveAt) })
-                : t('users.offline')}
+            {presence}
           </button>
         </div>
         {locked && user.lockReason ? (
@@ -217,7 +226,7 @@ function UserRow({ user }: { user: AdminUser }) {
           <button
             type="button"
             onClick={() => setActivityTab('sets')}
-            className="glass-button-ghost inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-tiny font-medium text-primary"
+            className="glass-button-ghost relative inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-tiny font-medium text-primary after:absolute after:-inset-y-2 after:inset-x-0"
             title={t('users.recentSetsCount', { count: user.recentSets.length })}
           >
             <BookOpen aria-hidden className="size-3.5 shrink-0" />
@@ -245,65 +254,42 @@ function UserRow({ user }: { user: AdminUser }) {
         ) : null}
       </div>
 
-      {/* Cột 5: Thao tác (Đổi vai trò, Khoá / Mở khoá, Xoá, căn phải). Super admin không có thao tác. */}
-      {user.isSuperAdmin ? (
-        <p className="text-right text-tiny text-text-muted">{t('superAdminHint')}</p>
-      ) : (
-        <div className="flex items-center justify-end gap-2">
-          <div className="w-32 sm:w-36 shrink-0">
-            <Select
-              aria-label={t('roleOf', { email: user.email })}
-              value={user.role}
-              className="min-h-11 text-body sm:h-9 sm:min-h-9 sm:text-small w-full"
-              onChange={(event) => {
-                const role = roleSchema.safeParse(event.target.value);
-                if (role.success && role.data !== user.role) setPendingRole(role.data);
-              }}
-            >
-              {roleSchema.options.map((role) => (
-                <option key={role} value={role}>
-                  {t(`roles.${role}`)}
-                </option>
-              ))}
-            </Select>
-          </div>
-
-          {user.role === 'ADMIN' ? (
-            <div className="w-24 shrink-0" />
-          ) : locked ? (
-            <Button
-              variant="secondary"
-              className="w-24 gap-1.5 text-small whitespace-nowrap h-9 px-3 shrink-0"
-              loading={unlock.isPending}
-              aria-label={t('unlockLabel', { email: user.email })}
-              onClick={() => unlock.mutate()}
-            >
-              <Unlock aria-hidden className="size-4 shrink-0 text-success" />
-              {t('unlock')}
-            </Button>
-          ) : (
-            <Button
-              variant="secondary"
-              className="w-24 gap-1.5 text-small whitespace-nowrap h-9 px-3 shrink-0"
-              aria-label={t('lockLabel', { email: user.email })}
-              onClick={() => setLocking(true)}
-            >
-              <Lock aria-hidden className="size-4 shrink-0 text-danger" />
-              {t('lock.button')}
-            </Button>
-          )}
-
-          <Button
-            variant="secondary"
-            size="icon"
-            className="shrink-0"
-            aria-label={t('remove.label', { email: user.email })}
-            title={t('remove.label', { email: user.email })}
-            onClick={() => setDeleting(true)}
+      {/* Cột 5: đổi vai trò, khoá, xoá gộp trong một menu. Super admin không có thao tác. */}
+      {user.isSuperAdmin ? null : (
+        <RowMenu label={t('users.actionsOf', { email: user.email })} busy={unlock.isPending}>
+          <MenuLabel>{t('users.changeRole')}</MenuLabel>
+          <MenuRadioGroup
+            value={user.role}
+            onValueChange={(value) => {
+              const role = roleSchema.safeParse(value);
+              if (role.success && role.data !== user.role) {
+                afterMenuCloses(() => setPendingRole(role.data))();
+              }
+            }}
           >
-            <Trash2 aria-hidden className="size-4 text-danger" />
-          </Button>
-        </div>
+            {roleSchema.options.map((role) => (
+              <MenuRadioItem key={role} value={role}>
+                {t(`roles.${role}`)}
+              </MenuRadioItem>
+            ))}
+          </MenuRadioGroup>
+          <MenuSeparator />
+          {user.role === 'ADMIN' ? null : locked ? (
+            <MenuItem onSelect={() => unlock.mutate()}>
+              <Unlock aria-hidden className="size-5 text-success" />
+              {t('unlock')}
+            </MenuItem>
+          ) : (
+            <MenuItem onSelect={afterMenuCloses(() => setLocking(true))}>
+              <Lock aria-hidden className="size-5 text-text-muted" />
+              {t('lock.submit')}
+            </MenuItem>
+          )}
+          <MenuItem danger onSelect={afterMenuCloses(() => setDeleting(true))}>
+            <Trash2 aria-hidden className="size-5" />
+            {t('remove.submit')}
+          </MenuItem>
+        </RowMenu>
       )}
       <LockDialog user={user} open={locking && !locked} onOpenChange={setLocking} />
       <RoleChangeDialog user={user} role={pendingRole} onClose={() => setPendingRole(null)} />
@@ -416,7 +402,7 @@ export function AdminUsers() {
             { label: t('users.thStatus') },
             { label: t('users.thRecentSets') },
             { label: t('users.thRole') },
-            { label: t('users.thAction'), align: 'right' },
+            { label: <span className="sr-only">{t('users.thAction')}</span> },
           ]}
         />
         <ul aria-label={t('users.list')} className="flex flex-col">

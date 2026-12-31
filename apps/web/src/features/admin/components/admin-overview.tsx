@@ -14,7 +14,7 @@ import {
 } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
-import { useId, useState, type ReactNode } from 'react';
+import { useId, useState, type ReactNode, type PointerEvent } from 'react';
 import { ErrorState } from '@/components/common/error-state';
 import { LoadingState } from '@/components/common/loading-state';
 import { PageHeader } from '@/components/common/page-header';
@@ -52,7 +52,7 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
 
 /**
  * Cột 30 ngày của một số đo, một màu (theo skill dataviz: hai số đo khác nhau thì hai biểu đồ
- * nhỏ, không dùng hai trục). Rê chuột hoặc focus vào cột để xem số; bảng ẩn cho trình đọc màn hình.
+ * nhỏ, không dùng hai trục). Rê chuột, chạm hoặc dùng phím mũi tên để xem số từng ngày; bảng ẩn cho trình đọc màn hình.
  */
 function DailyBars({
   title,
@@ -69,39 +69,57 @@ function DailyBars({
   const max = Math.max(1, ...points.map(({ value }) => value));
   const total = points.reduce((sum, { value }) => sum + value, 0);
   const shown = active === null ? null : points[active];
+  const current = shown ?? points.at(-1);
+  const describe = (point: { day: string; value: number }) =>
+    `${formatShortDate(point.day, i18n.language)}: ${formatNum(point.value, i18n.language)} ${unit}`;
+  const pick = (event: PointerEvent<HTMLDivElement>) => {
+    const box = event.currentTarget.getBoundingClientRect();
+    if (box.width === 0) return;
+    const index = Math.floor(((event.clientX - box.left) / box.width) * points.length);
+    setActive(Math.min(points.length - 1, Math.max(0, index)));
+  };
   return (
     <figure className="flex min-w-0 flex-col gap-2">
       <figcaption className="flex flex-wrap items-baseline justify-between gap-x-3">
         <span className="font-semibold">{title}</span>
         <span className="text-small text-text-muted tabular-nums">
-          {shown
-            ? `${formatShortDate(shown.day, i18n.language)}: ${formatNum(shown.value, i18n.language)} ${unit}`
-            : t('chart.total', { total: formatNum(total, i18n.language) })}
+          {shown ? describe(shown) : t('chart.total', { total: formatNum(total, i18n.language) })}
         </span>
       </figcaption>
+      {/* Một điểm dừng cho cả biểu đồ: 30 cột chỉ rộng 9 px trên điện thoại nên không làm nút riêng. */}
       <div
-        className="relative flex items-end gap-0.5 border-b border-border"
+        role="slider"
+        tabIndex={0}
+        aria-label={title}
+        aria-describedby={tableId}
+        aria-valuemin={1}
+        aria-valuemax={points.length}
+        aria-valuenow={(active ?? points.length - 1) + 1}
+        aria-valuetext={current ? describe(current) : undefined}
+        className="flex touch-pan-y items-end gap-0.5 border-b border-border focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         style={{ height: CHART_HEIGHT_PX }}
-        onMouseLeave={() => setActive(null)}
+        onPointerDown={pick}
+        onPointerMove={pick}
+        onPointerLeave={() => setActive(null)}
+        onFocus={() => setActive((index) => index ?? points.length - 1)}
+        onBlur={() => setActive(null)}
+        onKeyDown={(event) => {
+          const last = points.length - 1;
+          const from = active ?? last;
+          const next = { ArrowLeft: from - 1, ArrowRight: from + 1, Home: 0, End: last }[event.key];
+          if (next === undefined) return;
+          event.preventDefault();
+          setActive(Math.min(last, Math.max(0, next)));
+        }}
       >
         {points.map(({ day, value }, index) => (
-          <button
+          <span
             key={day}
-            type="button"
-            aria-describedby={tableId}
-            aria-label={`${formatShortDate(day, i18n.language)}: ${value} ${unit}`}
-            onMouseEnter={() => setActive(index)}
-            onFocus={() => setActive(index)}
-            onBlur={() => setActive(null)}
-            className="group flex h-full min-w-0 flex-1 items-end focus-visible:outline-2"
-          >
-            <span
-              className={`w-full rounded-t-sm transition-colors duration-fast ease-standard ${
-                active === index ? 'bg-primary-hover' : 'bg-primary'
-              }`}
-              style={{ height: value > 0 ? Math.max(4, (value / max) * CHART_HEIGHT_PX) : 2 }}
-            />
-          </button>
+            className={`min-w-0 flex-1 rounded-t-sm transition-colors duration-fast ease-standard ${
+              active === index ? 'bg-primary-hover' : 'bg-primary'
+            }`}
+            style={{ height: value > 0 ? Math.max(4, (value / max) * CHART_HEIGHT_PX) : 2 }}
+          />
         ))}
       </div>
       <div className="flex justify-between text-tiny text-text-muted">
@@ -262,7 +280,6 @@ export function AdminOverview() {
     <section aria-labelledby="admin-overview-title" className="flex flex-col gap-4">
       <PageHeader
         title={t('title')}
-        headingTag="h2"
         headingId="admin-overview-title"
         actions={
           <Button asChild>
