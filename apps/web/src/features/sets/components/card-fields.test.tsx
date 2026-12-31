@@ -67,12 +67,11 @@ const savedCards = () => vi.mocked(replaceCards).mock.calls[0]?.[1].cards;
 describe('CardFields', () => {
   beforeEach(() => vi.clearAllMocks());
 
-  it('thẻ nằm trong khung cuộn riêng, thêm thẻ thì focus ô Từ của thẻ mới', async () => {
+  it('thẻ không nằm trong khung cuộn riêng, thêm thẻ thì focus ô Từ của thẻ mới', async () => {
     await renderEditor();
-    const region = screen.getByRole('region', { name: 'Danh sách thẻ' });
-    expect(region).toHaveClass('overflow-y-auto');
-    expect(region).toHaveAttribute('tabindex', '0');
-    expect(within(region).getAllByRole('listitem')).toHaveLength(2);
+    const list = screen.getByRole('list', { name: 'Danh sách thẻ' });
+    expect(list.closest('[class*="overflow-y"]')).toBeNull();
+    expect(within(list).getAllByRole('listitem')).toHaveLength(2);
 
     await userEvent.click(screen.getByRole('button', { name: 'Thêm thẻ' }));
 

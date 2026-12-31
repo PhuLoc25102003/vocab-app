@@ -17,6 +17,7 @@ import { useForm } from 'react-hook-form';
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
+import { FormActionBar } from '@/components/common/form-action-bar';
 import { FormError } from '@/components/common/form-message';
 import { LoadingState } from '@/components/common/loading-state';
 import { Button } from '@/components/ui/button';
@@ -92,17 +93,17 @@ function ImportIntoSet({ setId, targetNote, initialCards, onRestart }: ImportInt
       {targetNote}
       {serverError ? <FormError>{serverError}</FormError> : null}
       <CardFields control={control} register={register} setFocus={setFocus} errors={errors.cards} />
-      <div className="flex flex-wrap gap-2">
+      <Button type="button" variant="secondary" className="self-start" onClick={onRestart}>
+        {t('import.restart')}
+      </Button>
+      <FormActionBar>
+        <Button asChild variant="ghost">
+          <Link href={`/sets/${setId}` as Route}>{t('form.cancel')}</Link>
+        </Button>
         <Button type="submit" loading={isSubmitting}>
           {t('import.saveCount', { count: initialCards.length })}
         </Button>
-        <Button type="button" variant="secondary" onClick={onRestart}>
-          {t('import.restart')}
-        </Button>
-        <Button asChild variant="secondary">
-          <Link href={`/sets/${setId}` as Route}>{t('form.cancel')}</Link>
-        </Button>
-      </div>
+      </FormActionBar>
     </form>
   );
 }

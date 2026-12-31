@@ -122,112 +122,105 @@ export function CardFields({ control, register, setFocus, errors }: CardFieldsPr
           {listError}
         </p>
       ) : null}
-      {/* Khung cuộn riêng để trang không dài mãi khi có nhiều thẻ, nút thêm và lưu luôn gần tay. */}
-      <div
-        role="region"
-        aria-label={t('cards.list')}
-        tabIndex={0}
-        className="max-h-[76dvh] min-h-64 overflow-y-auto overscroll-contain rounded-xl border border-border-strong/40 bg-bg/40 p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-      >
-        <ol ref={listRef} className="flex flex-col gap-3.5">
-          {fields.map((field, index) => {
-            const number = index + 1;
-            const cardErrors = errors?.[index];
-            const titleId = `card-title-${field.key}`;
-            return (
-              <li
-                key={field.key}
-                data-card={index}
-                data-image-paste
-                aria-labelledby={titleId}
-                className="flex flex-col gap-3 rounded-xl border border-border-strong/50 bg-surface p-4 shadow-2xs [contain-intrinsic-size:auto_260px] [content-visibility:auto]"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <h3 id={titleId} className="text-h3 tabular-nums">
-                    {t('cards.card', { number })}
-                  </h3>
-                  <div className="flex">
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      data-move="up"
-                      aria-label={t('cards.moveUp', { number })}
-                      disabled={index === 0}
-                      onClick={() => moveCard(index, 'up')}
-                    >
-                      <ArrowUp aria-hidden className="size-5" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      data-move="down"
-                      aria-label={t('cards.moveDown', { number })}
-                      disabled={index === fields.length - 1}
-                      onClick={() => moveCard(index, 'down')}
-                    >
-                      <ArrowDown aria-hidden className="size-5" />
-                    </Button>
-                    <Button
-                      variant="ghost"
-                      size="icon"
-                      aria-label={t('cards.remove', { number })}
-                      onClick={() => requestRemove(index)}
-                    >
-                      <Trash2 aria-hidden className="size-5" />
-                    </Button>
-                  </div>
+      {/* Trang cuộn chứ không có khung cuộn riêng: vuốt trên thẻ không bị kẹt lại trong khung. */}
+      <ol ref={listRef} aria-label={t('cards.list')} className="flex flex-col gap-3.5">
+        {fields.map((field, index) => {
+          const number = index + 1;
+          const cardErrors = errors?.[index];
+          const titleId = `card-title-${field.key}`;
+          return (
+            <li
+              key={field.key}
+              data-card={index}
+              data-image-paste
+              aria-labelledby={titleId}
+              className="flex flex-col gap-3 rounded-xl border border-border-strong/50 bg-surface p-4 shadow-2xs [contain-intrinsic-size:auto_260px] [content-visibility:auto]"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <h3 id={titleId} className="text-h3 tabular-nums">
+                  {t('cards.card', { number })}
+                </h3>
+                <div className="flex">
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    data-move="up"
+                    aria-label={t('cards.moveUp', { number })}
+                    disabled={index === 0}
+                    onClick={() => moveCard(index, 'up')}
+                  >
+                    <ArrowUp aria-hidden className="size-5" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    data-move="down"
+                    aria-label={t('cards.moveDown', { number })}
+                    disabled={index === fields.length - 1}
+                    onClick={() => moveCard(index, 'down')}
+                  >
+                    <ArrowDown aria-hidden className="size-5" />
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={t('cards.remove', { number })}
+                    onClick={() => requestRemove(index)}
+                  >
+                    <Trash2 aria-hidden className="size-5" />
+                  </Button>
                 </div>
-                <div className="flex flex-col gap-3 md:flex-row md:gap-4">
-                  <div className="grid min-w-0 flex-1 items-start gap-3 sm:grid-cols-2">
-                    <FormField
-                      label={t('cards.term')}
-                      required
-                      error={cardErrors?.term?.message}
-                      {...register(`cards.${index}.term`)}
-                    />
-                    <TextareaField
-                      label={t('cards.definition')}
-                      required
-                      rows={1}
-                      className="h-11 min-h-11 leading-snug"
-                      error={cardErrors?.definition?.message}
-                      {...register(`cards.${index}.definition`)}
-                    />
-                    <FormField
-                      label={t('cards.phonetic')}
-                      className="font-phonetic"
-                      error={cardErrors?.phonetic?.message}
-                      {...register(`cards.${index}.phonetic`)}
-                    />
-                    <TextareaField
-                      label={t('cards.example')}
-                      rows={1}
-                      className="h-11 min-h-11 leading-snug"
-                      error={cardErrors?.example?.message}
-                      {...register(`cards.${index}.example`)}
-                    />
-                  </div>
-                  {imagesEnabled ? (
-                    <CardImageField
-                      control={control}
-                      index={index}
-                      canUpload={canUpload}
-                      canSearch={canSearch}
-                      error={cardErrors?.imageUrl?.message}
-                    />
-                  ) : null}
+              </div>
+              <div className="flex flex-col gap-3 md:flex-row md:gap-4">
+                <div className="grid min-w-0 flex-1 items-start gap-3 sm:grid-cols-2">
+                  <FormField
+                    label={t('cards.term')}
+                    required
+                    error={cardErrors?.term?.message}
+                    {...register(`cards.${index}.term`)}
+                  />
+                  <TextareaField
+                    label={t('cards.definition')}
+                    required
+                    rows={1}
+                    className="h-11 min-h-11 leading-snug"
+                    error={cardErrors?.definition?.message}
+                    {...register(`cards.${index}.definition`)}
+                  />
+                  <FormField
+                    label={t('cards.phonetic')}
+                    className="font-phonetic"
+                    error={cardErrors?.phonetic?.message}
+                    {...register(`cards.${index}.phonetic`)}
+                  />
+                  <TextareaField
+                    label={t('cards.example')}
+                    rows={1}
+                    className="h-11 min-h-11 leading-snug"
+                    error={cardErrors?.example?.message}
+                    {...register(`cards.${index}.example`)}
+                  />
                 </div>
-              </li>
-            );
-          })}
-        </ol>
-      </div>
+                {imagesEnabled ? (
+                  <CardImageField
+                    control={control}
+                    index={index}
+                    canUpload={canUpload}
+                    canSearch={canSearch}
+                    error={cardErrors?.imageUrl?.message}
+                  />
+                ) : null}
+              </div>
+            </li>
+          );
+        })}
+      </ol>
       <div className="flex flex-col items-start gap-1">
         <Button
           ref={addRef}
           variant="secondary"
           disabled={isFull}
-          // Ô Từ của thẻ mới nhận focus, khung tự cuộn tới thẻ đó.
+          // Ô Từ của thẻ mới nhận focus, trang tự cuộn tới thẻ đó.
           onClick={() => append(EMPTY_CARD, { shouldFocus: true })}
         >
           <Plus aria-hidden className="size-5" />
