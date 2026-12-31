@@ -213,8 +213,11 @@
     "created": "Newest first"
   },
   "searchSet": "Search by set name",
-  "dueAt": "Due {{date}}",
   "assign": {
+    "noClasses": "You have no classes yet. Create one, invite your students, then come back to assign this set.",
+    "createClass": "Go to Classes",
+    "classesFailed": "Could not load your classes.",
+    "viewResults": "View",
     "chooseClass": "Choose a class",
     "agreeShare": "Allow students in the class to view this set",
     "done": "Assigned {{title}}",

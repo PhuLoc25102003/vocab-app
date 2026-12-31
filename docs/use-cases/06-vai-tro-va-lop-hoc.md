@@ -168,6 +168,7 @@ Tổng quan                                      [+ Giao bài]
 - **Sắp đến hạn**: bài chưa hết hạn, sắp theo hạn, thanh tiến độ nộp kèm số (không dựa vào màu). Bấm mở trang kết quả bài.
 - **Bài vừa nộp**: 10 bài nộp mới nhất của mọi lớp, bấm tên mở modal hồ sơ học sinh.
 - Nút chính "Giao bài" mở modal giao bài có thêm ô chọn lớp. Chưa có lớp thì nút chính là "Tạo lớp" và thân trang là trạng thái trống hướng dẫn 3 bước: tạo lớp, gửi mã, giao bài.
+- Trang bộ từ cũng có nút chính "Giao bài" (việc 7.87): hộp giao cố định bộ đang xem, chỉ một lớp thì chọn sẵn. Giáo viên giao thẳng bộ của mình, ADMIN giao mọi bộ; bộ công khai của người khác thì hỏi rồi sao chép và mở bản sao với `?assign=1`. Bộ trống, bộ bị ẩn và học sinh không có nút này.
 
 ### ADMIN
 

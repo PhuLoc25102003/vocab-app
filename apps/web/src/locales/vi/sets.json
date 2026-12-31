@@ -1,4 +1,10 @@
 {
+  "assignCopy": {
+    "button": "Giao bài",
+    "title": "Sao chép bộ này để giao bài?",
+    "description": "Bạn chỉ giao được bộ từ của mình. Bản sao nằm trong Bộ từ của bạn, sửa thoải mái mà không ảnh hưởng bộ gốc.",
+    "confirm": "Sao chép và giao"
+  },
   "languages": {
     "en": "Tiếng Anh",
     "vi": "Tiếng Việt",

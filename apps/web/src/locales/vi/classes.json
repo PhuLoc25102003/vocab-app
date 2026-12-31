@@ -213,8 +213,11 @@
     "created": "Mới giao trước"
   },
   "searchSet": "Tìm theo tên bộ từ",
-  "dueAt": "Hạn {{date}}",
   "assign": {
+    "noClasses": "Bạn chưa có lớp nào. Tạo lớp và mời học sinh vào rồi quay lại giao bộ này.",
+    "createClass": "Tới trang Lớp học",
+    "classesFailed": "Không tải được lớp của bạn.",
+    "viewResults": "Xem bài",
     "chooseClass": "Hãy chọn lớp",
     "agreeShare": "Hãy đồng ý cho học sinh trong lớp xem bộ này",
     "done": "Đã giao {{title}}",

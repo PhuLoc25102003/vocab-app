@@ -242,7 +242,6 @@ export function TeacherOverview() {
         onOpenChange={(open) => setDialog(open ? 'create' : null)}
       />
       <AssignDialog
-        classes={classes.data ?? []}
         open={dialog === 'assign'}
         onOpenChange={(open) => setDialog(open ? 'assign' : null)}
       />

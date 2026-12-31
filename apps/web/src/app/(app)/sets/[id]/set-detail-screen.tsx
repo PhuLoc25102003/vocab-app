@@ -1,35 +1,68 @@
 'use client';
 
+import { useQueryClient } from '@tanstack/react-query';
 import type { Route } from 'next';
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { BackLink } from '@/components/common/back-link';
 import { Button } from '@/components/ui/button';
 import { Can } from '@/features/auth/components/can';
 import { useAuthStore } from '@/features/auth/store';
+import { AssignSetButton } from '@/features/classes/components/assign-set-button';
 import { SetFolderPicker } from '@/features/folders/components/set-folder-picker';
 import { QuickQuizButton } from '@/features/quiz/components/create-quiz-dialog';
+import { CopyToAssignButton } from '@/features/sets/components/copy-to-assign-button';
 import { SetDetail } from '@/features/sets/components/set-detail';
 import { SetDetailActions } from '@/features/sets/components/set-menu';
 import { SetLearners } from '@/features/sets/components/set-learners';
 import { TeacherClassInvite } from '@/features/sets/components/teacher-class-invite';
+import { setKeys } from '@/features/sets/query-keys';
 import { CardMasteryBadge } from '@/features/stats/components/card-mastery';
 import { SetProgressSummary } from '@/features/stats/components/set-progress';
 import { makeCloze, type SetDetail as SetDetailData } from '@vocab/shared';
 import { useTranslation } from 'react-i18next';
 import { useSetModeration } from '../../use-set-moderation';
 
+/** Giao bài: bộ của mình (ADMIN: mọi bộ) thì mở hộp giao, bộ công khai của người khác thì sao chép trước. */
+function AssignAction({ set, direct }: { set: SetDetailData; direct: boolean }) {
+  const queryClient = useQueryClient();
+  const router = useRouter();
+  const requested = useSearchParams().get('assign') === '1';
+  if (!direct) return <CopyToAssignButton setId={set.id} />;
+  return (
+    <AssignSetButton
+      set={{
+        id: set.id,
+        title: set.title,
+        visibility: set.visibility,
+        cardCount: set.cards.length,
+      }}
+      defaultOpen={requested}
+      // Giao bộ riêng tư đổi bộ sang "Lớp học" nên nhãn trên trang phải đọc lại.
+      onAssigned={() => void queryClient.invalidateQueries({ queryKey: setKeys.all })}
+      onClosed={() => {
+        if (requested) router.replace(`/sets/${set.id}` as Route, { scroll: false });
+      }}
+    />
+  );
+}
+
 /** Cùng danh sách thao tác với thẻ bộ từ: chủ bộ quản lý, người khác sao chép và chia sẻ. */
 function DetailActions({ set }: { set: SetDetailData }) {
   const moderation = useSetModeration(set);
-  // Bộ riêng tư của người khác không tạo phòng được, API cũng chặn.
-  const canQuiz =
-    set.cards.length > 0 && (moderation.owner || (set.visibility === 'PUBLIC' && !set.hiddenAt));
+  const isAdmin = useAuthStore((state) => state.user?.role === 'ADMIN');
+  // Bộ riêng tư của người khác không giao hay tạo phòng được, API cũng chặn.
+  const usable = set.cards.length > 0;
+  const shared = set.visibility === 'PUBLIC' && !set.hiddenAt;
+  const canAssign = usable && !set.hiddenAt && (moderation.owner || isAdmin || shared);
+  const canQuiz = usable && (moderation.owner || shared);
   return (
-    <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
-      {canQuiz ? (
-        <Can action="manage-classes" fallback={null}>
+    <div className="flex w-full flex-wrap items-center gap-2 *:grow sm:w-auto sm:*:grow-0">
+      <Can action="manage-classes" fallback={null}>
+        {canAssign ? <AssignAction set={set} direct={moderation.owner || isAdmin} /> : null}
+        {canQuiz ? (
           <QuickQuizButton
+            variant={canAssign ? 'secondary' : 'primary'}
             set={{
               id: set.id,
               title: set.title,
@@ -39,8 +72,8 @@ function DetailActions({ set }: { set: SetDetailData }) {
               ),
             }}
           />
-        </Can>
-      ) : null}
+        ) : null}
+      </Can>
       <SetDetailActions
         set={set}
         owner={moderation.owner}

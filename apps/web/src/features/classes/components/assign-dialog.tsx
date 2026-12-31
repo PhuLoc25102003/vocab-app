@@ -5,6 +5,7 @@ import {
   createAssignmentSchema,
   STUDY_MODE_ORDER,
   WORD_RAIN_MIN_CARDS,
+  type SetOption,
   type StudyMode,
 } from '@vocab/shared';
 import {
@@ -19,6 +20,7 @@ import {
 } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';
 import { DateTimeField } from '@/components/common/date-time-field';
@@ -28,7 +30,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formErrorMessage } from '@/lib/form-errors';
 import { cn } from '@/lib/utils';
-import { classKeys, createAssignment, listMySetsForAssigning } from '../api';
+import { classKeys, createAssignment, listClassOptions, listMySetsForAssigning } from '../api';
 import { translateValidation } from '@/lib/validation-message';
 import { useTranslation } from 'react-i18next';
 
@@ -93,50 +95,70 @@ function minCardsRequired(mode: StudyMode): number | null {
   return null;
 }
 
+/** Bộ ít thẻ không chơi được vài chế độ. Chưa biết số thẻ thì coi như đủ. */
+function fitsCards(mode: StudyMode, cardCount = WORD_RAIN_MIN_CARDS): boolean {
+  const required = minCardsRequired(mode);
+  return required === null || cardCount >= required;
+}
+
 interface AssignDialogProps {
-  /** Lớp cố định khi mở từ trang lớp. Không có thì hiện ô chọn lớp trong `classes`. */
+  /** Lớp cố định khi mở từ trang lớp. Không có thì hiện ô chọn trong các lớp đang dạy. */
   classId?: string;
-  classes?: { id: string; name: string }[];
+  /** Bộ từ cố định khi mở từ trang bộ từ. Không có thì hiện ô chọn bộ. */
+  set?: SetOption;
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onAssigned?: () => void;
 }
 
 /** Giao bộ từ cho lớp: chọn bộ, lộ trình gợi ý 1 chạm hoặc tự kéo-thả sắp xếp, hạn nộp & tóm tắt thời lượng. */
 export function AssignDialog({
   classId: fixedClassId,
-  classes = [],
+  set: fixedSet,
   open,
   onOpenChange,
+  onAssigned,
 }: AssignDialogProps) {
   const { t } = useTranslation(['classes', 'common']);
+  const router = useRouter();
   const queryClient = useQueryClient();
   const sets = useQuery({
     queryKey: classKeys.mySets,
     queryFn: listMySetsForAssigning,
-    enabled: open,
+    enabled: open && !fixedSet,
+  });
+  const classes = useQuery({
+    queryKey: classKeys.options,
+    queryFn: listClassOptions,
+    enabled: open && !fixedClassId,
   });
   const [pickedClassId, setPickedClassId] = useState('');
-  const classId = fixedClassId ?? pickedClassId;
+  // Chỉ dạy một lớp thì chọn sẵn, đỡ một lần bấm.
+  const onlyClassId = classes.data?.length === 1 ? classes.data[0]?.id : undefined;
+  const classId = fixedClassId ?? (pickedClassId || onlyClassId || '');
   const assign = useMutation({
     mutationFn: (dto: Parameters<typeof createAssignment>[1]) => createAssignment(classId, dto),
   });
-  const [setId, setSetId] = useState('');
-  const [modes, setModes] = useState<StudyMode[]>(DEFAULT_MODES);
+  const initialModes = DEFAULT_MODES.filter((mode) => fitsCards(mode, fixedSet?.cardCount));
+  const [pickedSetId, setPickedSetId] = useState('');
+  const setId = fixedSet?.id ?? pickedSetId;
+  const [modes, setModes] = useState<StudyMode[]>(initialModes);
   const [due, setDue] = useState('');
   const [share, setShare] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [dragIndex, setDragIndex] = useState<number | null>(null);
 
-  const selected = sets.data?.find((set) => set.id === setId);
+  const selected = fixedSet ?? sets.data?.find((set) => set.id === setId);
   const isPrivate = selected?.visibility === 'PRIVATE';
-  const hasNoSets = !sets.isPending && !sets.isError && sets.data?.length === 0;
-  const dirty = setId !== '' || due !== '' || modes.join() !== DEFAULT_MODES.join();
+  const hasNoSets = !fixedSet && sets.data?.length === 0;
+  const hasNoClasses = !fixedClassId && classes.data?.length === 0;
+  const dirty = pickedSetId !== '' || due !== '' || modes.join() !== initialModes.join();
 
   const close = (next: boolean) => {
     if (!next) {
       setPickedClassId('');
-      setSetId('');
-      setModes(DEFAULT_MODES);
+      setPickedSetId('');
+      setModes(initialModes);
       setDue('');
       setShare(false);
       setErrors({});
@@ -162,12 +184,7 @@ export function AssignDialog({
       return next;
     });
 
-  const tooFewCards = (mode: StudyMode) => {
-    const required = minCardsRequired(mode);
-    if (!required) return false;
-    const cardCount = selected?.cardCount ?? WORD_RAIN_MIN_CARDS;
-    return cardCount < required;
-  };
+  const tooFewCards = (mode: StudyMode) => !fitsCards(mode, selected?.cardCount);
 
   const applyPreset = (presetModes: StudyMode[]) => {
     const valid = presetModes.filter((mode) => !tooFewCards(mode));
@@ -197,15 +214,32 @@ export function AssignDialog({
       onSuccess: async (created) => {
         await queryClient.invalidateQueries({ queryKey: classKeys.all });
         if (isPrivate) await queryClient.invalidateQueries({ queryKey: classKeys.mySets });
-        toast.success(t('assign.done', { title: created.setTitle }));
+        toast.success(
+          t('assign.done', { title: created.setTitle }),
+          // Ở trang lớp bài mới hiện ngay trong danh sách, nơi khác thì cho mở thẳng.
+          fixedClassId
+            ? undefined
+            : {
+                action: {
+                  label: t('assign.viewResults'),
+                  onClick: () =>
+                    router.push(`/classes/${classId}/assignments/${created.id}` as Route),
+                },
+              },
+        );
+        onAssigned?.();
         close(false);
       },
     });
   };
 
+  const setHint = (set: SetOption) =>
+    `${t('assign.setCards', { count: set.cardCount })}${set.visibility === 'PRIVATE' ? t('assign.private') : ''}`;
+
   const others = STUDY_MODE_ORDER.filter((mode) => !modes.includes(mode));
 
-  const footerNote = hasNoSets ? null : selected && modes.length > 0 ? (
+  const blocked = hasNoSets || hasNoClasses;
+  const footerNote = blocked ? null : selected && modes.length > 0 ? (
     <span className="inline-flex items-center gap-1.5 tabular-nums">
       <Clock aria-hidden className="size-4 shrink-0 text-primary" />
       {t('assign.summaryWithSet', {
@@ -230,13 +264,23 @@ export function AssignDialog({
       dirty={dirty}
       size="lg"
       footerNote={footerNote}
-      hideSubmit={hasNoSets}
+      hideSubmit={blocked}
       onSubmit={(event) => {
         event.preventDefault();
         submit();
       }}
     >
-      {hasNoSets ? (
+      {hasNoClasses ? (
+        <div className="flex flex-col items-start gap-4 py-2">
+          <p className="max-w-[65ch] text-text-muted">{t('assign.noClasses')}</p>
+          <Button asChild onClick={() => close(false)}>
+            <Link href="/classes">
+              <Plus aria-hidden className="size-4" />
+              {t('assign.createClass')}
+            </Link>
+          </Button>
+        </div>
+      ) : hasNoSets ? (
         <div className="glass-surface flex flex-col items-center gap-4 rounded-xl border border-border px-6 py-8 text-center">
           <span
             aria-hidden
@@ -262,19 +306,46 @@ export function AssignDialog({
         </div>
       ) : (
         <>
-          <div className={cn('grid gap-3', fixedClassId ? 'grid-cols-1' : 'sm:grid-cols-2')}>
-            {fixedClassId ? null : (
+          {fixedSet ? (
+            <p className="flex min-w-0 items-center gap-3 rounded-md bg-primary-soft px-3.5 py-2.5">
+              <BookOpen aria-hidden className="size-5 shrink-0 text-primary" />
+              <span className="flex min-w-0 flex-col">
+                <span className="font-semibold wrap-anywhere">{fixedSet.title}</span>
+                <span className="text-small text-text-muted">{setHint(fixedSet)}</span>
+              </span>
+            </p>
+          ) : null}
+          <div
+            className={cn(
+              'grid gap-3',
+              fixedClassId || fixedSet ? 'grid-cols-1' : 'sm:grid-cols-2',
+            )}
+          >
+            {fixedClassId ? null : classes.isPending ? (
+              <Skeleton className="h-11 w-full self-end" />
+            ) : classes.isError ? (
+              <p role="alert" className="self-end text-small text-danger">
+                {t('assign.classesFailed')}{' '}
+                <button
+                  type="button"
+                  className="inline-flex min-h-11 items-center underline underline-offset-4"
+                  onClick={() => void classes.refetch()}
+                >
+                  {t('common:actions.retry')}
+                </button>
+              </p>
+            ) : (
               <Combobox
                 label={t('assign.class')}
                 placeholder={t('assign.classPlaceholder')}
-                value={pickedClassId}
+                value={classId}
                 onChange={setPickedClassId}
                 error={errors.classId}
-                options={classes.map(({ id, name }) => ({ value: id, label: name }))}
+                options={classes.data.map(({ id, name }) => ({ value: id, label: name }))}
                 inline
               />
             )}
-            {sets.isPending ? (
+            {fixedSet ? null : sets.isPending ? (
               <Skeleton className="h-11 w-full self-end" />
             ) : sets.isError ? (
               <p role="alert" className="self-end text-small text-danger">
@@ -294,15 +365,17 @@ export function AssignDialog({
                 emptyText={t('assign.noSetMatch')}
                 value={setId}
                 onChange={(next) => {
-                  setSetId(next);
+                  setPickedSetId(next);
                   setShare(false);
+                  const cardCount = sets.data?.find(({ id }) => id === next)?.cardCount;
+                  setModes((current) => current.filter((mode) => fitsCards(mode, cardCount)));
                 }}
                 error={errors.setId}
                 inline
                 options={(sets.data ?? []).map((set) => ({
                   value: set.id,
                   label: set.title,
-                  description: `${t('assign.setCards', { count: set.cardCount })}${set.visibility === 'PRIVATE' ? t('assign.private') : ''}`,
+                  description: setHint(set),
                 }))}
               />
             )}
