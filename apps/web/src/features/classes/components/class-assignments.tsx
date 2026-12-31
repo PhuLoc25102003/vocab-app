@@ -2,14 +2,7 @@
 
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ASSIGNMENT_WINDOWS, type AssignmentWindow, type ClassAssignment } from '@vocab/shared';
-import {
-  ChevronRight,
-  CircleCheck,
-  CircleDashed,
-  ClipboardList,
-  Clock,
-  Trash2,
-} from 'lucide-react';
+import { ChevronRight, CircleCheck, CircleDashed, Send, Clock, Trash2 } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -267,7 +260,7 @@ export function ClassAssignments({
       actions={
         archived ? null : (
           <Button onClick={() => setAssigning(true)}>
-            <ClipboardList aria-hidden className="size-4" />
+            <Send aria-hidden className="size-4" />
             {t('assign.title')}
           </Button>
         )

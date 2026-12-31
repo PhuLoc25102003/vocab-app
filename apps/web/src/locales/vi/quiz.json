@@ -53,7 +53,7 @@
     "emptyHint": "Tạo phòng từ một bộ từ rồi gửi mã, link hoặc QR cho học sinh.",
     "submitted": "{{done}}/{{count}} em đã nộp",
     "average": "điểm trung bình {{mark}}",
-    "back": "Về Lớp học"
+    "back": "Quay lại Lớp học"
   },
   "share": {
     "title": "Mời học sinh vào phòng",
@@ -68,7 +68,7 @@
     "failed": "Không tải được phòng kiểm tra",
     "missing": "Không tìm thấy phòng",
     "missingHint": "Phòng đã bị xoá hoặc không phải của bạn.",
-    "back": "Về danh sách phòng",
+    "back": "Quay lại danh sách phòng",
     "questions": "{{count}} câu",
     "close": "Đóng phòng",
     "reopen": "Mở lại phòng",
@@ -166,7 +166,7 @@
     "empty": "Chưa có bài nào",
     "emptyHint": "Đăng nhập trước khi vào phòng kiểm tra thì bài được lưu ở đây.",
     "all": "Xem tất cả",
-    "back": "Về bài kiểm tra đã làm",
+    "back": "Quay lại bài kiểm tra đã làm",
     "missing": "Không tìm thấy bài kiểm tra",
     "missingHint": "Giáo viên đã xoá phòng hoặc lượt làm này."
   }

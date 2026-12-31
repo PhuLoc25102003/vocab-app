@@ -28,11 +28,11 @@
     "failed": "Could not load class work",
     "title": "Class work",
     "seeAll": "See all assignments",
-    "backLabel": "Classes",
+    "backLabel": "Back to Classes",
     "loadingAssignment": "Loading assignment",
     "notFound": "Assignment not found",
     "notFoundHint": "This assignment was deleted, or you are no longer in the class.",
-    "backToClasses": "Back to classes",
+    "backToClasses": "Back to Classes",
     "failedAssignment": "Could not load the assignment",
     "remaining": "{{count}} to do",
     "missedCount": "{{count}} missed"

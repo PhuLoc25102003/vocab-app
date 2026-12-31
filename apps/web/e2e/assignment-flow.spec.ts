@@ -144,7 +144,7 @@ test('giáo viên giao bài 3 chế độ từ bộ riêng tư, học sinh làm 
   await doChoices(student);
   await student.getByRole('link', { name: 'Chế độ tiếp: Luyện viết' }).click();
   await doWriting(student);
-  await student.getByRole('link', { name: 'Về bài tập để nộp' }).click();
+  await student.getByRole('link', { name: 'Quay lại bài tập để nộp' }).click();
   await student.waitForURL('**/classes/assignments/*');
   await student.getByRole('button', { name: 'Nộp bài' }).click();
   await student.getByRole('dialog').getByRole('button', { name: 'Nộp bài' }).click();

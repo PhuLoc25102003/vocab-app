@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { EmptyState } from '@/components/common/empty-state';
+import { TeacherOnly } from '@/components/common/teacher-only';
 import { Can } from '@/features/auth/components/can';
 import { ClassReportView } from '@/features/classes/components/class-report';
 import { ClassesLoading } from '@/features/classes/components/teacher-classes';
@@ -17,9 +17,7 @@ export default async function ClassReportPage({ params }: PageProps<'/classes/[i
   return (
     <Can
       action="manage-classes"
-      fallback={
-        <EmptyState title={t('pages.teacherOnly')} description={t('pages.teacherOnlyStudent')} />
-      }
+      fallback={<TeacherOnly description={t('pages.teacherOnlyStudent')} />}
     >
       <Suspense fallback={<ClassesLoading />}>
         <ClassReportView classId={id} />

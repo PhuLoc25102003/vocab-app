@@ -43,6 +43,7 @@ export function ListPanel({
   const titleId = useId();
   return (
     <section
+      data-panel=""
       aria-labelledby={titleId}
       className="glass-surface flex min-w-0 flex-col rounded-xl border border-border"
     >
@@ -78,13 +79,15 @@ export function ListPanel({
 export interface ListTab {
   key?: string;
   label: string;
-  href: Route;
+  /** Bộ lọc nằm trong URL. Danh sách lọc tại chỗ thì dùng `onSelect`. */
+  href?: Route;
+  onSelect?: () => void;
   current: boolean;
   count?: number;
 }
 
 interface ListToolbarProps {
-  /** Tab trạng thái, mỗi tab là một link để bộ lọc nằm trong URL. */
+  /** Tab trạng thái. */
   tabs?: ListTab[];
   search?: {
     label: string;
@@ -94,6 +97,9 @@ interface ListToolbarProps {
   /** Ô lọc và sắp xếp; mỗi ô nên bọc trong `ListFilter` để có bề rộng cố định. */
   filters?: ReactNode;
 }
+
+const TAB_CLASS =
+  'glass-button-ghost relative isolate inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-small font-medium text-text-muted hover:text-text aria-pressed:text-primary aria-[current=page]:text-primary';
 
 export function ListToolbar({ tabs, search, filters }: ListToolbarProps) {
   const { t, i18n } = useTranslation();
@@ -129,22 +135,40 @@ export function ListToolbar({ tabs, search, filters }: ListToolbarProps) {
           className="flex max-w-full items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 sm:flex-wrap"
         >
           <GlassTabGroup>
-            {tabs.map((tab) => (
-              <Link
-                key={tab.key ?? `${tab.label}-${tab.href}`}
-                href={tab.href}
-                scroll={false}
-                aria-current={tab.current ? 'page' : undefined}
-                className="glass-button-ghost relative isolate inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-small font-medium text-text-muted hover:text-text aria-[current=page]:text-primary"
-              >
-                {tab.current ? <GlassTabIndicator /> : null}
-                {tab.label}
-                {tab.count !== undefined ? ' ' : null}
-                {tab.count !== undefined ? (
-                  <span className="tabular-nums">({formatNum(tab.count, i18n.language)})</span>
-                ) : null}
-              </Link>
-            ))}
+            {tabs.map((tab) => {
+              const key = tab.key ?? tab.label;
+              const content = (
+                <>
+                  {tab.current ? <GlassTabIndicator /> : null}
+                  {tab.label}
+                  {tab.count !== undefined ? ' ' : null}
+                  {tab.count !== undefined ? (
+                    <span className="tabular-nums">({formatNum(tab.count, i18n.language)})</span>
+                  ) : null}
+                </>
+              );
+              return tab.href ? (
+                <Link
+                  key={key}
+                  href={tab.href}
+                  scroll={false}
+                  aria-current={tab.current ? 'page' : undefined}
+                  className={TAB_CLASS}
+                >
+                  {content}
+                </Link>
+              ) : (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={tab.current}
+                  onClick={tab.onSelect}
+                  className={TAB_CLASS}
+                >
+                  {content}
+                </button>
+              );
+            })}
           </GlassTabGroup>
         </nav>
       ) : null}

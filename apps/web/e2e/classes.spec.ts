@@ -116,7 +116,7 @@ test('giáo viên tạo lớp và giao bài, học sinh vào lớp bằng mã, l
   );
   await answerAll(student);
   await expect(student.getByText(/^Bạn nhớ/)).toBeVisible();
-  await student.getByRole('link', { name: 'Về bài tập để nộp' }).click();
+  await student.getByRole('link', { name: 'Quay lại bài tập để nộp' }).click();
   await student.waitForURL('**/classes/assignments/*');
   await student.getByRole('button', { name: 'Nộp bài' }).click();
   await student.getByRole('dialog').getByRole('button', { name: 'Nộp bài' }).click();

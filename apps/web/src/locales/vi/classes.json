@@ -28,11 +28,11 @@
     "failed": "Không tải được bài tập lớp",
     "title": "Bài tập lớp",
     "seeAll": "Xem tất cả bài tập",
-    "backLabel": "Lớp học",
+    "backLabel": "Quay lại Lớp học",
     "loadingAssignment": "Đang tải bài tập",
     "notFound": "Không tìm thấy bài tập",
     "notFoundHint": "Bài này đã bị xoá, hoặc bạn không còn trong lớp được giao bài.",
-    "backToClasses": "Về lớp học",
+    "backToClasses": "Quay lại Lớp học",
     "failedAssignment": "Không tải được bài tập",
     "remaining": "Còn {{count}} bài cần làm",
     "missedCount": "{{count}} bài bỏ lỡ"
@@ -621,7 +621,7 @@
   },
   "studentReport": {
     "open": "Báo cáo cho phụ huynh",
-    "back": "Về hồ sơ học sinh",
+    "back": "Quay lại hồ sơ học sinh",
     "eyebrow": "Báo cáo học tập cá nhân",
     "class": "Lớp {{name}}",
     "joined": "Vào lớp {{date}}",

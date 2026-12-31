@@ -196,12 +196,12 @@
     "mode": "Chế độ tiếp: {{mode}}",
     "skipped": "Bỏ qua {{mode}}: chế độ này chưa dùng được với bộ từ.",
     "finished": "Đã hoàn thành tất cả các chế độ ôn tập hôm nay!",
-    "backToReview": "Về Ôn hôm nay"
+    "backToReview": "Quay lại Ôn hôm nay"
   },
   "assignment": {
     "progress": "Bài tập lớp <0>{{className}}</0>: <1>{{done}}/{{total}}</1> chế độ đã xong.",
-    "back": "Về bài tập",
-    "backToSubmit": "Về bài tập để nộp"
+    "back": "Quay lại bài tập",
+    "backToSubmit": "Quay lại bài tập để nộp"
   },
   "path": {
     "steps": "Các bước của lộ trình",

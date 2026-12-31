@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import Link from 'next/link';
 import { BRAND_NAME } from '@/components/common/logo';
 import type { LegalSection } from './components/legal-page';
@@ -48,10 +49,10 @@ export const PRIVACY_SECTIONS_EN: LegalSection[] = [
   {
     title: 'Deleting your data',
     body: [
-      <>
+      <Fragment key="link-0">
         You can delete your account at any time on the {accountLink} page. Deleting it removes your
         account, sets, cards and study progress for good, and they cannot be restored.
-      </>,
+      </Fragment>,
     ],
   },
   {

@@ -230,8 +230,7 @@ export function ImportSource({ onPreview }: ImportSourceProps) {
           <span className="font-normal text-text-muted">{t('import.optional')}</span>
         </StepTitle>
         <p className="max-w-[65ch] text-text-muted">
-          {t('import.templateText1')}
-          {t('import.templateText2')}
+          {t('import.templateText1')} {t('import.templateText2')}
         </p>
         <div>
           <Button type="button" variant="secondary" onClick={() => void saveTemplate()}>

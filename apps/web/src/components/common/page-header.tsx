@@ -1,6 +1,6 @@
 'use client';
 
-import { MoreVertical } from 'lucide-react';
+import { MoreHorizontal } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Menu, MenuContent, MenuTrigger } from '@/components/ui/menu';
@@ -70,10 +70,9 @@ export function PageHeader({
                   type="button"
                   variant="secondary"
                   size="icon"
-                  className="size-11 rounded-md border-border-strong/70 bg-surface/90 text-text hover:bg-primary-soft hover:text-primary"
                   aria-label={t('actions.pageActions')}
                 >
-                  <MoreVertical aria-hidden className="size-4" />
+                  <MoreHorizontal aria-hidden className="size-5" />
                 </Button>
               </MenuTrigger>
               <MenuContent

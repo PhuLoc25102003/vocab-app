@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { EmptyState } from '@/components/common/empty-state';
+import { TeacherOnly } from '@/components/common/teacher-only';
 import { MemberResults } from '@/features/classes/components/member-results';
 import { ClassesLoading } from '@/features/classes/components/teacher-classes';
 import { Can } from '@/features/auth/components/can';
@@ -19,9 +19,7 @@ export default async function MemberResultsPage({
   return (
     <Can
       action="manage-classes"
-      fallback={
-        <EmptyState title={t('pages.teacherOnly')} description={t('pages.teacherOnlyStudent')} />
-      }
+      fallback={<TeacherOnly description={t('pages.teacherOnlyStudent')} />}
     >
       <Suspense fallback={<ClassesLoading />}>
         <MemberResults classId={id} userId={userId} />

@@ -135,20 +135,20 @@ function ClassHeader({ klass }: { klass: Class }) {
           <h1 className="text-[1.65rem] font-bold text-text wrap-anywhere tracking-tight leading-tight sm:text-[1.85rem]">
             {klass.name}
           </h1>
-          {klass.description ? (
-            <p className="wrap-anywhere text-small text-text-muted">{klass.description}</p>
-          ) : null}
-        </div>
-        {/* Sĩ số, mã lớp và nút mời cùng một hàng để danh sách bên dưới lên cao hơn. */}
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-small">
-          {archived ? (
-            <span className="font-medium text-danger">
-              {t('detail.archivedOn', { date: formatDate(klass.archivedAt ?? '') })}
+          <p className="flex flex-wrap gap-x-3 text-small text-text-muted">
+            {archived ? (
+              <span className="font-medium text-danger">
+                {t('detail.archivedOn', { date: formatDate(klass.archivedAt ?? '') })}
+              </span>
+            ) : null}
+            <span className="font-medium tabular-nums">
+              {t('detail.members', { count: klass.memberCount })}
             </span>
-          ) : null}
-          <span className="mr-1 font-medium text-text-muted tabular-nums">
-            {t('detail.members', { count: klass.memberCount })}
-          </span>
+            {klass.description ? <span className="wrap-anywhere">{klass.description}</span> : null}
+          </p>
+        </div>
+        {/* Mã lớp, nút mời và menu vừa một hàng ở 360 px để danh sách bên dưới lên cao hơn. */}
+        <div className="flex items-center gap-2 text-small max-sm:w-full max-sm:justify-between">
           <JoinCodeBadge code={klass.joinCode} />
           <Button variant="secondary" onClick={() => setDialog('invite')}>
             <UserPlus aria-hidden className="size-4" />
