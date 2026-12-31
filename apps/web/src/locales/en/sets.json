@@ -1,4 +1,10 @@
 {
+  "assignCopy": {
+    "button": "Assign",
+    "title": "Copy this set to assign it?",
+    "description": "You can only assign your own sets. The copy goes to your sets, and editing it never changes the original.",
+    "confirm": "Copy and assign"
+  },
   "languages": {
     "en": "English",
     "vi": "Vietnamese",

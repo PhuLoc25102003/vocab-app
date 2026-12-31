@@ -3,14 +3,20 @@ import { describe, expect, it } from 'vitest';
 import { DataTableCell, DataTableContainer, DataTableHeader, DataTableRow } from './data-table';
 
 describe('DataTable components', () => {
-  it('render DataTableContainer với minWidth mặc định', () => {
+  it('khung bảng không tạo vùng cuộn dọc riêng, bề rộng tối thiểu chỉ tính từ màn rộng', () => {
     const { container } = render(
-      <DataTableContainer>
+      <DataTableContainer minWidth={900}>
         <div>Nội dung</div>
       </DataTableContainer>,
     );
-    expect(container.firstChild).toHaveClass('overflow-x-auto');
-    expect(container.querySelector('.min-w-\\[700px\\]')).toBeInTheDocument();
+    expect(container.querySelector('[class*="overflow-y"], [class*="max-h"]')).toBeNull();
+    expect(container.firstElementChild).not.toHaveClass('overflow-x-auto');
+    expect(screen.getByText('Nội dung').parentElement).toHaveStyle({ '--table-min': '900px' });
+  });
+
+  it('ô có nhãn cột để đọc được khi dòng xếp thành khối trên điện thoại', () => {
+    render(<DataTableCell label="Trễ">3</DataTableCell>);
+    expect(screen.getByText('3')).toHaveAttribute('data-label', 'Trễ');
   });
 
   it('render DataTableHeader với danh sách cột', () => {

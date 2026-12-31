@@ -27,6 +27,7 @@ import { classKeys, getTeacherOverview, listClassOptions } from '../api';
 import { dueText } from './class-work';
 import { formatDateTime } from '../format';
 import { AssignDialog } from './assign-dialog';
+import { SubmitBar } from './submit-bar';
 import { TeacherJoinRequests } from './join-requests';
 import { TeacherFeedbackCard } from './teacher-feedback-card';
 import { CreateClassDialog } from './teacher-classes';
@@ -49,28 +50,6 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
 
 const resultsHref = ({ classId, assignmentId }: OverviewAssignment) =>
   `/classes/${classId}/assignments/${assignmentId}` as Route;
-
-function SubmitBar({ submitted, memberCount }: { submitted: number; memberCount: number }) {
-  const { t } = useTranslation('classes');
-  const value = memberCount ? Math.round((submitted * 100) / memberCount) : 0;
-  return (
-    <span className="flex items-center gap-2">
-      <span
-        role="meter"
-        aria-label={t('overview.submitted')}
-        aria-valuemin={0}
-        aria-valuemax={memberCount}
-        aria-valuenow={submitted}
-        className="h-1.5 w-20 overflow-hidden rounded-full bg-border"
-      >
-        <span className="block h-full bg-primary" style={{ width: `${value}%` }} />
-      </span>
-      <span className="text-small tabular-nums">
-        {submitted}/{memberCount}
-      </span>
-    </span>
-  );
-}
 
 function Attention({ attention }: { attention: Overview['attention'] }) {
   const { t } = useTranslation('classes');
@@ -263,7 +242,6 @@ export function TeacherOverview() {
         onOpenChange={(open) => setDialog(open ? 'create' : null)}
       />
       <AssignDialog
-        classes={classes.data ?? []}
         open={dialog === 'assign'}
         onOpenChange={(open) => setDialog(open ? 'assign' : null)}
       />

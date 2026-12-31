@@ -10,8 +10,9 @@ import {
 } from 'react';
 import { cn } from '@/lib/utils';
 
-const LIQUID_EASING = 'cubic-bezier(0.22, 1.2, 0.36, 1)';
-const LIQUID_DURATION_MS = 420;
+/** Trùng `--ease-glide` trong `globals.css`. */
+const GLIDE_EASING = 'cubic-bezier(0.16, 1, 0.3, 1)';
+const GLIDE_DURATION_MS = 380;
 
 const TabRectContext = createContext<RefObject<DOMRect | null> | null>(null);
 
@@ -27,15 +28,12 @@ export function GlassTabGroup({ children }: { children: ReactNode }) {
 /**
  * Bong bóng kính dưới tab đang chọn, chỉ render ở tab đó. Khi đổi tab, dùng FLIP + Web Animations
  * API (`transform` chạy trên GPU, 0 KB thư viện ngoài, không re-render React từng khung hình) để
- * trượt và co giãn theo lò xo giọt nước `--ease-liquid`.
+ * trượt và co giãn, dừng êm theo `--ease-glide`.
  */
 export function GlassTabIndicator({
-  tone = 'clear',
   radius = 9999,
   className,
 }: {
-  /** `clear`: kính trong, chữ tab dùng `text-primary`. `tint`: kính nhuộm, chữ `primary-fg`. */
-  tone?: 'clear' | 'tint';
   /** Bo góc theo px, khớp bo góc của tab. Mặc định dạng viên thuốc. */
   radius?: number;
   className?: string;
@@ -67,7 +65,7 @@ export function GlassTabIndicator({
             { transform: `translate3d(${dx}px, ${dy}px, 0) scale(${sx}, ${sy})` },
             { transform: 'translate3d(0, 0, 0) scale(1, 1)' },
           ],
-          { duration: LIQUID_DURATION_MS, easing: LIQUID_EASING },
+          { duration: GLIDE_DURATION_MS, easing: GLIDE_EASING },
         );
       }
     }
@@ -84,8 +82,7 @@ export function GlassTabIndicator({
       data-tab-indicator=""
       style={{ borderRadius: radius }}
       className={cn(
-        'pointer-events-none absolute inset-0 -z-10 origin-top-left',
-        tone === 'tint' ? 'glass-button-tint' : 'glass-button',
+        'glass-button pointer-events-none absolute inset-0 -z-10 origin-top-left',
         className,
       )}
     />

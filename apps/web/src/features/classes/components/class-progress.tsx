@@ -10,6 +10,7 @@ import {
 import { BellRing, CircleCheck, FileBarChart, Minus } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
+import { useId, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { EmptyState } from '@/components/common/empty-state';
@@ -22,6 +23,8 @@ import { classKeys, getClassProgress, sendReminders } from '../api';
 import { formatDate, formatDateTime } from '../format';
 import { PROGRESS_STATUS } from './status-label';
 
+/** Danh sách cần nhắc chỉ hiện vài em đầu để bảng tiến độ không bị đẩy xuống quá xa. */
+const NEEDS_VISIBLE = 5;
 const COOLDOWN_MS = CLASS_PROGRESS_RULES.reminderCooldownHours * 3_600_000;
 
 /** Còn bài để nhắc và chưa được nhắc trong khoảng chờ. */
@@ -58,6 +61,9 @@ function NeedsReminder({
   const remind = useRemind(classId);
   const needing = students.filter(({ reasons }) => reasons.length > 0);
   const ready = needing.filter((student) => canRemind(student));
+  const [expanded, setExpanded] = useState(false);
+  const listId = useId();
+  const shown = expanded ? needing : needing.slice(0, NEEDS_VISIBLE);
   return (
     <section
       aria-label={t('classProgress.needsTitle')}
@@ -83,15 +89,15 @@ function NeedsReminder({
           {t('classProgress.allGood')}
         </p>
       ) : (
-        <ul className="flex flex-col">
-          {needing.map((student) => {
+        <ul id={listId} className="flex flex-col">
+          {shown.map((student) => {
             const allowed = canRemind(student);
             return (
               <li
                 key={student.userId}
-                className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b border-border py-3 last:border-b-0"
+                className="flex items-center justify-between gap-3 border-b border-border py-1.5 last:border-b-0"
               >
-                <span className="flex min-w-0 flex-1 flex-col gap-1">
+                <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
                   <Link
                     href={`/classes/${classId}/members/${student.userId}` as Route}
                     className="inline-flex min-h-11 items-center font-semibold wrap-anywhere text-primary hover:underline"
@@ -146,6 +152,19 @@ function NeedsReminder({
           })}
         </ul>
       )}
+      {needing.length > NEEDS_VISIBLE ? (
+        <Button
+          variant="ghost"
+          className="self-start text-primary"
+          aria-expanded={expanded}
+          aria-controls={listId}
+          onClick={() => setExpanded((current) => !current)}
+        >
+          {expanded
+            ? t('classProgress.showLess')
+            : t('classProgress.showAll', { count: needing.length })}
+        </Button>
+      ) : null}
     </section>
   );
 }
@@ -192,7 +211,7 @@ function Matrix({ classId, data }: { classId: string; data: Progress }) {
           <tr>
             <th
               scope="col"
-              className="sticky left-0 z-10 border-b border-border bg-surface px-4 py-2 text-left font-semibold sm:px-2"
+              className="sticky left-0 z-10 border-b border-border bg-surface-solid px-4 py-2 text-left font-semibold sm:px-2"
             >
               {t('classProgress.student')}
             </th>
@@ -223,7 +242,7 @@ function Matrix({ classId, data }: { classId: string; data: Progress }) {
             <tr key={student.userId} className="hover:bg-primary-soft">
               <th
                 scope="row"
-                className="sticky left-0 z-10 max-w-32 border-b border-border bg-surface px-4 py-1 text-left font-medium sm:max-w-48 sm:px-2"
+                className="sticky left-0 z-10 max-w-32 border-b border-border bg-surface-solid px-4 py-1 text-left font-medium sm:max-w-48 sm:px-2"
               >
                 <Link
                   href={`/classes/${classId}/members/${student.userId}` as Route}

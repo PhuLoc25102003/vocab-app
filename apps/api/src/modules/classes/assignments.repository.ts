@@ -113,17 +113,18 @@ export class AssignmentsRepository extends BaseRepository {
     const closed: Prisma.AssignmentWhereInput = { dueAt: { lt: now } };
     const where =
       query.status === 'all' ? base : { AND: [base, query.status === 'open' ? open : closed] };
-    const orderBy: Prisma.AssignmentOrderByWithRelationInput[] =
-      query.sort === '-createdAt'
-        ? [{ createdAt: 'desc' }, { id: 'asc' }]
-        : [{ dueAt: { sort: 'asc', nulls: 'last' } }, { createdAt: 'desc' }, { id: 'asc' }];
-    const [rows, total, openCount, closedCount, members] = await Promise.all([
+    const find = (
+      filter: Prisma.AssignmentWhereInput,
+      orderBy: Prisma.AssignmentOrderByWithRelationInput[],
+      range: { skip: number; take: number },
+    ) =>
       this.prisma.assignment.findMany({
-        where,
+        where: filter,
         select: ASSIGNMENT_SELECT,
         orderBy,
-        ...toSkipTake(query),
-      }),
+        ...range,
+      });
+    const [total, openCount, closedCount, members] = await Promise.all([
       this.prisma.assignment.count({ where }),
       this.prisma.assignment.count({ where: { AND: [base, open] } }),
       this.prisma.assignment.count({ where: { AND: [base, closed] } }),
@@ -132,6 +133,35 @@ export class AssignmentsRepository extends BaseRepository {
         select: { userId: true, joinedAt: true },
       }),
     ]);
+    const { skip, take } = toSkipTake(query);
+    let rows: Awaited<ReturnType<typeof find>>;
+    if (query.sort === '-createdAt') {
+      rows = await find(where, [{ createdAt: 'desc' }, { id: 'asc' }], { skip, take });
+    } else {
+      // Hạn gần nhất: bài còn hạn lên trước, rồi tới bài hết hạn, bài vừa hết hạn đứng đầu. Hai
+      // nhóm xếp ngược chiều nhau nên đọc riêng rồi nối lại theo đúng trang.
+      const openRows =
+        query.status === 'closed'
+          ? []
+          : await find(
+              { AND: [base, open] },
+              [{ dueAt: { sort: 'asc', nulls: 'last' } }, { createdAt: 'desc' }, { id: 'asc' }],
+              { skip, take },
+            );
+      const rest = take - openRows.length;
+      const closedRows =
+        query.status === 'open' || rest === 0
+          ? []
+          : await find(
+              { AND: [base, closed] },
+              [{ dueAt: 'desc' }, { createdAt: 'desc' }, { id: 'asc' }],
+              {
+                skip: query.status === 'closed' ? skip : Math.max(0, skip - openCount),
+                take: rest,
+              },
+            );
+      rows = [...openRows, ...closedRows];
+    }
     const handedIn = rows.length
       ? await this.prisma.assignmentSubmission.findMany({
           where: {
@@ -157,6 +187,15 @@ export class AssignmentsRepository extends BaseRepository {
       total,
       counts: { open: openCount, closed: closedCount, all: openCount + closedCount },
     };
+  }
+
+  /** Một bài giao của lớp, `null` khi không thuộc lớp này hoặc bộ đã xoá. */
+  async findInClass(classId: string, id: string) {
+    const row = await this.prisma.assignment.findFirst({
+      where: { id, classId, set: { deletedAt: null } },
+      select: ASSIGNMENT_SELECT,
+    });
+    return row && toAssignment(row);
   }
 
   /** Trả `false` nếu bài giao không thuộc lớp này. */

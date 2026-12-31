@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
-import { EmptyState } from '@/components/common/empty-state';
+import { TeacherOnly } from '@/components/common/teacher-only';
 import { Can } from '@/features/auth/components/can';
 import { QuizList, QuizzesLoading } from '@/features/quiz/components/quiz-list';
 import { getT } from '@/lib/i18n/server';
@@ -15,9 +15,7 @@ export default async function QuizzesPage() {
   return (
     <Can
       action="manage-classes"
-      fallback={
-        <EmptyState title={t('pages.teacherOnly')} description={t('pages.teacherOnlyClass')} />
-      }
+      fallback={<TeacherOnly description={t('pages.teacherOnlyClass')} />}
     >
       <Suspense fallback={<QuizzesLoading />}>
         <QuizList />

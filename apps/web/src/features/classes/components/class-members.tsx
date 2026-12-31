@@ -1,6 +1,6 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Class, ClassMember, ClassMemberListQuery } from '@vocab/shared';
 import { AlertCircle, Award, CheckCircle2, Clock, X } from 'lucide-react';
 import type { Route } from 'next';
@@ -235,7 +235,7 @@ function MemberRow({ member, onOpen }: { member: ClassMember; onOpen: () => void
     <DataTableRow
       as="li"
       gridTemplateColumns={MEMBER_GRID}
-      className="relative items-center gap-4 py-3 hover:bg-primary-soft sm:px-3"
+      className="relative hover:bg-primary-soft"
     >
       <DataTableCell className="flex min-w-0 flex-col">
         <button
@@ -251,23 +251,39 @@ function MemberRow({ member, onOpen }: { member: ClassMember; onOpen: () => void
         </button>
       </DataTableCell>
 
-      <DataTableCell className="text-small text-text-muted">
+      <DataTableCell label={t('members.joined')} className="text-small text-text-muted">
         {formatDate(member.joinedAt)}
       </DataTableCell>
 
-      <DataTableCell align="right" className="text-small tabular-nums font-semibold text-success">
+      <DataTableCell
+        label={t('members.onTime')}
+        align="right"
+        className="text-small tabular-nums font-semibold text-success"
+      >
         {stats.onTime}
       </DataTableCell>
 
-      <DataTableCell align="right" className="text-small tabular-nums font-semibold text-warning">
+      <DataTableCell
+        label={t('members.lateCol')}
+        align="right"
+        className="text-small tabular-nums font-semibold text-warning"
+      >
         {stats.late}
       </DataTableCell>
 
-      <DataTableCell align="right" className="text-small tabular-nums font-semibold text-danger">
+      <DataTableCell
+        label={t('members.missed')}
+        align="right"
+        className="text-small tabular-nums font-semibold text-danger"
+      >
         {stats.missed}
       </DataTableCell>
 
-      <DataTableCell align="right" className="text-small tabular-nums font-semibold text-text">
+      <DataTableCell
+        label={t('members.average')}
+        align="right"
+        className="text-small tabular-nums font-semibold text-text"
+      >
         {score(stats.averageScore, t('results.none'))}
       </DataTableCell>
     </DataTableRow>
@@ -297,6 +313,7 @@ export function ClassMembers({
   const members = useQuery({
     queryKey: classKeys.membersQuery(klass.id, page, query, sort),
     queryFn: () => listMembers(klass.id, page, { q: query, sort }),
+    placeholderData: keepPreviousData,
   });
 
   let body;
@@ -328,7 +345,7 @@ export function ClassMembers({
   } else {
     const { data } = members.data;
     body = (
-      <DataTableContainer minWidth="min-w-[860px]">
+      <DataTableContainer minWidth={860}>
         <DataTableHeader
           gridTemplateColumns={MEMBER_GRID}
           columns={[
@@ -353,6 +370,7 @@ export function ClassMembers({
     <ListPanel
       title={t('members.title')}
       count={members.data?.meta.total}
+      busy={members.isPlaceholderData}
       toolbar={
         <ListToolbar
           search={{

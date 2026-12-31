@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import {
   paginationSchema,
   PROGRESS_STATUSES,
@@ -38,13 +38,7 @@ import {
 import { PageHeader } from '@/components/common/page-header';
 import { Skeleton } from '@/components/ui/skeleton';
 import { HttpError } from '@/lib/http';
-import {
-  classKeys,
-  getAssignmentSummary,
-  listAssignmentResults,
-  listAssignments,
-  RESULTS_PAGE_SIZE,
-} from '../api';
+import { classKeys, getAssignmentSummary, listAssignmentResults, RESULTS_PAGE_SIZE } from '../api';
 import { cn } from '@/lib/utils';
 import { StatTile } from './stat-tile';
 import { percent, PROGRESS_STATUS } from './status-label';
@@ -201,21 +195,17 @@ function HardWords({ summary }: { summary: AssignmentSummary }) {
   );
 }
 
-const RESULT_GRID = 'minmax(180px, 1.2fr) 140px minmax(300px, 2fr) 180px';
+const RESULT_GRID = 'minmax(150px, 1.1fr) 104px minmax(240px, 2fr) 130px';
 
 function ResultRow({ classId, row }: { classId: string; row: AssignmentResult }) {
   const { t } = useTranslation(['classes', 'common']);
   const { label, icon: Icon, className } = PROGRESS_STATUS[row.progressStatus];
   return (
-    <DataTableRow
-      as="li"
-      gridTemplateColumns={RESULT_GRID}
-      className="items-center gap-4 py-3 hover:bg-primary-soft sm:px-3"
-    >
+    <DataTableRow as="li" gridTemplateColumns={RESULT_GRID} className="hover:bg-primary-soft">
       <DataTableCell className="flex min-w-0 flex-col">
         <Link
           href={`/classes/${classId}/members/${row.userId}` as Route}
-          className="truncate font-semibold text-primary hover:underline"
+          className="flex min-h-11 items-center truncate font-semibold text-primary hover:underline"
           title={row.displayName}
         >
           {row.displayName}
@@ -229,35 +219,32 @@ function ResultRow({ classId, row }: { classId: string; row: AssignmentResult })
         </span>
       </DataTableCell>
 
-      <DataTableCell className="flex items-center min-w-0 overflow-hidden">
-        <div className="overflow-x-auto max-w-full py-1 scrollbar-thin">
-          <ul
-            aria-label={t('results.modeScores')}
-            className="flex items-center gap-1.5 whitespace-nowrap"
-          >
-            {row.modeScores.map(({ mode, done, score }) => (
-              <li
-                key={mode}
-                className={cn(
-                  'shrink-0 rounded-md px-2 py-0.5 text-tiny font-medium transition-colors',
-                  done
-                    ? 'bg-primary-soft text-primary font-semibold'
-                    : 'border border-border/70 bg-surface/50 text-text-muted',
-                )}
-              >
-                {t(`common:modes.${mode}`)}
-                {done ? (score === null ? ' ✓' : ` ${score}%`) : ' –'}
-              </li>
-            ))}
-          </ul>
-        </div>
+      <DataTableCell className="max-lg:order-last max-lg:basis-full">
+        <ul aria-label={t('results.modeScores')} className="flex flex-wrap items-center gap-1.5">
+          {row.modeScores.map(({ mode, done, score }) => (
+            <li
+              key={mode}
+              className={cn(
+                'shrink-0 rounded-md px-2 py-0.5 text-tiny font-medium transition-colors',
+                done
+                  ? 'bg-primary-soft text-primary font-semibold'
+                  : 'border border-border/70 bg-surface/50 text-text-muted',
+              )}
+            >
+              {t(`common:modes.${mode}`)}
+              {done ? (score === null ? ' ✓' : ` ${score}%`) : ' –'}
+            </li>
+          ))}
+        </ul>
       </DataTableCell>
 
       <DataTableCell align="right" className="text-small tabular-nums text-text-muted">
         {row.submission ? (
-          <span className="font-medium text-text">
-            {row.submission.score === null ? t('results.handedIn') : `${row.submission.score}%`} ·{' '}
-            <span className="text-small font-normal text-text-muted">
+          <span className="flex items-baseline gap-x-2 lg:flex-col lg:items-end">
+            <span className="font-semibold text-text">
+              {row.submission.score === null ? t('results.handedIn') : `${row.submission.score}%`}
+            </span>
+            <span className="text-tiny whitespace-nowrap">
               {formatDateTime(row.submission.submittedAt)}
             </span>
           </span>
@@ -289,32 +276,31 @@ function ResultsList({ classId, assignmentId }: { classId: string; assignmentId:
   const results = useQuery({
     queryKey: classKeys.results(classId, assignmentId, page, status),
     queryFn: () => listAssignmentResults(classId, assignmentId, page, status),
+    placeholderData: keepPreviousData,
   });
 
+  const data = results.data?.data ?? [];
+  const meta = results.data?.meta;
+  const filteredData = studentQuery
+    ? data.filter((row) => matchesSearch(row.displayName, studentQuery))
+    : data;
+
+  let body;
   if (results.isPending) {
-    return (
+    body = (
       <LoadingState label={t('results.loadingStudents')}>
         <Skeleton className="h-40 w-full" />
       </LoadingState>
     );
-  }
-  if (results.isError) {
-    return (
+  } else if (results.isError) {
+    body = (
       <ErrorState
         title={t('results.studentsFailed')}
         description={t('checkNetwork')}
         onRetry={() => void results.refetch()}
       />
     );
-  }
-
-  const { data, meta } = results.data;
-  const filteredData = studentQuery
-    ? data.filter((row) => matchesSearch(row.displayName, studentQuery))
-    : data;
-
-  let body;
-  if (data.length === 0) {
+  } else if (data.length === 0) {
     body = status ? (
       <EmptyState
         title={t('results.noneInStatus')}
@@ -327,12 +313,12 @@ function ResultsList({ classId, assignmentId }: { classId: string; assignmentId:
     body = (
       <ListNoMatch
         text={t('results.noMatch', { q: studentQuery })}
-        clearHref={href({ status, page: 1 })}
+        onClear={() => setStudentQuery('')}
       />
     );
   } else {
     body = (
-      <DataTableContainer minWidth="min-w-[880px]">
+      <DataTableContainer minWidth={720}>
         <DataTableHeader
           gridTemplateColumns={RESULT_GRID}
           columns={[
@@ -354,7 +340,8 @@ function ResultsList({ classId, assignmentId }: { classId: string; assignmentId:
   return (
     <ListPanel
       title={t('results.perStudent')}
-      count={meta.total}
+      count={meta?.total}
+      busy={results.isPlaceholderData}
       toolbar={
         <ListToolbar
           tabs={STATUS_FILTERS.map((value) => ({
@@ -370,7 +357,7 @@ function ResultsList({ classId, assignmentId }: { classId: string; assignmentId:
         />
       }
       footer={
-        meta.total > 0 ? (
+        meta && meta.total > 0 ? (
           <ListPager
             page={meta.page}
             pageSize={RESULTS_PAGE_SIZE}
@@ -394,16 +381,12 @@ export function AssignmentResults({
 }) {
   const { t } = useTranslation(['classes', 'common']);
   const backHref = `/classes/${classId}` as Route;
-  const assignments = useQuery({
-    queryKey: classKeys.assignments(classId),
-    queryFn: () => listAssignments(classId),
-  });
   const summary = useQuery({
     queryKey: classKeys.summary(classId, assignmentId),
     queryFn: () => getAssignmentSummary(classId, assignmentId),
   });
 
-  if (assignments.isPending || summary.isPending) {
+  if (summary.isPending) {
     return (
       <LoadingState label={t('results.loading')}>
         <Skeleton className="h-10 w-2/3" />
@@ -411,34 +394,25 @@ export function AssignmentResults({
       </LoadingState>
     );
   }
-  const assignment = assignments.data?.data.find((item) => item.id === assignmentId);
-  const missing =
-    (assignments.isSuccess && !assignment) ||
-    (summary.error instanceof HttpError && [403, 404].includes(summary.error.status));
-  if (missing) {
+  if (summary.isError) {
+    const missing = summary.error instanceof HttpError && [403, 404].includes(summary.error.status);
     return (
       <>
         <BackLink href={backHref} label={t('backToClass')} />
-        <EmptyState title={t('results.notFound')} description={t('results.notFoundHint')} />
-      </>
-    );
-  }
-  if (assignments.isError || summary.isError || !assignment) {
-    return (
-      <>
-        <BackLink href={backHref} label={t('backToClass')} />
-        <ErrorState
-          title={t('results.failed')}
-          description={t('checkNetwork')}
-          onRetry={() => {
-            void assignments.refetch();
-            void summary.refetch();
-          }}
-        />
+        {missing ? (
+          <EmptyState title={t('results.notFound')} description={t('results.notFoundHint')} />
+        ) : (
+          <ErrorState
+            title={t('results.failed')}
+            description={t('checkNetwork')}
+            onRetry={() => void summary.refetch()}
+          />
+        )}
       </>
     );
   }
 
+  const { assignment } = summary.data;
   const modes = assignment.modes?.length ? assignment.modes : [assignment.mode];
   const modesText = modes.map((mode) => t(`common:modes.${mode}`)).join(', ');
   const dueText = assignment.dueAt

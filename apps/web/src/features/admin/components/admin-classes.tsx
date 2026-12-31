@@ -3,48 +3,49 @@
 import { normalizeSearch } from '@vocab/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { AdminClassItem, AdminTeacherItem, AdminUnassignedStudent } from '@vocab/shared';
-import {
-  ChevronDown,
-  Lock,
-  School,
-  Search,
-  Unlock,
-  UserCheck,
-  UserMinus,
-  UserPlus,
-  Users,
-} from 'lucide-react';
+import { Lock, School, Unlock, UserCheck, UserMinus, UserPlus } from 'lucide-react';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
-import { DataTableContainer, DataTableHeader, DataTableRow } from '@/components/common/data-table';
+import {
+  DataTableContainer,
+  DataTableHeader,
+  DataTableRow,
+  TABLE_ROW_CLASS,
+  tableCols,
+} from '@/components/common/data-table';
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
-import { ListNoMatch, ListPager, ListPanel } from '@/components/common/list-panel';
+import {
+  ListFilter,
+  ListNoMatch,
+  ListPager,
+  ListPanel,
+  ListToolbar,
+} from '@/components/common/list-panel';
 import { LoadingState } from '@/components/common/loading-state';
 import { UserAvatar } from '@/components/common/user-avatar';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { MenuItem } from '@/components/ui/menu';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formErrorMessage } from '@/lib/form-errors';
 import { HttpError } from '@/lib/http';
-import { GlassTabGroup, GlassTabIndicator } from '@/components/ui/glass-tabs';
 import { cn } from '@/lib/utils';
 import { adminKeys, getAdminClassesOverview, unlockUser } from '../api';
 import { AssignClassDialog } from './assign-class-dialog';
 import { LockDialog } from './lock-dialog';
+import { afterMenuCloses, ROW_LEAD_CLASS, RowExpander, RowMenu } from './row-actions';
 
 const TEACHERS_PAGE_SIZE = 5;
 const UNASSIGNED_PAGE_SIZE = 10;
 
-const TEACHER_GRID =
-  'minmax(220px, 2fr) minmax(110px, 1fr) minmax(130px, 1fr) minmax(165px, 1.2fr)';
+const TEACHER_GRID = 'minmax(220px, 2fr) minmax(110px, 1fr) minmax(130px, 1fr) 44px';
 const CLASS_GRID =
-  'minmax(170px, 1.8fr) minmax(120px, 1fr) minmax(110px, 0.9fr) minmax(130px, 1fr) minmax(120px, 0.9fr) minmax(175px, 1.3fr)';
+  'minmax(170px, 1.8fr) minmax(120px, 1fr) minmax(110px, 0.9fr) minmax(130px, 1fr) minmax(120px, 0.9fr) 44px';
 const CLASS_STUDENT_GRID = 'minmax(180px, 1.5fr) minmax(200px, 1.8fr) minmax(150px, 1fr)';
 const UNASSIGNED_GRID =
-  'minmax(170px, 1.4fr) minmax(190px, 1.6fr) minmax(130px, 1fr) minmax(140px, 1.1fr) minmax(230px, 1.4fr)';
+  'minmax(170px, 1.4fr) minmax(190px, 1.6fr) minmax(130px, 1fr) minmax(140px, 1.1fr) minmax(180px, 1fr)';
 
 type TeacherFilterTab = 'all' | 'has_classes' | 'no_classes';
 type TeacherSortOption = 'name_asc' | 'most_classes' | 'most_students' | 'newest';
@@ -66,25 +67,20 @@ function StatTile({
   bgClass: string;
 }) {
   return (
-    <div className="glass-surface flex h-full min-w-0 flex-col justify-between gap-2 rounded-xl border border-border p-3 sm:flex-row sm:items-center sm:justify-start sm:gap-3.5 sm:p-4">
-      <div className="flex w-full items-center justify-between gap-2 sm:w-auto sm:justify-start">
-        <span
-          aria-hidden
-          className={cn(
-            'flex size-8 shrink-0 items-center justify-center rounded-lg sm:size-11',
-            bgClass,
-            colorClass,
-          )}
-        >
-          <Icon className="size-4 sm:size-5" />
-        </span>
-        <span className="text-h3 font-bold tabular-nums text-text sm:hidden">{value}</span>
-      </div>
-      <div className="flex min-w-0 flex-col">
-        <span className="text-tiny leading-tight text-text-muted break-words sm:text-small">
-          {label}
-        </span>
-        <span className="hidden text-h2 font-bold tabular-nums text-text sm:block">{value}</span>
+    <div className="glass-surface flex min-w-0 items-center gap-3 rounded-xl border border-border p-3 sm:gap-3.5 sm:p-4">
+      <span
+        aria-hidden
+        className={cn(
+          'flex size-8 shrink-0 items-center justify-center rounded-lg sm:size-11',
+          bgClass,
+          colorClass,
+        )}
+      >
+        <Icon className="size-4 sm:size-5" />
+      </span>
+      <div className="flex min-w-0 flex-1 items-center justify-between gap-2 sm:flex-col sm:items-start sm:gap-0">
+        <span className="min-w-0 text-small leading-tight text-text-muted">{label}</span>
+        <span className="text-h3 font-bold tabular-nums text-text sm:text-h2">{value}</span>
       </div>
     </div>
   );
@@ -96,9 +92,9 @@ function TeacherClassRow({ item }: { item: AdminClassItem }) {
 
   return (
     <div className="rounded-xl border border-border bg-surface p-3">
-      <div style={{ gridTemplateColumns: CLASS_GRID }} className="grid items-center gap-4">
+      <div style={tableCols(CLASS_GRID)} className={cn(TABLE_ROW_CLASS, 'relative')}>
         {/* Tên lớp */}
-        <div className="min-w-0">
+        <div className={cn('min-w-0', ROW_LEAD_CLASS)}>
           <span className="font-semibold text-text text-body truncate block" title={item.name}>
             {item.name}
           </span>
@@ -139,29 +135,13 @@ function TeacherClassRow({ item }: { item: AdminClassItem }) {
           )}
         </div>
 
-        {/* Action: Xem học sinh */}
-        <div className="flex justify-end">
-          <Button
-            variant="ghost"
-            className="gap-1.5 text-small text-primary whitespace-nowrap h-9 px-2.5"
-            onClick={() => setStudentsExpanded((prev) => !prev)}
-            aria-expanded={studentsExpanded}
-          >
-            <Users aria-hidden className="size-4 shrink-0" />
-            <span>
-              {studentsExpanded
-                ? t('classes.hideStudents')
-                : t('classes.viewStudents', { count: item.memberCount })}
-            </span>
-            <ChevronDown
-              aria-hidden
-              className={cn(
-                'size-4 transition-transform duration-fast shrink-0',
-                studentsExpanded && 'rotate-180',
-              )}
-            />
-          </Button>
-        </div>
+        {item.members.length > 0 ? (
+          <RowExpander
+            label={t('classes.viewStudents', { name: item.name })}
+            expanded={studentsExpanded}
+            onToggle={() => setStudentsExpanded((prev) => !prev)}
+          />
+        ) : null}
       </div>
 
       {/* Danh sách học sinh bên trong lớp */}
@@ -170,55 +150,52 @@ function TeacherClassRow({ item }: { item: AdminClassItem }) {
           <h5 className="mb-2 text-tiny font-semibold uppercase tracking-wider text-text-muted">
             {t('classes.studentList')} ({item.members.length})
           </h5>
-          {item.members.length === 0 ? (
-            <p className="py-1 text-small text-text-muted">{t('classes.noStudents')}</p>
-          ) : (
-            <DataTableContainer minWidth="min-w-[600px]">
-              <DataTableHeader
-                gridTemplateColumns={CLASS_STUDENT_GRID}
-                columns={[
-                  { label: t('classes.thStudent') },
-                  { label: t('classes.thEmail') },
-                  { label: t('classes.thJoinedAt'), align: 'right' },
-                ]}
-              />
-              <div className="flex flex-col divide-y divide-border">
-                {item.members.map((member) => {
-                  const joinedDate = new Intl.DateTimeFormat(
-                    i18n.language === 'en' ? 'en-US' : 'vi-VN',
-                    { dateStyle: 'short' },
-                  ).format(new Date(member.joinedAt));
-                  return (
-                    <div
-                      key={member.id}
-                      style={{ gridTemplateColumns: CLASS_STUDENT_GRID }}
-                      className="grid items-center gap-3 py-2 text-small"
-                    >
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        <UserAvatar
-                          name={member.displayName}
-                          src={member.avatarUrl}
-                          className="size-7 bg-primary-soft text-tiny text-primary"
-                        />
-                        <span
-                          className="font-medium text-text truncate block min-w-0"
-                          title={member.displayName}
-                        >
-                          {member.displayName}
-                        </span>
-                      </div>
-                      <span className="text-text-muted truncate block min-w-0" title={member.email}>
-                        {member.email}
-                      </span>
-                      <span className="text-tiny text-text-muted text-right whitespace-nowrap">
-                        {t('classes.joinedAt', { date: joinedDate })}
+          <DataTableContainer minWidth={600}>
+            <DataTableHeader
+              gridTemplateColumns={CLASS_STUDENT_GRID}
+              className="static"
+              columns={[
+                { label: t('classes.thStudent') },
+                { label: t('classes.thEmail') },
+                { label: t('classes.thJoinedAt'), align: 'right' },
+              ]}
+            />
+            <div className="flex flex-col divide-y divide-border">
+              {item.members.map((member) => {
+                const joinedDate = new Intl.DateTimeFormat(
+                  i18n.language === 'en' ? 'en-US' : 'vi-VN',
+                  { dateStyle: 'short' },
+                ).format(new Date(member.joinedAt));
+                return (
+                  <div
+                    key={member.id}
+                    style={tableCols(CLASS_STUDENT_GRID)}
+                    className={cn(TABLE_ROW_CLASS, 'gap-y-1 py-2 text-small')}
+                  >
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <UserAvatar
+                        name={member.displayName}
+                        src={member.avatarUrl}
+                        className="size-7 bg-primary-soft text-tiny text-primary"
+                      />
+                      <span
+                        className="font-medium text-text truncate block min-w-0"
+                        title={member.displayName}
+                      >
+                        {member.displayName}
                       </span>
                     </div>
-                  );
-                })}
-              </div>
-            </DataTableContainer>
-          )}
+                    <span className="text-text-muted truncate block min-w-0" title={member.email}>
+                      {member.email}
+                    </span>
+                    <span className="text-tiny text-text-muted text-right whitespace-nowrap">
+                      {t('classes.joinedAt', { date: joinedDate })}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
+          </DataTableContainer>
         </div>
       ) : null}
     </div>
@@ -230,10 +207,10 @@ function TeacherRow({ teacher }: { teacher: AdminTeacherItem }) {
   const [expanded, setExpanded] = useState(false);
 
   return (
-    <li className="flex flex-col border-b border-border py-3 last:border-b-0 px-3 transition-colors duration-fast hover:bg-primary-soft/50">
-      <div style={{ gridTemplateColumns: TEACHER_GRID }} className="grid items-center gap-4">
+    <li className="flex flex-col border-b border-border py-3 last:border-b-0 lg:px-3 transition-colors duration-fast hover:bg-primary-soft/50">
+      <div style={tableCols(TEACHER_GRID)} className={cn(TABLE_ROW_CLASS, 'relative')}>
         {/* Cột 1: Thông tin Giáo viên */}
-        <div className="flex items-center gap-3 min-w-0">
+        <div className={cn('flex min-w-0 items-center gap-3', ROW_LEAD_CLASS)}>
           <UserAvatar
             name={teacher.displayName}
             src={teacher.avatarUrl}
@@ -246,7 +223,10 @@ function TeacherRow({ teacher }: { teacher: AdminTeacherItem }) {
             >
               {teacher.displayName}
             </span>
-            <span className="text-small text-text-muted truncate block" title={teacher.email}>
+            <span
+              className="relative z-1 block w-fit max-w-full truncate text-small text-text-muted"
+              title={teacher.email}
+            >
               {teacher.email}
             </span>
           </div>
@@ -266,55 +246,37 @@ function TeacherRow({ teacher }: { teacher: AdminTeacherItem }) {
           </span>
         </div>
 
-        {/* Cột 4 (Action): Thao tác mở rộng */}
-        <div className="flex justify-end">
-          <Button
-            variant="secondary"
-            className="w-full gap-1.5 text-small whitespace-nowrap h-9 px-3"
-            onClick={() => setExpanded((prev) => !prev)}
-            aria-expanded={expanded}
-          >
-            <span>
-              {expanded
-                ? t('classes.hideClasses')
-                : t('classes.viewClasses', { count: teacher.classCount })}
-            </span>
-            <ChevronDown
-              aria-hidden
-              className={cn(
-                'size-4 transition-transform duration-fast shrink-0',
-                expanded && 'rotate-180',
-              )}
-            />
-          </Button>
-        </div>
+        {teacher.classes.length > 0 ? (
+          <RowExpander
+            label={t('classes.viewClasses', { name: teacher.displayName })}
+            expanded={expanded}
+            onToggle={() => setExpanded((prev) => !prev)}
+          />
+        ) : null}
       </div>
 
       {/* Danh sách lớp học dạng bảng con khi bấm mở rộng */}
       {expanded ? (
-        <div className="mt-4 flex flex-col gap-3 rounded-lg border border-border bg-surface p-3.5">
-          {teacher.classes.length === 0 ? (
-            <p className="py-2 text-small text-text-muted">{t('classes.noClassesForTeacher')}</p>
-          ) : (
-            <DataTableContainer minWidth="min-w-[960px]">
-              <DataTableHeader
-                gridTemplateColumns={CLASS_GRID}
-                columns={[
-                  { label: t('classes.thClassName') },
-                  { label: t('classes.thJoinCode') },
-                  { label: t('classes.thMembers'), align: 'center' },
-                  { label: t('classes.thAssignments'), align: 'center' },
-                  { label: t('classes.thStatus'), align: 'center' },
-                  { label: t('classes.thAction'), align: 'right' },
-                ]}
-              />
-              <div className="flex flex-col gap-2 pt-2">
-                {teacher.classes.map((c) => (
-                  <TeacherClassRow key={c.id} item={c} />
-                ))}
-              </div>
-            </DataTableContainer>
-          )}
+        <div className="mt-3 flex flex-col gap-3 lg:mt-4 lg:rounded-lg lg:border lg:border-border lg:bg-surface lg:p-3.5">
+          <DataTableContainer minWidth={840}>
+            <DataTableHeader
+              gridTemplateColumns={CLASS_GRID}
+              className="static"
+              columns={[
+                { label: t('classes.thClassName') },
+                { label: t('classes.thJoinCode') },
+                { label: t('classes.thMembers'), align: 'center' },
+                { label: t('classes.thAssignments'), align: 'center' },
+                { label: t('classes.thStatus'), align: 'center' },
+                { label: <span className="sr-only">{t('classes.thAction')}</span> },
+              ]}
+            />
+            <div className="flex flex-col gap-2 pt-2">
+              {teacher.classes.map((c) => (
+                <TeacherClassRow key={c.id} item={c} />
+              ))}
+            </div>
+          </DataTableContainer>
         </div>
       ) : null}
     </li>
@@ -354,9 +316,9 @@ function UnassignedStudentRow({
   });
 
   return (
-    <DataTableRow gridTemplateColumns={UNASSIGNED_GRID}>
+    <DataTableRow gridTemplateColumns={UNASSIGNED_GRID} className="relative">
       {/* Cột 1: Học sinh (Avatar + Tên) */}
-      <div className="flex items-center gap-3 min-w-0">
+      <div className={cn('flex min-w-0 items-center gap-3', ROW_LEAD_CLASS)}>
         <UserAvatar
           name={student.displayName}
           src={student.avatarUrl}
@@ -404,37 +366,30 @@ function UnassignedStudentRow({
         ) : null}
       </div>
 
-      {/* Cột 5 (Action): Xếp lớp, Khoá / Mở khoá (đồng bộ với trang Người dùng) */}
-      <div className="flex justify-end gap-2">
+      {/* Cột 5: xếp lớp là việc chính của bảng này nên để ngoài, khoá nằm trong menu. */}
+      <div className="flex items-center justify-end gap-1">
         <Button
           variant="secondary"
-          className="gap-1.5 text-small whitespace-nowrap h-9 px-3"
+          className="gap-1.5 px-3.5 text-small whitespace-nowrap"
           aria-label={t('assignClass.label', { name: student.displayName })}
           onClick={() => setAssigning(true)}
         >
           <UserPlus aria-hidden className="size-4 shrink-0 text-primary" />
           {t('assignClass.button')}
         </Button>
-        {isLocked ? (
-          <Button
-            variant="secondary"
-            className="gap-1.5 text-small whitespace-nowrap h-9 px-3"
-            loading={unlock.isPending}
-            onClick={() => unlock.mutate()}
-          >
-            <Unlock aria-hidden className="size-4 shrink-0 text-success" />
-            {t('unlock')}
-          </Button>
-        ) : (
-          <Button
-            variant="secondary"
-            className="gap-1.5 text-small whitespace-nowrap h-9 px-3"
-            onClick={() => onLockClick(student)}
-          >
-            <Lock aria-hidden className="size-4 shrink-0 text-danger" />
-            {t('lock.button')}
-          </Button>
-        )}
+        <RowMenu label={t('users.actionsOf', { email: student.email })} busy={unlock.isPending}>
+          {isLocked ? (
+            <MenuItem onSelect={() => unlock.mutate()}>
+              <Unlock aria-hidden className="size-5 text-success" />
+              {t('unlock')}
+            </MenuItem>
+          ) : (
+            <MenuItem onSelect={afterMenuCloses(() => onLockClick(student))}>
+              <Lock aria-hidden className="size-5 text-text-muted" />
+              {t('lock.submit')}
+            </MenuItem>
+          )}
+        </RowMenu>
       </div>
       <AssignClassDialog student={student} open={assigning} onOpenChange={setAssigning} />
     </DataTableRow>
@@ -603,52 +558,26 @@ export function AdminClasses() {
         title={t('classes.byTeacherTitle')}
         count={teachers.length}
         toolbar={
-          <div className="flex flex-col gap-3">
-            {/* Tabs lọc trạng thái lớp */}
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-border pb-2 sm:flex-wrap">
-              <GlassTabGroup>
-                {(['all', 'has_classes', 'no_classes'] as const).map((tab) => (
-                  <button
-                    key={tab}
-                    type="button"
-                    aria-pressed={teacherStatusTab === tab}
-                    onClick={() => {
-                      setTeacherStatusTab(tab);
-                      setTeacherPage(1);
-                    }}
-                    className={cn(
-                      'glass-button-ghost relative isolate min-h-11 shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-small font-medium',
-                      teacherStatusTab === tab
-                        ? 'text-primary-fg'
-                        : 'text-text-muted hover:text-text',
-                    )}
-                  >
-                    {teacherStatusTab === tab ? <GlassTabIndicator tone="tint" /> : null}
-                    {t(`classes.teacherFilterStatus.${tab}`)}
-                  </button>
-                ))}
-              </GlassTabGroup>
-            </div>
-
-            {/* Thanh tìm kiếm dài ngập khung + Sắp xếp */}
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              <div className="relative w-full flex-1">
-                <Search
-                  aria-hidden
-                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-muted"
-                />
-                <Input
-                  type="search"
-                  placeholder={t('classes.searchTeacherPlaceholder')}
-                  value={teacherFilter}
-                  onChange={(e) => {
-                    setTeacherFilter(e.target.value);
-                    setTeacherPage(1);
-                  }}
-                  className="w-full pl-9"
-                />
-              </div>
-              <div className="w-full sm:w-56 shrink-0">
+          <ListToolbar
+            tabs={(['all', 'has_classes', 'no_classes'] as const).map((tab) => ({
+              key: tab,
+              label: t(`classes.teacherFilterStatus.${tab}`),
+              current: teacherStatusTab === tab,
+              onSelect: () => {
+                setTeacherStatusTab(tab);
+                setTeacherPage(1);
+              },
+            }))}
+            search={{
+              label: t('classes.searchTeacherPlaceholder'),
+              value: teacherFilter,
+              onSearch: (value) => {
+                setTeacherFilter(value);
+                setTeacherPage(1);
+              },
+            }}
+            filters={
+              <ListFilter wide>
                 <Select
                   aria-label={t('classes.teacherSort')}
                   value={teacherSort}
@@ -659,9 +588,9 @@ export function AdminClasses() {
                   <option value="most_students">{t('classes.teacherSorts.most_students')}</option>
                   <option value="newest">{t('classes.teacherSorts.newest')}</option>
                 </Select>
-              </div>
-            </div>
-          </div>
+              </ListFilter>
+            }
+          />
         }
         footer={
           <ListPager
@@ -689,14 +618,14 @@ export function AdminClasses() {
             />
           )
         ) : (
-          <DataTableContainer minWidth="min-w-[710px]">
+          <DataTableContainer minWidth={710}>
             <DataTableHeader
               gridTemplateColumns={TEACHER_GRID}
               columns={[
                 { label: t('classes.thTeacher') },
                 { label: t('classes.thClassesCount'), align: 'center' },
                 { label: t('classes.thStudentsCount'), align: 'center' },
-                { label: t('classes.thAction'), align: 'right' },
+                { label: <span className="sr-only">{t('classes.thAction')}</span> },
               ]}
             />
             <ul aria-label={t('classes.byTeacherTitle')} className="flex flex-col">
@@ -713,52 +642,26 @@ export function AdminClasses() {
         title={t('classes.unassignedTitle')}
         count={data.unassignedStudents.length}
         toolbar={
-          <div className="flex flex-col gap-3">
-            {/* Tabs lọc trạng thái tài khoản */}
-            <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar border-b border-border pb-2 sm:flex-wrap">
-              <GlassTabGroup>
-                {(['all', 'active', 'locked'] as const).map((tab) => (
-                  <button
-                    key={tab}
-                    type="button"
-                    aria-pressed={unassignedStatus === tab}
-                    onClick={() => {
-                      setUnassignedStatus(tab);
-                      setUnassignedPage(1);
-                    }}
-                    className={cn(
-                      'glass-button-ghost relative isolate min-h-11 shrink-0 whitespace-nowrap rounded-full px-3.5 py-1.5 text-small font-medium',
-                      unassignedStatus === tab
-                        ? 'text-primary-fg'
-                        : 'text-text-muted hover:text-text',
-                    )}
-                  >
-                    {unassignedStatus === tab ? <GlassTabIndicator tone="tint" /> : null}
-                    {t(`classes.status.${tab}`)}
-                  </button>
-                ))}
-              </GlassTabGroup>
-            </div>
-
-            {/* Thanh tìm kiếm dài ngập khung + Sắp xếp */}
-            <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
-              <div className="relative w-full flex-1">
-                <Search
-                  aria-hidden
-                  className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-muted"
-                />
-                <Input
-                  type="search"
-                  placeholder={t('classes.searchUnassignedPlaceholder')}
-                  value={unassignedFilter}
-                  onChange={(e) => {
-                    setUnassignedFilter(e.target.value);
-                    setUnassignedPage(1);
-                  }}
-                  className="w-full pl-9"
-                />
-              </div>
-              <div className="w-full sm:w-56 shrink-0">
+          <ListToolbar
+            tabs={(['all', 'active', 'locked'] as const).map((tab) => ({
+              key: tab,
+              label: t(`classes.status.${tab}`),
+              current: unassignedStatus === tab,
+              onSelect: () => {
+                setUnassignedStatus(tab);
+                setUnassignedPage(1);
+              },
+            }))}
+            search={{
+              label: t('classes.searchUnassignedPlaceholder'),
+              value: unassignedFilter,
+              onSearch: (value) => {
+                setUnassignedFilter(value);
+                setUnassignedPage(1);
+              },
+            }}
+            filters={
+              <ListFilter wide>
                 <Select
                   aria-label={t('classes.unassignedSort')}
                   value={unassignedSort}
@@ -769,9 +672,9 @@ export function AdminClasses() {
                   <option value="name_asc">{t('classes.unassignedSorts.name_asc')}</option>
                   <option value="email_asc">{t('classes.unassignedSorts.email_asc')}</option>
                 </Select>
-              </div>
-            </div>
-          </div>
+              </ListFilter>
+            }
+          />
         }
         footer={
           <ListPager
@@ -799,7 +702,7 @@ export function AdminClasses() {
             />
           )
         ) : (
-          <DataTableContainer minWidth="min-w-[940px]">
+          <DataTableContainer minWidth={940}>
             <DataTableHeader
               gridTemplateColumns={UNASSIGNED_GRID}
               columns={[
@@ -807,7 +710,7 @@ export function AdminClasses() {
                 { label: t('classes.thEmail') },
                 { label: t('classes.thRegisteredAt') },
                 { label: t('classes.thStatus') },
-                { label: t('classes.thAction'), align: 'right' },
+                { label: <span className="sr-only">{t('classes.thAction')}</span> },
               ]}
             />
             <ul aria-label={t('classes.unassignedTitle')} className="flex flex-col">

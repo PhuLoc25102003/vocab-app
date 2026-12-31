@@ -5,6 +5,7 @@ import { REPORT_RANGES } from '@vocab/shared';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
+import { GlassTabGroup, GlassTabIndicator } from '@/components/ui/glass-tabs';
 import { cn } from '@/lib/utils';
 
 /** Đọc `?days=` từ URL, chỉ nhận 7 hoặc 30, mặc định 7. */
@@ -27,24 +28,24 @@ export function RangeSwitch({
     <nav
       aria-label={t('range.label')}
       className={cn(
-        'inline-flex shrink-0 rounded-lg border border-border-strong bg-surface p-0.5',
+        'glass-surface inline-flex shrink-0 gap-1 rounded-full border border-border p-1',
         className,
       )}
     >
-      {REPORT_RANGES.map((days) => (
-        <Link
-          key={days}
-          href={hrefFor(days)}
-          scroll={false}
-          aria-current={days === value ? 'true' : undefined}
-          className={cn(
-            'flex min-h-11 min-w-20 flex-1 items-center justify-center rounded-md px-3 text-small font-medium whitespace-nowrap transition-colors duration-fast ease-standard',
-            days === value ? 'bg-primary text-primary-fg' : 'text-text-muted hover:bg-primary-soft',
-          )}
-        >
-          {t('range.days', { count: days })}
-        </Link>
-      ))}
+      <GlassTabGroup>
+        {REPORT_RANGES.map((days) => (
+          <Link
+            key={days}
+            href={hrefFor(days)}
+            scroll={false}
+            aria-current={days === value ? 'true' : undefined}
+            className="glass-button-ghost relative isolate flex min-h-11 min-w-20 flex-1 items-center justify-center rounded-full px-4 text-small font-medium whitespace-nowrap text-text-muted hover:text-text aria-[current=true]:text-primary"
+          >
+            {days === value ? <GlassTabIndicator /> : null}
+            {t('range.days', { count: days })}
+          </Link>
+        ))}
+      </GlassTabGroup>
     </nav>
   );
 }

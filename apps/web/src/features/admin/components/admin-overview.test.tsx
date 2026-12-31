@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { render, screen, within } from '@testing-library/react';
+import { act, render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { getAdminStats } from '../api';
@@ -64,8 +64,14 @@ describe('AdminOverview', () => {
 
     const chart = screen.getByRole('region', { name: '30 ngày qua' });
     expect(within(chart).getByText('Tổng 30 ngày: 11')).toBeInTheDocument();
-    await userEvent.hover(within(chart).getByRole('button', { name: '21/11: 41 người' }));
+    // Cả biểu đồ là một điểm dừng, phím mũi tên đi từng ngày.
+    const active = within(chart).getByRole('slider', { name: 'Người hoạt động' });
+    act(() => active.focus());
+    await userEvent.keyboard('{End}');
+    expect(active).toHaveAttribute('aria-valuetext', '21/11: 41 người');
     expect(within(chart).getByText('21/11: 41 người')).toBeInTheDocument();
+    await userEvent.keyboard('{ArrowLeft}');
+    expect(active).not.toHaveAttribute('aria-valuetext', '21/11: 41 người');
     expect(within(chart).getAllByRole('table')).toHaveLength(2);
 
     expect(screen.getByRole('region', { name: 'Cần xử lý' })).toHaveTextContent(

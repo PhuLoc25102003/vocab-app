@@ -106,13 +106,17 @@ describe('ClassDetail', () => {
       screen.getByRole('searchbox', { name: 'Tìm học sinh theo tên' }),
       'an{enter}',
     );
-    expect(navigation.push).toHaveBeenCalledWith('/classes/c1?tab=students&q=an');
+    expect(navigation.push).toHaveBeenCalledWith('/classes/c1?tab=students&q=an', {
+      scroll: false,
+    });
     await userEvent.selectOptions(
       screen.getByRole('combobox', { name: 'Sắp xếp học sinh' }),
       'name',
     );
     // URL giả không đổi sau Enter nên ô sắp xếp giữ từ khoá cũ (rỗng) của URL.
-    expect(navigation.push).toHaveBeenLastCalledWith('/classes/c1?tab=students&sort=name');
+    expect(navigation.push).toHaveBeenLastCalledWith('/classes/c1?tab=students&sort=name', {
+      scroll: false,
+    });
     expect(screen.getByRole('link', { name: 'Học sinh (1)' })).toHaveAttribute(
       'aria-current',
       'page',

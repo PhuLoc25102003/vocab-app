@@ -129,17 +129,27 @@ function ClassHeader({ klass }: { klass: Class }) {
   const openLater = (next: Dialogs) => () => setTimeout(() => setDialog(next));
 
   return (
-    <header className="glass-surface flex flex-col gap-3 rounded-xl border border-border px-4 py-2.5 sm:px-5 sm:py-3.5">
-      <div className="flex min-h-[44px] flex-wrap items-center justify-between gap-3">
+    <header className="glass-surface rounded-xl border border-border px-4 py-3 sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex max-w-[65ch] min-w-0 flex-col gap-0.5">
           <h1 className="text-[1.65rem] font-bold text-text wrap-anywhere tracking-tight leading-tight sm:text-[1.85rem]">
             {klass.name}
           </h1>
-          {klass.description ? (
-            <p className="wrap-anywhere text-small text-text-muted">{klass.description}</p>
-          ) : null}
+          <p className="flex flex-wrap gap-x-3 text-small text-text-muted">
+            {archived ? (
+              <span className="font-medium text-danger">
+                {t('detail.archivedOn', { date: formatDate(klass.archivedAt ?? '') })}
+              </span>
+            ) : null}
+            <span className="font-medium tabular-nums">
+              {t('detail.members', { count: klass.memberCount })}
+            </span>
+            {klass.description ? <span className="wrap-anywhere">{klass.description}</span> : null}
+          </p>
         </div>
-        <div className="flex items-center gap-1">
+        {/* Mã lớp, nút mời và menu vừa một hàng ở 360 px để danh sách bên dưới lên cao hơn. */}
+        <div className="flex items-center gap-2 text-small max-sm:w-full max-sm:justify-between">
+          <JoinCodeBadge code={klass.joinCode} />
           <Button variant="secondary" onClick={() => setDialog('invite')}>
             <UserPlus aria-hidden className="size-4" />
             {t('detail.invite')}
@@ -181,21 +191,6 @@ function ClassHeader({ klass }: { klass: Class }) {
             </MenuContent>
           </Menu>
         </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-2.5 text-small text-text-muted">
-        <span className="tabular-nums font-medium text-text">
-          {t('detail.members', { count: klass.memberCount })}
-        </span>
-        <span aria-hidden>·</span>
-        <JoinCodeBadge code={klass.joinCode} />
-        {archived ? (
-          <>
-            <span aria-hidden>·</span>
-            <span className="font-medium text-danger">
-              {t('detail.archivedOn', { date: formatDate(klass.archivedAt ?? '') })}
-            </span>
-          </>
-        ) : null}
       </div>
 
       <InviteDialog
@@ -257,6 +252,7 @@ function TabLink({ href, current, children }: { href: Route; current: boolean; c
   return (
     <Link
       href={href}
+      scroll={false}
       aria-current={current ? 'page' : undefined}
       className="glass-button-ghost relative isolate inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-4 font-medium text-text-muted hover:text-text aria-[current=page]:text-primary"
     >
@@ -374,7 +370,6 @@ export function ClassDetail({ id }: { id: string }) {
         />
       ) : (
         <ClassMembers
-          key={`${memberQuery}:${memberSort}`}
           klass={klass.data}
           page={page}
           query={memberQuery}
@@ -382,7 +377,9 @@ export function ClassDetail({ id }: { id: string }) {
           hrefFor={(next) =>
             classHref({ tab: 'students', page: next, q: memberQuery, sort: memberSort })
           }
-          onSearch={({ q, sort }) => router.push(classHref({ tab: 'students', q, sort }))}
+          onSearch={({ q, sort }) =>
+            router.push(classHref({ tab: 'students', q, sort }), { scroll: false })
+          }
           clearHref={classHref({ tab: 'students' })}
         />
       )}

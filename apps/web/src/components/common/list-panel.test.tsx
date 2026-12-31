@@ -50,6 +50,17 @@ describe('ListPanel', () => {
     );
   });
 
+  it('đang tải trang mới thì giữ nội dung cũ và báo bận, thân khung không tự cuộn', () => {
+    render(
+      <ListPanel title="Lớp" busy>
+        <p>Lớp 10A1</p>
+      </ListPanel>,
+    );
+    const body = screen.getByText('Lớp 10A1').parentElement;
+    expect(body).toHaveAttribute('aria-busy', 'true');
+    expect(body?.className).not.toMatch(/overflow|max-h/);
+  });
+
   it('không khớp bộ lọc thì cho xoá bộ lọc', () => {
     render(<ListNoMatch text="Không có bài nào khớp" clearHref="/classes" />);
     expect(screen.getByRole('link', { name: 'Xoá bộ lọc' })).toHaveAttribute('href', '/classes');

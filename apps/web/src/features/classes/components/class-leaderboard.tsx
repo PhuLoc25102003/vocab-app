@@ -9,9 +9,9 @@ import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
 import { LeaderboardList } from '@/components/common/leaderboard-list';
 import { LoadingState } from '@/components/common/loading-state';
+import { GlassTabGroup, GlassTabIndicator } from '@/components/ui/glass-tabs';
 import { Skeleton } from '@/components/ui/skeleton';
 import { Switch } from '@/components/ui/switch';
-import { cn } from '@/lib/utils';
 import { classKeys, getClassLeaderboard, updateClass } from '../api';
 
 type Week = 'current' | 'previous';
@@ -61,23 +61,23 @@ export function ClassLeaderboard({ klass }: { klass: Class }) {
         aria-label={tc('leaderboard.weeks')}
         className="glass-surface flex w-fit items-center gap-1 rounded-full border border-border p-1"
       >
-        {(['current', 'previous'] as const).map((option) => (
-          <button
-            key={option}
-            type="button"
-            aria-pressed={week === option}
-            onClick={() => setWeek(option)}
-            className={cn(
-              'min-h-11 rounded-full px-4 font-medium',
-              week === option ? 'glass-button-tint' : 'glass-button-ghost text-text-muted',
-            )}
-          >
-            {tc(option === 'current' ? 'leaderboard.thisWeek' : 'leaderboard.lastWeek')}
-          </button>
-        ))}
+        <GlassTabGroup>
+          {(['current', 'previous'] as const).map((option) => (
+            <button
+              key={option}
+              type="button"
+              aria-pressed={week === option}
+              onClick={() => setWeek(option)}
+              className="glass-button-ghost relative isolate min-h-11 rounded-full px-4 font-medium text-text-muted hover:text-text aria-pressed:text-primary"
+            >
+              {week === option ? <GlassTabIndicator /> : null}
+              {tc(option === 'current' ? 'leaderboard.thisWeek' : 'leaderboard.lastWeek')}
+            </button>
+          ))}
+        </GlassTabGroup>
       </div>
 
-      <div className="glass-surface rounded-xl border border-border p-2 sm:p-4">
+      <div data-panel="" className="glass-surface rounded-xl border border-border p-2 sm:p-4">
         {board.isPending ? (
           <LoadingState label={tc('leaderboard.loading')}>
             <Skeleton className="h-40 w-full" />

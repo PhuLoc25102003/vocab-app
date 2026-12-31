@@ -1,6 +1,6 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { AdminSetItem, AdminSetStatus } from '@vocab/shared';
 import type { Route } from 'next';
 import Link from 'next/link';
@@ -62,7 +62,7 @@ function SetRow({ item }: { item: AdminSetItem }) {
       <div className="flex flex-col gap-1 min-w-0">
         <Link
           href={`/sets/${item.id}` as Route}
-          className="font-semibold text-primary hover:underline truncate block"
+          className="font-semibold text-primary hover:underline truncate block max-lg:leading-[2.75rem]"
           title={item.title}
         >
           {item.title}
@@ -142,11 +142,12 @@ export function AdminHiddenSets() {
   const searchParams = useSearchParams();
   const view = readView(new URLSearchParams(searchParams.toString()));
   const go = (patch: Partial<AdminSetsView>) =>
-    router.push(setsHref({ ...view, page: 1, ...patch }));
+    router.push(setsHref({ ...view, page: 1, ...patch }), { scroll: false });
 
   const sets = useQuery({
     queryKey: adminKeys.setList(view),
     queryFn: () => listPublicSets(view),
+    placeholderData: keepPreviousData,
   });
 
   if (sets.isError && sets.error instanceof HttpError && sets.error.status === 403) {
@@ -179,7 +180,7 @@ export function AdminHiddenSets() {
     );
   } else {
     body = (
-      <DataTableContainer minWidth="min-w-[870px]">
+      <DataTableContainer minWidth={870}>
         <DataTableHeader
           gridTemplateColumns={SET_GRID}
           columns={[
@@ -203,9 +204,9 @@ export function AdminHiddenSets() {
     <ListPanel
       title={t('publicSets.title')}
       count={sets.data?.meta.total}
+      busy={sets.isPlaceholderData}
       toolbar={
         <ListToolbar
-          key={`${view.q}-${view.status}`}
           tabs={STATUS_TABS.map((status) => ({
             label: t(`publicSets.status.${status}`),
             href: setsHref({ ...view, status, page: 1 }),

@@ -1,17 +1,8 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ASSIGNMENT_WINDOWS, type AssignmentWindow, type ClassAssignment } from '@vocab/shared';
-import {
-  CalendarClock,
-  ChevronRight,
-  CircleCheck,
-  CircleDashed,
-  ClipboardList,
-  Clock,
-  Trash2,
-  Users,
-} from 'lucide-react';
+import { ChevronRight, CircleCheck, CircleDashed, Send, Clock, Trash2 } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
@@ -48,6 +39,7 @@ import {
 } from '../api';
 import { formatDateTime } from '../format';
 import { AssignDialog } from './assign-dialog';
+import { SubmitBar } from './submit-bar';
 import { useTranslation } from 'react-i18next';
 
 type AssignmentSort = NonNullable<AssignmentFilter['sort']>;
@@ -78,7 +70,7 @@ const ROW_STATUS = {
   closed: { label: 'assignments.closed', icon: CircleCheck, className: 'text-text-muted' },
 } as const;
 
-const ASSIGNMENT_GRID = 'minmax(200px, 1.8fr) 130px 110px 170px 110px 70px';
+const ASSIGNMENT_GRID = 'minmax(200px, 1.8fr) 140px 180px 180px 84px';
 
 function TeacherAssignmentRow({
   classId,
@@ -104,15 +96,15 @@ function TeacherAssignmentRow({
     <DataTableRow
       as="li"
       gridTemplateColumns={ASSIGNMENT_GRID}
-      className="relative items-center gap-4 py-3 hover:bg-primary-soft sm:px-3"
+      className="relative hover:bg-primary-soft"
     >
-      <DataTableCell className="flex min-w-0 flex-col">
+      <DataTableCell>
         <Link
           href={`/classes/${classId}/assignments/${item.id}` as Route}
-          className="inline-flex min-h-11 items-center truncate font-medium text-text hover:text-primary hover:underline after:absolute after:inset-0"
+          className="flex min-h-11 items-center font-semibold text-text hover:text-primary hover:underline after:absolute after:inset-0"
           title={item.setTitle}
         >
-          {item.setTitle}
+          <span className="truncate">{item.setTitle}</span>
         </Link>
       </DataTableCell>
 
@@ -123,32 +115,28 @@ function TeacherAssignmentRow({
         </span>
       </DataTableCell>
 
-      <DataTableCell className="flex items-center">
-        <span className={cn('flex items-center gap-1.5 text-small font-medium', status.className)}>
+      {/* Trạng thái và hạn là một ý nên nằm chung một ô. */}
+      <DataTableCell className="flex flex-wrap items-center gap-x-2 text-small lg:flex-col lg:items-start">
+        <span className={cn('flex items-center gap-1.5 font-medium', status.className)}>
           <StatusIcon aria-hidden className="size-4 shrink-0" />
-          <span>{t(status.label)}</span>
+          {t(status.label)}
         </span>
+        {item.dueAt ? (
+          <span className="whitespace-nowrap text-text-muted tabular-nums">
+            {formatDateTime(item.dueAt)}
+          </span>
+        ) : null}
       </DataTableCell>
 
-      <DataTableCell className="flex items-center gap-1.5 text-small text-text-muted">
-        <CalendarClock aria-hidden className="size-4 shrink-0 text-text-muted" />
-        <span>{item.dueAt ? t('dueAt', { date: formatDateTime(item.dueAt) }) : t('due.none')}</span>
+      <DataTableCell label={t('assignments.colSubmitted')} className="flex items-center text-small">
+        <SubmitBar submitted={item.submittedCount} memberCount={item.memberCount} />
       </DataTableCell>
 
-      <DataTableCell className="flex items-center gap-1.5 text-small tabular-nums text-text-muted">
-        <Users aria-hidden className="size-4 shrink-0 text-text-muted" />
-        <span>
-          {t('assignments.submittedCount', {
-            submitted: item.submittedCount,
-            total: item.memberCount,
-          })}
-        </span>
-      </DataTableCell>
-
-      <DataTableCell align="right" className="relative z-10 flex items-center justify-end gap-1">
+      <DataTableCell align="right" className="relative z-10 items-center gap-1 max-lg:ml-auto">
         <Button
           variant="ghost"
           size="icon"
+          className="text-text-muted hover:text-danger"
           aria-label={t('assignments.cancelLabel', { title: item.setTitle })}
           onClick={() => setConfirming(true)}
         >
@@ -173,7 +161,7 @@ function TeacherAssignmentRow({
             })
           }
         />
-        <ChevronRight aria-hidden className="size-4 shrink-0 text-text-muted" />
+        <ChevronRight aria-hidden className="size-4 shrink-0 text-text-muted max-lg:hidden" />
       </DataTableCell>
     </DataTableRow>
   );
@@ -198,7 +186,7 @@ export function ClassAssignments({
   const [assigning, setAssigning] = useState(false);
   const [now] = useState(() => Date.now());
   const go = (patch: Partial<AssignmentsView>) =>
-    router.push(hrefFor({ ...view, page: 1, ...patch }));
+    router.push(hrefFor({ ...view, page: 1, ...patch }), { scroll: false });
   const filter: AssignmentFilter = {
     status: view.status,
     q: view.q || undefined,
@@ -207,6 +195,7 @@ export function ClassAssignments({
   const assignments = useQuery({
     queryKey: classKeys.assignmentsPage(classId, view.page, filter),
     queryFn: () => listAssignments(classId, view.page, filter),
+    placeholderData: keepPreviousData,
   });
 
   let body;
@@ -243,13 +232,12 @@ export function ClassAssignments({
     }
   } else {
     body = (
-      <DataTableContainer minWidth="min-w-[900px]">
+      <DataTableContainer minWidth={820}>
         <DataTableHeader
           gridTemplateColumns={ASSIGNMENT_GRID}
           columns={[
             { label: t('assignments.colSetTitle') },
             { label: t('assignments.colMode') },
-            { label: t('assignments.colStatus') },
             { label: t('assignments.colDue') },
             { label: t('assignments.colSubmitted') },
             { label: t('assignments.colAction'), align: 'right' },
@@ -268,17 +256,17 @@ export function ClassAssignments({
     <ListPanel
       title={t('assignments.title')}
       count={assignments.data?.meta.total}
+      busy={assignments.isPlaceholderData}
       actions={
         archived ? null : (
           <Button onClick={() => setAssigning(true)}>
-            <ClipboardList aria-hidden className="size-4" />
+            <Send aria-hidden className="size-4" />
             {t('assign.title')}
           </Button>
         )
       }
       toolbar={
         <ListToolbar
-          key={view.q}
           tabs={ASSIGNMENT_WINDOWS.map((status) => ({
             label: t(`assignments.${status}`),
             href: hrefFor({ ...view, status, page: 1 }),

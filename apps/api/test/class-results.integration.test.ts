@@ -150,6 +150,7 @@ describe('kết quả lớp', () => {
     const response = await get(summaryUrl()).expect(200);
 
     expect(response.body.data).toEqual({
+      assignment: expect.objectContaining({ id: assignmentId, classId, setId, mode: 'MCQ' }),
       memberCount: 3,
       doneCount: 2,
       overdueCount: 1,
@@ -305,13 +306,6 @@ describe('kết quả lớp', () => {
     expect(response.body.meta).toMatchObject({ total: 2 });
     expect(response.body.data).toEqual([
       expect.objectContaining({
-        id: assignmentId,
-        mode: 'MCQ',
-        status: 'overdue',
-        progressStatus: 'missed',
-        submission: null,
-      }),
-      expect.objectContaining({
         id: write.id,
         setTitle: 'Unit 1',
         mode: 'WRITE',
@@ -319,6 +313,13 @@ describe('kết quả lớp', () => {
         progressStatus: 'submitted',
         completedAt: submittedAt.toISOString(),
         submission: { submittedAt: submittedAt.toISOString(), score: 50, late: false },
+      }),
+      expect.objectContaining({
+        id: assignmentId,
+        mode: 'MCQ',
+        status: 'overdue',
+        progressStatus: 'missed',
+        submission: null,
       }),
     ]);
   });

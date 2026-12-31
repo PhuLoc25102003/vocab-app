@@ -55,6 +55,11 @@ function renderPage() {
   );
 }
 
+/** Mọi thao tác của một người nằm trong menu ba chấm ở cuối dòng. */
+const openMenu = async (email: string) =>
+  userEvent.click(await screen.findByRole('button', { name: `Thao tác với ${email}` }));
+const pick = (role: string, name: string) => userEvent.click(screen.getByRole(role, { name }));
+
 describe('AdminUsers', () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -68,11 +73,12 @@ describe('AdminUsers', () => {
     vi.mocked(lockUser).mockResolvedValue(user({ lockedAt: new Date(), lockReason: 'Spam' }));
     renderPage();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Khoá hoc@example.com' }));
-    expect(
-      screen.queryByRole('button', { name: 'Khoá admin@example.com' }),
-    ).not.toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Khoá tài khoản' }));
+    await openMenu('admin@example.com');
+    expect(screen.queryByRole('menuitem', { name: 'Khoá tài khoản' })).not.toBeInTheDocument();
+    await userEvent.keyboard('{Escape}');
+    await openMenu('hoc@example.com');
+    await pick('menuitem', 'Khoá tài khoản');
+    await userEvent.click(await screen.findByRole('button', { name: 'Khoá tài khoản' }));
     expect(await screen.findByText('Hãy nhập lý do khoá')).toBeInTheDocument();
     expect(lockUser).not.toHaveBeenCalled();
 
@@ -91,7 +97,8 @@ describe('AdminUsers', () => {
     renderPage();
 
     expect(await screen.findByText('Đã khoá: Spam')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Mở khoá hoc@example.com' }));
+    await openMenu('hoc@example.com');
+    await pick('menuitem', 'Mở khoá');
 
     await waitFor(() => expect(unlockUser).toHaveBeenCalledWith('u1'));
   });
@@ -117,7 +124,9 @@ describe('AdminUsers', () => {
     const search = screen.getByRole('searchbox', { name: 'Tìm theo email hoặc tên' });
     await userEvent.clear(search);
     await userEvent.type(search, 'lan{Enter}');
-    expect(navigation.push).toHaveBeenCalledWith('/admin/users?q=lan&role=TEACHER');
+    expect(navigation.push).toHaveBeenCalledWith('/admin/users?q=lan&role=TEACHER', {
+      scroll: false,
+    });
   });
 
   it('lọc theo trạng thái và vai trò, bỏ qua giá trị sai trên URL', async () => {
@@ -143,9 +152,13 @@ describe('AdminUsers', () => {
       screen.getByRole('combobox', { name: 'Lọc theo vai trò' }),
       'TEACHER',
     );
-    expect(navigation.push).toHaveBeenCalledWith('/admin/users?role=TEACHER&status=locked');
+    expect(navigation.push).toHaveBeenCalledWith('/admin/users?role=TEACHER&status=locked', {
+      scroll: false,
+    });
     await userEvent.selectOptions(screen.getByRole('combobox', { name: 'Sắp xếp' }), 'displayName');
-    expect(navigation.push).toHaveBeenCalledWith('/admin/users?status=locked&sort=displayName');
+    expect(navigation.push).toHaveBeenCalledWith('/admin/users?status=locked&sort=displayName', {
+      scroll: false,
+    });
   });
 
   it('báo không có quyền khi API trả 403', async () => {
@@ -159,16 +172,17 @@ describe('AdminUsers', () => {
     vi.mocked(setUserRole).mockResolvedValue(user({ role: 'TEACHER' }));
     renderPage();
 
-    const select = await screen.findByRole('combobox', { name: 'Vai trò của hoc@example.com' });
-    expect(select).toHaveValue('STUDENT');
-    await userEvent.selectOptions(select, 'TEACHER');
+    await openMenu('hoc@example.com');
+    expect(screen.getByRole('menuitemradio', { name: 'Học sinh' })).toBeChecked();
+    await pick('menuitemradio', 'Giáo viên');
     const dialog = await screen.findByRole('dialog', { name: 'Đổi vai trò của hoc@example.com?' });
     expect(dialog).toHaveTextContent('Từ Học sinh thành Giáo viên');
     await userEvent.click(screen.getByRole('button', { name: 'Huỷ' }));
     expect(setUserRole).not.toHaveBeenCalled();
-    expect(select).toHaveValue('STUDENT');
 
-    await userEvent.selectOptions(select, 'TEACHER');
+    await openMenu('hoc@example.com');
+    expect(screen.getByRole('menuitemradio', { name: 'Học sinh' })).toBeChecked();
+    await pick('menuitemradio', 'Giáo viên');
     await userEvent.click(await screen.findByRole('button', { name: 'Đổi thành Giáo viên' }));
     await waitFor(() => expect(setUserRole).toHaveBeenCalledWith('u1', 'TEACHER'));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
@@ -178,10 +192,8 @@ describe('AdminUsers', () => {
     vi.mocked(listAdminUsers).mockResolvedValue(page([user({})]));
     renderPage();
 
-    await userEvent.selectOptions(
-      await screen.findByRole('combobox', { name: 'Vai trò của hoc@example.com' }),
-      'ADMIN',
-    );
+    await openMenu('hoc@example.com');
+    await pick('menuitemradio', 'Quản trị');
     expect(await screen.findByRole('dialog')).toHaveTextContent('trừ super admin');
   });
 
@@ -193,10 +205,7 @@ describe('AdminUsers', () => {
 
     expect(await screen.findByText('Super admin')).toBeVisible();
     expect(
-      screen.queryByRole('combobox', { name: 'Vai trò của chu@example.com' }),
-    ).not.toBeInTheDocument();
-    expect(
-      screen.queryByRole('button', { name: 'Xoá hẳn chu@example.com' }),
+      screen.queryByRole('button', { name: 'Thao tác với chu@example.com' }),
     ).not.toBeInTheDocument();
   });
 
@@ -205,7 +214,8 @@ describe('AdminUsers', () => {
     vi.mocked(deleteUser).mockResolvedValue(undefined);
     renderPage();
 
-    await userEvent.click(await screen.findByRole('button', { name: 'Xoá hẳn hoc@example.com' }));
+    await openMenu('hoc@example.com');
+    await pick('menuitem', 'Xoá hẳn');
     const dialog = await screen.findByRole('dialog', {
       name: 'Xoá hẳn tài khoản hoc@example.com?',
     });
@@ -228,10 +238,8 @@ describe('AdminUsers', () => {
     );
     renderPage();
 
-    await userEvent.selectOptions(
-      await screen.findByRole('combobox', { name: 'Vai trò của hoc@example.com' }),
-      'STUDENT',
-    );
+    await openMenu('hoc@example.com');
+    await pick('menuitemradio', 'Học sinh');
 
     await userEvent.click(await screen.findByRole('button', { name: 'Đổi thành Học sinh' }));
 
@@ -309,7 +317,7 @@ describe('AdminUsers', () => {
     );
     renderPage();
 
-    const status = await screen.findByRole('button', { name: 'Xem hoạt động của Mai' });
+    const status = await screen.findByRole('button', { name: /Xem hoạt động của Mai/ });
     expect(status).toHaveTextContent('Offline · 5 phút trước');
     await userEvent.click(status);
     expect(screen.getByRole('tab', { name: 'Hoạt động', selected: true })).toBeVisible();
@@ -351,7 +359,7 @@ describe('AdminUsers', () => {
         lastActiveAt: new Date().toISOString(),
       }),
     );
-    expect(await screen.findByRole('button', { name: 'Xem hoạt động của Mai' })).toBeVisible();
+    expect(await screen.findByRole('button', { name: /Xem hoạt động của Mai/ })).toBeVisible();
     expect(listAdminUsers).toHaveBeenCalledTimes(2);
   });
 });

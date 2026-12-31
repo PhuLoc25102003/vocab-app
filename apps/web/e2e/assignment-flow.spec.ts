@@ -118,12 +118,12 @@ test('giáo viên giao bài 3 chế độ từ bộ riêng tư, học sinh làm 
     student.getByRole('list', { name: 'Lớp đã tham gia' }).getByText(className),
   ).toBeVisible();
 
-  // Giáo viên giao bài từ Tổng quan: chọn lớp, bộ riêng tư, 3 chế độ.
+  // Giáo viên giao bài từ Tổng quan: lớp chọn sẵn, bộ riêng tư, 3 chế độ.
   await teacher.goto('/dashboard');
   await teacher.getByRole('button', { name: 'Giao bài' }).click();
   const assign = teacher.getByRole('dialog', { name: 'Giao bài' });
-  await assign.getByRole('combobox', { name: 'Lớp' }).fill(className);
-  await assign.getByRole('option', { name: new RegExp(className) }).click();
+  // Chỉ dạy một lớp thì lớp đó được chọn sẵn.
+  await expect(assign.getByRole('combobox', { name: 'Lớp' })).toHaveValue(className);
   await assign.getByRole('combobox', { name: 'Bộ từ' }).fill(setTitle);
   await assign.getByRole('option', { name: new RegExp(setTitle) }).click();
   await assign.getByRole('checkbox', { name: 'Cho học sinh trong lớp xem bộ này' }).check();
@@ -144,7 +144,7 @@ test('giáo viên giao bài 3 chế độ từ bộ riêng tư, học sinh làm 
   await doChoices(student);
   await student.getByRole('link', { name: 'Chế độ tiếp: Luyện viết' }).click();
   await doWriting(student);
-  await student.getByRole('link', { name: 'Về bài tập để nộp' }).click();
+  await student.getByRole('link', { name: 'Quay lại bài tập để nộp' }).click();
   await student.waitForURL('**/classes/assignments/*');
   await student.getByRole('button', { name: 'Nộp bài' }).click();
   await student.getByRole('dialog').getByRole('button', { name: 'Nộp bài' }).click();

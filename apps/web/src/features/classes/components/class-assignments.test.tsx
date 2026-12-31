@@ -88,14 +88,13 @@ describe('ClassAssignments', () => {
     );
     expect(rows[0]).toHaveTextContent('Hết hạn');
     expect(rows[0]).toHaveTextContent('Trắc nghiệm');
-    expect(rows[0]).toHaveTextContent('3/25 đã nộp');
+    expect(rows[0]).toHaveTextContent('3/25');
     expect(within(rows[0]!).getByRole('link')).toHaveAttribute(
       'href',
       '/classes/c1/assignments/a1',
     );
     expect(rows[1]).toHaveTextContent('Không hạn');
     expect(rows[1]).toHaveTextContent('Luyện viết +1');
-    expect(rows[1]).toHaveTextContent('Không có hạn');
     expect(rows[2]).toHaveTextContent('Còn hạn');
   });
 
@@ -137,12 +136,16 @@ describe('ClassAssignments', () => {
       screen.getByRole('searchbox', { name: 'Tìm theo tên bộ từ' }),
       'unit{Enter}',
     );
-    expect(navigation.push).toHaveBeenLastCalledWith('/x?s=closed&q=unit&o=due&p=1');
+    expect(navigation.push).toHaveBeenLastCalledWith('/x?s=closed&q=unit&o=due&p=1', {
+      scroll: false,
+    });
     await userEvent.selectOptions(
       screen.getByRole('combobox', { name: 'Sắp xếp bài đã giao' }),
       '-createdAt',
     );
-    expect(navigation.push).toHaveBeenLastCalledWith('/x?s=closed&q=&o=-createdAt&p=1');
+    expect(navigation.push).toHaveBeenLastCalledWith('/x?s=closed&q=&o=-createdAt&p=1', {
+      scroll: false,
+    });
   });
 
   it('tìm không ra bài thì cho xoá bộ lọc', async () => {

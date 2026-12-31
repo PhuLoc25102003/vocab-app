@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   classListQuerySchema,
   type ClassSort,
@@ -145,32 +145,24 @@ const TEACHER_CLASS_GRID =
 /** Thẻ hàng: cả thẻ mở trang lớp, riêng nút sao chép mã nằm trên lớp link. */
 function ClassRow({ item }: { item: ClassListItem }) {
   const { t } = useTranslation('classes');
-  const initial = item.name.trim().charAt(0).toLocaleUpperCase('vi') || '?';
   return (
     <DataTableRow
       as="li"
       gridTemplateColumns={TEACHER_CLASS_GRID}
-      className="relative items-center gap-4 py-3 hover:bg-primary-soft sm:px-3"
+      className="relative hover:bg-primary-soft"
     >
-      <DataTableCell className="flex min-w-0 items-center gap-3">
-        <span
-          aria-hidden
-          className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary-soft font-semibold text-primary"
+      <DataTableCell>
+        <Link
+          href={`/classes/${item.id}` as Route}
+          className="flex min-h-11 items-center font-semibold text-text hover:text-primary hover:underline after:absolute after:inset-0"
+          title={item.name}
         >
-          {initial}
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <Link
-            href={`/classes/${item.id}` as Route}
-            className="flex min-h-11 items-center font-semibold text-text truncate hover:text-primary hover:underline after:absolute after:inset-0"
-            title={item.name}
-          >
-            {item.name}
-          </Link>
-          {item.description ? (
-            <span className="line-clamp-1 text-small text-text-muted">{item.description}</span>
-          ) : null}
-        </span>
+          <span className="truncate">{item.name}</span>
+        </Link>
+        {/* Link cao đủ 44 px nên kéo mô tả lên sát tên lớp. */}
+        {item.description ? (
+          <p className="-mt-2 line-clamp-1 pb-1 text-small text-text-muted">{item.description}</p>
+        ) : null}
       </DataTableCell>
 
       <DataTableCell className="flex items-center gap-1.5 text-small tabular-nums text-text-muted whitespace-nowrap">
@@ -204,9 +196,9 @@ function ClassRow({ item }: { item: ClassListItem }) {
         )}
       </DataTableCell>
 
-      <DataTableCell align="right" className="flex items-center justify-end gap-2 text-small">
+      <DataTableCell align="right" className="items-center gap-2 text-small max-lg:ml-auto">
         <JoinCodeBadge code={item.joinCode} />
-        <ChevronRight aria-hidden className="size-4 shrink-0 text-text-muted" />
+        <ChevronRight aria-hidden className="size-4 shrink-0 text-text-muted max-lg:hidden" />
       </DataTableCell>
     </DataTableRow>
   );
@@ -227,11 +219,12 @@ function ClassList({ view }: { view: ClassesView }) {
   const { t } = useTranslation('classes');
   const router = useRouter();
   const go = (patch: Partial<ClassesView>) =>
-    router.push(classesHref({ ...view, page: 1, ...patch }));
+    router.push(classesHref({ ...view, page: 1, ...patch }), { scroll: false });
   const classes = useQuery({
     queryKey: classKeys.list(view.archived, view.page, view.q, view.sort),
     queryFn: () =>
       listClasses(view.archived, view.page, { q: view.q || undefined, sort: view.sort }),
+    placeholderData: keepPreviousData,
   });
   const total = classes.data?.meta.total;
 
@@ -263,7 +256,7 @@ function ClassList({ view }: { view: ClassesView }) {
     }
   } else {
     body = (
-      <DataTableContainer minWidth="min-w-[900px]">
+      <DataTableContainer minWidth={900}>
         <DataTableHeader
           gridTemplateColumns={TEACHER_CLASS_GRID}
           columns={[
@@ -290,9 +283,9 @@ function ClassList({ view }: { view: ClassesView }) {
     <ListPanel
       title={t(view.archived ? 'teacher.archived' : 'teacher.active')}
       count={total}
+      busy={classes.isPlaceholderData}
       toolbar={
         <ListToolbar
-          key={view.q}
           tabs={[false, true].map((archived) => ({
             label: t(archived ? 'teacher.archivedTab' : 'teacher.activeTab'),
             href: classesHref({ ...view, archived, page: 1 }),

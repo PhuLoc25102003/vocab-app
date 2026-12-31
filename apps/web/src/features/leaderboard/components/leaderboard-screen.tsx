@@ -79,7 +79,7 @@ export function LeaderboardScreen() {
           </GlassTabGroup>
         </nav>
       </div>
-      <section className="glass-surface rounded-xl border border-border p-2 sm:p-4">
+      <section data-panel="" className="glass-surface rounded-xl border border-border p-2 sm:p-4">
         <LeaderboardBoard scope={scope} week={week} />
       </section>
     </>

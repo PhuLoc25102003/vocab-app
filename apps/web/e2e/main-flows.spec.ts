@@ -82,7 +82,7 @@ test.describe.serial('luồng chính', () => {
 
     // Rời trang trong app hỏi bằng hộp thoại của app; chọn "Ở lại" thì giữ dữ liệu đã nhập.
     const leaveDialog = page.getByRole('dialog', { name: 'Rời trang khi chưa lưu?' });
-    await page.getByRole('link', { name: 'Quay lại danh sách' }).click();
+    await page.getByRole('link', { name: 'Quay lại Bộ từ' }).click();
     await leaveDialog.getByRole('button', { name: 'Ở lại' }).click();
     await page.evaluate(() => window.history.back());
     await leaveDialog.getByRole('button', { name: 'Ở lại' }).click();

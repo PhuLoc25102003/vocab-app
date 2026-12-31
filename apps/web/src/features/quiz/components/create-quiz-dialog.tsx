@@ -257,12 +257,19 @@ export function CreateQuizDialog({
 }
 
 /** Nút trên trang bộ từ. Hộp thoại chỉ tạo khi mở để mỗi lần mở là form mới. */
-export function QuickQuizButton({ set, className }: { set: QuizSetChoice; className?: string }) {
+export function QuickQuizButton({
+  set,
+  variant,
+}: {
+  set: QuizSetChoice;
+  /** `secondary` khi cạnh nó đã có nút chính khác. */
+  variant?: 'primary' | 'secondary';
+}) {
   const { t } = useTranslation('quiz');
   const [open, setOpen] = useState(false);
   return (
     <>
-      <Button className={className} onClick={() => setOpen(true)}>
+      <Button variant={variant} onClick={() => setOpen(true)}>
         <ClipboardCheck aria-hidden className="size-4 shrink-0" />
         {t('create.button')}
       </Button>

@@ -116,7 +116,7 @@ test('giáo viên tạo lớp và giao bài, học sinh vào lớp bằng mã, l
   );
   await answerAll(student);
   await expect(student.getByText(/^Bạn nhớ/)).toBeVisible();
-  await student.getByRole('link', { name: 'Về bài tập để nộp' }).click();
+  await student.getByRole('link', { name: 'Quay lại bài tập để nộp' }).click();
   await student.waitForURL('**/classes/assignments/*');
   await student.getByRole('button', { name: 'Nộp bài' }).click();
   await student.getByRole('dialog').getByRole('button', { name: 'Nộp bài' }).click();
@@ -133,7 +133,7 @@ test('giáo viên tạo lớp và giao bài, học sinh vào lớp bằng mã, l
   await teacher.goto(classPath);
   await assigned.getByRole('link', { name: new RegExp(setTitle) }).click();
   await teacher.waitForURL('**/assignments/*');
-  await expect(teacher.getByText('1/1', { exact: true })).toBeVisible();
+  await expect(teacher.getByText('1/1', { exact: true }).filter({ visible: true })).toBeVisible();
   const results = teacher.getByRole('list', { name: 'Kết quả từng học sinh' });
   // Trạng thái theo bài nộp và điểm từng chế độ (việc 5.17).
   await expect(results).toContainText('Đã nộp');

@@ -144,6 +144,9 @@ export function buildMemberInsights(
   };
 }
 
+const assignmentNotFound = () =>
+  new AppError(ERROR_CODES.ASSIGNMENT_NOT_FOUND, 'Không tìm thấy bài giao', HttpStatus.NOT_FOUND);
+
 @Injectable()
 export class ClassResultsService {
   constructor(
@@ -153,13 +156,7 @@ export class ClassResultsService {
 
   private async target(classId: string, assignmentId: string): Promise<AssignmentTarget> {
     const target = await this.results.findAssignment(classId, assignmentId);
-    if (!target) {
-      throw new AppError(
-        ERROR_CODES.ASSIGNMENT_NOT_FOUND,
-        'Không tìm thấy bài giao',
-        HttpStatus.NOT_FOUND,
-      );
-    }
+    if (!target) throw assignmentNotFound();
     return target;
   }
 
@@ -216,16 +213,20 @@ export class ClassResultsService {
 
   async summary(classId: string, assignmentId: string, now = new Date()) {
     const target = await this.target(classId, assignmentId);
-    const [rows, hardCards] = await Promise.all([
+    const [assignment, rows, hardCards] = await Promise.all([
+      this.assignments.findInClass(classId, assignmentId),
       this.rows(classId, target, now),
       this.results.findHardCards(classId, target),
     ]);
+    // Bài bị huỷ đúng lúc đang tính.
+    if (!assignment) throw assignmentNotFound();
     const count = (status: ProgressStatus) =>
       rows.filter(({ progressStatus }) => progressStatus === status).length;
     const submittedCount = count('submitted');
     const lateCount = count('late');
     const missedCount = count('missed');
     return ok({
+      assignment,
       memberCount: rows.length,
       doneCount: submittedCount + lateCount,
       overdueCount: missedCount,

@@ -3,7 +3,7 @@ import type { Assignment, AssignmentResult, AssignmentSummary } from '@vocab/sha
 import { render, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HttpError } from '@/lib/http';
-import { getAssignmentSummary, listAssignmentResults, listAssignments } from '../api';
+import { getAssignmentSummary, listAssignmentResults } from '../api';
 import { AssignmentResults } from './assignment-results';
 
 const navigation = vi.hoisted(() => ({ params: new URLSearchParams() }));
@@ -12,7 +12,6 @@ vi.mock('../api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../api')>()),
   getAssignmentSummary: vi.fn(),
   listAssignmentResults: vi.fn(),
-  listAssignments: vi.fn(),
 }));
 
 const assignment: Assignment = {
@@ -26,6 +25,7 @@ const assignment: Assignment = {
   createdAt: '2026-11-01T00:00:00.000Z',
 };
 const summary: AssignmentSummary = {
+  assignment,
   memberCount: 3,
   doneCount: 2,
   overdueCount: 1,
@@ -65,11 +65,6 @@ function renderPage() {
 describe('AssignmentResults', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(listAssignments).mockResolvedValue({
-      data: [{ ...assignment, submittedCount: 0, memberCount: 0 }],
-      meta: { page: 1, limit: 100, total: 1 },
-      counts: { open: 1, closed: 0, all: 1 },
-    });
     vi.mocked(getAssignmentSummary).mockResolvedValue(summary);
     vi.mocked(listAssignmentResults).mockResolvedValue({
       data: [

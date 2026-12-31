@@ -372,7 +372,7 @@ function Insights({ room, stats }: { room: QuizRoomDetail; stats: QuizStats }) {
   const words = stats.words.filter(({ wrong }) => wrong > 0).slice(0, TOP_WORDS);
   return (
     <div className="flex min-w-0 flex-col gap-6">
-      <ListPanel title={t('insights.skills')} bodyClassName="lg:min-h-0">
+      <ListPanel title={t('insights.skills')}>
         <ul className="flex flex-col">
           {stats.skills.map(({ skill, correctRate, questionCount }) => (
             <li
@@ -391,7 +391,7 @@ function Insights({ room, stats }: { room: QuizRoomDetail; stats: QuizStats }) {
           ))}
         </ul>
       </ListPanel>
-      <ListPanel title={t('insights.words')} bodyClassName="lg:min-h-0">
+      <ListPanel title={t('insights.words')}>
         {words.length === 0 ? (
           <p className="py-4 text-text-muted">{t('insights.noWrong')}</p>
         ) : (

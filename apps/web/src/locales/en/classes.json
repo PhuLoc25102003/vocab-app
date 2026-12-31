@@ -28,11 +28,11 @@
     "failed": "Could not load class work",
     "title": "Class work",
     "seeAll": "See all assignments",
-    "backLabel": "Classes",
+    "backLabel": "Back to Classes",
     "loadingAssignment": "Loading assignment",
     "notFound": "Assignment not found",
     "notFoundHint": "This assignment was deleted, or you are no longer in the class.",
-    "backToClasses": "Back to classes",
+    "backToClasses": "Back to Classes",
     "failedAssignment": "Could not load the assignment",
     "remaining": "{{count}} to do",
     "missedCount": "{{count}} missed"
@@ -213,8 +213,11 @@
     "created": "Newest first"
   },
   "searchSet": "Search by set name",
-  "dueAt": "Due {{date}}",
   "assign": {
+    "noClasses": "You have no classes yet. Create one, invite your students, then come back to assign this set.",
+    "createClass": "Go to Classes",
+    "classesFailed": "Could not load your classes.",
+    "viewResults": "View",
     "chooseClass": "Choose a class",
     "agreeShare": "Allow students in the class to view this set",
     "done": "Assigned {{title}}",
@@ -326,10 +329,8 @@
     "cancel": "Cancel assignment",
     "keep": "Keep",
     "cancelled": "Assignment cancelled",
-    "submittedCount": "{{submitted}}/{{total}} submitted",
     "colSetTitle": "Assignment",
     "colMode": "Mode",
-    "colStatus": "Status",
     "colDue": "Due date",
     "colSubmitted": "Submitted",
     "colAction": "Action",
@@ -498,6 +499,8 @@
     "lapses_other": "Missed {{count}} times"
   },
   "classProgress": {
+    "showAll": "Show all {{count}} students",
+    "showLess": "Show fewer",
     "loading": "Loading class progress",
     "failed": "Could not load class progress",
     "noStudents": "No students yet",

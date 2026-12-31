@@ -1,3 +1,4 @@
+import { Fragment } from 'react';
 import Link from 'next/link';
 import { BRAND_NAME } from '@/components/common/logo';
 import type { LegalSection } from './components/legal-page';
@@ -47,10 +48,10 @@ export const PRIVACY_SECTIONS: LegalSection[] = [
   {
     title: 'Xoá dữ liệu',
     body: [
-      <>
+      <Fragment key="link-0">
         Bạn có thể xoá tài khoản bất cứ lúc nào trong trang {accountLink}. Khi xoá, tài khoản, bộ
         từ, thẻ từ và tiến độ học của bạn bị xoá hẳn và không khôi phục được.
-      </>,
+      </Fragment>,
     ],
   },
   {

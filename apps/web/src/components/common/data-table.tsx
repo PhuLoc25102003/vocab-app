@@ -10,21 +10,40 @@ export interface DataTableColumnDef {
   className?: string;
 }
 
+/** Bố cục cột của một bảng, dùng cùng `TABLE_ROW_CLASS` cho dòng không phải `DataTableRow`. */
+export const tableCols = (columns: string) => ({ '--table-cols': columns }) as CSSProperties;
+
+/**
+ * Từ 1024 px là lưới cột. Hẹp hơn thì ô đầu chiếm trọn một hàng, các ô sau nối tiếp bên dưới,
+ * nên đọc hết một dòng mà không phải vuốt ngang.
+ */
+export const TABLE_ROW_CLASS =
+  'flex flex-wrap items-center gap-x-4 gap-y-2 max-lg:*:first:basis-full lg:grid lg:grid-cols-(--table-cols)';
+
 export interface DataTableContainerProps {
-  minWidth?: string;
+  /** Bề rộng tối thiểu (px) của các cột, chỉ tính từ 1024 px. */
+  minWidth?: number;
   className?: string;
   children: ReactNode;
 }
 
-/** Khung bọc danh sách dạng bảng, hỗ trợ cuộn ngang an toàn khi màn hình hẹp */
+/**
+ * Khung bọc bảng. Trang là thứ duy nhất cuộn dọc: từ 1280 px khung không tạo vùng cuộn để tiêu đề
+ * cột ghim được theo trang, 1024–1279 px cho cuộn ngang phòng khi cột không vừa.
+ */
 export function DataTableContainer({
-  minWidth = 'min-w-[700px]',
+  minWidth = 700,
   className,
   children,
 }: DataTableContainerProps) {
   return (
-    <div className="overflow-x-auto overscroll-x-contain">
-      <div className={cn('flex flex-col', minWidth, className)}>{children}</div>
+    <div data-table="" className="lg:max-xl:overflow-x-auto">
+      <div
+        style={{ '--table-min': `${minWidth}px` } as CSSProperties}
+        className={cn('flex flex-col lg:min-w-(--table-min)', className)}
+      >
+        {children}
+      </div>
     </div>
   );
 }
@@ -32,29 +51,22 @@ export function DataTableContainer({
 export interface DataTableHeaderProps {
   columns?: DataTableColumnDef[];
   gridTemplateColumns?: string;
-  gridColsClass?: string;
   className?: string;
   children?: ReactNode;
 }
 
-/** Dòng tiêu đề cột chuẩn của bảng dữ liệu quản trị */
+/** Dòng tiêu đề cột, ghim dưới thanh trên khi cuộn trang. Màn hẹp ẩn đi vì dòng không còn là cột. */
 export function DataTableHeader({
   columns,
   gridTemplateColumns,
-  gridColsClass,
   className,
   children,
 }: DataTableHeaderProps) {
-  const style: CSSProperties | undefined = gridTemplateColumns
-    ? { gridTemplateColumns }
-    : undefined;
-
   return (
     <div
-      style={style}
+      style={gridTemplateColumns ? tableCols(gridTemplateColumns) : undefined}
       className={cn(
-        'sticky top-0 z-10 grid items-center gap-4 border-b border-border bg-surface-solid px-3 py-2.5 text-tiny font-semibold uppercase tracking-wider text-text-muted select-none',
-        gridColsClass,
+        'sticky top-0 z-10 hidden items-center gap-4 border-b border-border bg-surface-solid px-3 py-2.5 text-tiny font-semibold text-text-muted select-none lg:grid lg:grid-cols-(--table-cols) xl:top-16',
         className,
       )}
     >
@@ -81,7 +93,6 @@ export function DataTableHeader({
 export interface DataTableRowProps {
   as?: 'li' | 'div';
   gridTemplateColumns?: string;
-  gridColsClass?: string;
   className?: string;
   children: ReactNode;
   onClick?: () => void;
@@ -91,22 +102,17 @@ export interface DataTableRowProps {
 export function DataTableRow({
   as: Component = 'li',
   gridTemplateColumns,
-  gridColsClass,
   className,
   children,
   onClick,
 }: DataTableRowProps) {
-  const style: CSSProperties | undefined = gridTemplateColumns
-    ? { gridTemplateColumns }
-    : undefined;
-
   return (
     <Component
-      style={style}
+      style={gridTemplateColumns ? tableCols(gridTemplateColumns) : undefined}
       onClick={onClick}
       className={cn(
-        'grid items-center gap-4 border-b border-border px-3 py-3 last:border-b-0 transition-colors duration-fast hover:bg-primary-soft/50',
-        gridColsClass,
+        TABLE_ROW_CLASS,
+        'border-b border-border py-3 transition-colors duration-fast last:border-b-0 hover:bg-primary-soft/50 lg:px-3',
         className,
       )}
     >
@@ -116,17 +122,22 @@ export function DataTableRow({
 }
 
 export interface DataTableCellProps {
+  /** Tên cột, chỉ hiện ở màn hẹp khi giá trị đứng một mình không rõ nghĩa, ví dụ "Trễ 3". */
+  label?: string;
   align?: 'left' | 'center' | 'right';
   className?: string;
   children: ReactNode;
 }
 
 /** Ô dữ liệu trong hàng bảng */
-export function DataTableCell({ align = 'left', className, children }: DataTableCellProps) {
+export function DataTableCell({ label, align = 'left', className, children }: DataTableCellProps) {
   return (
     <div
+      data-label={label}
       className={cn(
         'min-w-0',
+        label &&
+          'max-lg:before:mr-1.5 max-lg:before:font-normal max-lg:before:text-text-muted max-lg:before:content-[attr(data-label)]',
         align === 'center' && 'text-center',
         align === 'right' && 'flex justify-end text-right',
         align !== 'center' && align !== 'right' && 'text-left',

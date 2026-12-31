@@ -19,6 +19,7 @@ import { FormError } from '@/components/common/form-message';
 import { FormField, TextareaField } from '@/components/common/form-field';
 import { VisibilityField } from '@/components/common/visibility-field';
 import { useViewerRole } from '@/components/common/viewer-role';
+import { FormActionBar } from '@/components/common/form-action-bar';
 import { Button } from '@/components/ui/button';
 import { applyFormError } from '@/lib/form-errors';
 import { useUnsavedGuard } from '@/components/common/use-unsaved-guard';
@@ -257,19 +258,19 @@ export function SetForm({
         onFilled={addAiCards}
       />
       <CardFields control={control} register={register} setFocus={setFocus} errors={errors.cards} />
-      <div className="flex flex-wrap gap-2">
+      {onRestart ? (
+        <Button type="button" variant="secondary" className="self-start" onClick={onRestart}>
+          {restartLabel ?? t('import.restart')}
+        </Button>
+      ) : null}
+      <FormActionBar>
+        <Button asChild variant="ghost">
+          <Link href={cancelHref}>{t('form.cancel')}</Link>
+        </Button>
         <Button type="submit" loading={isSubmitting}>
           {submitLabel ?? t('form.save')}
         </Button>
-        {onRestart ? (
-          <Button type="button" variant="secondary" onClick={onRestart}>
-            {restartLabel ?? t('import.restart')}
-          </Button>
-        ) : null}
-        <Button asChild variant="secondary">
-          <Link href={cancelHref}>{t('form.cancel')}</Link>
-        </Button>
-      </div>
+      </FormActionBar>
     </form>
   );
 }

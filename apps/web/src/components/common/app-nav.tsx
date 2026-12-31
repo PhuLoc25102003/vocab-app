@@ -96,7 +96,7 @@ function NavLinks({ current }: { current: number }) {
 }
 
 const SLIDE =
-  'transition-transform duration-flip ease-(--ease-liquid) motion-reduce:transition-none';
+  'transition-transform duration-flip ease-(--ease-glide) motion-reduce:transition-none';
 
 /**
  * Mép trên của thanh có khe lõm cong ôm nút nổi: cung tròn bán kính 34 px cùng tâm với nút 52 px
@@ -139,7 +139,7 @@ export function BottomNav() {
     <nav aria-label={t('nav.main')} className="fixed inset-x-0 bottom-0 z-30">
       <div aria-hidden className="pointer-events-none absolute inset-0 overflow-hidden">
         <div
-          className="glass-overlay absolute inset-0 transition-[mask-position,-webkit-mask-position] duration-flip ease-(--ease-liquid) motion-reduce:transition-none"
+          className="glass-overlay absolute inset-0 transition-[mask-position,-webkit-mask-position] duration-flip ease-(--ease-glide) motion-reduce:transition-none"
           style={ActiveIcon ? notchMask(current) : undefined}
         />
         {ActiveIcon ? (

@@ -132,7 +132,7 @@ describe('AdminClasses', () => {
     // Học sinh chưa có lớp
     expect(screen.getByText('Trần Thị C')).toBeInTheDocument();
     expect(screen.getByText('s3@example.com')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Khoá' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Thao tác với s3@example.com' })).toBeInTheDocument();
   });
 
   it('mở rộng danh sách lớp học và học sinh của giáo viên', async () => {
@@ -165,10 +165,10 @@ describe('AdminClasses', () => {
     );
     await user.type(searchInput, 'Không tồn tại');
 
-    expect(screen.queryByText('Thầy Hưng')).not.toBeInTheDocument();
     expect(
-      screen.getByText('Không tìm thấy giáo viên hoặc lớp học nào khớp với từ khoá.'),
+      await screen.findByText('Không tìm thấy giáo viên hoặc lớp học nào khớp với từ khoá.'),
     ).toBeInTheDocument();
+    expect(screen.queryByText('Thầy Hưng')).not.toBeInTheDocument();
   });
 
   it('xếp học sinh chưa có lớp vào một lớp đang hoạt động', async () => {

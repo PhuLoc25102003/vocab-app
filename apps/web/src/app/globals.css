@@ -288,6 +288,7 @@
   --transition-duration-flip: var(--duration-flip);
   --ease-standard: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-liquid: cubic-bezier(0.22, 1.2, 0.36, 1);
+  --ease-glide: cubic-bezier(0.16, 1, 0.3, 1);
 
   --font-sans: var(--font-be-vietnam-pro), ui-sans-serif, system-ui, sans-serif;
   --font-card: var(--font-literata), ui-serif, Georgia, serif;
@@ -461,19 +462,6 @@
   }
 
   /*
-   * Khúc xạ như nhìn qua nước: nền phía sau bị bẻ cong lượn sóng bằng bộ lọc SVG `#liquid-glass`
-   * (`LiquidGlassFilter`). Chỉ Chromium hỗ trợ `url()` trong `backdrop-filter` nên script đầu
-   * trang gắn `data-liquid` cho `<html>`; chỉ bật với chuột để điện thoại không phải gánh. Chỉ
-   * dùng cho lớp nổi tạm thời (`.glass-pop`: menu, hộp thoại, lịch); header và thanh điều hướng
-   * luôn hiện nên chỉ blur, vì bộ lọc sóng tính lại ở mọi khung hình khi cuộn.
-   */
-  @media (pointer: fine) {
-    html[data-liquid] .glass-overlay.glass-pop {
-      backdrop-filter: blur(4px) url(#liquid-glass) blur(8px) saturate(1.9) brightness(1.04);
-    }
-  }
-
-  /*
    * Nút kính cho mọi nút bấm (`Button`, tab, chip, ô đáp án, lịch): cùng chất kính với lớp nổi
    * (viền khúc xạ, vân nước, vệt sáng) nhưng không làm mờ nền phía sau: nút nằm trên nền trơn
    * hoặc trên kính khác nên blur không thấy khác, mà trang nhiều nút sẽ giật khi cuộn.
@@ -595,12 +583,13 @@
   }
 
   /*
-   * Mở ra như giọt nước: phồng từ điểm bấm, hơi giãn quá rồi co về. Đóng ngay lập tức (không giữ
-   * exit animation) để Radix `<Presence>` gỡ `DismissableLayer` ngay trong 0ms, tránh kẹt mở lại
-   * trigger khi `modal={false}` hoặc chặn `Escape` của hộp thoại vừa mở từ menu.
+   * Nở nhẹ từ điểm bấm rồi dừng êm, không giãn quá: chữ không bị kéo méo và mắt không phải đợi.
+   * Đóng ngay lập tức (không giữ exit animation) để Radix `<Presence>` gỡ `DismissableLayer` ngay
+   * trong 0ms, tránh kẹt mở lại trigger khi `modal={false}` hoặc chặn `Escape` của hộp thoại vừa
+   * mở từ menu.
    */
   .glass-pop:not([data-state='closed']) {
-    animation: glass-drop-in 420ms var(--ease-liquid) both;
+    animation: glass-drop-in 260ms var(--ease-glide) both;
   }
 
   dialog.glass-pop::backdrop {
@@ -610,7 +599,7 @@
   /* Tấm đáy trên mobile trồi lên từ mép dưới. */
   @media (width < 40rem) {
     dialog.glass-sheet:not([data-state='closed']) {
-      animation: glass-rise-in 380ms cubic-bezier(0.2, 0.9, 0.25, 1) both;
+      animation: glass-rise-in 380ms var(--ease-glide) both;
     }
   }
 
@@ -705,20 +694,9 @@
 }
 
 @keyframes glass-drop-in {
-  0% {
+  from {
     opacity: 0;
-    transform: scale(0.88, 0.82);
-  }
-  45% {
-    opacity: 1;
-    transform: scale(1.025, 1.035);
-  }
-  72% {
-    transform: scale(0.995, 0.99);
-  }
-  100% {
-    opacity: 1;
-    transform: none;
+    transform: scale(0.96);
   }
 }
 
@@ -743,6 +721,35 @@
   dialog.glass-sheet:not([data-state='closed']) {
     animation: none;
   }
+}
+
+/*
+ * Đổi sáng tối (`revealTheme`): màu mới mở ra từ nút vừa bấm, từ nhỏ tới phủ kín. Trình duyệt chụp
+ * trang cũ và chỉ cắt hình trang mới nên không tính lại bố cục ở từng khung hình.
+ */
+@keyframes theme-open {
+  from {
+    clip-path: circle(0 at var(--theme-x) var(--theme-y));
+  }
+  to {
+    clip-path: circle(150vmax at var(--theme-x) var(--theme-y));
+  }
+}
+
+[data-theme-changing]::view-transition-old(root) {
+  animation: none;
+}
+
+[data-theme-changing]::view-transition-new(root) {
+  mix-blend-mode: normal;
+  animation: theme-open 700ms cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+
+/* Màu của từng nút, ô đổi ngay trong trang mới, không chuyển dần lệch nhịp với hình tròn. */
+[data-theme-changing] *,
+[data-theme-changing] *::before,
+[data-theme-changing] *::after {
+  transition: none !important;
 }
 
 /* Phản hồi đúng sai: nảy nhẹ khi đúng, rung ngang khi sai. Tắt khi người dùng giảm chuyển động. */
@@ -1063,7 +1070,8 @@
  * Bàn phím ảo đang mở (`data-keyboard` do `KeyboardWatcher` trong layout gắn) thì ẩn
  * thanh điều hướng dưới đáy, tắt bàn phím thì hiện lại dù ô nhập vẫn còn focus.
  */
-html[data-keyboard='open'] .mobile-nav {
+html[data-keyboard='open'] .mobile-nav,
+html[data-keyboard='open'] .form-action-bar {
   display: none;
 }
 

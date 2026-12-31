@@ -163,7 +163,9 @@ function Hero() {
             id="hero-heading"
             className="max-w-[15ch] font-card text-hero tracking-tight text-balance"
           >
-            {t('hero.titleLead')} <span className="landing-mark">{t('hero.titleMark')}</span>
+            {/* Vệt vàng ở dòng dưới phủ lên chân chữ dòng trên, nên dòng trên phải vẽ sau. */}
+            <span className="relative z-1">{t('hero.titleLead')}</span>{' '}
+            <span className="landing-mark">{t('hero.titleMark')}</span>
           </h1>
           <p className="max-w-[56ch] text-text-muted">
             {t('hero.description', { brand: BRAND_NAME })}

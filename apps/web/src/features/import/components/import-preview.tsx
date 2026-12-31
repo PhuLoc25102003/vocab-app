@@ -83,10 +83,7 @@ export function ImportPreview({ rows, columns, onChange, canSearch = true }: Imp
         ) : null}
       </div>
 
-      <ol
-        aria-label={t('import.previewTitle')}
-        className="flex max-h-[60dvh] min-h-48 flex-col gap-3 overflow-y-auto overscroll-contain rounded-md border border-border bg-surface p-3 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-      >
+      <ol aria-label={t('import.previewTitle')} className="flex flex-col gap-3">
         {visible.map((row) => {
           const errors = row.errors.length > 0 ? fieldErrors(row) : {};
           return (
@@ -94,7 +91,7 @@ export function ImportPreview({ rows, columns, onChange, canSearch = true }: Imp
               key={row.line}
               aria-label={t('import.row', { line: row.line })}
               data-invalid={row.errors.length > 0 || undefined}
-              className="flex flex-col gap-3 rounded-lg border border-border bg-bg p-4 data-invalid:border-danger-mark sm:flex-row sm:items-start"
+              className="flex flex-col gap-3 rounded-lg border border-border bg-surface p-4 [contain-intrinsic-size:auto_260px] [content-visibility:auto] data-invalid:border-danger-mark sm:flex-row sm:items-start"
             >
               <span className="text-small text-text-muted tabular-nums sm:w-16 sm:pt-9">
                 {t('import.row', { line: row.line })}

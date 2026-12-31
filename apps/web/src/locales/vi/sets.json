@@ -1,4 +1,10 @@
 {
+  "assignCopy": {
+    "button": "Giao bài",
+    "title": "Sao chép bộ này để giao bài?",
+    "description": "Bạn chỉ giao được bộ từ của mình. Bản sao nằm trong Bộ từ của bạn, sửa thoải mái mà không ảnh hưởng bộ gốc.",
+    "confirm": "Sao chép và giao"
+  },
   "languages": {
     "en": "Tiếng Anh",
     "vi": "Tiếng Việt",
@@ -218,7 +224,7 @@
   "failure": {
     "notFound": "Không tìm thấy bộ từ",
     "notFoundHint": "Bộ từ này đã bị xoá hoặc bạn không có quyền xem.",
-    "backToList": "Về danh sách bộ từ"
+    "backToList": "Quay lại Bộ từ"
   },
   "createdBy": "Tạo bởi {{name}}",
   "search": {

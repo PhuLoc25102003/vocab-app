@@ -358,6 +358,8 @@ export type HardCard = z.infer<typeof hardCardSchema>;
 
 /** Mẫu số là học sinh phải làm bài: không tính em vào lớp sau hạn mà không nộp. */
 export const assignmentSummarySchema = z.object({
+  /** Chính bài giao, để trang kết quả không phải dò trong danh sách có phân trang (#528). */
+  assignment: assignmentSchema,
   memberCount: z.number().int(),
   doneCount: z.number().int(),
   overdueCount: z.number().int(),

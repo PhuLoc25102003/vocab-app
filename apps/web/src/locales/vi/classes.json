@@ -28,11 +28,11 @@
     "failed": "Không tải được bài tập lớp",
     "title": "Bài tập lớp",
     "seeAll": "Xem tất cả bài tập",
-    "backLabel": "Lớp học",
+    "backLabel": "Quay lại Lớp học",
     "loadingAssignment": "Đang tải bài tập",
     "notFound": "Không tìm thấy bài tập",
     "notFoundHint": "Bài này đã bị xoá, hoặc bạn không còn trong lớp được giao bài.",
-    "backToClasses": "Về lớp học",
+    "backToClasses": "Quay lại Lớp học",
     "failedAssignment": "Không tải được bài tập",
     "remaining": "Còn {{count}} bài cần làm",
     "missedCount": "{{count}} bài bỏ lỡ"
@@ -213,8 +213,11 @@
     "created": "Mới giao trước"
   },
   "searchSet": "Tìm theo tên bộ từ",
-  "dueAt": "Hạn {{date}}",
   "assign": {
+    "noClasses": "Bạn chưa có lớp nào. Tạo lớp và mời học sinh vào rồi quay lại giao bộ này.",
+    "createClass": "Tới trang Lớp học",
+    "classesFailed": "Không tải được lớp của bạn.",
+    "viewResults": "Xem bài",
     "chooseClass": "Hãy chọn lớp",
     "agreeShare": "Hãy đồng ý cho học sinh trong lớp xem bộ này",
     "done": "Đã giao {{title}}",
@@ -326,10 +329,8 @@
     "cancel": "Huỷ bài giao",
     "keep": "Giữ lại",
     "cancelled": "Đã huỷ bài giao",
-    "submittedCount": "{{submitted}}/{{total}} đã nộp",
     "colSetTitle": "Bài tập",
     "colMode": "Chế độ",
-    "colStatus": "Trạng thái",
     "colDue": "Hạn nộp",
     "colSubmitted": "Đã nộp",
     "colAction": "Thao tác",
@@ -498,6 +499,8 @@
     "lapses_other": "Sai {{count}} lần"
   },
   "classProgress": {
+    "showAll": "Xem cả {{count}} em",
+    "showLess": "Thu gọn",
     "loading": "Đang tải tiến độ lớp",
     "failed": "Không tải được tiến độ lớp",
     "noStudents": "Lớp chưa có học sinh",
@@ -618,7 +621,7 @@
   },
   "studentReport": {
     "open": "Báo cáo cho phụ huynh",
-    "back": "Về hồ sơ học sinh",
+    "back": "Quay lại hồ sơ học sinh",
     "eyebrow": "Báo cáo học tập cá nhân",
     "class": "Lớp {{name}}",
     "joined": "Vào lớp {{date}}",

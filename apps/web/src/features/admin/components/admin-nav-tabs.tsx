@@ -84,12 +84,10 @@ export function AdminNavTabs({ current: currentProp }: { current?: AdminTabKey }
                     aria-current={isActive ? 'page' : undefined}
                     className={cn(
                       'glass-button-ghost relative isolate flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-full px-1.5 py-1.5 text-center text-tiny font-medium sm:gap-2 sm:px-3 sm:py-2 sm:text-small',
-                      isActive
-                        ? 'font-semibold text-primary-fg'
-                        : 'text-text-muted hover:text-text',
+                      isActive ? 'font-semibold text-primary' : 'text-text-muted hover:text-text',
                     )}
                   >
-                    {isActive ? <GlassTabIndicator tone="tint" /> : null}
+                    {isActive ? <GlassTabIndicator /> : null}
                     <Icon aria-hidden className="size-3.5 sm:size-4 shrink-0" />
                     <span className="sm:hidden truncate">{t(mobileLabelKey)}</span>
                     <span className="hidden sm:inline truncate">{t(labelKey)}</span>
