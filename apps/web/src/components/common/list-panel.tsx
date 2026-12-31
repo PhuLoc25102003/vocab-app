@@ -227,8 +227,8 @@ export function ListPager({
   const to = Math.min(total, page * pageSize);
   const pageCount = Math.ceil(total / pageSize);
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <p className="text-small text-text-muted tabular-nums">
+    <div className="flex flex-col items-center gap-2 sm:grid sm:grid-cols-[1fr_auto_1fr]">
+      <p className="text-small text-text-muted tabular-nums sm:justify-self-start">
         {t('list.range', { from, to, total: formatNum(total, i18n.language) })}
       </p>
       {pageCount > 1 ? (

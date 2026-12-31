@@ -285,7 +285,7 @@ export function AdminOverview() {
           <Button asChild>
             <Link href="/admin/users" className="flex items-center gap-2">
               <ShieldCheck aria-hidden className="size-4" />
-              <span>{t('manageUsers')}</span>
+              <span>{t('manageShort')}</span>
             </Link>
           </Button>
         }

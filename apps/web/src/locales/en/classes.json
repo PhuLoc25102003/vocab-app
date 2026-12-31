@@ -111,7 +111,7 @@
     "colOnTime": "On time",
     "colJoinCode": "Join code",
     "pageDescription": "Classes you teach. Students join with the class code.",
-    "quizzes": "Quick quiz"
+    "quizzes": "Quizzes"
   },
   "copy": {
     "done": "Copied code {{code}}",
@@ -206,7 +206,7 @@
     },
     "withdraw": "Withdraw",
     "withdrawFrom": "Withdraw the request to {{teacher}}",
-    "quiz": "Join a quiz"
+    "quiz": "Join quiz"
   },
   "sort": {
     "due": "Due soonest",

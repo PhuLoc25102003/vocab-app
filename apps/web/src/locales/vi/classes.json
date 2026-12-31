@@ -111,7 +111,7 @@
     "colOnTime": "Đúng hạn",
     "colJoinCode": "Mã tham gia",
     "pageDescription": "Lớp bạn đang dạy. Học sinh tham gia bằng mã lớp.",
-    "quizzes": "Kiểm tra nhanh"
+    "quizzes": "Kiểm tra"
   },
   "copy": {
     "done": "Đã sao chép mã {{code}}",
@@ -206,7 +206,7 @@
     },
     "withdraw": "Rút lại",
     "withdrawFrom": "Rút yêu cầu gửi {{teacher}}",
-    "quiz": "Vào phòng kiểm tra"
+    "quiz": "Vào kiểm tra"
   },
   "sort": {
     "due": "Hạn gần nhất",

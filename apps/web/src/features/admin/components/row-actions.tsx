@@ -13,9 +13,6 @@ import { cn } from '@/lib/utils';
 const ROW_ACTION_CLASS = 'flex justify-end max-lg:absolute max-lg:top-3 max-lg:right-0';
 export const ROW_LEAD_CLASS = 'max-lg:pr-14';
 
-/** Đợi menu đóng và trả focus về nút ba chấm rồi mới mở hộp thoại. */
-export const afterMenuCloses = (open: () => void) => () => setTimeout(open);
-
 /** Mọi thao tác của một dòng gộp trong một nút ba chấm. */
 export function RowMenu({
   label,

@@ -84,10 +84,7 @@ describe('AdminOverview', () => {
       '/sets/s1',
     );
     expect(within(review).getByRole('button', { name: /Ẩn/ })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Trang quản lý' })).toHaveAttribute(
-      'href',
-      '/admin/users',
-    );
+    expect(screen.getByRole('link', { name: 'Quản lý' })).toHaveAttribute('href', '/admin/users');
     const teachers = screen.getByRole('region', { name: 'Giáo viên' });
     expect(teachers).toHaveTextContent('Dạy từ 2 lớp trở lên3Trong tổng số 14 giáo viên');
     expect(teachers).toHaveTextContent('Số học sinh mỗi lớp22');

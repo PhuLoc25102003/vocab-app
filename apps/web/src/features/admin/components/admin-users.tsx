@@ -38,6 +38,7 @@ import {
 } from '@/components/common/list-panel';
 import { LoadingState } from '@/components/common/loading-state';
 import {
+  afterMenuCloses,
   MenuItem,
   MenuLabel,
   MenuRadioGroup,
@@ -58,7 +59,7 @@ import {
   type AdminUsersView,
 } from '../api';
 import { LockDialog } from './lock-dialog';
-import { afterMenuCloses, ROW_LEAD_CLASS, RowMenu } from './row-actions';
+import { ROW_LEAD_CLASS, RowMenu } from './row-actions';
 import { DeleteUserDialog, RoleChangeDialog } from './user-action-dialogs';
 import { UserActivityDialog, useTimeAgo, type ActivityTab } from './user-activity-dialog';
 

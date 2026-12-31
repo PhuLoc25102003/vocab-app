@@ -26,7 +26,6 @@ import {
 import { LoadingState } from '@/components/common/loading-state';
 import { UserAvatar } from '@/components/common/user-avatar';
 import { Button } from '@/components/ui/button';
-import { MenuItem } from '@/components/ui/menu';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formErrorMessage } from '@/lib/form-errors';
@@ -35,7 +34,7 @@ import { cn } from '@/lib/utils';
 import { adminKeys, getAdminClassesOverview, unlockUser } from '../api';
 import { AssignClassDialog } from './assign-class-dialog';
 import { LockDialog } from './lock-dialog';
-import { afterMenuCloses, ROW_LEAD_CLASS, RowExpander, RowMenu } from './row-actions';
+import { ROW_LEAD_CLASS, RowExpander } from './row-actions';
 
 const TEACHERS_PAGE_SIZE = 5;
 const UNASSIGNED_PAGE_SIZE = 10;
@@ -366,7 +365,7 @@ function UnassignedStudentRow({
         ) : null}
       </div>
 
-      {/* Cột 5: xếp lớp là việc chính của bảng này nên để ngoài, khoá nằm trong menu. */}
+      {/* Cột 5: xếp lớp là việc chính của bảng này nên có chữ, khoá chỉ hiện biểu tượng. */}
       <div className="flex items-center justify-end gap-1">
         <Button
           variant="secondary"
@@ -377,19 +376,20 @@ function UnassignedStudentRow({
           <UserPlus aria-hidden className="size-4 shrink-0 text-primary" />
           {t('assignClass.button')}
         </Button>
-        <RowMenu label={t('users.actionsOf', { email: student.email })} busy={unlock.isPending}>
+        <Button
+          variant="ghost"
+          size="icon"
+          loading={unlock.isPending}
+          aria-label={t(isLocked ? 'users.unlockOf' : 'users.lockOf', { email: student.email })}
+          title={t(isLocked ? 'unlock' : 'lock.submit')}
+          onClick={() => (isLocked ? unlock.mutate() : onLockClick(student))}
+        >
           {isLocked ? (
-            <MenuItem onSelect={() => unlock.mutate()}>
-              <Unlock aria-hidden className="size-5 text-success" />
-              {t('unlock')}
-            </MenuItem>
+            <Unlock aria-hidden className="size-5 text-success" />
           ) : (
-            <MenuItem onSelect={afterMenuCloses(() => onLockClick(student))}>
-              <Lock aria-hidden className="size-5 text-text-muted" />
-              {t('lock.submit')}
-            </MenuItem>
+            <Lock aria-hidden className="size-5 text-text-muted" />
           )}
-        </RowMenu>
+        </Button>
       </div>
       <AssignClassDialog student={student} open={assigning} onOpenChange={setAssigning} />
     </DataTableRow>

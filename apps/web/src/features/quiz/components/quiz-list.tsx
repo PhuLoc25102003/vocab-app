@@ -112,10 +112,10 @@ export function QuizList() {
       <PageHeader
         title={t('list.title')}
         description={t('list.description')}
-        primaryAction={
+        actions={
           <Button onClick={() => setCreating(true)}>
             <Plus aria-hidden className="size-4" />
-            {t('create.title')}
+            {t('create.submit')}
           </Button>
         }
       />

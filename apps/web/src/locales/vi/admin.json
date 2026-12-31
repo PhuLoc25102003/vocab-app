@@ -19,6 +19,7 @@
   "failed": "Không tải được số liệu quản trị",
   "checkNetwork": "Hãy kiểm tra mạng rồi thử lại.",
   "title": "Quản trị",
+  "manageShort": "Quản lý",
   "manageUsers": "Trang quản lý",
   "navLabel": "Quản trị hệ thống",
   "tiles": {
@@ -114,6 +115,8 @@
     "thStatus": "Trạng thái",
     "thRecentSets": "Bộ từ gần đây",
     "thRole": "Vai trò",
+    "lockOf": "Khoá {{email}}",
+    "unlockOf": "Mở khoá {{email}}",
     "actionsOf": "Thao tác với {{email}}",
     "changeRole": "Vai trò",
     "thAction": "Thao tác",

@@ -220,7 +220,7 @@ Token nằm trong `apps/web/src/app/globals.css`, font nạp trong `apps/web/src
 
 ## Phân trang
 
-Danh sách có thể dài hơn một màn hình thì phân trang bằng `Pagination` (`components/common/pagination.tsx`), không tải hết rồi bắt cuộn mãi: nút Trước, Sau (viền `border-strong`, 44 px) và "Trang x/y" ở giữa; chỉ có một trang thì ẩn.
+Danh sách có thể dài hơn một màn hình thì phân trang bằng `Pagination` (`components/common/pagination.tsx`), không tải hết rồi bắt cuộn mãi: nút Trước, Sau (viền `border-strong`, 44 px) và "Trang x/y" ở giữa; chỉ có một trang thì ẩn. Cả cụm luôn nằm giữa, dưới danh sách, ở mọi trang; dòng "1–20 trên 134" của `ListPager` ở mép trái từ 640 px, trên điện thoại nằm ngay trên cụm nút (#531).
 
 - Danh sách chính của trang (bộ từ, Khám phá, lớp, người dùng, bài đã giao, học sinh, lớp đã tham gia) để số trang trong URL bằng `hrefFor` để nút quay lại và tải lại giữ đúng trang. Hai danh sách trên cùng trang dùng tham số riêng và giữ tham số của nhau (trang lớp: `page` cho học sinh, `apage` cho bài đã giao).
 - Danh sách nằm trong một phần của trang đã tải đủ dữ liệu (thẻ trong trang bộ từ và trang công khai, 50 thẻ một trang) đổi trang bằng `onPageChange`, rồi cuộn về đầu danh sách. `ol` có `start` để số thứ tự liền mạch, nhãn "Thẻ 51 đến 100 trên 120".
@@ -356,11 +356,11 @@ Menu, menu chuột phải, ô chọn có tìm kiếm, lịch, toast, hộp tho�
 
 Dùng `Menu`, `MenuContent`, `MenuItem`, `MenuRadioItem` trong `components/ui/menu.tsx` (Radix Dropdown Menu), không tự viết danh sách nổi. Mục cao tối thiểu 44 px, nền `primary-soft` khi được chọn bằng chuột hoặc bàn phím, mục xoá dùng `danger` và đặt cuối sau một đường kẻ. Menu tự cuộn khi dài hơn khoảng trống trên màn hình.
 
-Header của trang chỉ có tối đa hai nút: một nút chính của trang và một nút menu "Thao tác khác" (icon ba chấm, có `aria-label`). Thao tác ít dùng như nhập thêm thẻ, tải về máy, xoá nằm trong menu. Thông tin có thể đổi nhanh như thư mục là chip trên dòng thông tin, bấm để mở menu chọn.
+Có từ hai thao tác trở lên mới gộp vào nút ba chấm; chỉ có một thì để thẳng nút đó, vì menu một mục chỉ thêm một lần bấm (#531). Quy tắc này dùng cho đầu trang, dòng của bảng và thẻ bộ từ. Thao tác ít dùng như nhập thêm thẻ, tải về máy, xoá nằm trong menu. Thông tin có thể đổi nhanh như thư mục là chip trên dòng thông tin, bấm để mở menu chọn.
 
 `MenuChip` trong `MenuRadioGroup` là bộ lọc dạng viên ngay trong menu. Bảng thông báo dùng nền đặc `bg` (`surface` trong mờ, chữ phía sau sẽ xuyên qua) vì là danh sách để đọc, cao `min(32rem, 65dvh)` để luôn chừa chỗ bấm ra ngoài; dòng chưa đọc có nền `primary-soft`, chữ đậm, biểu tượng màu theo nhóm và chấm `primary`, dòng đã đọc chữ `text-muted`, biểu tượng xám.
 
-Trên điện thoại `PageHeader` gom `actions` vào nút ba chấm. Việc chính của trang (Tạo lớp, Tham gia lớp) truyền qua `primaryAction` để luôn hiện.
+`PageHeader` tự áp dụng quy tắc trên trong `HeaderActions`: từ 640 px hiện đủ nút; trên điện thoại một nút thì đứng cạnh tiêu đề, từ hai nút gộp vào nút ba chấm. Nút truyền vào phải nhận `variant`, `className` và sự kiện từ ngoài. Chữ trên nút đầu trang ngắn, tối đa ba từ ("Quản lý", "Tạo lớp", "Vào kiểm tra"), vì tiêu đề đã nói đang ở trang nào.
 
 ## Hộp thoại xác nhận
 
@@ -446,7 +446,7 @@ Số định dạng theo locale bằng `Intl.NumberFormat`.
 - **Khung danh sách (`ListPanel`) không tự cuộn (#528):** trang là vùng cuộn dọc duy nhất. Khung cũ có `max-height` cùng `overscroll-contain` nên con trỏ nằm trên bảng thì lăn chuột trang đứng yên, kể cả khi bảng ngắn. Đổi bộ lọc, ô tìm hoặc số trang dùng `placeholderData: keepPreviousData` và truyền `busy={query.isPlaceholderData}`: dữ liệu cũ ở nguyên chỗ và mờ đi, không thay bằng khung chờ. Không đặt `key` theo từ khoá cho `ListToolbar` (dựng lại ô tìm làm mất con trỏ); `router.push` khi lọc luôn kèm `{ scroll: false }`. Từ 1024 px tab và ô tìm nằm chung một hàng nếu đủ chỗ.
 - **Khung trống không lồng thẻ (#528):** `EmptyState` nằm trong khung có `data-panel` (`ListPanel`, bảng xếp hạng) tự bỏ viền, nền và bóng. Khối thay cho cả trang thì truyền `headingTag="h1"`.
 - **Nút quay lại** luôn ghi "Quay lại <tên trang>"; nút "Giao bài" ở mọi nơi dùng icon `Send`; menu "⋯" dùng `MoreHorizontal` trong nút tròn.
-- **Thao tác trên dòng của bảng (#528):** tối đa một nút có chữ cho việc chính của bảng (ví dụ "Xếp lớp"), còn lại gộp vào menu ba chấm `RowMenu`. Dòng mở ra dòng con dùng `RowExpander`: chỉ hiện mũi tên, bấm đâu trên dòng cũng mở, dòng không có gì để mở thì không có mũi tên. Điện thoại đặt nút này ở góc trên bên phải của dòng.
+- **Thao tác trên dòng của bảng (#528):** tối đa một nút có chữ cho việc chính của bảng (ví dụ "Xếp lớp"), còn lại nếu từ hai thao tác thì gộp vào menu ba chấm `RowMenu`, chỉ một thì để nút biểu tượng. Dòng mở ra dòng con dùng `RowExpander`: chỉ hiện mũi tên, bấm đâu trên dòng cũng mở, dòng không có gì để mở thì không có mũi tên. Điện thoại đặt nút này ở góc trên bên phải của dòng.
 - **Chống rớt dòng nút bấm & Chỉ báo trạng thái trực tuyến:** Mọi nút bấm thuộc `buttonVariants` (`components/ui/button.tsx`) được gắn sẵn `whitespace-nowrap` ngăn chặn hiện tượng gãy đôi chữ ("Đăng \n nhập") khi bị co ép trên màn hình hẹp di động (360 px). Bảng quản trị người dùng tích hợp chấm chỉ báo và badge Online/Offline (`isOnline`: xanh `bg-success`, offline `bg-border/90`), đi cùng hộp thoại `RecentStudySetsDialog` xem danh sách bộ từ học gần đây.
 - **Điều khiển tốc độ đọc trực tiếp trên chế độ học (`SpeechRateToggle`):** Bỏ ô chọn tốc độ trong mục Giọng đọc của trang Tài khoản để tránh việc người học phải rời phiên học. Thay vào đó, thanh công cụ của `StudyFrame` tích hợp nút `SpeechRateToggle` hiển thị `1.0x` / `0.8x` để chuyển đổi tức thì giữa bình thường và đọc chậm, cùng các nút `AudioButton` hỗ trợ nghe chậm (`withSlow`) trực tiếp trên thẻ từ. `AudioButton` chỉ có biểu tượng (nút tròn 44 px, tên ở `aria-label`) để không chiếm chỗ của từ; khối chữ đứng cạnh dùng `max-w-full flex-1` (không `min-w-0`) nên từ dài đẩy nút xuống dòng thay vì bị bẻ đôi.
 

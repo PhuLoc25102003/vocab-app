@@ -361,7 +361,7 @@ export function TeacherClasses() {
     <>
       <PageHeader
         title={t('page.title')}
-        primaryAction={
+        actions={
           <>
             <Button asChild variant="secondary">
               <Link href="/classes/quizzes">

@@ -19,6 +19,7 @@
   "failed": "Could not load admin stats",
   "checkNetwork": "Check your connection and try again.",
   "title": "Admin",
+  "manageShort": "Manage",
   "manageUsers": "Management page",
   "tiles": {
     "users": "Users",
@@ -113,6 +114,8 @@
     "thStatus": "Status",
     "thRecentSets": "Recent sets",
     "thRole": "Role",
+    "lockOf": "Lock {{email}}",
+    "unlockOf": "Unlock {{email}}",
     "actionsOf": "Actions for {{email}}",
     "changeRole": "Role",
     "thAction": "Action",

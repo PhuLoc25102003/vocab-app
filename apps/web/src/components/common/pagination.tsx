@@ -49,6 +49,7 @@ function PageLink({ href, onClick, disabled, label, children }: PageLinkProps) {
   );
 }
 
+/** Phân trang luôn nằm giữa cạnh dưới của danh sách, giống nhau ở mọi trang và mọi cỡ màn hình. */
 export function Pagination({ page, pageCount, hrefFor, onPageChange }: PaginationProps) {
   const { t } = useTranslation();
   if (pageCount <= 1) {
@@ -60,7 +61,7 @@ export function Pagination({ page, pageCount, hrefFor, onPageChange }: Paginatio
       : { href: enabled ? hrefFor(next) : null };
 
   return (
-    <nav aria-label={t('pagination.label')} className="flex items-center justify-between gap-2">
+    <nav aria-label={t('pagination.label')} className="flex items-center justify-center gap-3">
       <PageLink {...target(page - 1, page > 1)} label={t('pagination.prevPage')}>
         <ChevronLeft aria-hidden className="size-4" />
         {t('pagination.prev')}
