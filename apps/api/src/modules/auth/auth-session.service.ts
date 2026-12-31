@@ -9,6 +9,7 @@ import {
 } from '../../common/auth/access-token.service';
 import { AppError } from '../../common/errors/app-error';
 import { durationToSeconds, type Env } from '../../config/env';
+import { toAuthUser } from '../users/users.repository';
 import { RefreshSessionRepository, type NewRefreshSession } from './refresh-session.repository';
 
 const ALGORITHM = 'HS256';
@@ -100,7 +101,8 @@ export class AuthSessionService {
       throw new InvalidRefreshTokenError();
     }
 
-    const { deletedAt: _deletedAt, lockedAt: _lockedAt, tokenVersion, ...user } = session.user;
+    const { deletedAt: _deletedAt, lockedAt: _lockedAt, tokenVersion, ...row } = session.user;
+    const user = toAuthUser(row);
     const { issued, record } = await this.issue(
       { id: user.id, role: user.role, tokenVersion },
       session.familyId,

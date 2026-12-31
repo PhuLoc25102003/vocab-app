@@ -16,6 +16,8 @@ import {
   type AssignmentListQuery,
   assignmentResultListQuerySchema,
   memberResultListQuerySchema,
+  sendRemindersSchema,
+  type SendRemindersInput,
   createAssignmentSchema,
   type CreateAssignmentDto,
   classListQuerySchema,
@@ -28,6 +30,8 @@ import {
   type ClassMemberListQuery,
   type Pagination,
   type UpdateClassInput,
+  reportRangeQuerySchema,
+  type ReportRangeQuery,
 } from '@vocab/shared';
 import { ApiZodBody } from '../../common/decorators/api-zod-body.decorator';
 import { CheckOwnership } from '../../common/decorators/check-ownership.decorator';
@@ -37,6 +41,8 @@ import { Roles } from '../../common/decorators/roles.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
 import { AssignmentsService } from './assignments.service';
 import { ClassMembersService } from './class-members.service';
+import { ClassProgressService } from './class-progress.service';
+import { ClassReportService } from './class-report.service';
 import { ClassResultsService } from './class-results.service';
 import { ClassesService } from './classes.service';
 
@@ -50,6 +56,8 @@ export class ClassesController {
     private readonly members: ClassMembersService,
     private readonly assignments: AssignmentsService,
     private readonly results: ClassResultsService,
+    private readonly progress: ClassProgressService,
+    private readonly reports: ClassReportService,
   ) {}
 
   @Get()
@@ -59,6 +67,13 @@ export class ClassesController {
     @Query(new ZodValidationPipe(classListQuerySchema)) query: ClassListQuery,
   ) {
     return this.classes.listTaught(user.id, query);
+  }
+
+  // Phải khai báo trước `:id`.
+  @Get('options')
+  @ApiOperation({ summary: 'Danh sách gọn lớp đang dạy để chọn (không phân trang)' })
+  listOptions(@CurrentUser() user: CurrentUserData) {
+    return this.classes.listTaughtOptions(user.id);
   }
 
   @Post()
@@ -162,6 +177,13 @@ export class ClassesController {
     return this.results.summary(id, assignmentId);
   }
 
+  @Get(':id/assignments/:assignmentId/sentences')
+  @CheckOwnership('class')
+  @ApiOperation({ summary: 'Câu học sinh viết ở chế độ Đặt câu trong bài giao, mới nhất trước' })
+  assignmentSentences(@Param('id') id: string, @Param('assignmentId') assignmentId: string) {
+    return this.results.sentences(id, assignmentId);
+  }
+
   @Get(':id/assignments/:assignmentId/results')
   @CheckOwnership('class')
   @ApiOperation({ summary: 'Kết quả từng học sinh của bài giao, ai vào lớp trước đứng trước' })
@@ -182,5 +204,52 @@ export class ClassesController {
     @Query(new ZodValidationPipe(memberResultListQuerySchema)) query: Pagination,
   ) {
     return this.results.memberResults(id, userId, query);
+  }
+
+  @Get(':id/members/:userId/insights')
+  @CheckOwnership('class')
+  @ApiOperation({
+    summary: 'Hồ sơ học sinh: độ thuộc từ các bộ đã giao, mức chăm chỉ 7 hoặc 30 ngày, điểm',
+  })
+  memberInsights(
+    @Param('id') id: string,
+    @Param('userId') userId: string,
+    @Query(new ZodValidationPipe(reportRangeQuerySchema)) { days }: ReportRangeQuery,
+  ) {
+    return this.results.memberInsights(id, userId, days);
+  }
+
+  @Get(':id/report')
+  @CheckOwnership('class')
+  @ApiOperation({
+    summary: 'Báo cáo lớp 7 hoặc 30 ngày: từng em theo ngày học, bài đã nộp, từ đã thuộc',
+  })
+  classReport(
+    @Param('id') id: string,
+    @Query(new ZodValidationPipe(reportRangeQuerySchema)) { days }: ReportRangeQuery,
+  ) {
+    return this.reports.get(id, days);
+  }
+
+  @Get(':id/progress')
+  @CheckOwnership('class')
+  @ApiOperation({
+    summary: 'Bảng học sinh × 8 bài gần nhất kèm lý do cần nhắc, em cần nhắc đứng trước',
+  })
+  classProgress(@Param('id') id: string) {
+    return this.progress.get(id);
+  }
+
+  @Post(':id/reminders')
+  @HttpCode(HttpStatus.OK)
+  @CheckOwnership('class')
+  @ApiOperation({ summary: 'Nhắc học sinh làm bài, mỗi em tối đa một lần trong 12 giờ' })
+  @ApiZodBody(sendRemindersSchema)
+  remind(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(sendRemindersSchema)) dto: SendRemindersInput,
+    @CurrentUser() user: CurrentUserData,
+  ) {
+    return this.progress.remind(id, dto.userIds, user.id);
   }
 }

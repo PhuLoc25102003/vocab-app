@@ -5,6 +5,7 @@ import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { Calendar } from '@/components/common/calendar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { cn } from '@/lib/utils';
 import {
   addDays,
   formatDay,
@@ -61,6 +62,7 @@ export function DateTimeField({
   const initial = fromLocalValue(defaultValue);
   const [dateText, setDateText] = useState(initial ? formatDay(initial.day) : '');
   const [timeText, setTimeText] = useState(initial?.time ?? defaultTime);
+  const [activePreset, setActivePreset] = useState<string | null>(initial ? null : 'none');
   const [calendarOpen, setCalendarOpen] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -98,9 +100,10 @@ export function DateTimeField({
   const time = parseTime(timeText);
   const value = dateText.trim() === '' ? '' : day && time ? toLocalValue(day, time) : 'invalid';
 
-  const update = (nextDate: string, nextTime: string) => {
+  const update = (nextDate: string, nextTime: string, presetKey: string | null = null) => {
     setDateText(nextDate);
     setTimeText(nextTime);
+    setActivePreset(nextDate.trim() === '' ? 'none' : presetKey);
     const d = parseDay(nextDate);
     const t = parseTime(nextTime);
     onValueChange?.(nextDate.trim() === '' ? '' : d && t ? toLocalValue(d, t) : 'invalid');
@@ -114,11 +117,11 @@ export function DateTimeField({
 
   // Số ngày tính từ hôm nay. Ngày hôm nay chỉ đọc khi bấm, không đọc lúc render vì Next cấm
   // `new Date()` khi prerender.
-  const presets: { label: string; offset: number | null }[] = [
-    { label: t('dateTime.endOfToday'), offset: 0 },
-    { label: t('dateTime.tomorrow'), offset: 1 },
-    { label: t('dateTime.oneWeek'), offset: 7 },
-    { label: clearLabel ?? t('dateTime.noDue'), offset: null },
+  const presets: { key: string; label: string; offset: number | null }[] = [
+    { key: 'today', label: t('dateTime.endOfToday'), offset: 0 },
+    { key: 'tomorrow', label: t('dateTime.tomorrow'), offset: 1 },
+    { key: 'week', label: t('dateTime.oneWeek'), offset: 7 },
+    { key: 'none', label: clearLabel ?? t('dateTime.noDue'), offset: null },
   ];
 
   const hintId = `${id}-hint`;
@@ -170,20 +173,31 @@ export function DateTimeField({
         />
       </div>
       <div className="flex flex-wrap gap-2">
-        {presets.map((preset) => (
-          <button
-            key={preset.label}
-            type="button"
-            onClick={() =>
-              preset.offset === null
-                ? update('', defaultTime)
-                : update(formatDay(addDays(toCalendarDay(new Date()), preset.offset)), defaultTime)
-            }
-            className="min-h-11 rounded-full border border-border px-3 text-small transition-colors duration-fast ease-standard hover:border-primary hover:bg-primary-soft"
-          >
-            {preset.label}
-          </button>
-        ))}
+        {presets.map((preset) => {
+          const active = activePreset === preset.key;
+          return (
+            <button
+              key={preset.key}
+              type="button"
+              aria-pressed={active}
+              onClick={() =>
+                preset.offset === null
+                  ? update('', defaultTime, 'none')
+                  : update(
+                      formatDay(addDays(toCalendarDay(new Date()), preset.offset)),
+                      defaultTime,
+                      preset.key,
+                    )
+              }
+              className={cn(
+                'min-h-10 rounded-full px-3.5 text-small transition-colors',
+                active ? 'glass-button-tint font-medium text-primary-fg' : 'glass-button text-text',
+              )}
+            >
+              {preset.label}
+            </button>
+          );
+        })}
       </div>
       {hint ? (
         <p id={hintId} className="text-small text-text-muted">
@@ -202,7 +216,7 @@ export function DateTimeField({
         popover="auto"
         role="dialog"
         aria-label={t('dateTime.pickDay')}
-        className="inset-auto m-0 rounded-lg border border-border bg-surface p-3 text-text shadow-raised"
+        className="glass-overlay glass-pop inset-auto m-0 w-[min(21.5rem,calc(100vw-1rem))] origin-top rounded-sheet p-3 text-text sm:p-4"
       >
         {calendarOpen ? (
           <Calendar selected={day} minDay={minDay} disablePast={disablePast} onPick={pick} />

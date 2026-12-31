@@ -78,7 +78,7 @@ export function Calendar({ selected, minDay, disablePast = false, onPick }: Cale
   };
 
   return (
-    <div className="flex w-[19.5rem] flex-col gap-2">
+    <div className="flex w-full max-w-[19.5rem] flex-col gap-2">
       <div className="flex items-center justify-between">
         <Button
           type="button"
@@ -130,10 +130,10 @@ export function Calendar({ selected, minDay, disablePast = false, onPick }: Cale
                     disabled={disabled(cell)}
                     onClick={() => onPick(cell)}
                     className={cn(
-                      'flex size-11 items-center justify-center rounded-md text-body transition-colors duration-fast ease-standard disabled:pointer-events-none disabled:opacity-40',
+                      'flex size-11 items-center justify-center rounded-full text-body disabled:pointer-events-none disabled:opacity-40',
                       sameDay(cell, selected)
-                        ? 'bg-primary font-semibold text-primary-fg'
-                        : 'hover:bg-primary-soft',
+                        ? 'glass-button-tint font-semibold'
+                        : 'glass-button-ghost',
                       sameDay(cell, today) && !sameDay(cell, selected)
                         ? 'border border-primary font-semibold text-primary'
                         : null,

@@ -61,7 +61,9 @@ describe('học sinh xem bài cần làm', () => {
     teacher = await createUser('gv@example.com', 'TEACHER');
     student = await createUser('hs@example.com');
     classId = await createClass('LOPA');
-    await prisma.classMember.create({ data: { classId, userId: student.id } });
+    await prisma.classMember.create({
+      data: { classId, userId: student.id, joinedAt: new Date(Date.now() - 10 * DAY) },
+    });
     setId = (
       await prisma.studySet.create({
         data: { ownerId: teacher.id, title: 'Unit 1', visibility: 'CLASS' },
@@ -92,6 +94,9 @@ describe('học sinh xem bài cần làm', () => {
     const done = await assign({ mode: 'WRITE', at: new Date(now - 2 * DAY) });
     const finishedAt = new Date(now - DAY);
     await finishSession('WRITE', finishedAt);
+    await prisma.assignmentSubmission.create({
+      data: { assignmentId: done.id, userId: student.id, submittedAt: finishedAt, score: 90 },
+    });
 
     const response = await list().expect(200);
 
@@ -161,14 +166,41 @@ describe('học sinh xem bài cần làm', () => {
     expect(response.body.data[0]).toMatchObject({ status: 'pending', completedAt: null });
   });
 
-  it('học xong sau hạn vẫn tính là đã làm', async () => {
+  it('nộp sau hạn là đã làm nhưng trễ; tự học ngoài bài không tính là đã làm', async () => {
     const now = Date.now();
-    await assign({ mode: 'WRITE', dueAt: new Date(now - DAY), at: new Date(now - 3 * DAY) });
-    await finishSession('WRITE', new Date(now - 1000));
+    const late = await assign({
+      mode: 'WRITE',
+      dueAt: new Date(now - DAY),
+      at: new Date(now - 3 * DAY),
+    });
+    await prisma.assignmentSubmission.create({
+      data: { assignmentId: late.id, userId: student.id, late: true, score: 70 },
+    });
+    await assign({ mode: 'MCQ', dueAt: new Date(now - DAY), at: new Date(now - 3 * DAY) });
+    await finishSession('MCQ', new Date(now - 2 * DAY));
 
-    const response = await list().expect(200);
+    const response = await list(student.token, '?group=all').expect(200);
 
-    expect(response.body.data[0]).toMatchObject({ status: 'done' });
+    expect(response.body.data).toEqual([
+      expect.objectContaining({ mode: 'MCQ', status: 'overdue', progressStatus: 'missed' }),
+      expect.objectContaining({ id: late.id, status: 'done', progressStatus: 'late' }),
+    ]);
+  });
+
+  it('không trả bài hết hạn trước khi vào lớp, trừ khi em đã nộp', async () => {
+    const now = Date.now();
+    await assign({ dueAt: new Date(now - 11 * DAY), at: new Date(now - 12 * DAY) });
+    const handedIn = await assign({
+      dueAt: new Date(now - 11 * DAY),
+      at: new Date(now - 12 * DAY),
+    });
+    await prisma.assignmentSubmission.create({
+      data: { assignmentId: handedIn.id, userId: student.id, late: true, score: 60 },
+    });
+
+    const response = await list(student.token, '?group=all').expect(200);
+
+    expect(response.body.data.map(({ id }: { id: string }) => id)).toEqual([handedIn.id]);
   });
 
   it('không trả bài của lớp chưa tham gia, lớp đã lưu trữ, bộ đã xoá hoặc phiên của người khác', async () => {

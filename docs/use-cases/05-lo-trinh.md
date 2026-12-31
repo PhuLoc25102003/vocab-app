@@ -20,11 +20,30 @@ Các việc này chưa bắt đầu. Trước khi làm, viết chi tiết thêm 
 
 ### UC-X3. Ảnh và âm thanh cho thẻ
 
-- **Việc:** 2.5a (API, xong), 2.5b (trình sửa và trang bộ từ, xong), 2.5c (ảnh khi học, xong), 2.6. **Người dùng:** chủ bộ từ. **Cách làm:** lưu trữ qua interface `ObjectStorage`, bản R2 tự ký URL theo SigV4 (không cần SDK) khi có đủ `R2_*`, test dùng R2 với khoá giả vì ký URL không cần mạng. Thiếu khoá R2 thì API trả 503 cho `POST /uploads/presign` và web ẩn nút thêm ảnh. TTS (2.6) cần chọn dịch vụ đọc văn bản, chưa có thì giữ giọng đọc của trình duyệt.
-- **Phải có:** URL ký sẵn 5 phút, ảnh PNG, JPEG, WebP tối đa 1 MB, xem trước, xoá ảnh; âm thanh TTS được lưu lại và dùng chung cho cùng từ, cùng ngôn ngữ.
+- **Việc:** 2.5a (API, xong), 2.5b (trình sửa và trang bộ từ, xong), 2.5c (ảnh khi học, xong), 2.6. **Người dùng:** chủ bộ từ. **Cách làm:** lưu trữ qua interface `ObjectStorage`, bản Cloudinary tự ký tham số tải lên (không cần SDK) khi có đủ `CLOUDINARY_*`, test dùng khoá giả vì ký không cần mạng. Thiếu khoá Cloudinary thì API trả 503 cho `POST /uploads/presign` và web ẩn nút thêm ảnh. TTS (2.6) cần chọn dịch vụ đọc văn bản, chưa có thì giữ giọng đọc của trình duyệt.
+- **Phải có:** tham số tải lên đã ký, ảnh PNG, JPEG, WebP (web thu nhỏ ảnh gốc tới 15 MB), xem trước, xoá ảnh; dán ảnh chụp màn hình hoặc ảnh đã sao chép bằng Ctrl+V hay mục "Dán ảnh" trong menu của ô ảnh (7.83); âm thanh TTS được lưu lại và dùng chung cho cùng từ, cùng ngôn ngữ.
 - **Ngoại lệ:** sai loại hoặc quá dung lượng; tải lên dở; dịch vụ lưu trữ lỗi thì quay về Web Speech; CSP phải cho phép domain ảnh.
-- **Test đã có:** `sigv4.test`, `uploads.integration` (ký URL, quyền, loại và dung lượng ảnh, ảnh ngoài kho), `card-image-field.test` (chọn, tải lên, xem trước, gỡ, lỗi), `security-headers.test`; E2E chạy với khoá R2 giả để audit trình sửa có ô ảnh.
-- **Còn thiếu:** E2E tải ảnh thật lên R2 cần tài khoản Cloudflare.
+- **Test đã có:** `cloudinary.test`, `uploads.integration` (ký tham số, quyền, loại và dung lượng ảnh, ảnh ngoài kho), `card-image-field.test` (chọn, tải lên, xem trước, gỡ, lỗi), `paste-image.test` (dán vào thẻ, ảnh bìa, ưu tiên chữ, quyền bộ nhớ tạm), `security-headers.test`.
+- **Còn thiếu:** E2E tải ảnh thật lên Cloudinary cần tài khoản Cloudinary.
+
+### UC-X3b. Tìm và chọn ảnh minh hoạ trực tuyến qua Unsplash API
+
+- **Việc:** 2.5d. **Người dùng:** người tạo và sửa bộ từ. **Trạng thái:** Kế hoạch thực hiện.
+- **Mục tiêu:** Giúp người dùng gắn ảnh minh hoạ cho từ vựng nhanh chóng chỉ với 1-click mà không cần tải ảnh thủ công từ máy tính cá nhân lên hay phải cấu hình kho ảnh trước.
+- **Đăng ký & tích hợp:**
+  - Người dùng đăng ký tài khoản Unsplash Developers (miễn phí, không cần thẻ tín dụng), tạo ứng dụng để nhận `UNSPLASH_ACCESS_KEY`.
+  - Cấu hình biến môi trường: `UNSPLASH_ACCESS_KEY` trên API/Web; CSP cho phép nạp ảnh từ `images.unsplash.com`.
+- **Giao diện & Luồng sử dụng:**
+  - **Trình soạn thẻ (Card Form):** Thêm nút "Tìm ảnh" (kèm icon tìm kiếm/ảnh) ngay bên cạnh ô từ vựng. Bấm vào sẽ mở popup/modal hiển thị lưới ảnh thumbnail tìm tự động theo từ vựng (`term`), kèm ô tìm kiếm để người dùng có thể đổi từ khoá nếu muốn. Bấm chọn 1 ảnh -> tự động điền URL ảnh (`imageUrl`) vào thẻ và lưu thông tin tác giả theo điều khoản Unsplash.
+  - **Trang Import bộ từ (`/sets/import`):** Bổ sung cột "Hình ảnh (URL)" vào file mẫu Excel/CSV; đồng thời cung cấp tuỳ chọn "Tự động tìm ảnh minh hoạ" cho danh sách từ vừa nhập.
+- **Hiển thị ở các chế độ học tập (Study Modes):**
+  - **Flashcard:** Mặt sau (nghĩa) có ảnh minh hoạ lớn, trực quan.
+  - **Học kỹ (Learn):** Hiển thị ảnh minh hoạ ở giai đoạn học nghĩa và giai đoạn gõ từ để liên tưởng trực quan ngữ nghĩa.
+  - **Luyện viết (Write):** Ảnh minh hoạ đặt cạnh định nghĩa giúp gợi ý ngữ nghĩa cho từ cần viết.
+  - **Trắc nghiệm (MCQ):** Hiển thị ảnh kèm câu hỏi (dạng câu hỏi nhìn ảnh chọn từ hoặc gợi ý ngữ cảnh).
+  - **Điền từ (Cloze):** Ảnh minh hoạ cho câu ví dụ để người học hiểu tình huống thực tế của từ vựng.
+  - **Nghe viết (Dictation):** Ảnh minh hoạ làm gợi ý phụ (hint) khi người học bấm nút yêu cầu trợ giúp.
+- **Ngoại lệ:** Hết hạn mức API Unsplash (50 req/giờ ở chế độ Demo) thì báo lỗi nhẹ nhàng và cho phép nhập URL ảnh hoặc tải tệp lên thủ công; từ khoá không tìm thấy ảnh thì thông báo gợi ý đổi từ khoá.
 
 ### UC-X4. Bốn chế độ học mới
 
@@ -57,13 +76,13 @@ Mỗi chế độ dùng `StudyModeStrategy`, chạy được cho tài khoản v�
 ### UC-X7. Sắp xếp và học gọn hơn (góp ý ngày 2026-11-20)
 
 - **Việc:** 2.28 đến 2.36. **Người dùng:** học sinh, chủ bộ từ. **Trạng thái:** Đủ. Đã có 2.28 đến 2.36.
-- **2.28, Header trang bộ từ:** chủ bộ chỉ thấy "Sửa bộ từ" và nút menu "Thao tác khác" (nhập thêm thẻ, tải, cập nhật hoặc xoá bản offline, xoá bộ từ có xác nhận). Thư mục là chip trên dòng thông tin, bấm để chuyển hoặc gỡ thư mục. Người xem khác thấy "Sao chép bộ từ" và nút tải về máy.
+- **2.28, Header trang bộ từ:** chủ bộ chỉ thấy "Sửa bộ từ" và nút menu "Thao tác khác" (nhập thêm thẻ, sao chép liên kết, xoá bộ từ có xác nhận). Thư mục là chip trên dòng thông tin, bấm để chuyển hoặc gỡ thư mục. Người xem khác thấy "Sao chép bộ từ".
 - **2.29, Thẻ bộ từ dùng chung:** Bộ từ, Khám phá và "Bộ từ gần đây" ở Tổng quan dùng cùng một thẻ: tên, mô tả hai dòng, số thẻ, phạm vi, ngày cập nhật hoặc tác giả. Lưới 1 cột ở 360 px, 2 cột ở 768 px, 3 cột từ 1024 px.
 - **2.30, Thư mục kiểu trình quản lý file:** trang Bộ từ có cột thư mục bên trái (Tất cả, Chưa xếp thư mục, từng thư mục kèm số bộ), cột cuộn riêng và có ô lọc khi nhiều thư mục. Bấm một thư mục để mở, có đường dẫn "Bộ từ / Lớp 6" và nút đóng về Tất cả. Mỗi thẻ có menu "Chuyển vào thư mục" và "Gỡ khỏi thư mục" cho bàn phím và màn hình cảm ứng. Tạo, đổi tên, xoá thư mục ngay trên cột thư mục. Ở 360 px cột thư mục thành hàng chip cuộn ngang.
 - **2.34, Kéo thả:** kéo thẻ bộ từ thả vào một thư mục trên cột thư mục để chuyển, thả vào "Chưa xếp thư mục" để gỡ. Thư mục đang được kéo qua sáng lên; thả thất bại thì thẻ về chỗ cũ và báo lỗi. Cảm ứng phải giữ một chút mới kéo để không cản cuộn trang. Kéo bằng tay nắm trên thẻ, không kéo cả thẻ để bấm mở bộ từ vẫn dễ.
 - **2.35, Trang Ôn hôm nay:** đầu trang là khối tóm tắt nổi bật: số thẻ đến hạn cỡ lớn, số bộ có thẻ đến hạn, ô chọn chế độ ôn và nút chính "Ôn tất cả". Bộ có thẻ đến hạn hiện bằng thẻ bộ từ chung, mỗi thẻ có số thẻ đến hạn và nút "Ôn ngay". "Khi nào thẻ đến hạn ôn?" là nút có icon thông tin, viền và mũi tên xoay khi mở, giải thích lịch ôn. Khi không có thẻ đến hạn, khối tóm tắt báo đã ôn xong và thời điểm thẻ tiếp theo đến hạn.
 - **2.36, Rời trang khi chưa lưu:** trang tạo bộ từ, sửa bộ từ và nhập từ file theo dõi dữ liệu chưa lưu. Bấm link, nút quay lại hoặc thanh điều hướng trong app thì hiện `ConfirmDialog` "Rời trang khi chưa lưu?" với hai nút "Ở lại" (focus đầu tiên) và "Rời trang". Đóng tab, tải lại hoặc gõ địa chỉ khác thì trình duyệt tự hiện hộp thoại mặc định qua `beforeunload`, app không đổi được nội dung. Form chưa nhập gì hoặc vừa lưu xong thì không hỏi.
-- **2.31, Lộ trình "Bắt đầu học":** nút chính chạy các bước liên tiếp trên cùng bộ từ: Xem thẻ → Trắc nghiệm → Ghép cặp → Luyện viết. Bước không dùng được (bộ quá ít thẻ cho Ghép cặp) thì bỏ qua. Thanh bước cho biết đang ở bước nào, mỗi bước lưu phiên học như chế độ lẻ, cuối lộ trình có màn tổng kết. Flashcard thành một chế độ riêng trong lưới "Chọn cách học".
+- **2.31, Lộ trình "Bắt đầu học":** nút chính chạy các bước liên tiếp trên cùng bộ từ. Từ 7.23 lộ trình đi hết 10 chế độ từ dễ đến khó: Xem thẻ → Trắc nghiệm → Ghép cặp → Học kỹ → Luyện viết → Nghe viết → Điền từ → Luyện nói → Kiểm tra → Mưa từ (làm quen, nhận ra nghĩa, tự nhớ lại, nối âm với chữ, dùng trong câu, nói, kiểm tra, rồi trò chơi ôn nhanh). Bước không dùng được (bộ quá ít thẻ, thiếu câu ví dụ) thì bỏ qua. Trên điện thoại thanh bước gọn thành một dòng "Bước 3/10: Ghép cặp". Thanh bước cho biết đang ở bước nào, mỗi bước lưu phiên học như chế độ lẻ, cuối lộ trình có màn tổng kết. Flashcard thành một chế độ riêng trong lưới "Chọn cách học".
 - **2.32, Khung thẻ khi tạo và sửa bộ từ:** danh sách thẻ nằm trong khung cao tối đa khoảng 60% màn hình, có thanh cuộn riêng; thêm thẻ thì khung tự cuộn tới thẻ mới và đặt focus vào ô thuật ngữ; nút lưu luôn thấy được.
 - **2.33, Xác nhận xoá bằng hộp thoại:** mọi thao tác xoá dùng chung một `ConfirmDialog`: tiêu đề nói rõ xoá gì ("Xoá bộ từ "Hương 1"?"), hậu quả (không khôi phục được, bộ từ trong thư mục được giữ lại), nút huỷ nhận focus đầu tiên, nút xoá màu `danger` và hiện trạng thái đang xoá. Esc hoặc bấm ra ngoài thì huỷ, đóng xong focus trả về nút đã mở. Bố cục trang không đổi khi hỏi xác nhận. Lỗi khi xoá hiện ngay trong hộp thoại, không đóng.
 - **Ngoại lệ:** chưa có thư mục nào thì không hiện chip thư mục; kéo thả thất bại thì thẻ về chỗ cũ và báo lỗi; mất mạng giữa lộ trình thì giữ bước đang làm.
@@ -143,12 +162,12 @@ Mỗi chế độ dùng `StudyModeStrategy`, chạy được cho tài khoản v�
 
 ### UC-C3. Kết quả lớp
 
-- **Việc:** 3.6, 3.7c, 3.7d. **Người dùng:** giáo viên. **Web giáo viên (3.7c):** tên bộ ở "Bài đã giao" mở `/classes/:id/assignments/:assignmentId`: ba ô số liệu (đã làm trên tổng số kèm phần trăm, quá hạn chưa làm, điểm trung bình hoặc "Chưa có"), "Từ cả lớp hay sai" (từ, nghĩa, sai x/y lần), "Từng học sinh" với trạng thái có icon và chữ (Đã làm, Chưa làm, Quá hạn), thời điểm xong, điểm lần tốt nhất; bài đã huỷ hoặc không phải lớp mình báo "Không tìm thấy bài giao". Ngày giờ hiện dạng `01/12/2026 23:59` (`features/classes/format.ts`). Test `assignment-results.test`. **3.7d:** tên học sinh ở trang lớp và trang kết quả bài mở `/classes/:id/members/:userId`: tên, ngày vào lớp, "Đã làm x/y bài" kèm số bài quá hạn, mỗi bài có chế độ, hạn, trạng thái, thời điểm xong, điểm và dẫn về trang kết quả bài; học sinh đã rời lớp báo "Không tìm thấy học sinh". Test `member-results.test`, `class-results.integration`. **Trạng thái:** Đang làm. Đã có 3.6 (ba API: số liệu cả lớp của bài giao gồm đã làm, quá hạn, điểm trung bình, 5 từ hay sai; kết quả từng học sinh; kết quả một học sinh qua các bài giao. Hoàn thành tính theo lần học xong đầu tiên, điểm lấy lần tốt nhất, học sinh đã rời lớp không tính; test `class-results.integration`).
+- **Việc:** 3.6, 3.7c, 3.7d. **Người dùng:** giáo viên. **Web giáo viên (3.7c):** tên bộ ở "Bài đã giao" mở `/classes/:id/assignments/:assignmentId`: ba ô số liệu (đã làm trên tổng số kèm phần trăm, quá hạn chưa làm, điểm trung bình hoặc "Chưa có"), "Từ cả lớp hay sai" (từ, nghĩa, sai x/y lần), "Từng học sinh" với trạng thái có icon và chữ (Đã làm, Chưa làm, Quá hạn), thời điểm xong, điểm lần tốt nhất; bài đã huỷ hoặc không phải lớp mình báo "Không tìm thấy bài giao". Ngày giờ hiện dạng `01/12/2026 23:59` (`lib/format-date.ts`). Test `assignment-results.test`. **3.7d:** tên học sinh ở trang lớp và trang kết quả bài mở `/classes/:id/members/:userId`: tên, ngày vào lớp, "Đã làm x/y bài" kèm số bài quá hạn, mỗi bài có chế độ, hạn, trạng thái, thời điểm xong, điểm và dẫn về trang kết quả bài; học sinh đã rời lớp báo "Không tìm thấy học sinh". Test `member-results.test`, `class-results.integration`. **Trạng thái:** Đang làm. Đã có 3.6 (ba API: số liệu cả lớp của bài giao gồm đã làm, quá hạn, điểm trung bình, 5 từ hay sai; kết quả từng học sinh; kết quả một học sinh qua các bài giao. Hoàn thành tính theo lần học xong đầu tiên, điểm lấy lần tốt nhất, học sinh đã rời lớp không tính; test `class-results.integration`).
 - **Phải có:** tỉ lệ hoàn thành, điểm theo học sinh, từ cả lớp hay sai, trạng thái chưa có dữ liệu.
 - **Ngoại lệ:** học sinh đã rời lớp; lớp đông phải phân trang; giáo viên khác không xem được.
 - **Cách test:** integration số liệu và quyền; kiểm tra truy vấn với dữ liệu lớn.
 
-## Giai đoạn 4: Luyện nói và offline
+## Giai đoạn 4: Luyện nói và cài đặt ứng dụng
 
 ### UC-O1. Luyện nói
 
@@ -157,12 +176,11 @@ Mỗi chế độ dùng `StudyModeStrategy`, chạy được cho tài khoản v�
 - **Ngoại lệ:** từ chối micro; trình duyệt không hỗ trợ; môi trường ồn. `Permissions-Policy` và CSP phải được nới đúng phạm vi.
 - **Cách test:** unit so khớp; E2E với bộ nhận dạng giả; thủ công trên điện thoại.
 
-### UC-O2. Cài đặt và học offline
+### UC-O2. Cài đặt ứng dụng
 
-- **Việc:** 4.2, 4.3, 4.5, 4.6. **Người dùng:** người học. **Trạng thái:** Đã có 4.2: `manifest.webmanifest` (mở vào Tổng quan, `standalone`), icon PNG 192 và 512 từ `/pwa-icon/[size]`, `public/sw.js` lưu tạm `/_next/static` và icon, điều hướng khi mất mạng trả `/offline`, không lưu request `/api/`. Test `manifest.test`, E2E `pwa.spec`. Đã có 4.3: `lib/offline-store.ts` lưu bộ từ trong IndexedDB, nút Tải về máy, Cập nhật bản offline, Xoá bản offline ở trang bộ từ, báo khi hết dung lượng; trang `/offline` liệt kê bộ đã tải và xem thẻ; đăng xuất xoá cơ sở dữ liệu offline. Đã có 4.5: nút Học offline ở trang `/offline` mở phiên Flashcard bằng `createGuestBackend({ loadSet, onFinish })`, phiên xong lưu vào kho `pending` trong IndexedDB; service worker lưu sẵn cả mã của trang offline; E2E tắt mạng học hết bộ và có một phiên trong hàng đợi. Đã có 4.6: `syncPendingSessions()` chạy khi vào app đã đăng nhập và khi có mạng lại, tạo phiên với đúng thẻ đã học, gửi đáp án theo lô 200, kết thúc, xoá khỏi hàng đợi; bộ đã xoá hoặc không còn quyền thì bỏ, lỗi mạng thì giữ lại; E2E tải về, học offline, có mạng lại thấy thông báo đã gửi. Đăng xuất trước khi đồng bộ sẽ xoá các phiên chưa gửi.
-- **Phải có:** manifest, cài lên thiết bị, chọn bộ để tải về, học khi mất mạng, hàng đợi đáp án đồng bộ khi có mạng.
-- **Ngoại lệ:** bộ đã đổi khi offline; học trên hai thiết bị; hết dung lượng; đăng xuất phải xoá dữ liệu offline.
-- **Cách test:** E2E chế độ offline của Playwright; integration gửi trùng đáp án; thủ công trên Android và iOS.
+- **Việc:** 4.2. **Người dùng:** người học. **Trạng thái:** `manifest.webmanifest` (mở vào Tổng quan, `standalone`), icon PNG 192 và 512 từ `/pwa-icon/[size]`, `public/sw.js` chỉ nhận thông báo đẩy. Học offline (4.3, 4.5, 4.6: tải bộ về IndexedDB, trang `/offline`, hàng đợi phiên) đã bỏ ở việc 7.56 vì học sinh không học khi mất mạng; service worker mới xoá dữ liệu offline cũ trên máy.
+- **Phải có:** manifest, cài lên thiết bị.
+- **Cách test:** `manifest.test`, E2E `pwa.spec` (không còn bộ nhớ tạm, `/offline` trả 404).
 
 ## Ý tưởng chưa xếp lịch
 

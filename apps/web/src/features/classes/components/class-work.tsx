@@ -3,16 +3,17 @@
 import { useQuery } from '@tanstack/react-query';
 import { getI18n, useTranslation } from 'react-i18next';
 import type { MyAssignment } from '@vocab/shared';
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ClipboardList } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { ErrorState } from '@/components/common/error-state';
 import { LoadingState } from '@/components/common/loading-state';
+import { RowLines } from '@/components/common/row-lines';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { classKeys, listMyAssignments } from '../api';
-import { formatDateTime } from '../format';
+import { formatDateTime } from '@/lib/format-date';
 import { PROGRESS_STATUS } from './status-label';
 import type { Locale } from '@/lib/i18n/config';
 
@@ -45,30 +46,60 @@ export function dueText(
   return t('due.at', { date: formatDateTime(dueAt, locale) });
 }
 
+/** Nền nhãn trạng thái: bỏ lỡ nổi nhất, đang làm màu chính, chưa làm trung tính. */
+const PILL: Record<MyAssignment['progressStatus'], string> = {
+  missed: 'bg-danger-soft',
+  in_progress: 'bg-primary-soft',
+  todo: 'bg-bg',
+  submitted: 'bg-success-soft',
+  late: 'bg-bg',
+};
+
 function WorkRow({ item }: { item: MyAssignment }) {
   const { t } = useTranslation('classes');
   const { label, icon: Icon, className } = PROGRESS_STATUS[item.progressStatus];
   const started = item.doneModes > 0;
+  const missed = item.progressStatus === 'missed';
   return (
-    <li className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-border py-2 last:border-b-0">
-      <Icon aria-label={t(label)} className={cn('size-5 shrink-0', className)} />
-      <span className="flex min-w-0 flex-1 flex-col">
-        <span className="font-medium wrap-anywhere">{item.setTitle}</span>
-        <span className="flex flex-wrap gap-x-2 text-small text-text-muted">
-          <span>{t('work.class', { name: item.className })}</span>
+    <li
+      className={cn(
+        'flex flex-col gap-3 rounded-lg border bg-surface p-3 sm:flex-row sm:items-center sm:gap-4 sm:p-4',
+        missed ? 'border-danger/40' : 'border-border',
+      )}
+    >
+      <RowLines
+        title={<span className="font-semibold">{item.setTitle}</span>}
+        value={
           <span
-            className={item.progressStatus === 'missed' ? 'font-medium text-danger' : undefined}
+            className={cn(
+              'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-tiny font-semibold',
+              PILL[item.progressStatus],
+              className,
+            )}
           >
+            <Icon aria-hidden className="size-3.5 shrink-0" />
+            {t(label)}
+          </span>
+        }
+        meta={
+          <>
+            {item.className}
+            {item.modes.length > 1
+              ? ` · ${t('work.modes', { done: item.doneModes, total: item.modes.length })}`
+              : null}
+          </>
+        }
+        metaEnd={
+          <span className={cn(missed && 'font-medium text-danger')}>
             {dueText(item.dueAt, undefined, t)}
           </span>
-          {item.modes.length > 1 ? (
-            <span className="tabular-nums">
-              {t('work.modes', { done: item.doneModes, total: item.modes.length })}
-            </span>
-          ) : null}
-        </span>
-      </span>
-      <Button asChild variant={item.progressStatus === 'missed' ? 'primary' : 'secondary'}>
+        }
+      />
+      <Button
+        asChild
+        variant={missed ? 'primary' : 'secondary'}
+        className="w-full shrink-0 sm:w-auto"
+      >
         <Link href={`/classes/assignments/${item.id}` as Route}>
           {t(started ? 'work.continue' : 'work.start')}
           <span className="sr-only"> {item.setTitle}</span>
@@ -105,31 +136,51 @@ export function ClassWork() {
       />
     );
   }
-  const todo = assignments.data.data
-    .filter(({ progressStatus }) => progressStatus !== 'submitted' && progressStatus !== 'late')
-    .slice(0, MAX_ITEMS);
-  if (todo.length === 0) return null;
+  const open = assignments.data.data.filter(
+    ({ progressStatus }) => progressStatus !== 'submitted' && progressStatus !== 'late',
+  );
+  if (open.length === 0) return null;
+  const missed = open.filter(({ progressStatus }) => progressStatus === 'missed').length;
 
   return (
     <section
       aria-labelledby="class-work-title"
-      className="flex flex-col gap-2 rounded-lg border border-border-strong bg-surface p-4 sm:p-5"
+      className="glass-surface flex flex-col gap-4 rounded-xl border border-border p-4 sm:p-5"
     >
-      <h2 id="class-work-title" className="text-h3">
-        {t('work.title')}
-      </h2>
-      <ul className="flex flex-col">
-        {todo.map((item) => (
+      <div className="flex items-center gap-3">
+        <span
+          aria-hidden
+          className="hidden size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary sm:flex"
+        >
+          <ClipboardList className="size-5" />
+        </span>
+        <span className="flex min-w-0 flex-1 flex-col">
+          <h2 id="class-work-title" className="text-h3">
+            {t('work.title')}
+          </h2>
+          <span className="text-small text-text-muted">
+            {t('work.remaining', { count: open.length })}
+            {missed > 0 ? (
+              <span className="font-medium text-danger">
+                {' · '}
+                {t('work.missedCount', { count: missed })}
+              </span>
+            ) : null}
+          </span>
+        </span>
+        <Link
+          href="/classes"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1 text-small font-medium text-primary hover:underline"
+        >
+          {t('work.seeAll')}
+          <ArrowRight aria-hidden className="size-4" />
+        </Link>
+      </div>
+      <ul className="flex flex-col gap-2">
+        {open.slice(0, MAX_ITEMS).map((item) => (
           <WorkRow key={item.id} item={item} />
         ))}
       </ul>
-      <Link
-        href="/classes"
-        className="inline-flex min-h-11 items-center gap-1 self-start text-small font-medium text-primary hover:underline"
-      >
-        {t('work.seeAll')}
-        <ArrowRight aria-hidden className="size-4" />
-      </Link>
     </section>
   );
 }

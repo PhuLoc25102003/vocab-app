@@ -1,6 +1,6 @@
 'use client';
 
-import { NO_FOLDER, paginationSchema, type SetSummary } from '@vocab/shared';
+import { NO_FOLDER, paginationSchema, type SetSummary, type Visibility } from '@vocab/shared';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -12,6 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { useMySets } from '../hooks/use-my-sets';
 import { SetCardGrid, SetCardsLoading } from './set-cards';
+import type { SetCardShellProps } from '@/components/common/set-card-shell';
 import { QUERY_FIELD, SetSearchForm, toQuery } from './set-search-form';
 import { useTranslation } from 'react-i18next';
 
@@ -34,18 +35,32 @@ function toSort(value: string | null): string {
 }
 
 export const FOLDER_FIELD = 'folder';
+export const VISIBILITY_FIELD = 'visibility';
+
+const VISIBILITY_OPTIONS = [
+  { value: '', label: 'mine.allVisibilities' },
+  { value: 'PRIVATE', label: 'mine.visibilityPrivate' },
+  { value: 'PUBLIC', label: 'mine.visibilityPublic' },
+  { value: 'CLASS', label: 'mine.visibilityClass' },
+] as const;
+
+function toVisibility(value: string | null): string {
+  return VISIBILITY_OPTIONS.some((option) => option.value === value) ? (value as string) : '';
+}
 
 interface ListState {
   q: string;
   sort: string;
   folder: string;
+  visibility: string;
 }
 
-function listHref({ q, sort, folder }: ListState, page = 1): Route {
+function listHref({ q, sort, folder, visibility }: ListState, page = 1): Route {
   const params = new URLSearchParams();
   if (q) params.set(QUERY_FIELD, q);
   if (sort !== DEFAULT_SORT) params.set('sort', sort);
   if (folder) params.set(FOLDER_FIELD, folder);
+  if (visibility) params.set(VISIBILITY_FIELD, visibility);
   if (page > 1) params.set('page', String(page));
   const query = params.toString();
   return (query ? `/sets?${query}` : '/sets') as Route;
@@ -54,10 +69,14 @@ function listHref({ q, sort, folder }: ListState, page = 1): Route {
 interface MySetsProps {
   /** Thao tác trên từng thẻ, ví dụ menu thư mục, do tầng trang ghép từ feature thư mục. */
   renderCardActions?: (set: SetSummary) => ReactNode;
+  /** Menu chuột phải trên từng thẻ */
+  renderContextMenu?: (set: SetSummary) => ReactNode;
+  /** Tuỳ biến render thẻ, ví dụ để gắn kéo thả */
+  renderCard?: (set: SetSummary, props: SetCardShellProps) => ReactNode;
 }
 
 /** Thư mục đang mở nằm trong URL (`?folder=`), cột thư mục cũng đọc và đổi tham số này. */
-export function MySets({ renderCardActions }: MySetsProps = {}) {
+export function MySets({ renderCardActions, renderContextMenu, renderCard }: MySetsProps = {}) {
   const { t } = useTranslation('sets');
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -65,7 +84,8 @@ export function MySets({ renderCardActions }: MySetsProps = {}) {
   const q = toQuery(searchParams.get(QUERY_FIELD));
   const sort = toSort(searchParams.get('sort'));
   const folder = searchParams.get(FOLDER_FIELD)?.slice(0, 64) ?? '';
-  const state: ListState = { q, sort, folder };
+  const visibility = toVisibility(searchParams.get(VISIBILITY_FIELD));
+  const state: ListState = { q, sort, folder, visibility };
   const isCustomSort = sort !== DEFAULT_SORT;
   const sets = useMySets({
     page,
@@ -73,14 +93,19 @@ export function MySets({ renderCardActions }: MySetsProps = {}) {
     ...(q ? { q } : {}),
     ...(isCustomSort ? { sort } : {}),
     ...(folder ? { folderId: folder } : {}),
+    ...(visibility ? { visibility: visibility as Visibility } : {}),
   });
   const hasTools =
-    Boolean(q) || Boolean(folder) || isCustomSort || (sets.data?.meta.total ?? 0) > 0;
+    Boolean(q) ||
+    Boolean(folder) ||
+    Boolean(visibility) ||
+    isCustomSort ||
+    (sets.data?.meta.total ?? 0) > 0;
 
   return (
     <>
       {hasTools ? (
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:gap-3">
+        <div className="flex flex-col gap-2 md:flex-row md:items-center md:gap-3">
           <div className="min-w-0 flex-1">
             <SetSearchForm
               id="my-sets-search"
@@ -88,22 +113,45 @@ export function MySets({ renderCardActions }: MySetsProps = {}) {
               onSearch={(value) => router.push(listHref({ ...state, q: value }))}
             />
           </div>
-          <div className="w-full sm:w-48">
-            <Select
-              aria-label={t('mine.sort')}
-              value={sort}
-              onChange={(event) => router.push(listHref({ ...state, sort: event.target.value }))}
-            >
-              {SORT_OPTIONS.map(({ value, label }) => (
-                <option key={value} value={value}>
-                  {t(label)}
-                </option>
-              ))}
-            </Select>
+          <div className="grid grid-cols-2 gap-2 md:flex md:items-center md:gap-3">
+            <div className="w-full md:w-44 lg:w-48 shrink-0">
+              <Select
+                aria-label={t('mine.filterVisibility')}
+                value={visibility}
+                onChange={(event) =>
+                  router.push(listHref({ ...state, visibility: event.target.value }))
+                }
+              >
+                {VISIBILITY_OPTIONS.map(({ value, label }) => (
+                  <option key={value} value={value}>
+                    {t(label)}
+                  </option>
+                ))}
+              </Select>
+            </div>
+            <div className="w-full md:w-48 lg:w-52 shrink-0">
+              <Select
+                aria-label={t('mine.sort')}
+                value={sort}
+                onChange={(event) => router.push(listHref({ ...state, sort: event.target.value }))}
+              >
+                {SORT_OPTIONS.map(({ value, label }) => (
+                  <option key={value} value={value}>
+                    {t(label)}
+                  </option>
+                ))}
+              </Select>
+            </div>
           </div>
         </div>
       ) : null}
-      <MySetsResults sets={sets} state={state} renderCardActions={renderCardActions} />
+      <MySetsResults
+        sets={sets}
+        state={state}
+        renderCardActions={renderCardActions}
+        renderContextMenu={renderContextMenu}
+        renderCard={renderCard}
+      />
     </>
   );
 }
@@ -112,10 +160,14 @@ function MySetsResults({
   sets,
   state,
   renderCardActions,
+  renderContextMenu,
+  renderCard,
 }: {
   sets: ReturnType<typeof useMySets>;
   state: ListState;
   renderCardActions?: MySetsProps['renderCardActions'];
+  renderContextMenu?: MySetsProps['renderContextMenu'];
+  renderCard?: MySetsProps['renderCard'];
 }) {
   const { t } = useTranslation('sets');
   const { q, folder } = state;
@@ -178,7 +230,12 @@ function MySetsResults({
 
   return (
     <>
-      <SetCardGrid sets={data} renderActions={renderCardActions} />
+      <SetCardGrid
+        sets={data}
+        renderActions={renderCardActions}
+        renderContextMenu={renderContextMenu}
+        renderCard={renderCard}
+      />
       <Pagination
         page={meta.page}
         pageCount={Math.ceil(meta.total / meta.limit)}

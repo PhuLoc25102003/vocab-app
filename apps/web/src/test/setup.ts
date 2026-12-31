@@ -6,6 +6,12 @@ import { createI18n } from '@/lib/i18n/config';
 // Component dùng `useTranslation` render được không cần bọc provider: instance `vi` toàn cục.
 createI18n('vi');
 
+// Ô tìm chờ 1 giây sau khi ngừng gõ; test dùng mức chờ ngắn để không vượt thời gian chờ của `findBy`.
+vi.mock('@vocab/shared', async (importOriginal) => ({
+  ...(await importOriginal<typeof import('@vocab/shared')>()),
+  SEARCH_DEBOUNCE_MS: 300,
+}));
+
 // Server component gọi `getT` đọc cookie: trong test không có cookie nên là tiếng Việt.
 vi.mock('next/headers', () => ({
   cookies: () => Promise.resolve({ get: () => undefined }),

@@ -1,7 +1,8 @@
 {
   "title": "Tài khoản",
   "menuLabel": "Tài khoản: ",
-  "manageUsers": "Quản lý người dùng",
+  "support": "Hỗ trợ & góp ý",
+  "manageUsers": "Trang quản lý",
   "loggingOut": "Đang đăng xuất",
   "logout": "Đăng xuất",
   "name": {
@@ -46,5 +47,33 @@
   "passwordRow": "Mật khẩu",
   "googleOnly": "Đăng nhập bằng Google",
   "sessions": "Phiên đăng nhập",
-  "sessionsHint": "Đăng xuất khỏi mọi thiết bị, dùng khi bạn quên đăng xuất ở máy khác."
+  "sessionsHint": "Đăng xuất khỏi mọi thiết bị, dùng khi bạn quên đăng xuất ở máy khác.",
+  "avatar": {
+    "change": "Đổi ảnh",
+    "uploading": "Đang tải ảnh",
+    "remove": "Gỡ ảnh",
+    "saved": "Đã đổi ảnh đại diện",
+    "removed": "Đã gỡ ảnh đại diện",
+    "fromGoogle": "Đang dùng ảnh Google",
+    "failed": "Chưa tải được ảnh. Hãy thử lại."
+  },
+  "grade": {
+    "label": "Lớp đang học",
+    "hint": "Trang Khám phá gợi ý bộ từ hợp với lớp này.",
+    "none": "Chưa chọn",
+    "option": "Lớp {{grade}}",
+    "saved": "Đã lưu lớp đang học",
+    "failed": "Chưa lưu được lớp. Kiểm tra mạng rồi thử lại."
+  },
+  "becomeTeacher": {
+    "cardTitle": "Bạn là giáo viên?",
+    "cardDescription": "Tạo lớp, giao bài và xem tiến độ từng em. Miễn phí.",
+    "button": "Bật tài khoản giáo viên",
+    "confirmTitle": "Bật tài khoản giáo viên?",
+    "confirmDescription": "Chỉ dành cho thầy cô. Bạn sẽ tạo được lớp, giao bài và xem tiến độ của học sinh. Nếu bạn là học sinh, hãy bấm Huỷ.",
+    "confirm": "Tôi là giáo viên",
+    "done": "Đã bật tài khoản giáo viên",
+    "section": "Tài khoản giáo viên",
+    "sectionHint": "Dành cho thầy cô muốn tạo lớp, giao bài và theo dõi học sinh."
+  }
 }

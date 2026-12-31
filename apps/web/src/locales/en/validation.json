@@ -34,14 +34,21 @@
     "definitionColumnSame": "The definition column must differ from the term column",
     "phoneticColumnSame": "The phonetic column must differ from the term and definition columns",
     "exampleColumnSame": "The example column must differ from the chosen columns",
+    "imageColumnSame": "The image column must differ from the chosen columns",
     "importTextRequired": "Paste the content or choose a file",
     "importTextTooLong": "The content can be at most 2 MB",
     "importNoCards": "There are no cards to import yet",
     "importTooManyCards": "You can import at most {{max}} cards at a time",
-    "duplicateCard": "This card appears twice in the list"
+    "aiTextRequired": "Type at least one word or phrase.",
+    "aiTextTooLong": "Up to {{max}} characters at a time.",
+    "duplicateCard": "This card appears twice in the list",
+    "gradeRange": "The last grade must not be below the first grade",
+    "quizCodeInvalid": "The room code has {{length}} letters and digits, without I, O, 0 or 1",
+    "skillsMin": "Pick at least one skill"
   },
   "fields": {
     "setTitle": "the set name",
+    "series": "the book or collection name",
     "description": "a description",
     "term": "a term",
     "definition": "a definition",
@@ -54,10 +61,14 @@
     "joinCode": "the class code",
     "hideReason": "a reason for hiding",
     "lockReason": "a reason for locking",
-    "folderName": "a folder name"
+    "folderName": "a folder name",
+    "quizCode": "the room code",
+    "quizTitle": "the quiz name",
+    "studentName": "your name"
   },
   "fieldTitles": {
     "setTitle": "The set name",
+    "series": "Textbook or collection",
     "description": "The description",
     "term": "The term",
     "definition": "The definition",
@@ -67,6 +78,9 @@
     "displayName": "The display name",
     "className": "The class name",
     "classDescription": "The description",
-    "folderName": "The folder name"
-  }
+    "folderName": "The folder name",
+    "quizTitle": "Quiz name",
+    "studentName": "Name"
+  },
+  "dailyGoalInvalid": "Daily goal must be 10, 20 or 50 XP."
 }

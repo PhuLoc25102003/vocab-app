@@ -1,4 +1,10 @@
 {
+  "assignCopy": {
+    "button": "Giao bài",
+    "title": "Sao chép bộ này để giao bài?",
+    "description": "Bạn chỉ giao được bộ từ của mình. Bản sao nằm trong Bộ từ của bạn, sửa thoải mái mà không ảnh hưởng bộ gốc.",
+    "confirm": "Sao chép và giao"
+  },
   "languages": {
     "en": "Tiếng Anh",
     "vi": "Tiếng Việt",
@@ -45,6 +51,14 @@
     "speak": {
       "label": "Luyện nói",
       "hint": "Đọc to từ, máy nhận giọng nói"
+    },
+    "sentence": {
+      "label": "Đặt câu",
+      "hint": "Tự viết câu với từ, AI chấm và sửa"
+    },
+    "word_rain": {
+      "label": "Mưa từ",
+      "hint": "Bắn hạ nghĩa đang rơi bằng cách gõ hoặc nói từ"
     }
   },
   "grid": {
@@ -52,7 +66,7 @@
     "guestLabel": "Học thử",
     "guestHint": "Học thử không cần tài khoản. Đăng nhập để lưu tiến độ và học theo lộ trình.",
     "pathLabel": "Bắt đầu học",
-    "pathHint": "Bắt đầu học: xem thẻ → trắc nghiệm → ghép cặp → luyện viết, nối tiếp nhau."
+    "pathHint": "Bắt đầu học: đi lần lượt mọi chế độ, từ xem thẻ, trắc nghiệm, luyện viết đến kiểm tra và Mưa từ."
   },
   "cards": {
     "title": "Thẻ",
@@ -70,22 +84,42 @@
     "limit": "Một bộ từ có tối đa {{max}} thẻ.",
     "removeTitle": "Xoá thẻ {{number}}?",
     "removeDescription": "Thẻ sẽ bị bỏ khỏi bộ từ khi bạn lưu, kèm tiến độ học của thẻ đó.",
-    "removeConfirm": "Xoá thẻ"
+    "removeConfirm": "Xoá thẻ",
+    "pasteHint": "Thêm ảnh nhanh: chụp màn hình hoặc sao chép ảnh rồi nhấn Ctrl+V ngay trong thẻ. Chỉ dùng ảnh bạn có quyền sử dụng.",
+    "pasteHintTouch": "Thêm ảnh nhanh: nhấn giữ ảnh trên web, chọn sao chép, rồi chạm vào ô ảnh của thẻ để dán. Chỉ dùng ảnh bạn có quyền sử dụng."
   },
   "image": {
     "type": "Chỉ nhận ảnh PNG, JPEG hoặc WebP.",
-    "tooLarge": "Ảnh lớn hơn 1 MB. Hãy chọn ảnh nhỏ hơn hoặc giảm kích thước ảnh.",
+    "tooLarge": "Ảnh quá lớn. Hãy chọn ảnh dưới 15 MB.",
     "uploadFailed": "Không tải được ảnh lên. Hãy kiểm tra mạng rồi thử lại.",
     "label": "Ảnh (không bắt buộc)",
     "alt": "Ảnh của thẻ {{number}}",
     "changeFor": "Đổi ảnh cho thẻ {{number}}",
     "addFor": "Thêm ảnh cho thẻ {{number}}",
+    "searchFor": "Tìm ảnh cho thẻ {{number}}",
+    "searchAnotherFor": "Tìm ảnh khác cho thẻ {{number}}",
+    "searchOnline": "Tìm ảnh",
+    "searchAnother": "Tìm ảnh khác",
     "uploading": "Đang tải ảnh",
+    "uploadFromDevice": "Tải từ máy",
     "change": "Đổi ảnh",
     "add": "Thêm ảnh",
     "removeFor": "Gỡ ảnh khỏi thẻ {{number}}",
     "remove": "Gỡ ảnh",
-    "rules": "PNG, JPEG hoặc WebP, tối đa 1 MB."
+    "paste": "Dán ảnh",
+    "clipboardEmpty": "Chưa có ảnh nào được sao chép. Hãy chụp màn hình hoặc sao chép một ảnh rồi thử lại.",
+    "clipboardBlocked": "Trình duyệt không cho đọc ảnh đã sao chép. Hãy cho phép khi được hỏi, nhấn Ctrl+V hoặc tải ảnh từ máy.",
+    "searchTitle": "Tìm ảnh minh hoạ",
+    "searchDescription": "Tìm và chọn ảnh trực tuyến cho từ vựng từ Unsplash hoặc Pixabay",
+    "searchPlaceholder": "Nhập từ khoá (vd: apple, school)...",
+    "searchButton": "Tìm kiếm",
+    "searching": "Đang tìm ảnh...",
+    "searchError": "Không thể tải ảnh. Hãy kiểm tra kết nối mạng.",
+    "noResults": "Không tìm thấy ảnh nào khớp với từ khoá. Hãy thử từ tiếng Anh ngắn gọn hơn.",
+    "enterQueryPrompt": "Nhập từ vựng để bắt đầu tìm ảnh minh hoạ.",
+    "clearSearch": "Xoá từ khoá",
+    "closeSearch": "Đóng",
+    "selectPhoto": "Chọn ảnh {{alt}} của {{author}}"
   },
   "list": {
     "range": "Thẻ {{from}} đến {{to}} trên {{total}}",
@@ -101,7 +135,9 @@
     "noMatch": "Chưa có bộ từ công khai nào khớp với \"{{q}}\".",
     "empty": "Chưa có bộ từ công khai",
     "emptyHint": "Bộ từ được đặt ở chế độ công khai sẽ hiện ở đây.",
-    "pageEmptyHint": "Danh sách ngắn hơn số trang này."
+    "pageEmptyHint": "Danh sách ngắn hơn số trang này.",
+    "sort": "Sắp xếp bộ từ công khai",
+    "sortCards": "Nhiều thẻ nhất"
   },
   "seeAll": "Xem tất cả",
   "pageEmpty": "Trang này không có bộ từ",
@@ -111,6 +147,11 @@
     "sortCreated": "Mới tạo",
     "sortTitle": "Tên từ A đến Z",
     "sort": "Sắp xếp",
+    "filterVisibility": "Lọc phạm vi",
+    "allVisibilities": "Tất cả phạm vi",
+    "visibilityPrivate": "Bộ riêng tư",
+    "visibilityPublic": "Bộ công khai",
+    "visibilityClass": "Bộ cho lớp học",
     "noMatch": "Bạn chưa có bộ từ nào khớp với \"{{q}}\".",
     "allFiled": "Bộ từ nào cũng đã có thư mục",
     "folderEmpty": "Thư mục này chưa có bộ từ",
@@ -120,19 +161,6 @@
   },
   "empty": "Chưa có bộ từ nào",
   "emptyHint": "Tạo bộ đầu tiên để bắt đầu học.",
-  "offline": {
-    "unsupported": "Trình duyệt này không lưu được bộ từ để dùng offline.",
-    "quota": "Máy đã hết dung lượng. Hãy xoá bớt bộ đã tải rồi thử lại.",
-    "failed": "Không tải được bộ từ về máy. Hãy thử lại.",
-    "missing": "Tải về máy",
-    "outdated": "Cập nhật bản offline",
-    "saved": "Xoá bản offline",
-    "savedToast": "Đã tải về máy, xem được cả khi mất mạng",
-    "removed": "Đã xoá bản offline",
-    "removeFailed": "Không xoá được bản offline. Hãy thử lại.",
-    "removeTitle": "Xoá bản offline?",
-    "removeDescription": "Bộ từ vẫn còn trên tài khoản, chỉ không xem được khi mất mạng cho tới khi bạn tải lại."
-  },
   "public": {
     "back": "Quay lại Khám phá",
     "loginToCopy": "Đăng nhập để sao chép",
@@ -153,13 +181,27 @@
   "actions": {
     "deleted": "Đã xoá bộ từ",
     "edit": "Sửa bộ từ",
+    "editShort": "Sửa",
     "more": "Thao tác khác",
     "importMore": "Nhập thêm thẻ",
     "delete": "Xoá bộ từ",
     "deleteTitle": "Xoá bộ từ \"{{title}}\"?",
     "deleteDescription": "Bộ từ, các thẻ và tiến độ học của bộ này sẽ bị xoá. Bạn không khôi phục được.",
     "copied": "Đã sao chép bộ từ",
-    "copy": "Sao chép bộ từ"
+    "copy": "Sao chép bộ từ",
+    "copyToLibrary": "Sao chép về thư viện",
+    "startStudy": "Bắt đầu học",
+    "copyLink": "Sao chép liên kết",
+    "linkCopied": "Đã sao chép liên kết bộ từ",
+    "duplicate": "Tạo bản sao",
+    "hide": "Ẩn bộ từ",
+    "unhide": "Bỏ ẩn bộ từ",
+    "makePublic": "Chuyển thành Công khai",
+    "makePublicShort": "Công khai",
+    "makePrivate": "Chuyển thành Riêng tư",
+    "makePrivateShort": "Riêng tư",
+    "madePublic": "Đã chuyển bộ từ sang Công khai",
+    "madePrivate": "Đã chuyển bộ từ sang Riêng tư"
   },
   "cardCount": "{{count}} thẻ",
   "summaryCount": "Bộ từ gồm {{count}} thẻ",
@@ -182,7 +224,7 @@
   "failure": {
     "notFound": "Không tìm thấy bộ từ",
     "notFoundHint": "Bộ từ này đã bị xoá hoặc bạn không có quyền xem.",
-    "backToList": "Về danh sách bộ từ"
+    "backToList": "Quay lại Bộ từ"
   },
   "createdBy": "Tạo bởi {{name}}",
   "search": {
@@ -242,6 +284,7 @@
     "definition": "Nghĩa",
     "phonetic": "Phiên âm",
     "example": "Ví dụ",
+    "image": "Hình ảnh (URL)",
     "removeRow": "Bỏ dòng {{line}}",
     "delimiters": {
       "auto": "Tự nhận (nên dùng)",
@@ -257,7 +300,7 @@
       "dash": "gạch ngang"
     },
     "delimiterField": "Từ và nghĩa cách nhau bằng",
-    "placeholder": "apple\tquả táo\nbanana\tquả chuối\n\nMỗi dòng một thẻ, từ và nghĩa cách nhau bằng tab, dấu phẩy hoặc \" - \".",
+    "placeholder": "apple\tquả táo\t/ˈæp.əl/\tI eat an apple every day.\nbanana\tquả chuối\t/bəˈnæn.ə/\tBananas are rich in potassium.\n\nMỗi dòng một thẻ (từ, nghĩa, phiên âm, ví dụ), các cột cách nhau bằng tab.",
     "templateFailed": "Không tạo được file mẫu. Hãy thử lại.",
     "readFailed": "Không đọc được file.",
     "columnSample": "Cột {{column}}: {{sample}}",
@@ -266,7 +309,8 @@
       "term": "từ ở cột {{column}}",
       "definition": "nghĩa ở cột {{column}}",
       "phonetic": "phiên âm ở cột {{column}}",
-      "example": "ví dụ ở cột {{column}}"
+      "example": "ví dụ ở cột {{column}}",
+      "image": "ảnh ở cột {{column}}"
     },
     "autoDetectLater": "Trang tự nhận cách ngăn cách sau khi bạn dán hoặc chọn file.",
     "separatedBy": "Cách nhau bằng {{name}}.",
@@ -294,6 +338,7 @@
     "definitionColumn": "Cột nghĩa",
     "phoneticColumn": "Cột phiên âm (không bắt buộc)",
     "exampleColumn": "Cột ví dụ (không bắt buộc)",
+    "imageColumn": "Cột hình ảnh (không bắt buộc)",
     "hasHeader": "Dòng đầu là tiêu đề, bỏ qua khi nhập",
     "hasHeaderHint": "Bật nếu dòng đầu là tên cột như Từ, Nghĩa.",
     "targetNotFound": "Bộ từ đã bị xoá hoặc bạn không có quyền.",
@@ -315,6 +360,70 @@
       "type": "Chỉ nhận file .txt, .csv hoặc .xlsx.",
       "notText": "Nội dung file không phải văn bản. Hãy chọn file .txt hoặc .csv.",
       "encoding": "File bị hỏng hoặc không phải văn bản UTF-8."
+    }
+  },
+  "aiFill": {
+    "title": "Điền bằng AI",
+    "description": "Gõ các từ hoặc cụm từ muốn học, mỗi dòng một mục (có thể kèm nghĩa). AI điền nghĩa, phiên âm và ví dụ vào các thẻ bên dưới để bạn kiểm tra trước khi lưu.",
+    "label": "Từ và cụm từ cần học",
+    "hint": "Mỗi dòng một từ hoặc cụm từ. Ctrl + Enter để gửi.",
+    "placeholder": "apple\nrun out of: hết\ntake care of",
+    "submit": "Điền thẻ bằng AI",
+    "working": "AI đang soạn thẻ, chờ vài giây nhé…",
+    "remaining": "Còn {{count}} lượt hôm nay.",
+    "limit": "Tối đa {{max}} từ mỗi lần.",
+    "added": "Đã thêm {{count}} thẻ từ AI",
+    "checkBeforeSave": "Kiểm tra lại nghĩa và ví dụ trước khi lưu.",
+    "nothingFound": "AI không tìm thấy từ nào trong nội dung bạn gõ. Hãy ghi mỗi dòng một từ hoặc cụm từ.",
+    "allExisting": "Các từ này đã có trong bộ."
+  },
+  "cover": {
+    "label": "Ảnh bìa (không bắt buộc)",
+    "alt": "Ảnh bìa của bộ từ",
+    "add": "Thêm ảnh bìa",
+    "change": "Đổi ảnh bìa"
+  },
+  "learners": {
+    "title": "Người đã học bộ này",
+    "loading": "Đang đếm người học",
+    "failed": "Chưa đếm được người học.",
+    "retry": "Thử lại",
+    "none": "Chưa ai học bộ này trong 30 ngày. Gửi link cho học sinh để bắt đầu.",
+    "summary_one": "{{count}} người đã học trong 30 ngày",
+    "summary_other": "{{count}} người đã học trong 30 ngày",
+    "active": "{{count}} người học trong 7 ngày gần nhất",
+    "outside": "{{count}} người chưa ở lớp nào của bạn, nên bạn chưa biết đó là ai.",
+    "allInClass": "Tất cả đều đang ở lớp của bạn.",
+    "toClasses": "Tạo lớp để xem từng em",
+    "becomeTeacher": "Bật tài khoản giáo viên để xem từng em"
+  },
+  "invite": {
+    "text": "{{teacherName}} có lớp trên app. Xin vào lớp để nhận bài và được theo dõi tiến độ.",
+    "join": "Xin vào lớp",
+    "dismiss": "Ẩn lời mời",
+    "pending": "Đã gửi yêu cầu tới {{teacherName}}. Được duyệt là bạn có thông báo.",
+    "declined": "{{teacherName}} chưa nhận yêu cầu. Hãy xin thầy cô link mời hoặc mã lớp."
+  },
+  "try": {
+    "title": "Học thử 2 phút, không cần tài khoản",
+    "description": "Bắt đầu với “{{title}}”, {{count}} thẻ.",
+    "start": "Học thử ngay",
+    "teacher": "Tôi là giáo viên"
+  },
+  "first": {
+    "title": "Bạn muốn bắt đầu từ đâu?",
+    "dismiss": "Ẩn gợi ý khởi đầu",
+    "study": {
+      "label": "Học thử một bộ từ",
+      "hint": "Vào học luôn, khoảng vài phút"
+    },
+    "join": {
+      "label": "Vào lớp của thầy cô",
+      "hint": "Bằng mã, link mời, hoặc tìm thầy cô"
+    },
+    "teacher": {
+      "label": "Tôi là giáo viên",
+      "hint": "Tạo lớp và giao bài"
     }
   }
 }

@@ -1,10 +1,16 @@
 import type { NestFastifyApplication } from '@nestjs/platform-fastify';
 import { ERROR_CODES } from '@vocab/shared';
 import request from 'supertest';
-import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
 import { createTestApp } from './support/app';
 import { resetDatabase } from './support/database';
+
+// ConfigModule đọc env khi nạp AppModule, nên phải đặt trước mọi import.
+const { CLOUD_URL } = vi.hoisted(() => {
+  process.env.CLOUDINARY_CLOUD_NAME = 'vocab-demo';
+  return { CLOUD_URL: 'https://res.cloudinary.com/vocab-demo/image/upload' };
+});
 
 const account = { email: 'an@example.com', password: 'mat-khau-dai', displayName: 'An' };
 const newPassword = 'mat-khau-moi-dai';
@@ -50,6 +56,7 @@ describe('tài khoản', () => {
 
   afterAll(async () => {
     await app.close();
+    delete process.env.CLOUDINARY_CLOUD_NAME;
   });
 
   it('cần đăng nhập', async () => {
@@ -68,7 +75,10 @@ describe('tài khoản', () => {
           email: account.email,
           displayName: 'An',
           role: 'STUDENT',
+          avatarUrl: null,
           hasPassword: true,
+          hasCustomAvatar: false,
+          grade: null,
         },
       },
     });
@@ -125,6 +135,52 @@ describe('tài khoản', () => {
       await login(newPassword);
     });
 
+    it('chọn và bỏ chọn lớp đang học', async () => {
+      await me('patch').send({ grade: 6 }).expect(200);
+      expect((await me('get').expect(200)).body.data.user.grade).toBe(6);
+
+      await me('patch').send({ grade: null }).expect(200);
+      expect((await me('get').expect(200)).body.data.user.grade).toBeNull();
+
+      await me('patch').send({ grade: 13 }).expect(400);
+    });
+
+    it('đặt và gỡ ảnh đại diện tự tải, phiên làm mới cũng trả ảnh', async () => {
+      const userId = (await me('get').expect(200)).body.data.user.id as string;
+      const avatarUrl = `${CLOUD_URL}/cards/${userId}/anh.webp`;
+
+      const response = await me('patch').send({ avatarUrl }).expect(200);
+
+      expect(response.body.data.user).toMatchObject({ avatarUrl, displayName: 'An' });
+      expect((await me('get').expect(200)).body.data.user).toMatchObject({
+        avatarUrl,
+        hasCustomAvatar: true,
+      });
+      const refreshed = await refresh(refreshToken).expect(200);
+      expect(refreshed.body.data.user.avatarUrl).toBe(avatarUrl);
+
+      await me('patch').send({ avatarUrl: null }).expect(200);
+      expect((await me('get').expect(200)).body.data.user).toMatchObject({
+        avatarUrl: null,
+        hasCustomAvatar: false,
+      });
+    });
+
+    it.each([
+      ['ảnh của người khác', `${CLOUD_URL}/cards/nguoi-khac/anh.webp`],
+      ['ảnh ngoài kho', 'https://images.unsplash.com/photo-1'],
+      ['đường dẫn có ..', `${CLOUD_URL}/cards/ID/../nguoi-khac/anh.webp`],
+    ])('trả 400 khi ảnh đại diện là %s', async (_name, url) => {
+      const userId = (await me('get').expect(200)).body.data.user.id as string;
+
+      const response = await me('patch')
+        .send({ avatarUrl: url.replace('ID', userId) })
+        .expect(400);
+
+      expect(response.body.error.code).toBe(ERROR_CODES.CARD_IMAGE_INVALID);
+      expect((await me('get').expect(200)).body.data.user.avatarUrl).toBeNull();
+    });
+
     it('giới hạn 5 lần mỗi phút cho mỗi tài khoản', async () => {
       for (let attempt = 1; attempt <= 5; attempt += 1) {
         await me('patch')
@@ -175,6 +231,58 @@ describe('tài khoản', () => {
       await me('delete').send({}).expect(204);
 
       expect(await prisma.user.count()).toBe(0);
+    });
+  });
+
+  describe('tự bật tài khoản giáo viên', () => {
+    const teacher = (token = accessToken) =>
+      server().post('/api/v1/users/me/teacher').set('Authorization', `Bearer ${token}`);
+
+    it('học sinh tự bật tài khoản giáo viên và tạo lớp được ngay', async () => {
+      await server()
+        .post('/api/v1/classes')
+        .set('Authorization', `Bearer ${accessToken}`)
+        .send({ name: 'Lớp 6A' })
+        .expect(403);
+      const { body } = await teacher().expect(200);
+      expect(body.data.user).toMatchObject({ email: account.email, role: 'TEACHER' });
+      await server()
+        .post('/api/v1/classes')
+        .set('Authorization', `Bearer ${accessToken}`)
+        .send({ name: 'Lớp 6A' })
+        .expect(201);
+    });
+
+    it('học sinh đang ở trong lớp thì giữ vai trò, rời lớp rồi mới bật được', async () => {
+      const student = await prisma.user.findUniqueOrThrow({ where: { email: account.email } });
+      const owner = await prisma.user.create({
+        data: { email: 'co-lan@example.com', displayName: 'Cô Lan', role: 'TEACHER' },
+      });
+      const klass = await prisma.class.create({
+        data: { teacherId: owner.id, name: 'Lớp 6A', joinCode: 'ABC234' },
+      });
+      await prisma.classMember.create({ data: { classId: klass.id, userId: student.id } });
+
+      const { body } = await teacher().expect(409);
+      expect(body.error.code).toBe('STUDENT_IN_CLASS');
+      const unchanged = await prisma.user.findUniqueOrThrow({ where: { id: student.id } });
+      expect(unchanged.role).toBe('STUDENT');
+
+      await prisma.classMember.deleteMany({ where: { userId: student.id } });
+      await teacher().expect(200);
+    });
+
+    it('giáo viên và ADMIN bấm lại thì giữ nguyên vai trò', async () => {
+      await teacher().expect(200);
+      const again = await teacher().expect(200);
+      expect(again.body.data.user.role).toBe('TEACHER');
+      await prisma.user.update({ where: { email: account.email }, data: { role: 'ADMIN' } });
+      const admin = await teacher().expect(200);
+      expect(admin.body.data.user.role).toBe('ADMIN');
+    });
+
+    it('chưa đăng nhập trả 401', async () => {
+      await server().post('/api/v1/users/me/teacher').expect(401);
     });
   });
 });

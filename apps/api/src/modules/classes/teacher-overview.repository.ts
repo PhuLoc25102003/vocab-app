@@ -10,9 +10,10 @@ export class TeacherOverviewRepository extends BaseRepository {
 
   /**
    * Lớp đang dạy (chưa lưu trữ) kèm học sinh còn trong lớp, bài giao (bộ chưa xoá) và bài nộp của
-   * học sinh hiện còn trong lớp. Tổng quan tính tiếp ở service.
+   * học sinh hiện còn trong lớp. Chỉ lấy bài không hạn hoặc hạn từ `since` để lớp dạy lâu năm
+   * không phải đọc lại mọi bài nộp cũ. Tổng quan tính tiếp ở service.
    */
-  async findTeacherData(teacherId: string) {
+  async findTeacherData(teacherId: string, since: Date) {
     const classes = await this.prisma.class.findMany({
       where: { teacherId, archivedAt: null },
       select: {
@@ -23,7 +24,7 @@ export class TeacherOverviewRepository extends BaseRepository {
           select: { userId: true, joinedAt: true, user: { select: { displayName: true } } },
         },
         assignments: {
-          where: { set: { deletedAt: null } },
+          where: { set: { deletedAt: null }, OR: [{ dueAt: null }, { dueAt: { gte: since } }] },
           select: { id: true, dueAt: true, createdAt: true, set: { select: { title: true } } },
         },
       },

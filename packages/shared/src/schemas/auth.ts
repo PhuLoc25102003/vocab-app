@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { vm } from '../validation';
+import { gradeSchema } from './catalog';
 
 export const PASSWORD_MIN_LENGTH = 8;
 /** Chặn mật khẩu quá dài để không tốn tài nguyên khi hash. */
@@ -33,6 +34,9 @@ export const displayNameSchema = z
   .max(100, vm('tooLong', { field: 'displayName', max: 100 }))
   .regex(/^\P{Cc}+$/u, vm('badChars', { field: 'displayName' }));
 
+/** API kiểm tra thêm ảnh phải nằm trong kho ảnh Cloudinary của chính người dùng. */
+const avatarUrlSchema = z.url(vm('imageUrlInvalid')).max(2000, vm('imageUrlTooLong'));
+
 export const registerSchema = z.object({
   email: emailSchema,
   password: newPasswordSchema,
@@ -61,15 +65,30 @@ export const googleLoginSchema = z.object({
 });
 export type GoogleLoginInput = z.infer<typeof googleLoginSchema>;
 
+/**
+ * Nút Google ở chế độ redirect (mobile) POST form có `credential` về `login_uri`.
+ * Cookie chứa nonce mà web đưa cho Google, API so với `nonce` trong ID token. */
+export const GOOGLE_NONCE_COOKIE = 'google_nonce';
+/** Chỉ gửi tới route nhận kết quả redirect. */
+export const GOOGLE_NONCE_COOKIE_PATH = '/api/v1/auth/google/redirect';
+
 export const updateAccountSchema = z
   .object({
     displayName: displayNameSchema.optional(),
+    /** Lớp đang học, dùng để gợi ý bộ từ. `null` là bỏ chọn. */
+    grade: gradeSchema.nullable().optional(),
+    /** `null` gỡ ảnh tự tải, quay về ảnh Google nếu có. */
+    avatarUrl: avatarUrlSchema.nullable().optional(),
     currentPassword: existingPasswordSchema.optional(),
     newPassword: newPasswordSchema.optional(),
   })
-  .refine(({ displayName, newPassword }) => displayName !== undefined || newPassword, {
-    message: vm('noChanges'),
-  })
+  .refine(
+    ({ displayName, avatarUrl, grade, newPassword }) =>
+      displayName !== undefined || avatarUrl !== undefined || grade !== undefined || newPassword,
+    {
+      message: vm('noChanges'),
+    },
+  )
   .refine(({ currentPassword, newPassword }) => !newPassword || currentPassword, {
     path: ['currentPassword'],
     message: vm('currentPasswordRequired'),
@@ -98,6 +117,8 @@ export const authUserSchema = z.object({
   email: z.string(),
   displayName: z.string(),
   role: roleSchema,
+  /** Ảnh tự tải, không có thì ảnh Google, không có cả hai là `null`. */
+  avatarUrl: z.string().nullable().optional(),
 });
 export type AuthUser = z.infer<typeof authUserSchema>;
 
@@ -107,7 +128,12 @@ export const authSessionSchema = z.object({
 });
 export type AuthSession = z.infer<typeof authSessionSchema>;
 
-export const accountSchema = authUserSchema.extend({ hasPassword: z.boolean() });
+export const accountSchema = authUserSchema.extend({
+  hasPassword: z.boolean(),
+  /** Có ảnh tự tải (gỡ được), khác với chỉ có ảnh Google. */
+  hasCustomAvatar: z.boolean().optional(),
+  grade: z.number().nullable().optional(),
+});
 export type Account = z.infer<typeof accountSchema>;
 
 export const accountResponseSchema = z.object({ data: z.object({ user: accountSchema }) });

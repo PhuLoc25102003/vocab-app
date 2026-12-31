@@ -3,14 +3,14 @@ import type { TeacherOverview as Overview } from '@vocab/shared';
 import { render, screen, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import { getTeacherOverview, listClasses, listMySetsForAssigning } from '../api';
+import { getTeacherOverview, listClassOptions, listMySetsForAssigning } from '../api';
 import { TeacherOverview } from './teacher-overview';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock('../api', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../api')>()),
   getTeacherOverview: vi.fn(),
-  listClasses: vi.fn(),
+  listClassOptions: vi.fn(),
   listMySetsForAssigning: vi.fn(),
 }));
 
@@ -64,23 +64,10 @@ function renderOverview() {
 describe('TeacherOverview', () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    vi.mocked(listClasses).mockResolvedValue({
-      data: [
-        {
-          id: 'c1',
-          name: 'Fa1',
-          description: null,
-          joinCode: 'ABC234',
-          archivedAt: null,
-          createdAt: '2026-11-01T00:00:00.000Z',
-          memberCount: 32,
-          openAssignmentCount: 2,
-          onTimeRate: 78,
-        },
-      ],
-      meta: { page: 1, limit: 20, total: 1 },
-    });
-    vi.mocked(listMySetsForAssigning).mockResolvedValue([]);
+    vi.mocked(listClassOptions).mockResolvedValue([{ id: 'c1', name: 'Fa1' }]);
+    vi.mocked(listMySetsForAssigning).mockResolvedValue([
+      { id: 's1', title: 'Unit 1', visibility: 'PUBLIC', cardCount: 10 },
+    ]);
   });
 
   it('hiện ô số liệu, cần chú ý, sắp đến hạn và bài vừa nộp', async () => {
@@ -91,11 +78,11 @@ describe('TeacherOverview', () => {
     expect(screen.getByText('+5 trong 7 ngày')).toBeInTheDocument();
     expect(screen.getByText('78%')).toBeInTheDocument();
     const attention = screen.getByRole('region', { name: 'Cần chú ý' });
-    expect(attention).toHaveTextContent('mới nộp 12/32');
-    expect(within(attention).getByRole('link', { name: 'Lan' })).toHaveAttribute(
-      'href',
-      '/classes/c1/members/u1',
-    );
+    expect(attention).toHaveTextContent('Mới nộp 12/32');
+    // Cả dòng là một liên kết, đọc được tên học sinh và số bài bỏ lỡ.
+    const streak = within(attention).getByRole('link', { name: /^Lan/ });
+    expect(streak).toHaveAttribute('href', '/classes/c1/members/u1');
+    expect(streak).toHaveTextContent('Bỏ lỡ 2 bài liền');
     const soon = screen.getByRole('region', { name: 'Sắp đến hạn' });
     expect(within(soon).getByRole('link')).toHaveAttribute('href', '/classes/c1/assignments/a1');
     expect(screen.getByRole('region', { name: 'Bài vừa nộp' })).toHaveTextContent('92%');
@@ -127,5 +114,30 @@ describe('TeacherOverview', () => {
     expect(await screen.findByText('Bắt đầu dạy trong 3 bước')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Tạo lớp' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Giao bài' })).not.toBeInTheDocument();
+  });
+
+  it('có lớp nhưng chưa có học sinh: bước 1 có dấu tích, khung vẫn hiện', async () => {
+    vi.mocked(getTeacherOverview).mockResolvedValue({
+      ...overview,
+      classCount: 1,
+      studentCount: 0,
+      openAssignmentCount: 0,
+    });
+    renderOverview();
+
+    const steps = await screen.findByRole('region', { name: 'Bắt đầu dạy trong 3 bước' });
+    expect(within(steps).getAllByText('Đã xong')).toHaveLength(1);
+    expect(within(steps).getByRole('link', { name: 'Lấy link mời' })).toHaveAttribute(
+      'href',
+      '/classes',
+    );
+  });
+
+  it('đủ lớp, học sinh và bài thì không còn khung bắt đầu, có dòng thử nghiệm', async () => {
+    vi.mocked(getTeacherOverview).mockResolvedValue(overview);
+    renderOverview();
+
+    expect(await screen.findByText(/Đang thử nghiệm: miễn phí toàn bộ/)).toBeVisible();
+    expect(screen.queryByText('Bắt đầu dạy trong 3 bước')).not.toBeInTheDocument();
   });
 });

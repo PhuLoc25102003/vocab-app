@@ -35,4 +35,9 @@ describe('DictationMode', () => {
     expect(mode.grade(question!, reply('aple')).isCorrect).toBe(false);
     expect(mode.grade(question!, reply('')).isCorrect).toBe(false);
   });
+
+  it('carries phonetic for post-check feedback', () => {
+    const [withPhonetic] = mode.buildQuestions([{ ...cards[0]!, phonetic: '/ˈæp.əl/' }], {});
+    expect(withPhonetic?.phonetic).toBe('/ˈæp.əl/');
+  });
 });

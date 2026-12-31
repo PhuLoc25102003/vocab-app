@@ -10,7 +10,8 @@
   "cloze": {
     "blank": "blank",
     "input": "Fill in the missing word",
-    "hint": "Hint: {{hint}}"
+    "hint": "Hint: {{hint}}",
+    "imageAlt": "Illustration"
   },
   "dictation": {
     "unsupported": "This browser cannot read words aloud",
@@ -45,31 +46,100 @@
     "continue": "Continue"
   },
   "mcq": {
-    "yourChoice": "Your choice"
+    "yourChoice": "Your choice",
+    "imageAlt": "Illustration"
   },
   "speak": {
+    "imageAlt": "Illustration",
     "unsupported": "This browser cannot recognize speech. Use Chrome or Edge, or skip.",
     "denied": "Microphone access is blocked. Allow the microphone for this page and try again.",
-    "noSpeech": "Nothing was heard. Speak more clearly and try again.",
-    "failed": "Could not recognize your speech. Try again.",
+    "unsure": "Not clear, it sounded like “{{heard}}”. Say it again, this try does not count.",
+    "noSpeech": "Nothing heard. Wait for “Listening”, then speak up.",
+    "failed": "Could not recognize your voice. Check your connection and try again.",
     "sample": "Listen to the example",
     "youSaid": "You said:",
     "stop": "Stop listening",
     "start": "Tap to speak",
     "retry": "Try again",
-    "listening": "Listening… say the term out loud",
+    "starting": "Opening the mic, one moment…",
+    "listening": "Listening… say the word out loud",
     "tapMic": "Tap the mic and say the term",
     "tapMicAgain": "Tap the mic to try again",
-    "skip": "Skip"
+    "skip": "Skip",
+    "unsupportedDialogTitle": "Browser Does Not Support Speech Recognition",
+    "unsupportedDialogDesc": "Your current browser does not support Web Speech Recognition. To practice pronunciation with optimal accuracy, please open this app in one of the following browsers:",
+    "browserChrome": "Google Chrome (Recommended for Android & Desktop)",
+    "browserEdge": "Microsoft Edge (Smooth on Windows & Mac)",
+    "browserSamsung": "Samsung Internet (For Samsung devices)",
+    "browserSafari": "Apple Safari (For iPhone / iPad on iOS 14.5+)",
+    "tagRecommended": "Recommended",
+    "tagSmooth": "Smooth",
+    "inAppTip": "Tip: If opened via Zalo or Facebook in-app browser, tap (...) at the top right and select 'Open in Browser'.",
+    "gotIt": "Got it",
+    "unsupportedBadge": "Speech unsupported - Tap for instructions",
+    "viewSupportedBrowsers": "View browsers supporting speech recognition",
+    "feedback": {
+      "title": "What to fix",
+      "sameSound": "The recogniser wrote “{{heard}}”, which sounds the same as “{{expected}}”, so it counts.",
+      "missingFinal": "The final sound “{{part}}” is missing. Don't swallow it.",
+      "wrongFinal": "Final sound is off: say “{{part}}”, it heard “{{heard}}”.",
+      "extraFinal": "Extra “{{heard}}” at the end of the word.",
+      "extraPlural": "Extra “{{heard}}” at the end: this word has no plural ending.",
+      "wrongInitial": "First sound is off: say “{{part}}”, it heard “{{heard}}”.",
+      "wrongMiddle": "The middle of the word is off: say “{{part}}”, it heard “{{heard}}”.",
+      "wrongVowel": "Wrong vowel: it should be “{{part}}”, we heard “{{heard}}”. Play the slow sample and try again.",
+      "missingMiddle": "“{{part}}” is missing in the middle. Play the slow sample and say every sound.",
+      "missingWord": "The word “{{word}}” is missing.",
+      "extraWord": "Extra word “{{word}}”.",
+      "differentWord": "We heard “{{heard}}”. Play the slow sample and say it again.",
+      "tips": {
+        "th": "/θ/: put your tongue tip between your teeth and blow, not /t/ or /s/.",
+        "dh": "/ð/: tongue tip between your teeth, blow and use your voice.",
+        "sh": "/ʃ/: round your lips and push air out, like “shh”.",
+        "zh": "/ʒ/: like /ʃ/ but use your voice.",
+        "ch": "/tʃ/: press your tongue on the ridge behind your teeth, then release a sharp “ch”.",
+        "j": "/dʒ/: like /tʃ/ but use your voice.",
+        "ng": "/ŋ/: back of the tongue touches the soft palate, air goes through the nose.",
+        "ks": "/ks/: say /k/ then a light /s/ right after.",
+        "t": "/t/: tongue tip behind your top teeth, release a small puff of air.",
+        "d": "/d/: like /t/ but use your voice, end it clearly.",
+        "k": "/k/: back of the tongue touches the soft palate, then release.",
+        "g": "/g/: like /k/ but use your voice.",
+        "p": "/p/: close your lips, then release a strong puff of air you can feel on your hand.",
+        "b": "/b/: close your lips, voice it, then release with almost no puff of air.",
+        "f": "/f/: top teeth touch your lower lip, blow air.",
+        "v": "/v/: top teeth on your lower lip, use your voice, not /f/.",
+        "s": "/s/: hiss lightly through your teeth, like a snake.",
+        "z": "/z/: like /s/ but use your voice, like a buzzing bee.",
+        "l": "/l/: tongue tip on the ridge behind your top teeth, hold it briefly.",
+        "m": "/m/: close your lips, let the air out through your nose.",
+        "n": "/n/: tongue tip on the ridge behind your teeth, air out through your nose."
+      },
+      "more": "{{count}} more to fix"
+    },
+    "noSpeechHelp": "Still nothing heard. Try disconnecting Bluetooth, closing other apps that use the mic, or tap Skip.",
+    "hearing": "Hearing: {{text}}"
   },
   "test": {
     "intro": "Answer everything, then submit. It is graded only after you submit.",
-    "question": "Question {{number}}.",
+    "question": "Question {{number}}",
     "chooseFor": "Choose the meaning for question {{number}}",
     "typeFor": "Type the term for question {{number}}",
     "blank": "{{count}} questions are unanswered. They count as wrong if you submit anyway.",
     "submitAnyway": "Submit anyway",
-    "submit": "Submit"
+    "submit": "Submit",
+    "badgeChoice": "Multiple choice",
+    "badgeWrite": "Type the word",
+    "answeredCount": "Answered {{answered}}/{{total}} questions",
+    "inputPlaceholder": "Type the corresponding term…",
+    "jumpTo": "Questions",
+    "imageAlt": "Illustration",
+    "allAnswered": "All questions answered!",
+    "badgeDictation": "Dictation",
+    "badgeCloze": "Fill in the sentence",
+    "dictationPrompt": "Listen and type the word",
+    "hint": "Meaning: {{hint}}",
+    "listenQuestion": "Listen to question {{number}}"
   },
   "write": {
     "imageAlt": "Illustration for the meaning"
@@ -79,7 +149,9 @@
     "good": "Well done! Review a few more cards and you have them all.",
     "ok": "Not bad. Study the missed cards again to lock them in.",
     "start": "Every start takes time. Study the missed cards again.",
-    "backToSet": "Back to the set",
+    "backToSet": "Return",
+    "return": "Return",
+    "backToExplore": "Back to Explore",
     "done": "Session complete",
     "rate": "Recall rate",
     "score": "You remembered <0>{{correct}}</0> of <1>{{total}}</1> cards.",
@@ -104,12 +176,26 @@
     "preparing": "Preparing the session",
     "saveFailed": "Results not saved yet",
     "saveFailedHint": "Your answers are kept. Check your connection and try again.",
-    "saving": "Saving results"
+    "saving": "Saving results",
+    "shuffleOn": "Shuffled",
+    "shuffleOff": "Original order",
+    "shuffleOnTooltip": "Shuffled (Default). Click to study in original sequence for beginners.",
+    "shuffleOffTooltip": "Original order (For beginners). Click to shuffle cards.",
+    "shuffleOnToast": "Card shuffling enabled",
+    "shuffleOffToast": "Switched to original card order",
+    "speechRateNormal": "Normal",
+    "speechRateSlow": "Slow",
+    "speechRateNormalToast": "Speech speed: 1.0x (Normal)",
+    "speechRateSlowToast": "Speech speed: 0.8x (Slow)",
+    "speechRateNormalTooltip": "Current speech speed is 1.0x (Click for slow 0.8x)",
+    "speechRateSlowTooltip": "Current speech speed is 0.8x (Click for normal 1.0x)"
   },
   "chain": {
+    "steps": "Review chain steps",
     "remaining": "<0>{{count}}</0> more review modes with these cards.",
     "mode": "Next mode: {{mode}}",
     "skipped": "Skipped {{mode}}: it is not available for this set.",
+    "finished": "Completed all review modes for today!",
     "backToReview": "Back to Review today"
   },
   "assignment": {
@@ -120,22 +206,25 @@
   "path": {
     "steps": "Path steps",
     "next": "Next step: {{step}}",
-    "finished": "You finished the path: cards, multiple choice, match and write.",
+    "finished": "You finished the whole path, from cards to Word rain.",
     "FLASHCARD": "Cards",
     "MCQ": "Multiple choice",
     "MATCH": "Match",
     "WRITE": "Write",
+    "LEARN": "Learn",
+    "DICTATION": "Dictation",
+    "CLOZE": "Fill in",
+    "SPEAK": "Speak",
+    "TEST": "Test",
+    "WORD_RAIN": "Word rain",
+    "SENTENCE": "Sentences",
+    "progress": "Step {{step}}/{{total}}: {{mode}}",
     "done": " (done)"
   },
   "guest": {
-    "note": "This is a trial session, so progress is not saved.",
-    "login": "Sign in to save progress"
-  },
-  "offline": {
-    "study": "Study offline",
-    "note": "Results are saved on this device and sent when you are back online.",
-    "synced": "Sent {{count}} offline sessions to the server",
-    "notDownloaded": "Vocabulary set has not been downloaded"
+    "note": "This result is not saved. Create a free account to keep your progress and get review reminders.",
+    "login": "I have an account",
+    "register": "Create a free account"
   },
   "review": {
     "loading": "Loading cards to review",
@@ -176,7 +265,20 @@
     "due": "Due",
     "dueCount": "{{count}} cards due",
     "reviewSet": "Review the set {{title}}",
-    "now": "Review now"
+    "now": "Review now",
+    "hard": {
+      "title": "Tricky words",
+      "description": "Words you just got wrong, or keep getting wrong, are collected here and practised with the review modes you picked.",
+      "summary": "{{count}} tricky words in {{sets}} sets, practised with the review modes you picked.",
+      "loading": "Loading tricky words",
+      "loadFailed": "Could not load tricky words",
+      "empty": "No tricky words yet. Words you get wrong will show up here for practice.",
+      "badge": "Tricky",
+      "count": "{{count}} tricky words",
+      "review": "Practise",
+      "reviewSet": "Practise the tricky words in {{title}}",
+      "more": "Showing {{shown}} of {{total}} sets with the most tricky words."
+    }
   },
   "stats": {
     "new": "New",
@@ -215,6 +317,257 @@
     "keepStudying": "Keep studying",
     "masteredRule": "Right on two different days",
     "hardWords": "Often missed",
-    "wrongCount": "Missed {{count}} times"
+    "wrongCount": "Missed {{count}} times",
+    "freezesHeld": "{{count}} streak freezes",
+    "freezesHint": "You get 1 more every Monday, up to 2. Missing a day uses one automatically.",
+    "freezeUsed": "You missed yesterday, so a streak freeze was used. Your {{days}}-day streak is safe.",
+    "frozenDay": "Streak freeze used"
+  },
+  "xp": {
+    "title": "XP progress",
+    "loading": "Loading XP",
+    "failed": "Could not load XP",
+    "level": "Level {{level}}",
+    "total": "{{xp}} XP",
+    "todayRing": "{{today}} of {{goal}} XP today",
+    "today": "today",
+    "toNextLevel": "{{xp}} XP to level {{level}}",
+    "levelBar": "Progress to level {{level}}",
+    "goalLeft": "{{xp}} XP left to hit today's goal",
+    "goalDone": "Done for today 🎉",
+    "firstXp": "Answer correctly to earn your first XP",
+    "changeGoal": "Goal and how XP works",
+    "earned": "+{{xp}} XP",
+    "levelUp": "Level {{level}} reached!",
+    "capReached": "You hit today's 500 XP cap. Your progress is still saved.",
+    "goal": {
+      "title": "Daily goal",
+      "description": "How much XP you aim for each day. Hitting it turns the Overview ring green and counts toward the \"On target\" badge (7 goal days).",
+      "option": "{{xp}} XP",
+      "names": {
+        "50": "Light",
+        "100": "Steady",
+        "200": "Serious",
+        "300": "Intense"
+      },
+      "saved": "Daily goal set to {{xp}} XP",
+      "saveFailed": "Could not change the goal, please try again",
+      "answers": "about {{count}} words"
+    },
+    "guide": {
+      "title": "How XP works",
+      "perWord": "XP counts the words you get right: each word earns XP once per study day, and how much depends on how hard the mode is.",
+      "recall": "Recalling the word yourself (Write, Dictation, Cloze, Word rain, typed questions in Learn and Test): +{{xp}} XP per word.",
+      "recognition": "Recognising a given answer (Multiple choice, Match, Speak, choice questions in Learn and Test): +{{xp}} XP per word.",
+      "due": "If that word was due for review: +{{xp}} XP more.",
+      "combo": "Every {{size}} correct answers in a row: +{{xp}} XP bonus if answer number {{size}} earned XP (a wrong answer restarts the count).",
+      "repeat": "A word that already earned XP today earns nothing more, even in another mode or after a wrong answer. Moving to a harder mode only adds the difference: Multiple choice +{{low}}, then Write +{{diff}}, {{high}} XP in total for that word.",
+      "selfGraded": "Flashcards are self-rated, so each \"I know it\" earns only +{{xp}} XP with no bonuses. Flipping and tapping right away (under {{seconds}} seconds) earns nothing.",
+      "cap": "Up to {{xp}} XP per day. You can keep studying after that and your card progress is still saved.",
+      "example": "Example: {{words}} words in Write, all right in a row, 2 of them due = {{words}} × {{correct}} + 2 × {{due}} + {{combo}} = {{total}} XP. Redoing them in Multiple choice the same day: 0 XP.",
+      "levelTitle": "Levels",
+      "level": "Level 1 to 2 takes {{first}} XP, and each level after needs {{step}} XP more than the one before (level 2 to 3 takes {{second}} XP, 3 to 4 takes {{third}} XP...). XP is never taken away.",
+      "goalTitle": "Daily goal",
+      "goal": "Your goal is the XP you aim for each study day (from midnight). It does not change how XP is earned; it just helps you keep a steady pace."
+    },
+    "account": {
+      "title": "Level",
+      "level": "Level {{level}}",
+      "total": "{{xp}} XP total",
+      "next": "{{xp}} XP to level {{level}}"
+    }
+  },
+  "badges": {
+    "title": "Badges",
+    "description": "Reach study milestones to earn badges. Badges marked Challenge are for the most dedicated learners.",
+    "loading": "Loading badges",
+    "failed": "Could not load badges",
+    "count": "{{earned}} of {{total}} earned",
+    "earnedOn": "Earned {{date}}",
+    "progress": "{{progress}}/{{target}}",
+    "locked": "Not yet",
+    "new": "New badge",
+    "items": {
+      "mastered-100": {
+        "name": "100 words strong",
+        "rule": "Master 100 words"
+      },
+      "mastered-500": {
+        "name": "500 words strong",
+        "rule": "Master 500 words"
+      },
+      "streak-7": {
+        "name": "One-week streak",
+        "rule": "Study 7 days in a row"
+      },
+      "streak-30": {
+        "name": "30-day streak",
+        "rule": "Study 30 days in a row"
+      },
+      "streak-100": {
+        "name": "100-day blaze",
+        "rule": "Study 100 days in a row"
+      },
+      "perfect-test": {
+        "name": "Perfect score",
+        "rule": "Get every question right in a Test"
+      },
+      "perfect-test-10": {
+        "name": "Unbeatable",
+        "rule": "Ace 10 tests"
+      },
+      "sets-10": {
+        "name": "Collector",
+        "rule": "Finish 10 different sets"
+      },
+      "goal-7": {
+        "name": "On target",
+        "rule": "Hit your daily XP goal on 7 days"
+      },
+      "goal-30": {
+        "name": "Iron discipline",
+        "rule": "Hit your daily XP goal on 30 days"
+      },
+      "word-rain-5000": {
+        "name": "Ace pilot",
+        "rule": "Score 5,000 in one Word rain game"
+      },
+      "night-owl": {
+        "name": "Night owl",
+        "rule": "Study between 11 pm and 4 am"
+      }
+    },
+    "hard": "Challenge",
+    "earned": "Earned",
+    "profileTitle": "Your badges",
+    "profileNone": "No badges yet. Keep studying and they will come!",
+    "viewAll": "See all badges"
+  },
+  "wordRain": {
+    "title": "Word Rain",
+    "intro": "Meanings fall on enemy drones. Answer with the English word so your jet shoots them down before they land.",
+    "styleLabel": "Choose how to play",
+    "styleType": "Type",
+    "styleTypeHint": "Type the word on your keyboard",
+    "styleSpeak": "Speak",
+    "styleSpeakHint": "Say the word out loud",
+    "speakUnsupported": "This browser can't recognise speech. Try Chrome or Edge.",
+    "ruleType": "Type the first letter to lock the lowest matching target; each correct letter fires. Only letters are needed; spaces and punctuation fill in. Backspace releases the lock.",
+    "ruleSpeak": "Say the word for any target; the jet hits the lowest one with that word.",
+    "ruleShields": "You have 3 shields; each landing target costs one. Every third wave brings a big target that needs two answers.",
+    "ruleCombo": "Keep a streak to multiply points ×2, ×3, ×4.",
+    "rulePause": "Press Esc or the pause button to rest; leaving the tab pauses too.",
+    "start": "Start",
+    "best": "Best {{score}}",
+    "tooFewTitle": "Not enough cards to play",
+    "tooFew": "Word Rain needs at least {{count}} cards.",
+    "hud": "Game stats",
+    "score": "Score",
+    "combo": "Combo",
+    "waveLabel": "Wave",
+    "shields": "{{count}} shields left",
+    "pause": "Pause",
+    "resume": "Resume",
+    "paused": "Paused",
+    "aiming": "Aiming at: {{prompt}}",
+    "keyboard": "In-game keyboard",
+    "deleteKey": "Clear typed letters",
+    "useGameKeyboard": "Use in-game keyboard",
+    "useDeviceKeyboard": "Use device keyboard",
+    "imeHint": "A Vietnamese input method may swallow w, s, f, r, x, j. The in-game keyboard types exactly what you press.",
+    "typeHint": "Type here; letters fire as you type",
+    "input": "Type the English word",
+    "locked": "Locked on: {{prompt}}, {{count}} letters",
+    "wave": "Wave {{wave}}",
+    "listening": "Listening… say the word",
+    "micIdle": "Microphone is off",
+    "micDenied": "The microphone is blocked.",
+    "micFailed": "Speech recognition stopped.",
+    "switchToTyping": "Switch to typing",
+    "won": "You cleared them all!",
+    "over": "Out of shields",
+    "points": "{{score}} points",
+    "newRecord": "New record!",
+    "summary": "Wave {{wave}} · best combo {{combo}} · {{cleared}} words cleared",
+    "missed": "Words that got through",
+    "seeResults": "See results",
+    "playAgain": "Play again"
+  },
+  "weekly": {
+    "title": "Weekly report",
+    "loading": "Loading weekly report",
+    "loadFailed": "Could not load the weekly report",
+    "summary": "This week: {{words}} words · {{xp}} XP · {{days}}/7 days",
+    "summaryEmpty": "No study yet this week. See earlier weeks.",
+    "summaryFailed": "See your study numbers for this week and last week.",
+    "thisWeek": "This week",
+    "lastWeek": "Last week",
+    "weekOf": "Week",
+    "older": "Previous week",
+    "newer": "Next week",
+    "heroCurrent": "This week you studied",
+    "heroPast": "That week you studied",
+    "words": "words",
+    "wordUnit": "words",
+    "more": "{{count}} {{unit}} more than the week before",
+    "less": "{{count}} {{unit}} fewer than the week before",
+    "same": "Same as the week before",
+    "cheer": {
+      "steady": "Very steady studying, keep it up!",
+      "accuracy": "Under 60% right: practising tricky words in Write will make them stick.",
+      "moreDaysNow": "A few days left, study a little today to spread your week out.",
+      "moreDays": "Next week try a little every day, it sticks better than cramming.",
+      "good": "Good week, keep going!"
+    },
+    "tiles": {
+      "newWords": "New words",
+      "accuracy": "Answered right",
+      "xp": "XP",
+      "studyDays": "Days studied",
+      "goalDays": "Days at {{goal}} XP goal",
+      "minutes": "Minutes"
+    },
+    "chart": "Answers per day",
+    "hardTitle": "Words to practise",
+    "hardNone": "No tricky words. Great!",
+    "lapses": "wrong {{count}} times",
+    "practise": "Practise {{count}} tricky words",
+    "emptyCurrent": "No study yet this week",
+    "emptyPast": "No study that week",
+    "emptyHint": "A few minutes a day is enough to fill your weekly report.",
+    "startNow": "Review now"
+  },
+  "sentence": {
+    "title": "Write sentences with your words",
+    "intro": "Write one sentence per word, at least {{min}} words. Submit the round once and AI grades it and suggests fixes.",
+    "label": "Your sentence with “{{term}}”",
+    "placeholder": "Example: My sister has a big ambition.",
+    "words": "{{count}} words",
+    "submit": "Submit for grading",
+    "submitting": "AI is grading…",
+    "continue": "Continue",
+    "summary": "{{passed}}/{{total}} sentences passed",
+    "remaining": "{{count}} AI gradings left today (up to {{size}} sentences each).",
+    "remainingNone": "No AI gradings left today. Sentences are still checked and scored; AI grades grammar again tomorrow.",
+    "guestNote": "Sign in to get AI grammar feedback. For now we only check that the sentence uses the word.",
+    "error": "Could not grade. Check your connection and submit again.",
+    "corrected": "Suggested sentence",
+    "problem": {
+      "empty": "Write a sentence.",
+      "tooShort": "Use at least {{min}} words.",
+      "tooLong": "Keep it under {{max}} characters.",
+      "missingWord": "The sentence does not use “{{term}}” (forms like plurals, -ed, -ing are fine).",
+      "copiedExample": "This is the card's example sentence. Write your own.",
+      "repeated": "Too many repeated words. Write a meaningful sentence.",
+      "gibberish": "Some words look like random typing. Use real words.",
+      "duplicate": "This repeats another sentence in the round. Write a new one."
+    },
+    "score": {
+      "2": "Good",
+      "1": "Right meaning, fix the grammar",
+      "0": "Word used with the wrong meaning",
+      "filtered": "Not accepted",
+      "ungraded": "Passed the check, grammar not graded"
+    }
   }
 }

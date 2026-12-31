@@ -8,6 +8,7 @@ import {
   confirmPasswordSchema,
   ERROR_CODES,
   type Account,
+  type AuthUser,
   type ChangeDisplayNameInput,
   type ChangePasswordInput,
   type ConfirmPasswordInput,
@@ -28,10 +29,12 @@ import { HttpError } from '@/lib/http';
 import { cn } from '@/lib/utils';
 import { changeDisplayName, changePassword, deleteAccount, getAccount, logoutAll } from '../api';
 import { leaveSession, startSession } from '../session';
+import { AvatarEditor } from './avatar-editor';
+import { GradeSelect } from './grade-select';
 import { useAuthStore } from '../store';
 import { useTranslation } from 'react-i18next';
-
-const ACCOUNT_KEY = ['account'] as const;
+import { ACCOUNT_KEY } from '../hooks/use-account';
+import { BecomeTeacherButton } from './become-teacher';
 
 const isWrongPassword = (error: unknown) =>
   error instanceof HttpError && error.code === ERROR_CODES.WRONG_PASSWORD;
@@ -53,7 +56,7 @@ function Section({
     <section
       aria-labelledby={id}
       className={cn(
-        'flex w-full flex-col gap-3 rounded-lg border bg-surface p-4 sm:p-5',
+        'glass-surface flex w-full flex-col gap-3 rounded-xl border p-4 sm:p-5',
         tone === 'danger' ? 'border-danger-mark' : 'border-border',
       )}
     >
@@ -345,8 +348,19 @@ function DeleteAccount({ hasPassword }: { hasPassword: boolean }) {
 }
 
 /** `children`: phần cài đặt thêm do trang ghép vào cột phải, ví dụ giọng đọc. */
-export function AccountSettings({ children }: { children?: ReactNode }) {
+/**
+ * `profileExtra` hiện dưới thẻ hồ sơ (ví dụ cấp độ), `children` là các nhóm cài đặt ở cột chính.
+ * Truyền từ trang để `auth` không phụ thuộc vào `stats`.
+ */
+export function AccountSettings({
+  children,
+  profileExtra,
+}: {
+  children?: ReactNode;
+  profileExtra?: ReactNode;
+}) {
   const { t } = useTranslation(['account', 'common']);
+  const queryClient = useQueryClient();
   const account = useQuery({ queryKey: ACCOUNT_KEY, queryFn: getAccount });
   const [editing, setEditing] = useState<'name' | 'password' | null>(null);
 
@@ -371,25 +385,27 @@ export function AccountSettings({ children }: { children?: ReactNode }) {
   }
 
   const { email, role, hasPassword, displayName } = account.data;
-  const initial = displayName.trim().charAt(0).toLocaleUpperCase('vi') || '?';
+  const onAvatarSaved = (user: AuthUser, hasCustomAvatar: boolean) => {
+    const { accessToken } = useAuthStore.getState();
+    if (accessToken) startSession({ user, accessToken });
+    queryClient.setQueryData<Account>(ACCOUNT_KEY, (current) =>
+      current ? { ...current, ...user, hasCustomAvatar } : current,
+    );
+  };
 
   return (
     <div className="grid gap-6 lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start">
       <aside
         aria-label={t('profile')}
-        className="flex flex-col items-center gap-2 rounded-lg border border-border bg-surface p-5 text-center lg:sticky lg:top-6"
+        className="glass-surface flex flex-col items-center gap-2 rounded-xl border border-border p-5 text-center lg:sticky lg:top-20"
       >
-        <span
-          aria-hidden
-          className="flex size-16 items-center justify-center rounded-full bg-primary text-h2 font-semibold text-primary-fg"
-        >
-          {initial}
-        </span>
+        <AvatarEditor account={account.data} onSaved={onAvatarSaved} />
         <p className="text-h3 wrap-anywhere">{displayName}</p>
         <p className="text-small wrap-anywhere text-text-muted">{email}</p>
         <span className="rounded-sm bg-primary-soft px-2 text-tiny text-primary">
           {t(`common:roles.${role}`)}
         </span>
+        {profileExtra}
       </aside>
       <div className="flex min-w-0 flex-col gap-6">
         <Section id="profile-heading" title={t('profile')}>
@@ -403,6 +419,11 @@ export function AccountSettings({ children }: { children?: ReactNode }) {
             }
           />
           <SettingRow label="Email" value={email} />
+          <SettingRow
+            label={t('grade.label')}
+            value={t('grade.hint')}
+            action={<GradeSelect value={account.data.grade ?? null} />}
+          />
         </Section>
         <Section id="security-heading" title={t('security')}>
           <SettingRow
@@ -418,6 +439,15 @@ export function AccountSettings({ children }: { children?: ReactNode }) {
           />
           <SettingRow label={t('sessions')} value={t('sessionsHint')} action={<LogoutAll />} />
         </Section>
+        {role === 'STUDENT' ? (
+          <Section
+            id="teacher-heading"
+            title={t('becomeTeacher.section')}
+            description={t('becomeTeacher.sectionHint')}
+          >
+            <BecomeTeacherButton className="self-start" />
+          </Section>
+        ) : null}
         {children}
         <Section
           id="delete-heading"

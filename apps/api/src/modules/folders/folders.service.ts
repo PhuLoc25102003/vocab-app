@@ -26,6 +26,10 @@ export class FoldersService {
     return paginated(items, total, query);
   }
 
+  async listMyOptions(ownerId: string) {
+    return ok(await this.folders.findOptionsByOwner(ownerId));
+  }
+
   async create(ownerId: string, { name }: FolderInput) {
     if (await this.folders.nameTaken(ownerId, name)) {
       throw nameTaken();

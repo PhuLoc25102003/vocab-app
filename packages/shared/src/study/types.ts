@@ -11,8 +11,25 @@ export const studyModeSchema = z.enum([
   'MATCH',
   'TEST',
   'SPEAK',
+  'WORD_RAIN',
+  'SENTENCE',
 ]);
 export type StudyMode = z.infer<typeof studyModeSchema>;
+
+/** Thứ tự lộ trình chuẩn từ dễ đến khó (trái qua phải, trên xuống dưới). */
+export const STUDY_MODE_ORDER: readonly StudyMode[] = [
+  'FLASHCARD',
+  'MCQ',
+  'MATCH',
+  'LEARN',
+  'WRITE',
+  'DICTATION',
+  'CLOZE',
+  'SPEAK',
+  'SENTENCE',
+  'TEST',
+  'WORD_RAIN',
+];
 
 /** Tên chế độ hiện cho người dùng, ví dụ khi giáo viên giao bài. */
 export const STUDY_MODE_LABELS: Record<StudyMode, string> = {
@@ -25,12 +42,16 @@ export const STUDY_MODE_LABELS: Record<StudyMode, string> = {
   MATCH: 'Ghép cặp',
   TEST: 'Kiểm tra',
   SPEAK: 'Luyện nói',
+  WORD_RAIN: 'Mưa từ',
+  SENTENCE: 'Đặt câu',
 };
 
 export interface StudyCard {
   id: string;
   term: string;
   definition: string;
+  /** Phiên âm của từ, chỉ đưa vào các chế độ phù hợp để không lộ đáp án. */
+  phonetic?: string | null;
   /** Câu ví dụ, chế độ Điền từ cần có. */
   example?: string | null;
   /** Ảnh minh hoạ, chỉ chế độ không lộ đáp án mới đưa vào câu hỏi. */
@@ -62,6 +83,14 @@ export interface Question {
   hint?: string;
   /** Ảnh minh hoạ nghĩa của thẻ, hiện cùng nghĩa. */
   imageUrl?: string;
+  /** Phiên âm của từ, hiện kèm từ hoặc trong phần giải thích sau khi chấm. */
+  phonetic?: string;
+}
+
+/** Trả về `{ phonetic }` khi thẻ có phiên âm khác rỗng để tránh lặp logic ở các strategy. */
+export function optionalPhonetic(phonetic: string | null | undefined): { phonetic?: string } {
+  const trimmed = phonetic?.trim();
+  return trimmed ? { phonetic: trimmed } : {};
 }
 
 export interface UserAnswer {
@@ -77,6 +106,8 @@ export interface GradeResult {
 
 export interface StudyModeStrategy {
   readonly mode: StudyMode;
+  /** Người học tự chấm đáp án (không kiểm chứng được), XP tính theo `XP_RULES.perWord.selfGraded`. */
+  readonly selfGraded?: boolean;
   buildQuestions(cards: StudyCard[], options: StudyOptions): Question[];
   grade(question: Question, answer: UserAnswer): GradeResult;
 }

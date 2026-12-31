@@ -1,4 +1,5 @@
-import { render, screen } from '@testing-library/react';
+import { act, render, screen } from '@testing-library/react';
+import { useState } from 'react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { ListNoMatch, ListPager, ListPanel, ListToolbar } from './list-panel';
@@ -49,8 +50,39 @@ describe('ListPanel', () => {
     );
   });
 
+  it('đang tải trang mới thì giữ nội dung cũ và báo bận, thân khung không tự cuộn', () => {
+    render(
+      <ListPanel title="Lớp" busy>
+        <p>Lớp 10A1</p>
+      </ListPanel>,
+    );
+    const body = screen.getByText('Lớp 10A1').parentElement;
+    expect(body).toHaveAttribute('aria-busy', 'true');
+    expect(body?.className).not.toMatch(/overflow|max-h/);
+  });
+
   it('không khớp bộ lọc thì cho xoá bộ lọc', () => {
     render(<ListNoMatch text="Không có bài nào khớp" clearHref="/classes" />);
     expect(screen.getByRole('link', { name: 'Xoá bộ lọc' })).toHaveAttribute('href', '/classes');
+  });
+
+  it('kết quả tìm về giữa lúc gõ thì không xoá dấu cách vừa gõ', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    function Harness() {
+      const [value, setValue] = useState('');
+      return <ListToolbar search={{ label: 'Tìm lớp', value, onSearch: setValue }} />;
+    }
+    render(<Harness />);
+    const box = screen.getByRole('searchbox', { name: 'Tìm lớp' });
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    await user.type(box, 'lớp');
+    await act(() => vi.advanceTimersByTimeAsync(200));
+    await user.type(box, ' ');
+    await act(() => vi.advanceTimersByTimeAsync(400));
+    expect(box).toHaveValue('lớp ');
+    await user.type(box, 'A');
+    await act(() => vi.advanceTimersByTimeAsync(400));
+    expect(box).toHaveValue('lớp A');
+    vi.useRealTimers();
   });
 });

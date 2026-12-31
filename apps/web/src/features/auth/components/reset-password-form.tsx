@@ -18,6 +18,7 @@ import { applyFormError } from '@/lib/form-errors';
 import { HttpError } from '@/lib/http';
 import { resetPassword } from '../api';
 import { useTranslation } from 'react-i18next';
+import { withErrorReveal } from '@/lib/reveal-error';
 
 const passwordSchema = resetPasswordSchema.pick({ password: true });
 type PasswordInput = Pick<ResetPasswordInput, 'password'>;
@@ -82,7 +83,7 @@ export function ResetPasswordForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+    <form onSubmit={withErrorReveal(onSubmit)} noValidate className="flex flex-col gap-4">
       {formError ? <FormError>{formError}</FormError> : null}
       <PasswordField
         label={t('reset.newPassword')}

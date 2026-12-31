@@ -14,6 +14,21 @@ enum Role {
   ADMIN
 }
 
+/// Loại bộ từ trên trang Khám phá.
+enum SetCategory {
+  /// Giáo trình của trung tâm, ví dụ Family and Friends, Fun for Starters.
+  CENTER
+  TEXTBOOK
+  TOPIC
+  OCCASION
+}
+
+enum SetLevel {
+  EASY
+  MEDIUM
+  HARD
+}
+
 enum Visibility {
   PRIVATE
   CLASS
@@ -30,23 +45,50 @@ enum StudyMode {
   MATCH
   TEST
   SPEAK
+  WORD_RAIN
+  /// Đặt câu có AI chấm (issue #501).
+  SENTENCE
 }
 
 model User {
-  id           String    @id @default(cuid())
-  email        String    @unique
-  passwordHash String?
-  googleId     String?   @unique
-  displayName  String
-  role         Role      @default(STUDENT)
-  tokenVersion Int       @default(0)
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  deletedAt    DateTime?
+  id                  String    @id @default(cuid())
+  email               String    @unique
+  passwordHash        String?
+  googleId            String?   @unique
+  displayName         String
+  /// Ảnh đại diện người dùng tự tải lên Cloudinary, ưu tiên hơn ảnh Google.
+  avatarUrl           String?
+  /// Ảnh hồ sơ Google, cập nhật mỗi lần đăng nhập bằng Google.
+  googleAvatarUrl     String?
+  /// Tên đã bỏ dấu, chữ thường để tìm không dấu. Trigger `search_normalize` tự ghi, code không ghi.
+  displayNameSearch   String    @default("")
+  role                Role      @default(STUDENT)
+  /// Chủ hệ thống: không ai đổi vai trò, khoá hay xoá được qua trang quản trị. Chỉ đặt bằng SQL, API không có đường ghi.
+  isSuperAdmin        Boolean   @default(false)
+  tokenVersion        Int       @default(0)
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+  deletedAt           DateTime?
   /// ADMIN khoá tài khoản: không đăng nhập, không gọi API được cho tới khi mở khoá.
-  lockedAt     DateTime?
-  lockReason   String?
-  lockedById   String?
+  lockedAt            DateTime?
+  lockReason          String?
+  lockedById          String?
+  /// Mục tiêu XP mỗi ngày người học chọn: 10, 20 hoặc 50.
+  dailyGoalXp         Int       @default(100)
+  /// Thẻ giữ chuỗi còn lại, tối đa 2. Tài khoản mới có sẵn 1 thẻ.
+  streakFreezes       Int       @default(1)
+  /// Thứ Hai (YYYY-MM-DD, giờ Việt Nam) của lần cấp thẻ gần nhất, null khi chưa tính lần nào.
+  streakFreezeWeek    String?
+  /// Ẩn tên khỏi bảng xếp hạng chung, vẫn hiện trong bảng của lớp.
+  hideFromLeaderboard Boolean   @default(false)
+  /// Ngôn ngữ giao diện gần nhất (`vi`, `en`), lấy từ cookie `vocab.locale`; dùng cho mail.
+  locale              String?
+  /// Bật tắt từng loại nhắc theo kênh, xem `notificationPrefsSchema` trong `@vocab/shared`.
+  notificationPrefs   Json      @default("{}")
+  /// Lần cuối còn mở web (kết nối WebSocket presence mở hoặc đóng), null khi chưa từng.
+  lastSeenAt          DateTime?
+  /// Lớp người học tự chọn để gợi ý bộ từ, null khi chưa chọn.
+  grade               Int?
 
   refreshSessions     RefreshSession[]
   passwordResetTokens PasswordResetToken[]
@@ -56,7 +98,20 @@ model User {
   studySessions       StudySession[]
   teachingClasses     Class[]
   classMembers        ClassMember[]
+  sentJoinRequests    ClassJoinRequest[]   @relation("JoinRequestStudent")
+  classJoinRequests   ClassJoinRequest[]   @relation("JoinRequestTeacher")
   submissions         AssignmentSubmission[]
+  xpEvents            XpEvent[]
+  streakFreezeDays    StreakFreezeDay[]
+  badges              UserBadge[]
+  notifications       Notification[]
+  reminderLogs        ReminderLog[]
+  pushSubscriptions   PushSubscription[]
+  emailLogs           EmailLog[]
+  gameHighScores      GameHighScore[]
+  usageEvents         UsageEvent[]
+  quizRooms           QuizRoom[]
+  quizEntries         QuizEntry[]
 }
 
 model RefreshSession {
@@ -101,22 +156,37 @@ model Folder {
 }
 
 model StudySet {
-  id           String     @id @default(cuid())
-  ownerId      String
-  folderId     String?
-  title        String
-  description  String?
-  termLang     String     @default("en")
-  defLang      String     @default("vi")
-  visibility   Visibility @default(PRIVATE)
-  cardCount    Int        @default(0)
-  createdAt    DateTime   @default(now())
-  updatedAt    DateTime   @updatedAt
-  deletedAt    DateTime?
+  id            String     @id @default(cuid())
+  ownerId       String
+  folderId      String?
+  title         String
+  /// Tiêu đề đã bỏ dấu, chữ thường; trigger tự ghi.
+  titleSearch   String     @default("")
+  description   String?
+  /// Ảnh bìa minh hoạ chủ đề: ảnh trong kho của app hoặc từ Unsplash / Pixabay.
+  coverImageUrl String?
+  termLang      String     @default("en")
+  defLang       String     @default("vi")
+  visibility    Visibility @default(PRIVATE)
+  cardCount     Int        @default(0)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  deletedAt     DateTime?
   /// ADMIN ẩn bộ vi phạm: người khác không thấy, chủ bộ và ADMIN vẫn thấy.
-  hiddenAt     DateTime?
-  hiddenReason String?
-  hiddenById   String?
+  hiddenAt      DateTime?
+  hiddenReason  String?
+  hiddenById    String?
+  /// Nhãn để lọc trên trang Khám phá, xem `catalog.ts` trong `@vocab/shared`.
+  category      SetCategory?
+  /// Khoá chủ đề trong `SET_TOPICS`, lưu chuỗi để thêm chủ đề không cần migration.
+  topic         String?
+  level         SetLevel?
+  grade         Int?
+  /// Lớp cao nhất khi bộ dùng cho nhiều lớp, null khi chỉ một lớp.
+  gradeMax      Int?
+  /// Tên sách hoặc bộ sưu tập. Bộ cùng chủ và cùng tên gom thành một nhóm.
+  series        String?
+  seriesOrder   Int?
 
   owner         User           @relation(fields: [ownerId], references: [id], onDelete: Cascade)
   folder        Folder?        @relation(fields: [folderId], references: [id])
@@ -124,8 +194,12 @@ model StudySet {
   studySessions StudySession[]
   assignments   Assignment[]
 
+  gameHighScores GameHighScore[]
+
   @@index([ownerId, updatedAt])
   @@index([visibility])
+  @@index([visibility, grade])
+  @@index([ownerId, series, seriesOrder])
 }
 
 model Card {
@@ -167,14 +241,14 @@ model CardProgress {
 }
 
 model StudySession {
-  id         String    @id @default(cuid())
-  userId     String
-  setId      String
-  mode       StudyMode
-  startedAt  DateTime  @default(now())
-  finishedAt DateTime?
-  correct    Int       @default(0)
-  total      Int       @default(0)
+  id           String    @id @default(cuid())
+  userId       String
+  setId        String
+  mode         StudyMode
+  startedAt    DateTime  @default(now())
+  finishedAt   DateTime?
+  correct      Int       @default(0)
+  total        Int       @default(0)
   /// Phiên học làm cho một bài giao; xoá bài giao thì phiên vẫn còn, chỉ bỏ liên kết.
   assignmentId String?
 
@@ -182,9 +256,153 @@ model StudySession {
   set        StudySet    @relation(fields: [setId], references: [id], onDelete: Cascade)
   assignment Assignment? @relation(fields: [assignmentId], references: [id], onDelete: SetNull)
   attempts   Attempt[]
+  xpEvents   XpEvent[]
 
   @@index([userId, startedAt])
   @@index([assignmentId, userId])
+}
+
+enum XpSource {
+  ANSWERS
+}
+
+/// Mỗi lần được cộng XP, ví dụ một lô đáp án đã chấm. Tổng, XP ngày và XP tuần đều cộng từ bảng này.
+model XpEvent {
+  id        String   @id @default(cuid())
+  userId    String
+  amount    Int
+  source    XpSource @default(ANSWERS)
+  /// Xoá phiên học thì XP vẫn còn, chỉ bỏ liên kết.
+  sessionId String?
+  createdAt DateTime @default(now())
+
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  session StudySession? @relation(fields: [sessionId], references: [id], onDelete: SetNull)
+
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@index([sessionId])
+}
+
+/// Ngày người học bỏ lỡ nhưng đã dùng thẻ giữ chuỗi, nên chuỗi không bị đứt.
+model StreakFreezeDay {
+  userId    String
+  /// Ngày học dạng YYYY-MM-DD theo giờ Việt Nam.
+  day       String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
+}
+
+/// Huy hiệu đã nhận. `code` là mã trong `BADGES` của `@vocab/shared`, không dùng enum để thêm huy hiệu không cần migration.
+model UserBadge {
+  userId   String
+  code     String
+  earnedAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, code])
+}
+
+enum NotificationType {
+  ASSIGNMENT_NEW
+  ASSIGNMENT_DUE
+  REVIEW_DUE
+  BADGE_EARNED
+  STREAK_FROZEN
+  TEACHER_REMINDER
+  JOIN_REQUEST
+  JOIN_ACCEPTED
+}
+
+/// Thông báo trong chuông. Web dựng câu từ `type` và `data` theo ngôn ngữ đang dùng.
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  data      Json
+  /// Trang mở khi bấm, ví dụ `/classes/assignments/<id>`.
+  href      String?
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt])
+  @@index([userId, readAt])
+}
+
+enum ReminderKind {
+  /// Nhắc giữ chuỗi và ôn thẻ đến hạn, tối đa một lần mỗi ngày học; `key` là ngày YYYY-MM-DD.
+  DAILY
+  /// Bài tập sắp hết hạn, một lần cho mỗi bài; `key` là id bài giao.
+  ASSIGNMENT_DUE
+  /// Mail báo cáo tuần, một lần mỗi tuần; `key` là thứ Hai của tuần được báo cáo (YYYY-MM-DD).
+  WEEKLY_REPORT
+  /// Mail báo cáo lớp tuần cho giáo viên (issue #501); `key` là thứ Hai của tuần được báo cáo.
+  TEACHER_WEEKLY_REPORT
+}
+
+/// Đã nhắc ai, việc gì, để job chạy lại không gửi trùng.
+model ReminderLog {
+  userId    String
+  kind      ReminderKind
+  key       String
+  createdAt DateTime     @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, kind, key])
+}
+
+/// Một trình duyệt hoặc thiết bị đã cho phép thông báo đẩy. `endpoint` do dịch vụ đẩy cấp.
+model PushSubscription {
+  id        String   @id @default(cuid())
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+/// Mỗi mail nhắc học đã gửi, để đếm hạn mức Brevo free trong ngày.
+model EmailLog {
+  id        String   @id @default(cuid())
+  userId    String
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([userId])
+}
+
+enum WordRainStyle {
+  TYPE
+  SPEAK
+}
+
+/// Điểm cao nhất của trò chơi theo bộ và kiểu chơi. Điểm do trình duyệt tính nên chỉ để hiển thị.
+model GameHighScore {
+  userId    String
+  setId     String
+  style     WordRainStyle
+  score     Int
+  wave      Int
+  updatedAt DateTime      @updatedAt
+
+  user User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  set  StudySet @relation(fields: [setId], references: [id], onDelete: Cascade)
+
+  @@id([userId, setId, style])
+  @@index([setId])
 }
 
 model Attempt {
@@ -194,6 +412,8 @@ model Attempt {
   answer    String
   isCorrect Boolean
   timeMs    Int
+  /// Kết quả AI chấm câu ở chế độ Đặt câu: `{ score, corrected, comment, aiGraded }`.
+  feedback  Json?
   createdAt DateTime @default(now())
 
   session StudySession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
@@ -204,14 +424,18 @@ model Attempt {
 
 /// Lớp do một giáo viên quản lý. Học sinh tham gia bằng `joinCode`, giáo viên đổi được mã.
 model Class {
-  id          String    @id @default(cuid())
-  teacherId   String
-  name        String
-  description String?
-  joinCode    String    @unique
-  archivedAt  DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime  @updatedAt
+  id                 String    @id @default(cuid())
+  teacherId          String
+  name               String
+  /// Tên lớp đã bỏ dấu, chữ thường; trigger tự ghi.
+  nameSearch         String    @default("")
+  description        String?
+  joinCode           String    @unique
+  archivedAt         DateTime?
+  /// Giáo viên tắt thì học sinh không xem được bảng xếp hạng của lớp.
+  leaderboardEnabled Boolean   @default(true)
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
   teacher     User          @relation(fields: [teacherId], references: [id], onDelete: Cascade)
   members     ClassMember[]
@@ -232,17 +456,34 @@ model ClassMember {
   @@index([userId])
 }
 
+/// Học sinh không có mã lớp xin vào lớp của một giáo viên. Xin giáo viên chứ không xin lớp, để tên
+/// lớp không lộ ra ngoài; giáo viên chọn lớp khi nhận. Nhận xong thì xoá dòng này.
+model ClassJoinRequest {
+  id         String    @id @default(cuid())
+  teacherId  String
+  userId     String
+  /// Giáo viên đã từ chối; giữ lại 7 ngày để em không gửi lại liên tục.
+  declinedAt DateTime?
+  createdAt  DateTime  @default(now())
+
+  teacher User @relation("JoinRequestTeacher", fields: [teacherId], references: [id], onDelete: Cascade)
+  user    User @relation("JoinRequestStudent", fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([teacherId, userId])
+  @@index([userId])
+}
+
 /// Bộ từ giao cho cả lớp với một chế độ học. `dueAt` null là không có hạn nộp.
 model Assignment {
-  id        String    @id @default(cuid())
+  id        String      @id @default(cuid())
   classId   String
   setId     String
   mode      StudyMode
   /// Các chế độ phải làm, theo thứ tự. Thay cho `mode` (giữ lại đến lần deploy sau rồi mới xoá).
   modes     StudyMode[] @default([])
   dueAt     DateTime?
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
+  createdAt DateTime    @default(now())
+  updatedAt DateTime    @updatedAt
 
   class       Class                  @relation(fields: [classId], references: [id], onDelete: Cascade)
   set         StudySet               @relation(fields: [setId], references: [id], onDelete: Cascade)
@@ -267,4 +508,77 @@ model AssignmentSubmission {
 
   @@id([assignmentId, userId])
   @@index([userId])
+}
+
+/// Loại sự kiện sử dụng đo trong đợt thử của giáo viên (issue #501).
+enum UsageEventType {
+  BECOME_TEACHER
+  EXPORT_XLSX
+  PRINT_REPORT
+  SEND_REMINDER
+  VIEW_SET_LEARNERS
+}
+
+/// Mỗi lần dùng một tính năng sẽ thu phí, để biết có ai dùng trước khi làm gói (issue #501).
+model UsageEvent {
+  id        String         @id @default(cuid())
+  userId    String
+  type      UsageEventType
+  createdAt DateTime       @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([type, createdAt])
+  @@index([userId])
+}
+
+/// Phòng kiểm tra nhanh: học sinh vào bằng mã, link hoặc QR và chỉ điền tên, không cần tài khoản.
+/// `questions` chụp lại đề lúc tạo nên bộ từ riêng tư vẫn dùng được, sửa bộ từ không đổi đề.
+model QuizRoom {
+  id               String      @id @default(cuid())
+  teacherId        String
+  code             String      @unique
+  title            String
+  termLang         String
+  defLang          String
+  /// Tập con của StudyMode: MCQ, WRITE, DICTATION, CLOZE.
+  skills           StudyMode[]
+  /// Mảng `QuizQuestion` trong `@vocab/shared`, có đáp án nên không trả cho học sinh.
+  questions        Json
+  questionCount    Int
+  /// Phút làm bài, null là không giới hạn.
+  timeLimitMinutes Int?
+  showAnswers      Boolean     @default(true)
+  /// Qua mốc này thì không ai vào thêm được; giáo viên đóng sớm bằng cách đặt về hiện tại.
+  closesAt         DateTime
+  createdAt        DateTime    @default(now())
+
+  teacher User        @relation(fields: [teacherId], references: [id], onDelete: Cascade)
+  entries QuizEntry[]
+
+  @@index([teacherId, createdAt])
+}
+
+/// Một học sinh trong phòng kiểm tra, chỉ có tên tự điền.
+model QuizEntry {
+  id          String    @id @default(cuid())
+  roomId      String
+  /// Có khi học sinh vào phòng lúc đang đăng nhập, để xem lại bài trong tài khoản. Giáo viên không thấy.
+  userId      String?
+  name        String
+  /// Tên chữ thường, để hai em không dùng chung một tên trong phòng.
+  nameKey     String
+  /// SHA-256 của token nộp bài, token chỉ trình duyệt của em đó giữ.
+  tokenHash   String
+  startedAt   DateTime  @default(now())
+  submittedAt DateTime?
+  correct     Int       @default(0)
+  /// Mảng `QuizGradedAnswer`, ghi lúc nộp.
+  answers     Json      @default("[]")
+
+  room QuizRoom @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  user User?    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([roomId, nameKey])
+  @@index([userId, submittedAt])
 }

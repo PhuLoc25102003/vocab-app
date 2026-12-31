@@ -1,13 +1,14 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { Class, ClassMember, ClassMemberListQuery } from '@vocab/shared';
-import { X } from 'lucide-react';
+import { AlertCircle, Award, CheckCircle2, Clock, X } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useId, useState } from 'react';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
+import { UserAvatar } from '@/components/common/user-avatar';
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
 import { LoadingState } from '@/components/common/loading-state';
@@ -18,13 +19,20 @@ import {
   ListPanel,
   ListToolbar,
 } from '@/components/common/list-panel';
+import {
+  DataTableContainer,
+  DataTableHeader,
+  DataTableRow,
+  DataTableCell,
+} from '@/components/common/data-table';
 import { Button } from '@/components/ui/button';
 import { Dialog } from '@/components/ui/dialog';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formErrorMessage } from '@/lib/form-errors';
 import { classKeys, listMemberResults, listMembers, MEMBERS_PAGE_SIZE, removeMember } from '../api';
-import { formatDate, formatDateTime } from '../format';
+import { formatDate, formatDateTime } from '@/lib/format-date';
+import { StatTile } from './stat-tile';
 import { StatusLabel, percent } from './status-label';
 import { useTranslation } from 'react-i18next';
 
@@ -33,15 +41,6 @@ type MemberSort = ClassMemberListQuery['sort'];
 const MEMBER_SORTS: readonly MemberSort[] = ['joinedAt', '-joinedAt', 'name', '-name'];
 
 const score = (value: number | null, none: string) => (value === null ? none : `${value}%`);
-
-function StatTile({ label, value, tone }: { label: string; value: string; tone?: string }) {
-  return (
-    <div className="flex flex-col gap-0.5 rounded-md border border-border-strong bg-surface p-3">
-      <dd className={`text-h3 tabular-nums ${tone ?? ''}`}>{value}</dd>
-      <dt className="text-small text-text-muted">{label}</dt>
-    </div>
-  );
-}
 
 /** Modal hồ sơ học sinh: số liệu, 5 bài gần đây, xem tất cả và xoá khỏi lớp (việc 5.16c). */
 function MemberProfile({
@@ -70,47 +69,87 @@ function MemberProfile({
 
   return (
     <>
-      <Dialog open onRequestClose={onClose} labelledBy={titleId} layout="sheet" size="lg">
+      <Dialog
+        open
+        onRequestClose={onClose}
+        labelledBy={titleId}
+        layout="sheet"
+        size="lg"
+        className="sm:max-w-[760px]"
+      >
         <div className="flex flex-col gap-5 p-6">
-          <div className="flex items-start justify-between gap-3">
-            <div className="flex min-w-0 flex-col gap-1">
-              <h2 id={titleId} className="text-h3 wrap-anywhere">
-                {member.displayName}
-              </h2>
-              <p className="text-small text-text-muted">
-                {t('members.joinedActive', {
-                  joined: formatDate(member.joinedAt),
-                  active: stats.lastActiveAt
-                    ? formatDateTime(stats.lastActiveAt)
-                    : t('members.never'),
-                })}
-              </p>
+          <div className="flex items-center justify-between gap-4 border-b border-border pb-4">
+            <div className="flex items-center gap-3 min-w-0">
+              <UserAvatar
+                name={member.displayName}
+                src={member.avatarUrl}
+                className="size-12 bg-primary-soft text-h3 font-bold text-primary"
+              />
+              <div className="flex min-w-0 flex-col gap-0.5">
+                <h2
+                  id={titleId}
+                  className="text-h2 font-bold text-text truncate"
+                  title={member.displayName}
+                >
+                  {member.displayName}
+                </h2>
+                <p className="text-small text-text-muted">
+                  {t('members.joinedActive', {
+                    joined: formatDate(member.joinedAt),
+                    active: stats.lastActiveAt
+                      ? formatDateTime(stats.lastActiveAt)
+                      : t('members.never'),
+                  })}
+                </p>
+              </div>
             </div>
             <Button
               variant="ghost"
               size="icon"
               aria-label={t('common:actions.close')}
-              className="-mt-2 -mr-3 shrink-0"
+              className="-mr-2 shrink-0"
               onClick={onClose}
             >
               <X aria-hidden className="size-5" />
             </Button>
           </div>
-          <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+
+          <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <StatTile
               label={t('members.onTime')}
               value={`${stats.onTime}/${graded}`}
               tone="text-success"
+              icon={CheckCircle2}
+              iconBg="bg-success-soft"
             />
-            <StatTile label={t('members.late')} value={String(stats.late)} tone="text-warning" />
-            <StatTile label={t('members.missed')} value={String(stats.missed)} tone="text-danger" />
+            <StatTile
+              label={t('members.late')}
+              value={String(stats.late)}
+              tone="text-warning"
+              icon={Clock}
+              iconBg="bg-warning-soft"
+            />
+            <StatTile
+              label={t('members.missed')}
+              value={String(stats.missed)}
+              tone="text-danger"
+              icon={AlertCircle}
+              iconBg="bg-danger-soft"
+            />
             <StatTile
               label={t('members.average')}
               value={score(stats.averageScore, t('results.none'))}
+              tone="text-primary"
+              icon={Award}
+              iconBg="bg-primary-soft"
             />
           </dl>
-          <section aria-labelledby={`${titleId}-recent`} className="flex flex-col gap-2">
-            <h3 id={`${titleId}-recent`} className="font-semibold">
+
+          <section
+            aria-labelledby={`${titleId}-recent`}
+            className="glass-surface flex flex-col gap-3 rounded-xl border border-border p-4"
+          >
+            <h3 id={`${titleId}-recent`} className="font-semibold text-text">
               {t('members.recent')}
             </h3>
             {results.isPending ? (
@@ -125,15 +164,15 @@ function MemberProfile({
                 onRetry={() => void results.refetch()}
               />
             ) : results.data.data.length === 0 ? (
-              <p className="text-text-muted">{t('members.noAssignments')}</p>
+              <p className="py-2 text-text-muted">{t('members.noAssignments')}</p>
             ) : (
-              <ul className="border-t border-border">
+              <ul className="divide-y divide-border">
                 {results.data.data.slice(0, 5).map((item) => (
                   <li
                     key={item.id}
-                    className="grid min-h-11 grid-cols-[1fr_auto] items-center gap-x-3 gap-y-0.5 border-b border-border py-2 text-small sm:grid-cols-[1fr_auto_auto_auto]"
+                    className="grid min-h-11 grid-cols-[1fr_auto] items-center gap-x-3 gap-y-0.5 py-2.5 text-small sm:grid-cols-[1fr_auto_auto_auto]"
                   >
-                    <span className="min-w-0 truncate font-medium" title={item.setTitle}>
+                    <span className="min-w-0 truncate font-medium text-text" title={item.setTitle}>
                       {item.setTitle}
                     </span>
                     <span className="text-text-muted sm:order-none">
@@ -142,7 +181,7 @@ function MemberProfile({
                         : t('assignments.noDue')}
                     </span>
                     <StatusLabel status={item.status} />
-                    <span className="text-right tabular-nums">
+                    <span className="text-right tabular-nums font-semibold text-text">
                       {item.correct !== null && item.total !== null
                         ? `${percent(item.correct, item.total)}%`
                         : ''}
@@ -152,11 +191,12 @@ function MemberProfile({
               </ul>
             )}
           </section>
-          <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-between">
+
+          <div className="flex flex-col-reverse gap-3 pt-2 sm:flex-row sm:justify-between">
             <Button variant="danger" onClick={() => setConfirming(true)}>
               {t('members.remove')}
             </Button>
-            <Button asChild variant="secondary">
+            <Button asChild>
               <Link href={`/classes/${classId}/members/${member.userId}` as Route}>
                 {t('members.seeAll')}
               </Link>
@@ -186,42 +226,75 @@ function MemberProfile({
   );
 }
 
+const MEMBER_GRID = 'minmax(200px, 1.8fr) 130px 100px 100px 100px 110px';
+
 function MemberRow({ member, onOpen }: { member: ClassMember; onOpen: () => void }) {
   const { t } = useTranslation('classes');
   const { stats } = member;
   return (
-    <li className="relative grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 border-b border-border py-2 last:border-b-0 hover:bg-primary-soft sm:grid-cols-[2fr_1fr_repeat(4,minmax(4rem,1fr))] sm:px-2">
-      <button
-        type="button"
-        onClick={onOpen}
-        className="flex min-h-11 min-w-0 items-center text-left font-medium text-primary wrap-anywhere after:absolute after:inset-0"
+    <DataTableRow
+      as="li"
+      gridTemplateColumns={MEMBER_GRID}
+      className="relative hover:bg-primary-soft"
+    >
+      <DataTableCell className="flex min-w-0 flex-col">
+        <button
+          type="button"
+          onClick={onOpen}
+          title={member.displayName}
+          className="flex min-h-11 min-w-0 items-center text-left font-medium text-primary hover:underline after:absolute after:inset-0"
+        >
+          <span className="truncate block" title={member.displayName}>
+            {member.displayName}
+          </span>
+          <span className="sr-only">{t('members.openProfile')}</span>
+        </button>
+      </DataTableCell>
+
+      {/* Kéo sát tên vì nút tên cao đủ 44 px. */}
+      <DataTableCell
+        label={t('members.joined')}
+        className="text-small text-text-muted max-lg:-mt-4"
       >
-        {member.displayName}
-        <span className="sr-only">{t('members.openProfile')}</span>
-      </button>
-      <span className="text-small text-text-muted sm:text-body">
-        <span className="sm:hidden">{t('members.joinedShort')}</span>
         {formatDate(member.joinedAt)}
-      </span>
-      <span className="col-span-2 flex flex-wrap gap-x-3 text-small tabular-nums sm:contents sm:text-body">
-        <span className="text-success sm:text-right">
-          <span className="sm:hidden">{t('members.onTimeShort')}</span>
-          {stats.onTime}
-        </span>
-        <span className="text-warning sm:text-right">
-          <span className="sm:hidden">{t('members.lateShort')}</span>
-          {stats.late}
-        </span>
-        <span className="text-danger sm:text-right">
-          <span className="sm:hidden">{t('members.missedShort')}</span>
-          {stats.missed}
-        </span>
-        <span className="sm:text-right">
-          <span className="sm:hidden">{t('members.averageShort')}</span>
-          {score(stats.averageScore, t('results.none'))}
-        </span>
-      </span>
-    </li>
+      </DataTableCell>
+
+      <DataTableCell
+        label={t('members.onTime')}
+        align="right"
+        phone={{ span: 3 }}
+        className="text-small tabular-nums font-semibold text-success"
+      >
+        {stats.onTime}
+      </DataTableCell>
+
+      <DataTableCell
+        label={t('members.lateCol')}
+        align="right"
+        phone={{ span: 3 }}
+        className="text-small tabular-nums font-semibold text-warning"
+      >
+        {stats.late}
+      </DataTableCell>
+
+      <DataTableCell
+        label={t('members.missed')}
+        align="right"
+        phone={{ span: 3 }}
+        className="text-small tabular-nums font-semibold text-danger"
+      >
+        {stats.missed}
+      </DataTableCell>
+
+      <DataTableCell
+        label={t('members.average')}
+        align="right"
+        phone={{ span: 3 }}
+        className="text-small tabular-nums font-semibold text-text"
+      >
+        {score(stats.averageScore, t('results.none'))}
+      </DataTableCell>
+    </DataTableRow>
   );
 }
 
@@ -248,6 +321,7 @@ export function ClassMembers({
   const members = useQuery({
     queryKey: classKeys.membersQuery(klass.id, page, query, sort),
     queryFn: () => listMembers(klass.id, page, { q: query, sort }),
+    placeholderData: keepPreviousData,
   });
 
   let body;
@@ -279,24 +353,24 @@ export function ClassMembers({
   } else {
     const { data } = members.data;
     body = (
-      <>
-        <div
-          aria-hidden
-          className="hidden grid-cols-[2fr_1fr_repeat(4,minmax(4rem,1fr))] gap-x-4 border-b border-border px-2 pb-2 text-small font-medium text-text-muted sm:grid"
-        >
-          <span>{t('members.name')}</span>
-          <span>{t('members.joined')}</span>
-          <span className="text-right">{t('members.onTime')}</span>
-          <span className="text-right">{t('members.lateCol')}</span>
-          <span className="text-right">{t('members.missed')}</span>
-          <span className="text-right">{t('members.average')}</span>
-        </div>
+      <DataTableContainer minWidth={860}>
+        <DataTableHeader
+          gridTemplateColumns={MEMBER_GRID}
+          columns={[
+            { label: t('members.name') },
+            { label: t('members.joined') },
+            { label: t('members.onTime'), align: 'right' },
+            { label: t('members.lateCol'), align: 'right' },
+            { label: t('members.missed'), align: 'right' },
+            { label: t('members.average'), align: 'right' },
+          ]}
+        />
         <ul aria-label={t('members.list')} className="flex flex-col">
           {data.map((member) => (
             <MemberRow key={member.userId} member={member} onOpen={() => setOpen(member)} />
           ))}
         </ul>
-      </>
+      </DataTableContainer>
     );
   }
 
@@ -304,6 +378,7 @@ export function ClassMembers({
     <ListPanel
       title={t('members.title')}
       count={members.data?.meta.total}
+      busy={members.isPlaceholderData}
       toolbar={
         <ListToolbar
           search={{

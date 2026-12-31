@@ -8,6 +8,10 @@ import { changeDisplayName, changePassword, deleteAccount, getAccount, logoutAll
 import { useAuthStore } from '../store';
 import { AccountSettings } from './account-settings';
 
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
 vi.mock('../api');
 
 const account: Account = {
@@ -132,6 +136,19 @@ describe('AccountSettings', () => {
     await userEvent.click(within(dialog).getByRole('button', { name: 'Đăng xuất tất cả' }));
 
     await waitFor(() => expect(useAuthStore.getState().status).toBe('signed-out'));
+  });
+
+  it('học sinh thấy mục bật tài khoản giáo viên, giáo viên thì không', async () => {
+    await renderSettings();
+    expect(screen.getByRole('button', { name: 'Bật tài khoản giáo viên' })).toBeVisible();
+  });
+
+  it('giáo viên không thấy mục bật tài khoản giáo viên', async () => {
+    useAuthStore.getState().setSession({ user: { ...user, role: 'TEACHER' }, accessToken: 't' });
+    await renderSettings({ ...account, role: 'TEACHER' });
+    expect(
+      screen.queryByRole('button', { name: 'Bật tài khoản giáo viên' }),
+    ).not.toBeInTheDocument();
   });
 
   it('cho thử lại khi không tải được', async () => {

@@ -12,7 +12,7 @@ import { useTranslation } from 'react-i18next';
 
 const LONG_TEXT_LENGTH = 24;
 const FACE =
-  'col-start-1 row-start-1 flex min-h-72 items-center justify-center rounded-lg p-6 text-center backface-hidden';
+  'col-start-1 row-start-1 flex min-h-72 items-center justify-center rounded-2xl p-6 sm:p-8 text-center backface-hidden';
 
 const textSize = (text: string) =>
   text.length > LONG_TEXT_LENGTH ? 'text-card-long' : 'text-card';
@@ -66,13 +66,13 @@ export function FlashcardMode({ question, languages, onAnswer }: StudyModeProps)
       <div className="relative perspective-distant">
         <div
           className={cn(
-            'grid transition-transform duration-flip ease-standard transform-3d',
+            'grid transition-transform duration-flip ease-standard will-change-transform transform-3d',
             flipped && 'rotate-y-180',
           )}
         >
           <div
             aria-hidden={flipped}
-            className={cn(FACE, 'paper-grid border border-border shadow-raised')}
+            className={cn(FACE, 'paper-grid flex-col gap-2 border border-border shadow-raised')}
           >
             <p
               className={cn(
@@ -82,6 +82,11 @@ export function FlashcardMode({ question, languages, onAnswer }: StudyModeProps)
             >
               {question.prompt}
             </p>
+            {question.phonetic ? (
+              <p className="max-w-full rounded-md bg-surface px-3 font-phonetic text-body break-words text-text-muted">
+                {question.phonetic}
+              </p>
+            ) : null}
           </div>
           <div
             aria-hidden={!flipped}
@@ -105,21 +110,20 @@ export function FlashcardMode({ question, languages, onAnswer }: StudyModeProps)
           onClick={() => setFlipped((value) => !value)}
           className="absolute inset-0 rounded-lg"
         />
-        <div className="absolute top-2 right-2">
+        <div className="absolute top-2 right-2 z-10">
           {flipped ? (
             <AudioButton
               withSlow
               text={question.expected}
               lang={languages.definition}
               label={t('listenDefinition')}
-              className="text-board-fg hover:bg-board-muted/20"
             />
           ) : (
             <AudioButton
+              withSlow
               text={question.prompt}
               lang={languages.term}
               label={t('listenTerm')}
-              className="bg-surface"
             />
           )}
         </div>

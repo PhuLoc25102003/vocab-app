@@ -168,6 +168,7 @@ Tổng quan                                      [+ Giao bài]
 - **Sắp đến hạn**: bài chưa hết hạn, sắp theo hạn, thanh tiến độ nộp kèm số (không dựa vào màu). Bấm mở trang kết quả bài.
 - **Bài vừa nộp**: 10 bài nộp mới nhất của mọi lớp, bấm tên mở modal hồ sơ học sinh.
 - Nút chính "Giao bài" mở modal giao bài có thêm ô chọn lớp. Chưa có lớp thì nút chính là "Tạo lớp" và thân trang là trạng thái trống hướng dẫn 3 bước: tạo lớp, gửi mã, giao bài.
+- Trang bộ từ cũng có nút chính "Giao bài" (việc 7.87): hộp giao cố định bộ đang xem, chỉ một lớp thì chọn sẵn. Giáo viên giao thẳng bộ của mình, ADMIN giao mọi bộ; bộ công khai của người khác thì hỏi rồi sao chép và mở bản sao với `?assign=1`. Bộ trống, bộ bị ẩn và học sinh không có nút này.
 
 ### ADMIN
 
@@ -341,7 +342,17 @@ Tài khoản
 - **Thanh tìm kiếm & sắp xếp trang Bộ từ (`MySets`)**: Không nhồi nhét cả ô tìm kiếm, nút tìm kiếm và ô chọn sắp xếp vào cùng một hàng ngang khi màn hình hẹp (< 640 px). Ô tìm kiếm trên mobile xếp toàn chiều rộng (`w-full`) với icon kính lúp bên trong; ô chọn sắp xếp nằm ở hàng riêng hoặc tích hợp đồng bộ theo chuẩn `ListToolbar`. Bỏ nhãn "Sort" đặt trôi nổi phía trên làm lệch baseline hàng.
 - **Tay nắm kéo thả bộ từ (`FolderDndArea`)**: Ẩn tay nắm chấm dọc `:::` trên màn hình cảm ứng hoặc dưới 768 px (`hidden md:flex`), vì kéo thả không tiện dụng trên mobile và đã có menu "⋯ > Chuyển vào thư mục" (GAP-34).
 - **Ô chọn trong `ListToolbar` (Quản lý người dùng, Lớp học, Bài tập)**: Khi màn hình 360 px chia 2 cột cho các ô chọn lọc (ví dụ vai trò và sắp xếp), nhãn hiển thị trong `Select` không được làm gãy dòng (ví dụ "Newest sign-ups" bị ngắt thành 2 dòng làm phình chiều cao ô bên phải). `Select` trên mobile có chiều cao cố định `min-h-11`, chữ dùng `text-small` kèm `truncate`, nhãn hiển thị trong danh sách ngắn gọn ("Mới nhất" / "Newest").
-- **Khoảng cách header trang di động**: Đảm bảo padding-top của header trang ở màn hình nhỏ không bị dính sát thanh địa chỉ/tai thỏ của trình duyệt di động.
+- **Khoảng cách header trang di động & Chống rớt dòng nút**: Thêm `whitespace-nowrap` vào cấu hình nút `Button` toàn hệ thống, chống vỡ dòng văn bản nút ("Đăng \n nhập") trên header công khai khi màn hình nhỏ (360 px); padding và khoảng cách co giãn linh hoạt (`px-2.5 sm:px-4`, `gap-1 sm:gap-2`).
+- **Trạng thái Online/Offline & Bộ từ gần đây trong Quản trị (`AdminUsers`, 6.19)**:
+  - Cột Người dùng: Avatar hiển thị chấm trạng thái màu xanh khi Online (hoạt động trong vòng 15 phút qua `UserPresenceService`), màu xám khi Offline.
+  - Cột Trạng thái: Kết hợp nhãn trạng thái tài khoản (`Đang hoạt động` / `Đã khoá`) cùng badge `Online` (xanh) / `Offline` (xám).
+  - Cột Bộ từ gần đây: Nút bấm hiển thị số bộ từ đã học gần đây kèm icon `BookOpen`, khi bấm mở `RecentStudySetsDialog` xem chi tiết danh sách bộ từ, chế độ học, điểm số chính xác (%) và thời gian học, kèm link xem trực tiếp bộ từ.
+  - Thanh công cụ lọc: Bổ sung tab trạng thái "Đang online" (`status=online`) giúp quản trị viên rà soát ngay người dùng đang trực tuyến.
+- **ADMIN xếp lớp cho học sinh (7.14)**:
+  - Nút "Xếp lớp" ở mỗi dòng của bảng "Học sinh chưa tham gia lớp học nào" (`/admin/classes`). Trang Người dùng không có nút này để bảng gọn.
+  - Hộp thoại "Xếp lớp cho {tên}" chọn lớp bằng ô chọn có tìm kiếm (tên lớp, dòng phụ là giáo viên và số học sinh), chỉ liệt kê lớp đang hoạt động mà học sinh chưa ở trong; không có lớp nào thì báo rõ. Chưa chọn lớp mà bấm "Xếp vào lớp" thì báo "Chọn một lớp".
+  - Học sinh vào lớp ngay, không cần mã tham gia, thấy bài được giao của lớp; xong thì làm mới tổng quan lớp, danh sách người dùng và số liệu, báo "Đã xếp {tên} vào lớp {lớp}" hoặc "đã ở trong lớp" nếu xếp lại.
+  - Lỗi: lớp đã lưu trữ (`CLASS_ARCHIVED`), tài khoản không phải học sinh (`USER_NOT_STUDENT`), lớp hoặc người dùng không còn.
 - **Khối tóm tắt Ôn hôm nay (`ReviewSummary` & `ReviewModePicker`)**:
   - Kích thước tổng thể quá lớn trên mobile: padding `p-6` và các chip chế độ chiếm tới 4-5 hàng, nuốt trọn màn hình đầu tiên. Giảm padding trên mobile còn `p-4 sm:p-6 md:p-8`, kích thước chip gọn gàng (`h-9` hoặc `min-h-9`), cỡ chữ số thẻ `text-card` co giãn hợp lý.
   - Khắc phục triệt để hiện tượng nhảy layout (Layout Shift) khi chọn/nhả chế độ ôn **trên cả PC lẫn Mobile**: trước đây khi một chế độ được chọn, chip chèn thêm số thứ tự `<span className="tabular-nums">{order + 1}.</span>`, làm bề rộng chip phình to thêm ~18 px. Khi bật/tắt (kể cả trên màn hình PC lớn hay điện thoại), chip tự phình/co khiến các chip xung quanh bị đẩy rớt dòng hoặc nhảy hàng giật cục, và số thứ tự các chip khác bị tính lại làm toàn bộ khối giật liên tục. Giải pháp: Cố định kích thước badge thứ tự/trạng thái (dùng vòng tròn/indicator kích thước cố định `w-5 h-5` trong mọi trạng thái: khi chưa chọn hiện viền tròn mờ, khi chọn hiện số thứ tự), đảm bảo **chiều rộng chip không bao giờ thay đổi khi bật/tắt trên mọi thiết bị (PC, tablet, mobile)**, loại bỏ hoàn toàn layout shift. Nút "Chọn tất cả" / "Chỉ Flashcard" giữ bề rộng ổn định hoặc đặt thành hàng điều khiển riêng biệt dưới các chip.
@@ -362,6 +373,51 @@ Mọi thay đổi theo kiểu thêm (quy tắc 13).
 | `GET /classes/:id/members` thêm số liệu, `sort`, `q`           | `onTime`, `late`, `missed`, `pending`, `avgScore`, `lastActiveAt`                                          |
 | `GET /teacher/overview`                                        | Ô số liệu, cần chú ý, sắp đến hạn, bài vừa nộp                                                             |
 | `GET /admin/stats` mở rộng và `GET /admin/stats/daily?days=30` | Tăng trưởng, hoạt động, vai trò, hàng chờ rà                                                               |
+| `POST /admin/classes/:id/members` (7.14)                       | ADMIN xếp học sinh vào lớp; lỗi `CLASS_ARCHIVED`, `USER_NOT_STUDENT`                                       |
+
+## 6b. Đợt thử giáo viên và báo cáo (issue #501)
+
+- Học sinh tự bật tài khoản giáo viên, không cần admin. Giáo viên mới thấy ba bước bắt đầu.
+- Link chia sẻ cho giáo viên là `/teachers`: đăng ký xong mở sẵn hộp xác nhận, đồng ý là sang Tổng quan giáo viên. Người vào bằng link khác không tự gặp hộp này; học sinh đã ở trong lớp không thấy lời mời và API cũng từ chối.
+- Bộ từ chia sẻ là cầu nối: chủ bộ thấy bao nhiêu người đã học và bao nhiêu em chưa ở lớp, người học bấm xin vào lớp ngay tại trang bộ từ (việc 7.73).
+- Báo cáo là bằng chứng học tập: khi phụ huynh hỏi vì sao con kém, giáo viên mở báo cáo từng em, thấy em học bao nhiêu ngày so với trung vị lớp, bài nào bỏ lỡ, từ nào hay sai, rồi in hoặc lưu PDF gửi phụ huynh.
+- Cần chú ý khi: bỏ lỡ ít nhất 1 bài đã tới hạn, số ngày học dưới một nửa mức của lớp (tính trên số ngày đã ở lớp, chỉ xét khi lớp học ít nhất 1 ngày trong khoảng đó), hoặc 7 ngày gần nhất không học.
+- Mỗi tối Chủ nhật giáo viên nhận mail tóm tắt từng lớp. Admin xem khung "Giáo viên" và "Tính năng giáo viên đã dùng" để biết có ai dùng các tính năng sẽ thu phí.
+
+## 6c. Vào lớp (việc 7.73)
+
+Ba cách, xếp theo mức dễ. Học sinh không phải tự đoán mã lấy ở đâu.
+
+| Cách                  | Ai bắt đầu               | Ở màn hình nào                                                             | Cần duyệt |
+| --------------------- | ------------------------ | -------------------------------------------------------------------------- | --------- |
+| Link mời `/join/<mã>` | Giáo viên                | Trang lớp, nút "Mời học sinh"; tự mở sau khi tạo lớp                       | Không     |
+| Mã lớp 6 ký tự        | Giáo viên đọc hoặc chiếu | `/classes` của học sinh, nút "Tham gia lớp"                                | Không     |
+| Xin vào lớp           | Học sinh                 | Trang bộ từ của giáo viên, hoặc "Tham gia lớp" rồi "Tìm giáo viên của bạn" | Có        |
+
+- Khách bấm link mời: thấy tên lớp và giáo viên, tạo tài khoản xong quay lại `/classes` với mã điền sẵn. Giáo viên tự bấm link của mình thì được báo link còn dùng được không.
+- Ô mã lớp nhận cả link dán vào, đủ 6 ký tự thì hiện tên lớp và giáo viên trước khi vào.
+- Giáo viên duyệt ở đầu Tổng quan và đầu `/classes`: một lớp thì bấm nhận luôn, nhiều lớp thì chọn lớp.
+- Học sinh thấy yêu cầu đang chờ ở `/classes`, rút lại được. Bị từ chối thì được gợi ý xin link hoặc mã.
+
+## 6d. Kiểm tra nhanh (việc 7.85)
+
+Góp ý của giáo viên: gửi link mà học sinh phải tạo tài khoản thì quá chậm để kiểm tra đầu giờ.
+
+| Câu hỏi                   | Chọn                                                          | Vì sao                                                                                 |
+| ------------------------- | ------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| Tổng hợp hay từng kỹ năng | Mặc định tổng hợp Trắc nghiệm, Gõ từ, Nghe viết, Điền vào câu | Một em có thể nhận ra nghĩa mà không viết được; bỏ chọn còn một kỹ năng là kiểm tra lẻ |
+| Có Luyện nói, Viết câu    | Không                                                         | Lớp ồn, cần micro; Viết câu tốn lượt AI                                                |
+| Mỗi từ hỏi mấy lần        | Một lần, chia đều kỹ năng                                     | Bài ngắn, câu sau không lộ đáp án câu trước                                            |
+| Đề mỗi em                 | Cùng câu hỏi, khác thứ tự câu và lựa chọn                     | Công bằng khi so điểm, khó nhìn bài                                                    |
+| Nhận ra học sinh          | Tên tự điền, không trùng trong phòng                          | Không cần tài khoản; điền nhầm thì giáo viên xoá lượt làm                              |
+
+- Giáo viên mở ở trang bộ từ (cả bộ riêng tư) hoặc `/classes/quizzes`, rồi chiếu QR, gửi link `/quiz/<mã>` hoặc đọc mã để nhập ở `/quiz`.
+- Trang phòng tự cập nhật: ai đang làm, điểm từng em, câu sai, tỉ lệ đúng theo kỹ năng, từ nhiều em sai. Sau 30 phút không có ai vào hay nộp thì ngừng tự cập nhật để database được ngủ.
+- Em đã đăng nhập được điền sẵn tên tài khoản và sửa được, vì tên hiển thị có thể là biệt danh. Bài được lưu vào tài khoản, xem lại ở khung "Bài kiểm tra đã làm" trang Lớp học (việc 7.86). Bạn khác làm tiếp trên cùng máy thì không điền tên và không lưu. Khách chỉ xem lại bằng link phòng trên cùng máy.
+- Tắt "Cho xem đáp án ngay" thì học sinh chỉ thấy điểm, đáp án hiện khi phòng đóng, để em nộp sớm không chỉ bài cho em đang làm.
+- Không bắt buộc gán phòng cho lớp, vì cần mở được trong vài giây và dùng cho lớp chưa có trên app. Giáo viên ghi lớp vào tên bài.
+- Học sinh tải lại trang hoặc rớt mạng thì làm tiếp trên máy đó. Hết giờ bài tự nộp.
+- Không chống được em mở tab khác tra từ hoặc điền tên bạn, nên dùng để kiểm tra nhanh tại lớp, không thay bài thi.
 
 ## 7. Cách test chung
 

@@ -1,27 +1,40 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ADMIN_USER_SORTS,
   adminUserQuerySchema,
-  lockUserSchema,
   roleSchema,
   type AdminUser,
+  type AdminUserList,
   type AdminUserSort,
-  type LockUserDto,
   type Role,
 } from '@vocab/shared';
-import type { Route } from 'next';
+import { type Route } from 'next';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
+import { UserAvatar } from '@/components/common/user-avatar';
+import {
+  BookOpen,
+  Crown,
+  GraduationCap,
+  Lock,
+  ShieldCheck,
+  Trash2,
+  Unlock,
+  User,
+} from 'lucide-react';
+import {
+  DataTableCell,
+  DataTableContainer,
+  DataTableHeader,
+  DataTableRow,
+  phoneCell,
+} from '@/components/common/data-table';
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
-import { FormDialog } from '@/components/common/form-dialog';
-import { TextareaField } from '@/components/common/form-field';
 import {
   ListFilter,
   ListNoMatch,
@@ -30,23 +43,33 @@ import {
   ListToolbar,
 } from '@/components/common/list-panel';
 import { LoadingState } from '@/components/common/loading-state';
-import { Button } from '@/components/ui/button';
+import {
+  afterMenuCloses,
+  MenuItem,
+  MenuLabel,
+  MenuRadioGroup,
+  MenuRadioItem,
+  MenuSeparator,
+} from '@/components/ui/menu';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formErrorMessage } from '@/lib/form-errors';
 import { HttpError } from '@/lib/http';
+import { subscribeRealtime } from '@/lib/realtime';
 import { cn } from '@/lib/utils';
 import {
   adminKeys,
   ADMIN_USERS_PAGE_SIZE,
   listAdminUsers,
-  lockUser,
-  setUserRole,
   unlockUser,
   type AdminUsersView,
 } from '../api';
+import { LockDialog } from './lock-dialog';
+import { ROW_LEAD, RowMenu } from './row-actions';
+import { DeleteUserDialog, RoleChangeDialog } from './user-action-dialogs';
+import { UserActivityDialog, useTimeAgo, type ActivityTab } from './user-activity-dialog';
 
-const STATUS_TABS = [undefined, 'active', 'locked'] as const;
+const STATUS_TABS = [undefined, 'online', 'active', 'locked'] as const;
 
 const isSort = (value: string | null): value is AdminUserSort =>
   ADMIN_USER_SORTS.some((sort) => sort === value);
@@ -79,59 +102,32 @@ function readView(params: URLSearchParams): AdminUsersView {
   };
 }
 
-function LockDialog({
-  user,
-  open,
-  onOpenChange,
-}: {
-  user: AdminUser;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
-  const { t } = useTranslation('admin');
-  const queryClient = useQueryClient();
-  const lock = useMutation({ mutationFn: (dto: LockUserDto) => lockUser(user.id, dto.reason) });
-  const form = useForm<LockUserDto>({
-    resolver: zodResolver(lockUserSchema),
-    defaultValues: { reason: '' },
-  });
-  const close = (next: boolean) => {
-    if (!next) {
-      form.reset();
-      lock.reset();
-    }
-    onOpenChange(next);
-  };
-  const submit = form.handleSubmit(async (dto) => {
-    try {
-      await lock.mutateAsync(dto);
-      await queryClient.invalidateQueries({ queryKey: adminKeys.users });
-      toast.success(t('lock.done', { email: user.email }));
-      close(false);
-    } catch {
-      // Lỗi hiện qua `lock.error`.
-    }
-  });
+const USER_GRID =
+  'minmax(200px, 1.4fr) minmax(140px, 1fr) minmax(130px, 0.9fr) minmax(110px, 0.8fr) 44px';
 
+function RoleBadge({ role }: { role: Role }) {
+  const { t } = useTranslation('admin');
+  if (role === 'ADMIN') {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-sm bg-primary-soft px-2.5 py-1 text-tiny font-medium text-primary whitespace-nowrap w-fit">
+        <ShieldCheck aria-hidden className="size-3.5 shrink-0" />
+        {t(`roles.${role}`)}
+      </span>
+    );
+  }
+  if (role === 'TEACHER') {
+    return (
+      <span className="inline-flex items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-1 text-tiny font-medium text-success whitespace-nowrap w-fit">
+        <GraduationCap aria-hidden className="size-3.5 shrink-0" />
+        {t(`roles.${role}`)}
+      </span>
+    );
+  }
   return (
-    <FormDialog
-      open={open}
-      onOpenChange={close}
-      title={t('lock.title', { email: user.email })}
-      description={t('lock.description')}
-      submitLabel={t('lock.submit')}
-      pending={lock.isPending}
-      error={lock.error ? formErrorMessage(lock.error) : null}
-      dirty={form.formState.isDirty}
-      onSubmit={(event) => void submit(event)}
-    >
-      <TextareaField
-        label={t('lock.reason')}
-        rows={2}
-        error={form.formState.errors.reason?.message}
-        {...form.register('reason')}
-      />
-    </FormDialog>
+    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-bg px-2.5 py-1 text-tiny font-medium text-text-muted whitespace-nowrap w-fit">
+      <User aria-hidden className="size-3.5 shrink-0" />
+      {t(`roles.${role}`)}
+    </span>
   );
 }
 
@@ -139,6 +135,8 @@ function UserRow({ user }: { user: AdminUser }) {
   const { t } = useTranslation('admin');
   const queryClient = useQueryClient();
   const [locking, setLocking] = useState(false);
+  const [activityTab, setActivityTab] = useState<ActivityTab | null>(null);
+  const ago = useTimeAgo();
   const unlock = useMutation({
     mutationFn: () => unlockUser(user.id),
     onSuccess: async () => {
@@ -147,92 +145,181 @@ function UserRow({ user }: { user: AdminUser }) {
     },
     onError: (error) => toast.error(formErrorMessage(error)),
   });
-  const changeRole = useMutation({
-    mutationFn: (role: Role) => setUserRole(user.id, role),
-    onSuccess: async (updated) => {
-      await queryClient.invalidateQueries({ queryKey: adminKeys.users });
-      toast.success(t('roleChanged', { email: updated.email, role: t(`roles.${updated.role}`) }));
-    },
-    onError: (error) => toast.error(formErrorMessage(error)),
-  });
-  const initial = user.displayName.trim().charAt(0).toLocaleUpperCase('vi') || '?';
+  // Vai trò đang chờ xác nhận; đổi chỉ gửi đi sau khi bấm xác nhận trong hộp thoại.
+  const [pendingRole, setPendingRole] = useState<Role | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const locked = user.lockedAt !== null;
 
+  const presence = user.isOnline
+    ? t('users.online')
+    : user.lastActiveAt
+      ? t('users.offlineAgo', { ago: ago(user.lastActiveAt) })
+      : t('users.offline');
+
   return (
-    <li className="flex flex-wrap items-center gap-x-4 gap-y-3 border-b border-border py-3 last:border-b-0 sm:px-2">
-      <span
-        aria-hidden
-        className={cn(
-          'flex size-11 shrink-0 items-center justify-center rounded-full font-semibold',
-          locked ? 'bg-danger-soft text-danger' : 'bg-primary-soft text-primary',
-        )}
-      >
-        {initial}
-      </span>
-      <div className="flex min-w-0 flex-1 basis-48 flex-col gap-0.5">
-        <p className="font-semibold wrap-anywhere">{user.displayName}</p>
-        <p className="text-small break-all text-text-muted">{user.email}</p>
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-small">
+    <DataTableRow gridTemplateColumns={USER_GRID} className="relative">
+      {/* Cột 1: Người dùng (Avatar + Tên + Email + Chỉ báo online) */}
+      <DataTableCell phone={ROW_LEAD} className="flex items-center gap-3">
+        <div className="relative shrink-0">
+          <UserAvatar
+            name={user.displayName}
+            src={user.avatarUrl}
+            className={cn(
+              'size-10',
+              locked ? 'bg-danger-soft text-danger' : 'bg-primary-soft text-primary',
+            )}
+          />
+          <span
+            aria-hidden
+            title={presence}
+            className={cn(
+              'absolute bottom-0 right-0 size-3 rounded-full border-2 border-surface',
+              user.isOnline ? 'bg-success' : 'bg-border/90',
+            )}
+          />
+        </div>
+        <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+          <p className="font-semibold text-text truncate block" title={user.displayName}>
+            {user.displayName}
+          </p>
+          <p className="text-small text-text-muted truncate block" title={user.email}>
+            {user.email}
+          </p>
+        </div>
+      </DataTableCell>
+
+      {/* Cột 2: Trạng thái (Hoạt động/Khoá + Online/Offline). Điện thoại tách ra: online nằm bên
+          phải vai trò, bị khoá thì thêm một hàng lý do, đang hoạt động thì không cần nhắc. */}
+      <DataTableCell className="flex flex-col gap-1 max-lg:contents">
+        <div className="flex flex-wrap items-center gap-1.5 max-lg:contents">
           <span
             className={cn(
-              'inline-flex items-center gap-1.5 rounded-sm px-2 font-medium',
-              locked ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success',
+              'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-tiny font-medium w-fit whitespace-nowrap',
+              locked && !user.lockReason ? phoneCell({ last: true }) : 'max-lg:hidden',
+              locked ? 'bg-danger-soft text-danger' : 'border border-border bg-bg text-text',
             )}
           >
             <span aria-hidden className="size-1.5 rounded-full bg-current" />
             {locked ? t('locked') : t('active')}
           </span>
-          {locked && user.lockReason ? (
-            <span className="text-text-muted wrap-anywhere">
-              {t('lockedReason', { reason: user.lockReason })}
+          <button
+            type="button"
+            onClick={() => setActivityTab('activity')}
+            aria-label={`${presence}. ${t('users.openActivity', { name: user.displayName })}`}
+            className={cn(
+              'glass-button-ghost relative inline-flex w-fit cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-tiny font-medium',
+              'after:absolute after:-inset-x-1 after:-inset-y-3 after:content-[""]',
+              phoneCell({ span: 7, end: true, last: true }),
+              // Chưa online thì không có nền, bù phần đệm để chữ chạm mép phải như các dòng khác.
+              !user.isOnline && 'max-lg:-mr-2',
+              user.isOnline ? 'bg-success-soft text-success' : 'text-text-muted hover:text-text',
+            )}
+          >
+            <span
+              aria-hidden
+              className={cn(
+                'size-1.5 rounded-full',
+                user.isOnline ? 'bg-success' : 'bg-text-muted/60',
+              )}
+            />
+            {presence}
+          </button>
+        </div>
+        {locked && user.lockReason ? (
+          <span
+            className={cn(
+              'block truncate text-tiny text-danger max-lg:order-2 max-lg:whitespace-normal',
+              phoneCell(),
+            )}
+            title={user.lockReason}
+          >
+            {t('lockedReason', { reason: user.lockReason })}
+          </span>
+        ) : null}
+      </DataTableCell>
+
+      {/* Cột 3: Bộ từ học gần đây. Điện thoại xem trong hộp thoại hoạt động, mở từ nút online. */}
+      <DataTableCell className="max-lg:hidden">
+        {user.recentSets && user.recentSets.length > 0 ? (
+          <button
+            type="button"
+            onClick={() => setActivityTab('sets')}
+            className="glass-button-ghost relative inline-flex cursor-pointer items-center gap-1.5 rounded-full px-2.5 py-1 text-tiny font-medium text-primary after:absolute after:-inset-y-2 after:inset-x-0"
+            title={t('users.recentSetsCount', { count: user.recentSets.length })}
+          >
+            <BookOpen aria-hidden className="size-3.5 shrink-0" />
+            <span className="truncate">
+              {t('users.recentSetsCount', { count: user.recentSets.length })}
             </span>
-          ) : null}
-        </p>
-      </div>
-      <div className="flex w-full items-center gap-2 sm:w-auto">
-        <div className="min-w-0 flex-1 sm:w-40 sm:flex-none">
-          <Select
-            aria-label={t('roleOf', { email: user.email })}
+          </button>
+        ) : (
+          <span className="text-tiny text-text-muted px-2 py-1 block">—</span>
+        )}
+      </DataTableCell>
+
+      {/* Cột 4: Vai trò (Badge trực quan) */}
+      <DataTableCell phone={{ span: 5 }} className="flex flex-wrap items-center gap-1.5">
+        <span className={cn('contents', user.isSuperAdmin && 'max-lg:hidden')}>
+          <RoleBadge role={user.role} />
+        </span>
+        {user.isSuperAdmin ? (
+          <span
+            className="inline-flex items-center gap-1 rounded-full bg-highlight px-2 py-0.5 text-tiny font-semibold text-highlight-fg"
+            title={t('superAdminHint')}
+          >
+            <Crown aria-hidden className="size-3.5 shrink-0" />
+            {t('superAdmin')}
+          </span>
+        ) : null}
+      </DataTableCell>
+
+      {/* Cột 5: đổi vai trò, khoá, xoá gộp trong một menu. Super admin không có thao tác. */}
+      {user.isSuperAdmin ? null : (
+        <RowMenu label={t('users.actionsOf', { email: user.email })} busy={unlock.isPending}>
+          <MenuLabel>{t('users.changeRole')}</MenuLabel>
+          <MenuRadioGroup
             value={user.role}
-            disabled={changeRole.isPending}
-            onChange={(event) => {
-              const role = roleSchema.safeParse(event.target.value);
-              if (role.success && role.data !== user.role) changeRole.mutate(role.data);
+            onValueChange={(value) => {
+              const role = roleSchema.safeParse(value);
+              if (role.success && role.data !== user.role) {
+                afterMenuCloses(() => setPendingRole(role.data))();
+              }
             }}
           >
             {roleSchema.options.map((role) => (
-              <option key={role} value={role}>
+              <MenuRadioItem key={role} value={role}>
                 {t(`roles.${role}`)}
-              </option>
+              </MenuRadioItem>
             ))}
-          </Select>
-        </div>
-        {/* Không khoá tài khoản quản trị từ đây, nên ADMIN cũng không tự khoá mình. Giữ chỗ để các cột thẳng hàng. */}
-        <div className="w-28 shrink-0">
+          </MenuRadioGroup>
+          <MenuSeparator />
           {user.role === 'ADMIN' ? null : locked ? (
-            <Button
-              variant="secondary"
-              className="w-full"
-              loading={unlock.isPending}
-              aria-label={t('unlockLabel', { email: user.email })}
-              onClick={() => unlock.mutate()}
-            >
+            <MenuItem onSelect={() => unlock.mutate()}>
+              <Unlock aria-hidden className="size-5 text-success" />
               {t('unlock')}
-            </Button>
+            </MenuItem>
           ) : (
-            <Button
-              variant="secondary"
-              className="w-full"
-              aria-label={t('lockLabel', { email: user.email })}
-              onClick={() => setLocking(true)}
-            >
-              {t('lock.button')}
-            </Button>
+            <MenuItem onSelect={afterMenuCloses(() => setLocking(true))}>
+              <Lock aria-hidden className="size-5 text-text-muted" />
+              {t('lock.submit')}
+            </MenuItem>
           )}
-        </div>
-      </div>
+          <MenuItem danger onSelect={afterMenuCloses(() => setDeleting(true))}>
+            <Trash2 aria-hidden className="size-5" />
+            {t('remove.submit')}
+          </MenuItem>
+        </RowMenu>
+      )}
+      <UserActivityDialog user={user} tab={activityTab} onTabChange={setActivityTab} />
       <LockDialog user={user} open={locking && !locked} onOpenChange={setLocking} />
-    </li>
+      <RoleChangeDialog user={user} role={pendingRole} onClose={() => setPendingRole(null)} />
+      <DeleteUserDialog
+        key={deleting ? 'open' : 'closed'}
+        user={user}
+        open={deleting}
+        onOpenChange={setDeleting}
+      />
+    </DataTableRow>
   );
 }
 
@@ -247,17 +334,58 @@ export function AdminUsersLoading() {
   );
 }
 
+/** Vị trí `status` trong `adminKeys.userList`. */
+const USERS_KEY_STATUS = 5;
+
+/** Cập nhật online, offline trong danh sách ngay khi server báo qua WebSocket. */
+function useLivePresence() {
+  const queryClient = useQueryClient();
+  useEffect(
+    () =>
+      subscribeRealtime((event) => {
+        if (event.type !== 'presence') return;
+        queryClient.setQueriesData<AdminUserList>({ queryKey: adminKeys.users }, (list) =>
+          list
+            ? {
+                ...list,
+                data: list.data.map((user) =>
+                  user.id === event.userId
+                    ? {
+                        ...user,
+                        isOnline: event.online && user.lockedAt === null,
+                        lastActiveAt: event.lastActiveAt
+                          ? new Date(event.lastActiveAt)
+                          : user.lastActiveAt,
+                      }
+                    : user,
+                ),
+              }
+            : list,
+        );
+        // Lọc "Online" thì người vừa vào phải thêm vào danh sách, người vừa thoát phải bỏ ra,
+        // nên tải lại các trang đang lọc theo trạng thái thay vì chỉ sửa dòng có sẵn.
+        void queryClient.invalidateQueries({
+          queryKey: adminKeys.users,
+          predicate: ({ queryKey }) => queryKey[USERS_KEY_STATUS] === 'online',
+        });
+      }),
+    [queryClient],
+  );
+}
+
 export function AdminUsers() {
   const { t } = useTranslation('admin');
   const router = useRouter();
   const searchParams = useSearchParams();
   const view = readView(new URLSearchParams(searchParams.toString()));
   const go = (patch: Partial<AdminUsersView>) =>
-    router.push(usersHref({ ...view, page: 1, ...patch }));
+    router.push(usersHref({ ...view, page: 1, ...patch }), { scroll: false });
   const users = useQuery({
     queryKey: adminKeys.userList(view),
     queryFn: () => listAdminUsers(view),
+    placeholderData: keepPreviousData,
   });
+  useLivePresence();
 
   if (users.isError && users.error instanceof HttpError && users.error.status === 403) {
     return <EmptyState title={t('users.forbidden')} description={t('users.forbiddenHint')} />;
@@ -286,11 +414,23 @@ export function AdminUsers() {
     );
   } else {
     body = (
-      <ul aria-label={t('users.list')} className="flex flex-col">
-        {users.data.data.map((user) => (
-          <UserRow key={user.id} user={user} />
-        ))}
-      </ul>
+      <DataTableContainer minWidth={980}>
+        <DataTableHeader
+          gridTemplateColumns={USER_GRID}
+          columns={[
+            { label: t('users.thUser') },
+            { label: t('users.thStatus') },
+            { label: t('users.thRecentSets') },
+            { label: t('users.thRole') },
+            { label: <span className="sr-only">{t('users.thAction')}</span> },
+          ]}
+        />
+        <ul aria-label={t('users.list')} className="flex flex-col">
+          {users.data.data.map((user) => (
+            <UserRow key={user.id} user={user} />
+          ))}
+        </ul>
+      </DataTableContainer>
     );
   }
 
@@ -298,9 +438,9 @@ export function AdminUsers() {
     <ListPanel
       title={t('users.list')}
       count={users.data?.meta.total}
+      busy={users.isPlaceholderData}
       toolbar={
         <ListToolbar
-          key={view.q}
           tabs={STATUS_TABS.map((status) => ({
             label: t(`users.status.${status ?? 'all'}`),
             href: usersHref({ ...view, status, page: 1 }),

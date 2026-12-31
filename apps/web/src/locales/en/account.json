@@ -1,7 +1,8 @@
 {
   "title": "Account",
   "menuLabel": "Account: ",
-  "manageUsers": "Manage users",
+  "support": "Help & feedback",
+  "manageUsers": "Management page",
   "loggingOut": "Signing out",
   "logout": "Sign out",
   "name": {
@@ -46,5 +47,33 @@
   "passwordRow": "Password",
   "googleOnly": "Signed in with Google",
   "sessions": "Sessions",
-  "sessionsHint": "Sign out of every device, useful if you forgot to sign out somewhere."
+  "sessionsHint": "Sign out of every device, useful if you forgot to sign out somewhere.",
+  "avatar": {
+    "change": "Change photo",
+    "uploading": "Uploading",
+    "remove": "Remove photo",
+    "saved": "Profile photo updated",
+    "removed": "Profile photo removed",
+    "fromGoogle": "Using your Google photo",
+    "failed": "Couldn't upload the photo. Try again."
+  },
+  "grade": {
+    "label": "Your grade",
+    "hint": "Explore suggests sets that fit this grade.",
+    "none": "Not set",
+    "option": "Grade {{grade}}",
+    "saved": "Saved your grade",
+    "failed": "Couldn't save your grade. Check your connection and try again."
+  },
+  "becomeTeacher": {
+    "cardTitle": "Are you a teacher?",
+    "cardDescription": "Create classes, assign sets and see each student's progress. Free.",
+    "button": "Turn on teacher account",
+    "confirmTitle": "Turn on a teacher account?",
+    "confirmDescription": "For teachers only. You can create classes, assign work and follow student progress. If you are a student, tap Cancel.",
+    "confirm": "I am a teacher",
+    "done": "Teacher account turned on",
+    "section": "Teacher account",
+    "sectionHint": "For teachers who want to create classes, assign sets and follow students."
+  }
 }

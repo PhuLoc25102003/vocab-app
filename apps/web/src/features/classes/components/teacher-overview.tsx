@@ -2,37 +2,46 @@
 
 import { useQuery } from '@tanstack/react-query';
 import type { OverviewAssignment, TeacherOverview as Overview } from '@vocab/shared';
-import { CircleCheck, Plus, Send } from 'lucide-react';
+import {
+  Check,
+  CheckCircle2,
+  CircleCheck,
+  ClipboardList,
+  GraduationCap,
+  Plus,
+  Send,
+  Users,
+} from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useState, type ReactNode } from 'react';
 import { ErrorState } from '@/components/common/error-state';
 import { LoadingState } from '@/components/common/loading-state';
 import { PageHeader } from '@/components/common/page-header';
+import { RowLines } from '@/components/common/row-lines';
+import { StatTile } from '@/components/common/stat-tile';
+import { TrialNotice } from '@/components/common/trial-notice';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
-import { classKeys, getTeacherOverview, listClasses } from '../api';
+import { cn } from '@/lib/utils';
+import { classKeys, getTeacherOverview, listClassOptions } from '../api';
 import { dueText } from './class-work';
-import { formatDateTime } from '../format';
+import { formatDateTime } from '@/lib/format-date';
 import { AssignDialog } from './assign-dialog';
+import { SubmitBar } from './submit-bar';
+import { TeacherJoinRequests } from './join-requests';
+import { TeacherFeedbackCard } from './teacher-feedback-card';
 import { CreateClassDialog } from './teacher-classes';
 import { useTranslation } from 'react-i18next';
 
-function Tile({ label, value, note }: { label: string; value: string; note?: string }) {
-  return (
-    <div className="flex flex-col gap-1 rounded-lg border border-border-strong bg-surface p-4">
-      <dd className="text-h2 tabular-nums">{value}</dd>
-      <dt className="font-medium">{label}</dt>
-      {note ? <dd className="text-small text-text-muted">{note}</dd> : null}
-    </div>
-  );
-}
+/** Tổng quan chỉ cần vài bài nộp mới nhất; chi tiết xem ở trang lớp. */
+const RECENT_VISIBLE = 5;
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
   return (
     <section
       aria-label={title}
-      className="flex flex-col gap-3 rounded-lg border border-border-strong bg-surface p-4 sm:p-5"
+      className="glass-surface flex flex-col gap-3 rounded-xl border border-border p-4 sm:p-5"
     >
       <h2 className="text-h3">{title}</h2>
       {children}
@@ -42,28 +51,6 @@ function Panel({ title, children }: { title: string; children: ReactNode }) {
 
 const resultsHref = ({ classId, assignmentId }: OverviewAssignment) =>
   `/classes/${classId}/assignments/${assignmentId}` as Route;
-
-function SubmitBar({ submitted, memberCount }: { submitted: number; memberCount: number }) {
-  const { t } = useTranslation('classes');
-  const value = memberCount ? Math.round((submitted * 100) / memberCount) : 0;
-  return (
-    <span className="flex items-center gap-2">
-      <span
-        role="meter"
-        aria-label={t('overview.submitted')}
-        aria-valuemin={0}
-        aria-valuemax={memberCount}
-        aria-valuenow={submitted}
-        className="h-1.5 w-20 overflow-hidden rounded-full bg-border"
-      >
-        <span className="block h-full bg-primary" style={{ width: `${value}%` }} />
-      </span>
-      <span className="text-small tabular-nums">
-        {submitted}/{memberCount}
-      </span>
-    </span>
-  );
-}
 
 function Attention({ attention }: { attention: Overview['attention'] }) {
   const { t } = useTranslation('classes');
@@ -80,66 +67,147 @@ function Attention({ attention }: { attention: Overview['attention'] }) {
     <ul className="flex flex-col">
       {lowSubmissions.map((item) => (
         <li key={item.assignmentId} className="border-b border-border py-2 last:border-b-0">
-          <Link href={resultsHref(item)} className="flex min-h-11 flex-col justify-center">
-            <span className="font-medium wrap-anywhere text-primary">
-              {item.setTitle} · {item.className}
-            </span>
-            <span className="text-small text-text-muted">
-              {t('overview.lowSubmissions', {
-                due: dueText(item.dueAt, undefined, t),
-                submitted: item.submitted,
-                total: item.memberCount,
-              })}
-            </span>
+          <Link href={resultsHref(item)} className="flex min-h-11 items-center">
+            <RowLines
+              title={<span className="font-medium text-primary">{item.setTitle}</span>}
+              value={
+                <span className="text-small tabular-nums">
+                  {t('overview.lowSubmissions', {
+                    submitted: item.submitted,
+                    total: item.memberCount,
+                  })}
+                </span>
+              }
+              meta={item.className}
+              metaEnd={dueText(item.dueAt, undefined, t)}
+            />
           </Link>
         </li>
       ))}
       {missedStreaks.map((item) => (
         <li
           key={`${item.classId}:${item.userId}`}
-          className="flex min-h-11 flex-col justify-center border-b border-border py-2 last:border-b-0"
+          className="border-b border-border py-2 last:border-b-0"
         >
           <Link
             href={`/classes/${item.classId}/members/${item.userId}` as Route}
-            className="inline-flex min-h-11 items-center font-medium wrap-anywhere text-primary"
+            className="flex min-h-11 items-center"
           >
-            {item.displayName}
+            <RowLines
+              title={<span className="font-medium text-primary">{item.displayName}</span>}
+              value={
+                <span className="text-small text-danger">
+                  {t('overview.missedStreak', { count: item.missed })}
+                </span>
+              }
+              meta={item.className}
+            />
           </Link>
-          <span className="text-small text-danger">
-            {t('overview.missedStreak', { count: item.missed, className: item.className })}
-          </span>
         </li>
       ))}
     </ul>
   );
 }
 
-function EmptyClasses({ onCreate }: { onCreate: () => void }) {
+interface StartProgress {
+  classCount: number;
+  studentCount: number;
+  openAssignmentCount: number;
+}
+
+/** Ba bước bắt đầu đã xong chưa: tạo lớp, có học sinh vào lớp, có bài đang giao. */
+export function startSteps({ classCount, studentCount, openAssignmentCount }: StartProgress) {
+  return [classCount > 0, studentCount > 0, openAssignmentCount > 0] as const;
+}
+
+/**
+ * Ba bước bắt đầu có dấu tích, hiện tới khi xong cả ba. Mỗi bước chưa xong có một nút làm ngay;
+ * chỉ bước đầu tiên chưa xong được nhấn mạnh để giáo viên biết làm gì tiếp.
+ */
+function GettingStarted({
+  progress,
+  inviteHref,
+  onCreate,
+  onAssign,
+}: {
+  progress: StartProgress;
+  /** Hộp mời của lớp đầu tiên, chưa có lớp thì về danh sách lớp. */
+  inviteHref: Route;
+  onCreate: () => void;
+  onAssign: () => void;
+}) {
   const { t } = useTranslation('classes');
-  const steps = [t('overview.step1'), t('overview.step2'), t('overview.step3')];
+  const done = startSteps(progress);
+  const next = done.indexOf(false);
+  const steps: { label: string; action: ReactNode }[] = [
+    {
+      label: t('overview.step1'),
+      action: (
+        <Button variant={next === 0 ? 'primary' : 'secondary'} onClick={onCreate}>
+          <Plus aria-hidden className="size-4" />
+          {t('overview.createFirst')}
+        </Button>
+      ),
+    },
+    {
+      label: t('overview.step2'),
+      action: (
+        <Button asChild variant={next === 1 ? 'primary' : 'secondary'}>
+          <Link href={inviteHref}>
+            <Users aria-hidden className="size-4" />
+            {t('overview.seeCode')}
+          </Link>
+        </Button>
+      ),
+    },
+    {
+      label: t('overview.step3'),
+      action: (
+        <Button variant={next === 2 ? 'primary' : 'secondary'} onClick={onAssign}>
+          <Send aria-hidden className="size-4" />
+          {t('overview.assignFirst')}
+        </Button>
+      ),
+    },
+  ];
   return (
     <section
-      aria-label={t('overview.startLabel')}
-      className="flex flex-col gap-4 rounded-lg border border-border-strong bg-surface p-6"
+      aria-labelledby="start-heading"
+      className="glass-surface flex flex-col gap-4 rounded-xl border border-border p-4 sm:p-6"
     >
-      <h2 className="text-h2">{t('overview.startTitle')}</h2>
-      <ol className="flex flex-col gap-3">
+      <h2 id="start-heading" className="text-h3 font-semibold text-text">
+        {t('overview.startTitle')}
+      </h2>
+      <ol className="flex flex-col divide-y divide-border">
         {steps.map((step, index) => (
-          <li key={step} className="flex items-start gap-3">
-            <span
-              aria-hidden
-              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft font-semibold text-primary tabular-nums"
-            >
-              {index + 1}
-            </span>
-            <span className="pt-1">{step}</span>
+          <li
+            key={step.label}
+            className="flex flex-col gap-3 py-3 first:pt-0 last:pb-0 sm:flex-row sm:items-center"
+          >
+            <div className="flex min-w-0 flex-1 items-start gap-3">
+              {done[index] ? (
+                <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-success-soft text-success">
+                  <Check aria-hidden className="size-4" />
+                  <span className="sr-only">{t('overview.stepDone')}</span>
+                </span>
+              ) : (
+                <span
+                  aria-hidden
+                  className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary-soft font-semibold text-primary tabular-nums"
+                >
+                  {index + 1}
+                </span>
+              )}
+              <span className={cn('pt-1', done[index] && 'text-text-muted line-through')}>
+                {step.label}
+              </span>
+            </div>
+            {done[index] || (index > 0 && !done[0]) ? null : (
+              <div className="shrink-0 pl-11 sm:pl-0">{step.action}</div>
+            )}
           </li>
         ))}
       </ol>
-      <Button className="self-start" onClick={onCreate}>
-        <Plus aria-hidden className="size-4" />
-        {t('overview.createFirst')}
-      </Button>
     </section>
   );
 }
@@ -150,8 +218,8 @@ export function TeacherOverview() {
   const [dialog, setDialog] = useState<'assign' | 'create' | null>(null);
   const overview = useQuery({ queryKey: classKeys.teacherOverview, queryFn: getTeacherOverview });
   const classes = useQuery({
-    queryKey: classKeys.list(false, 1),
-    queryFn: () => listClasses(false, 1),
+    queryKey: classKeys.options,
+    queryFn: listClassOptions,
     enabled: overview.isSuccess && overview.data.classCount > 0,
   });
 
@@ -183,7 +251,6 @@ export function TeacherOverview() {
         onOpenChange={(open) => setDialog(open ? 'create' : null)}
       />
       <AssignDialog
-        classes={classes.data?.data ?? []}
         open={dialog === 'assign'}
         onOpenChange={(open) => setDialog(open ? 'assign' : null)}
       />
@@ -214,11 +281,19 @@ export function TeacherOverview() {
     );
   }
   const data = overview.data;
+  const firstClass = classes.data?.[0];
+  const inviteHref = (firstClass ? `/classes/${firstClass.id}?invite=1` : '/classes') as Route;
   if (noClasses) {
     return (
       <>
         {header}
-        <EmptyClasses onCreate={() => setDialog('create')} />
+        <TrialNotice />
+        <GettingStarted
+          progress={data}
+          inviteHref={inviteHref}
+          onCreate={() => setDialog('create')}
+          onAssign={() => setDialog('assign')}
+        />
         {dialogs}
       </>
     );
@@ -227,27 +302,48 @@ export function TeacherOverview() {
   return (
     <>
       {header}
+      <TeacherJoinRequests />
+      <TrialNotice />
+      {startSteps(data).every(Boolean) ? null : (
+        <GettingStarted
+          progress={data}
+          inviteHref={inviteHref}
+          onCreate={() => setDialog('create')}
+          onAssign={() => setDialog('assign')}
+        />
+      )}
       <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-        <Tile label={t('overview.classes')} value={String(data.classCount)} />
-        <Tile
+        <StatTile
+          label={t('overview.classes')}
+          value={String(data.classCount)}
+          icon={GraduationCap}
+          tone="primary"
+        />
+        <StatTile
           label={t('overview.students')}
           value={String(data.studentCount)}
-          note={
+          hint={
             data.newStudents ? t('overview.newStudents', { count: data.newStudents }) : undefined
           }
+          icon={Users}
+          tone="neutral"
         />
-        <Tile
+        <StatTile
           label={t('overview.open')}
           value={String(data.openAssignmentCount)}
-          note={data.dueSoonCount ? t('overview.dueSoon', { count: data.dueSoonCount }) : undefined}
+          hint={data.dueSoonCount ? t('overview.dueSoon', { count: data.dueSoonCount }) : undefined}
+          icon={ClipboardList}
+          tone="highlight"
         />
-        <Tile
+        <StatTile
           label={t('overview.onTime')}
           value={data.onTimeRate === null ? t('overview.none') : `${data.onTimeRate}%`}
-          note={t('overview.last30')}
+          hint={t('overview.last30')}
+          icon={CheckCircle2}
+          tone="success"
         />
       </dl>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel title={t('overview.attention')}>
           <Attention attention={data.attention} />
         </Panel>
@@ -260,17 +356,16 @@ export function TeacherOverview() {
                 <li key={item.assignmentId} className="border-b border-border last:border-b-0">
                   <Link
                     href={resultsHref(item)}
-                    className="flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 hover:bg-primary-soft sm:px-2"
+                    className="flex min-h-14 items-center py-2 hover:bg-primary-soft sm:-mx-2 sm:px-2"
                   >
-                    <span className="flex min-w-0 flex-col">
-                      <span className="font-medium wrap-anywhere">
-                        {item.setTitle} · {item.className}
-                      </span>
-                      <span className="text-small text-text-muted">
-                        {dueText(item.dueAt, undefined, t)}
-                      </span>
-                    </span>
-                    <SubmitBar submitted={item.submitted} memberCount={item.memberCount} />
+                    <RowLines
+                      title={<span className="font-medium">{item.setTitle}</span>}
+                      value={
+                        <SubmitBar submitted={item.submitted} memberCount={item.memberCount} />
+                      }
+                      meta={item.className}
+                      metaEnd={dueText(item.dueAt, undefined, t)}
+                    />
                   </Link>
                 </li>
               ))}
@@ -283,30 +378,36 @@ export function TeacherOverview() {
           <p className="text-text-muted">{t('overview.noRecent')}</p>
         ) : (
           <ul className="flex flex-col">
-            {data.recentSubmissions.map((item) => (
+            {data.recentSubmissions.slice(0, RECENT_VISIBLE).map((item) => (
+              // Cùng kiểu dòng với "Sắp đến hạn": cả dòng là liên kết, chữ chính trên, phụ dưới.
               <li
                 key={`${item.assignmentId}:${item.userId}`}
-                className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 border-b border-border py-2 text-small last:border-b-0"
+                className="border-b border-border last:border-b-0"
               >
                 <Link
                   href={`/classes/${item.classId}/members/${item.userId}` as Route}
-                  className="inline-flex min-h-11 items-center font-medium text-primary wrap-anywhere"
+                  className="flex min-h-14 items-center py-2 hover:bg-primary-soft sm:-mx-2 sm:px-2"
                 >
-                  {item.displayName}
+                  <RowLines
+                    title={<span className="font-medium">{item.displayName}</span>}
+                    value={
+                      <span className="font-medium tabular-nums">
+                        {item.score === null ? t('overview.submitted') : `${item.score}%`}
+                        {item.late ? (
+                          <span className="text-danger">{t('overview.late')}</span>
+                        ) : null}
+                      </span>
+                    }
+                    meta={`${item.setTitle} · ${item.className}`}
+                    metaEnd={formatDateTime(item.submittedAt)}
+                  />
                 </Link>
-                <span className="min-w-0 wrap-anywhere">
-                  {item.setTitle} · {item.className}
-                </span>
-                <span className="tabular-nums">
-                  {item.score === null ? t('overview.submitted') : `${item.score}%`}
-                  {item.late ? t('overview.late') : ''}
-                </span>
-                <span className="ml-auto text-text-muted">{formatDateTime(item.submittedAt)}</span>
               </li>
             ))}
           </ul>
         )}
       </Panel>
+      <TeacherFeedbackCard studentCount={data.studentCount} />
       {dialogs}
     </>
   );

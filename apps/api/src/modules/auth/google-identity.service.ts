@@ -12,6 +12,18 @@ export interface GoogleIdentity {
   googleId: string;
   email: string;
   displayName: string;
+  /** Ảnh hồ sơ Google, `null` khi không có hoặc không phải địa chỉ https. */
+  googleAvatarUrl: string | null;
+}
+
+const AVATAR_URL_MAX_LENGTH = 2000;
+
+function avatarOf(picture: unknown): string | null {
+  return typeof picture === 'string' &&
+    picture.startsWith('https://') &&
+    picture.length <= AVATAR_URL_MAX_LENGTH
+    ? picture
+    : null;
 }
 
 function unavailableError(): AppError {
@@ -39,15 +51,19 @@ export class GoogleIdentityService {
     this.clientId = config.get('GOOGLE_CLIENT_ID', { infer: true });
   }
 
-  /** Kiểm tra chữ ký, hạn dùng, nơi phát hành và token có được cấp cho app này không. */
-  async verify(credential: string): Promise<GoogleIdentity> {
+  /**
+   * Kiểm tra chữ ký, hạn dùng, nơi phát hành và token có được cấp cho app này không.
+   * Có `nonce` thì token phải mang đúng nonce đó (luồng redirect, chống login CSRF).
+   */
+  async verify(credential: string, nonce?: string): Promise<GoogleIdentity> {
     if (!this.clientId) {
       throw unavailableError();
     }
 
     const payload = await this.readPayload(credential);
     const email = emailSchema.safeParse(payload?.email);
-    if (!payload?.sub || payload.email_verified !== true || !email.success) {
+    const nonceMismatch = nonce !== undefined && payload?.nonce !== nonce;
+    if (!payload?.sub || payload.email_verified !== true || !email.success || nonceMismatch) {
       throw invalidTokenError();
     }
 
@@ -56,6 +72,7 @@ export class GoogleIdentityService {
       googleId: payload.sub,
       email: email.data,
       displayName: name.success ? name.data : email.data.slice(0, email.data.indexOf('@')),
+      googleAvatarUrl: avatarOf(payload.picture),
     };
   }
 

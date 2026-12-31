@@ -43,4 +43,9 @@ describe('WriteMode', () => {
     expect(mode.grade(vietnamese!, reply('tieng viet')).isCorrect).toBe(false);
     expect(mode.grade(vietnamese!, reply('Tiếng Việt')).isCorrect).toBe(true);
   });
+
+  it('carries phonetic for post-check feedback', () => {
+    const [question] = mode.buildQuestions([{ ...cards[0]!, phonetic: '/ɡɪv ʌp/' }], {});
+    expect(question?.phonetic).toBe('/ɡɪv ʌp/');
+  });
 });

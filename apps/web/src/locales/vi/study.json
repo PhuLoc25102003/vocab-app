@@ -10,7 +10,8 @@
   "cloze": {
     "blank": "chỗ trống",
     "input": "Điền từ còn thiếu",
-    "hint": "Gợi ý: {{hint}}"
+    "hint": "Gợi ý: {{hint}}",
+    "imageAlt": "Ảnh minh hoạ"
   },
   "dictation": {
     "unsupported": "Trình duyệt này không đọc được từ",
@@ -45,31 +46,100 @@
     "continue": "Tiếp tục"
   },
   "mcq": {
-    "yourChoice": "Bạn đã chọn"
+    "yourChoice": "Bạn đã chọn",
+    "imageAlt": "Ảnh minh hoạ"
   },
   "speak": {
+    "imageAlt": "Ảnh minh hoạ",
     "unsupported": "Trình duyệt này chưa nhận được giọng nói. Hãy dùng Chrome hoặc Edge, hoặc bỏ qua.",
     "denied": "Bạn chưa cho phép dùng micro. Hãy bật quyền micro cho trang này rồi thử lại.",
-    "noSpeech": "Chưa nghe thấy gì. Hãy nói rõ hơn rồi thử lại.",
-    "failed": "Không nhận được giọng nói. Hãy thử lại.",
+    "unsure": "Máy nghe chưa rõ, nghe thành “{{heard}}”. Nói lại nhé, lần này chưa tính điểm.",
+    "noSpeech": "Chưa nghe thấy gì. Chờ hiện “Đang nghe” rồi đọc to.",
+    "failed": "Không nhận được giọng nói. Kiểm tra mạng rồi thử lại.",
     "sample": "Nghe mẫu",
     "youSaid": "Bạn nói:",
     "stop": "Dừng nghe",
     "start": "Bấm để nói",
     "retry": "Thử lại",
+    "starting": "Đang mở micro, chờ chút…",
     "listening": "Đang nghe… hãy đọc to từ",
     "tapMic": "Bấm micro rồi đọc to từ",
     "tapMicAgain": "Bấm micro để thử lại",
-    "skip": "Bỏ qua"
+    "skip": "Bỏ qua",
+    "unsupportedDialogTitle": "Trình duyệt chưa hỗ trợ Nhận diện giọng nói",
+    "unsupportedDialogDesc": "Trình duyệt hiện tại không hỗ trợ Web Speech Recognition để thu âm giọng nói. Để luyện nói tiếng Anh mượt mà và nhận diện chuẩn xác nhất, bạn vui lòng mở trang web trên các trình duyệt sau:",
+    "browserChrome": "Google Chrome (Khuyên dùng tốt nhất cho Android & Máy tính)",
+    "browserEdge": "Microsoft Edge (Hoạt động rất mượt trên Windows & Mac)",
+    "browserSamsung": "Samsung Internet (Dành cho điện thoại Samsung)",
+    "browserSafari": "Apple Safari (Dành cho iPhone / iPad từ iOS 14.5+)",
+    "tagRecommended": "Khuyên dùng",
+    "tagSmooth": "Rất mượt",
+    "inAppTip": "Mẹo: Nếu bạn mở link từ Zalo hoặc Facebook, hãy bấm dấu ba chấm (...) ở góc trên cùng màn hình và chọn 'Mở bằng trình duyệt' để chuyển sang Chrome hoặc Safari.",
+    "gotIt": "Đã hiểu",
+    "unsupportedBadge": "Trình duyệt chưa hỗ trợ nói - Bấm xem hướng dẫn",
+    "viewSupportedBrowsers": "Xem danh sách trình duyệt được hỗ trợ giọng nói",
+    "feedback": {
+      "title": "Chỗ cần sửa",
+      "sameSound": "Máy ghi là “{{heard}}”, đọc giống “{{expected}}” nên vẫn tính đúng.",
+      "missingFinal": "Thiếu âm cuối “{{part}}”, đừng nuốt âm này.",
+      "wrongFinal": "Âm cuối chưa đúng: cần “{{part}}”, máy nghe ra “{{heard}}”.",
+      "extraFinal": "Thừa “{{heard}}” ở cuối từ.",
+      "extraPlural": "Thừa âm “{{heard}}” ở cuối: từ này không có đuôi số nhiều.",
+      "wrongInitial": "Âm đầu chưa đúng: cần “{{part}}”, máy nghe ra “{{heard}}”.",
+      "wrongMiddle": "Phần giữa từ chưa đúng: cần “{{part}}”, máy nghe ra “{{heard}}”.",
+      "wrongVowel": "Nguyên âm chưa đúng: cần “{{part}}”, máy nghe ra “{{heard}}”. Nghe mẫu chậm rồi thử lại.",
+      "missingMiddle": "Thiếu “{{part}}” ở giữa từ. Nghe mẫu chậm rồi đọc đủ từng âm.",
+      "missingWord": "Thiếu từ “{{word}}”.",
+      "extraWord": "Thừa từ “{{word}}”.",
+      "differentWord": "Máy nghe thành “{{heard}}”. Nghe mẫu chậm rồi đọc lại.",
+      "tips": {
+        "th": "/θ/: đặt đầu lưỡi giữa hai hàm răng rồi thổi hơi ra, đừng đọc thành /t/ hay /s/.",
+        "dh": "/ð/: đầu lưỡi giữa hai hàm răng, thổi hơi và rung cổ họng.",
+        "sh": "/ʃ/: chu môi, đẩy hơi ra như khi bảo im lặng “suỵt”.",
+        "zh": "/ʒ/: giống /ʃ/ nhưng rung cổ họng.",
+        "ch": "/tʃ/: áp lưỡi lên lợi trên rồi bật ra “ch” dứt khoát.",
+        "j": "/dʒ/: giống /tʃ/ nhưng rung cổ họng.",
+        "ng": "/ŋ/: cuống lưỡi chạm vòm miệng mềm, hơi đi qua mũi, như “ng” trong “trong”.",
+        "ks": "/ks/: bật /k/ rồi xì nhẹ /s/ ngay sau.",
+        "t": "/t/: chạm đầu lưỡi sau răng trên rồi bật hơi nhẹ, đừng nuốt âm.",
+        "d": "/d/: như /t/ nhưng rung cổ họng, kết thúc rõ ràng.",
+        "k": "/k/: cuống lưỡi chạm vòm miệng mềm rồi bật hơi.",
+        "g": "/g/: như /k/ nhưng rung cổ họng.",
+        "p": "/p/: mím môi rồi bật hơi mạnh, để tay trước miệng phải thấy hơi.",
+        "b": "/b/: mím môi, rung cổ họng rồi bật ra, gần như không có hơi.",
+        "f": "/f/: răng trên chạm nhẹ môi dưới rồi thổi hơi.",
+        "v": "/v/: răng trên chạm môi dưới, rung cổ họng, đừng đọc thành /f/.",
+        "s": "/s/: xì hơi nhẹ qua kẽ răng như tiếng rắn.",
+        "z": "/z/: như /s/ nhưng rung cổ họng, nghe như tiếng ong.",
+        "l": "/l/: cong đầu lưỡi chạm lợi trên và giữ một chút.",
+        "m": "/m/: mím môi, cho hơi ra đằng mũi.",
+        "n": "/n/: đầu lưỡi chạm lợi trên, cho hơi ra đằng mũi."
+      },
+      "more": "Còn {{count}} chỗ khác"
+    },
+    "noSpeechHelp": "Vẫn chưa nghe thấy. Thử ngắt tai nghe Bluetooth, đóng ứng dụng khác đang dùng micro, hoặc bấm Bỏ qua.",
+    "hearing": "Đang nghe: {{text}}"
   },
   "test": {
     "intro": "Trả lời hết rồi nộp bài. Bài chỉ được chấm sau khi nộp.",
-    "question": "Câu {{number}}.",
+    "question": "Câu {{number}}",
     "chooseFor": "Chọn nghĩa cho câu {{number}}",
     "typeFor": "Nhập từ cho câu {{number}}",
     "blank": "Còn {{count}} câu chưa trả lời. Các câu này sẽ tính là sai nếu bạn vẫn nộp bài.",
     "submitAnyway": "Vẫn nộp bài",
-    "submit": "Nộp bài"
+    "submit": "Nộp bài",
+    "badgeChoice": "Trắc nghiệm",
+    "badgeWrite": "Gõ từ",
+    "answeredCount": "Đã trả lời {{answered}}/{{total}} câu",
+    "inputPlaceholder": "Nhập từ tương ứng…",
+    "jumpTo": "Câu hỏi",
+    "imageAlt": "Ảnh minh hoạ",
+    "allAnswered": "Đã trả lời tất cả các câu!",
+    "badgeDictation": "Nghe viết",
+    "badgeCloze": "Điền vào câu",
+    "dictationPrompt": "Nghe và gõ lại từ",
+    "hint": "Nghĩa: {{hint}}",
+    "listenQuestion": "Nghe câu {{number}}"
   },
   "write": {
     "imageAlt": "Ảnh minh hoạ cho nghĩa"
@@ -79,7 +149,9 @@
     "good": "Làm tốt lắm! Ôn thêm vài thẻ là thuộc hết.",
     "ok": "Khá ổn. Học lại các thẻ sai để nhớ chắc hơn.",
     "start": "Khởi đầu nào cũng cần thời gian. Học lại các thẻ sai nhé.",
-    "backToSet": "Về bộ từ",
+    "backToSet": "Trở về",
+    "return": "Trở về",
+    "backToExplore": "Quay lại Khám phá",
     "done": "Đã xong phiên học",
     "rate": "Tỉ lệ nhớ",
     "score": "Bạn nhớ <0>{{correct}}</0> trên <1>{{total}}</1> thẻ.",
@@ -104,38 +176,55 @@
     "preparing": "Đang chuẩn bị phiên học",
     "saveFailed": "Chưa lưu được kết quả",
     "saveFailedHint": "Đáp án của bạn vẫn còn. Hãy kiểm tra mạng rồi thử lại.",
-    "saving": "Đang lưu kết quả"
+    "saving": "Đang lưu kết quả",
+    "shuffleOn": "Ngẫu nhiên",
+    "shuffleOff": "Thứ tự gốc",
+    "shuffleOnTooltip": "Đang trộn ngẫu nhiên (Mặc định). Bấm để học theo thứ tự từ vựng gốc cho học sinh mới/yếu.",
+    "shuffleOffTooltip": "Đang theo thứ tự gốc (Dành cho học sinh mới/yếu). Bấm để trộn ngẫu nhiên.",
+    "shuffleOnToast": "Đã bật chế độ trộn thẻ ngẫu nhiên",
+    "shuffleOffToast": "Đã chuyển về thứ tự từ vựng gốc",
+    "speechRateNormal": "Bình thường",
+    "speechRateSlow": "Đọc chậm",
+    "speechRateNormalToast": "Tốc độ đọc: 1.0x (Bình thường)",
+    "speechRateSlowToast": "Tốc độ đọc: 0.8x (Chậm)",
+    "speechRateNormalTooltip": "Tốc độ đọc đang là 1.0x (Bấm để chuyển sang đọc chậm 0.8x)",
+    "speechRateSlowTooltip": "Tốc độ đọc đang là 0.8x (Bấm để chuyển về đọc bình thường 1.0x)"
   },
   "chain": {
+    "steps": "Các bước ôn tập",
     "remaining": "Còn <0>{{count}}</0> chế độ ôn với các thẻ này.",
     "mode": "Chế độ tiếp: {{mode}}",
     "skipped": "Bỏ qua {{mode}}: chế độ này chưa dùng được với bộ từ.",
-    "backToReview": "Về Ôn hôm nay"
+    "finished": "Đã hoàn thành tất cả các chế độ ôn tập hôm nay!",
+    "backToReview": "Quay lại Ôn hôm nay"
   },
   "assignment": {
     "progress": "Bài tập lớp <0>{{className}}</0>: <1>{{done}}/{{total}}</1> chế độ đã xong.",
-    "back": "Về bài tập",
-    "backToSubmit": "Về bài tập để nộp"
+    "back": "Quay lại bài tập",
+    "backToSubmit": "Quay lại bài tập để nộp"
   },
   "path": {
     "steps": "Các bước của lộ trình",
     "next": "Bước tiếp: {{step}}",
-    "finished": "Bạn đã đi hết lộ trình: xem thẻ, trắc nghiệm, ghép cặp và luyện viết.",
+    "finished": "Bạn đã đi hết lộ trình, từ xem thẻ đến Mưa từ.",
     "FLASHCARD": "Xem thẻ",
     "MCQ": "Trắc nghiệm",
     "MATCH": "Ghép cặp",
     "WRITE": "Luyện viết",
+    "LEARN": "Học kỹ",
+    "DICTATION": "Nghe viết",
+    "CLOZE": "Điền từ",
+    "SPEAK": "Luyện nói",
+    "SENTENCE": "Đặt câu",
+    "TEST": "Kiểm tra",
+    "WORD_RAIN": "Mưa từ",
+    "progress": "Bước {{step}}/{{total}}: {{mode}}",
     "done": " (xong)"
   },
   "guest": {
-    "note": "Đây là phiên học thử nên tiến độ chưa được lưu.",
-    "login": "Đăng nhập để lưu tiến độ"
-  },
-  "offline": {
-    "study": "Học offline",
-    "note": "Kết quả đã lưu trên máy và sẽ được gửi lên khi có mạng.",
-    "synced": "Đã gửi {{count}} phiên học offline lên máy chủ",
-    "notDownloaded": "Bộ từ chưa được tải về máy"
+    "note": "Kết quả này chưa được lưu. Tạo tài khoản miễn phí để giữ tiến độ và được nhắc ôn đúng lúc.",
+    "login": "Đã có tài khoản",
+    "register": "Tạo tài khoản miễn phí"
   },
   "review": {
     "loading": "Đang tải thẻ cần ôn",
@@ -176,7 +265,20 @@
     "due": "Đến hạn",
     "dueCount": "{{count}} thẻ đến hạn",
     "reviewSet": "Ôn bộ từ {{title}}",
-    "now": "Ôn ngay"
+    "now": "Ôn ngay",
+    "hard": {
+      "title": "Từ hay sai",
+      "description": "Từ bạn vừa trả lời sai hoặc sai nhiều lần được gom ở đây, ôn bằng các chế độ bạn chọn ở ô \"Ôn bằng chế độ\".",
+      "summary": "{{count}} từ hay sai ở {{sets}} bộ, ôn bằng các chế độ bạn chọn ở ô \"Ôn bằng chế độ\".",
+      "loading": "Đang tải từ hay sai",
+      "loadFailed": "Không tải được từ hay sai",
+      "empty": "Chưa có từ hay sai. Từ nào bạn trả lời sai sẽ hiện ở đây để ôn lại.",
+      "badge": "Hay sai",
+      "count": "{{count}} từ hay sai",
+      "review": "Ôn lại",
+      "reviewSet": "Ôn lại từ hay sai của {{title}}",
+      "more": "Đang hiện {{shown}} trên {{total}} bộ có nhiều từ hay sai nhất."
+    }
   },
   "stats": {
     "new": "Mới",
@@ -215,6 +317,257 @@
     "keepStudying": "Học tiếp",
     "masteredRule": "Đúng ở hai ngày khác nhau",
     "hardWords": "Từ hay sai",
-    "wrongCount": "Sai {{count}} lần"
+    "wrongCount": "Sai {{count}} lần",
+    "freezesHeld": "{{count}} thẻ giữ chuỗi",
+    "freezesHint": "Mỗi thứ Hai được thêm 1 thẻ, giữ tối đa 2. Bỏ lỡ 1 ngày thì tự dùng thẻ.",
+    "freezeUsed": "Hôm qua bạn chưa học nên app đã dùng 1 thẻ giữ chuỗi. Chuỗi {{days}} ngày vẫn được giữ.",
+    "frozenDay": "Đã dùng thẻ giữ chuỗi"
+  },
+  "xp": {
+    "title": "Tiến độ XP",
+    "loading": "Đang tải XP",
+    "failed": "Không tải được XP",
+    "level": "Cấp {{level}}",
+    "total": "{{xp}} XP",
+    "todayRing": "{{today}} trên {{goal}} XP hôm nay",
+    "today": "hôm nay",
+    "toNextLevel": "Còn {{xp}} XP để lên cấp {{level}}",
+    "levelBar": "Tiến độ lên cấp {{level}}",
+    "goalLeft": "Còn {{xp}} XP nữa là đạt mục tiêu hôm nay",
+    "goalDone": "Hoàn thành hôm nay 🎉",
+    "firstXp": "Trả lời đúng để nhận XP đầu tiên",
+    "changeGoal": "Mục tiêu và cách tính XP",
+    "earned": "+{{xp}} XP",
+    "levelUp": "Lên cấp {{level}}!",
+    "capReached": "Bạn đã đạt trần 500 XP hôm nay, tiến độ học vẫn được lưu.",
+    "goal": {
+      "title": "Mục tiêu mỗi ngày",
+      "description": "Số XP bạn muốn đạt mỗi ngày. Đạt mục tiêu thì vòng tròn ở Tổng quan chuyển xanh và ngày đó được tính cho huy hiệu \"Đúng hẹn\" (đạt mục tiêu 7 ngày).",
+      "option": "{{xp}} XP",
+      "names": {
+        "50": "Nhẹ nhàng",
+        "100": "Vừa sức",
+        "200": "Chăm chỉ",
+        "300": "Bứt phá"
+      },
+      "saved": "Đã đổi mục tiêu thành {{xp}} XP mỗi ngày",
+      "saveFailed": "Không đổi được mục tiêu, thử lại nhé",
+      "answers": "khoảng {{count}} từ"
+    },
+    "guide": {
+      "title": "Cách tính XP",
+      "perWord": "XP tính theo số từ bạn trả lời đúng: mỗi từ được cộng một lần mỗi ngày học, nhiều hay ít tuỳ độ khó của chế độ.",
+      "recall": "Tự nhớ ra từ (Luyện viết, Nghe viết, Điền từ, Mưa từ, câu gõ từ trong Học kỹ và Kiểm tra): +{{xp}} XP mỗi từ.",
+      "recognition": "Nhận ra đáp án có sẵn (Trắc nghiệm, Ghép cặp, Luyện nói, câu chọn nghĩa trong Học kỹ và Kiểm tra): +{{xp}} XP mỗi từ.",
+      "due": "Từ đang đến hạn ôn: thêm +{{xp}} XP.",
+      "combo": "Cứ đúng liên tiếp {{size}} câu: thưởng +{{xp}} XP nếu câu thứ {{size}} có XP (câu sai làm chuỗi tính lại từ đầu).",
+      "repeat": "Học lại một từ đã có XP trong ngày thì không được thêm, kể cả khi đổi chế độ hay trả lời sai rồi đúng lại. Chỉ khi chuyển sang chế độ khó hơn mới được phần chênh lệch: Trắc nghiệm +{{low}} rồi Luyện viết thêm +{{diff}}, tổng {{high}} XP cho từ đó.",
+      "selfGraded": "Flashcard là bạn tự đánh giá, nên mỗi từ \"Biết rồi\" chỉ được +{{xp}} XP, không có thưởng. Lật rồi bấm ngay (dưới {{seconds}} giây) thì không có XP.",
+      "cap": "Tối đa {{xp}} XP mỗi ngày. Quá mức này bạn vẫn học bình thường, tiến độ thẻ vẫn được lưu.",
+      "example": "Ví dụ: học {{words}} từ bằng Luyện viết, đúng liền cả {{words}}, trong đó 2 từ đến hạn ôn = {{words}} × {{correct}} + 2 × {{due}} + {{combo}} = {{total}} XP. Làm lại các từ đó bằng Trắc nghiệm trong ngày: 0 XP.",
+      "levelTitle": "Cấp độ",
+      "level": "Cấp 1 lên cấp 2 cần {{first}} XP, mỗi cấp sau cần thêm {{step}} XP so với cấp trước (cấp 2 lên 3 cần {{second}} XP, cấp 3 lên 4 cần {{third}} XP...). XP không bao giờ bị trừ.",
+      "goalTitle": "Mục tiêu ngày",
+      "goal": "Mục tiêu là số XP bạn tự đặt cho mỗi ngày học (tính từ 0 giờ). Mục tiêu không đổi cách cộng XP, chỉ giúp bạn giữ nhịp học đều."
+    },
+    "account": {
+      "title": "Cấp độ",
+      "level": "Cấp {{level}}",
+      "total": "Tổng {{xp}} XP",
+      "next": "Còn {{xp}} XP để lên cấp {{level}}"
+    }
+  },
+  "badges": {
+    "title": "Huy hiệu",
+    "description": "Đạt mốc học tập là nhận huy hiệu. Huy hiệu có nhãn Thử thách dành cho người học bền bỉ.",
+    "loading": "Đang tải huy hiệu",
+    "failed": "Không tải được huy hiệu",
+    "count": "Đã có {{earned}} trên {{total}}",
+    "earnedOn": "Nhận ngày {{date}}",
+    "progress": "{{progress}}/{{target}}",
+    "locked": "Chưa đạt",
+    "new": "Huy hiệu mới",
+    "items": {
+      "mastered-100": {
+        "name": "Trăm từ vững",
+        "rule": "Thuộc 100 từ"
+      },
+      "mastered-500": {
+        "name": "Năm trăm từ vững",
+        "rule": "Thuộc 500 từ"
+      },
+      "streak-7": {
+        "name": "Một tuần bền bỉ",
+        "rule": "Học 7 ngày liên tiếp"
+      },
+      "streak-30": {
+        "name": "Tháng không nghỉ",
+        "rule": "Học 30 ngày liên tiếp"
+      },
+      "streak-100": {
+        "name": "Trăm ngày rực lửa",
+        "rule": "Học 100 ngày liên tiếp"
+      },
+      "perfect-test": {
+        "name": "Điểm tuyệt đối",
+        "rule": "Làm đúng hết một bài Kiểm tra"
+      },
+      "perfect-test-10": {
+        "name": "Bất bại",
+        "rule": "Làm đúng hết 10 bài Kiểm tra"
+      },
+      "sets-10": {
+        "name": "Nhà sưu tầm",
+        "rule": "Học xong 10 bộ từ khác nhau"
+      },
+      "goal-7": {
+        "name": "Đúng hẹn",
+        "rule": "Đạt mục tiêu XP trong 7 ngày"
+      },
+      "goal-30": {
+        "name": "Kỷ luật thép",
+        "rule": "Đạt mục tiêu XP trong 30 ngày"
+      },
+      "word-rain-5000": {
+        "name": "Phi công át chủ bài",
+        "rule": "Đạt 5.000 điểm trong một ván Mưa từ"
+      },
+      "night-owl": {
+        "name": "Cú đêm",
+        "rule": "Học trong khoảng 23:00 đến 4:00"
+      }
+    },
+    "hard": "Thử thách",
+    "earned": "Đã đạt",
+    "profileTitle": "Huy hiệu đã có",
+    "profileNone": "Chưa có huy hiệu nào. Học đều là sẽ có!",
+    "viewAll": "Xem tất cả huy hiệu"
+  },
+  "wordRain": {
+    "title": "Mưa từ",
+    "intro": "Nghĩa của từ rơi xuống trên drone địch. Trả lời bằng từ tiếng Anh để chiến đấu cơ bắn hạ trước khi chạm đất.",
+    "styleLabel": "Chọn kiểu chơi",
+    "styleType": "Gõ",
+    "styleTypeHint": "Gõ từ trên bàn phím",
+    "styleSpeak": "Nói",
+    "styleSpeakHint": "Đọc to từ, máy nghe và bắn",
+    "speakUnsupported": "Trình duyệt này chưa nhận dạng được giọng nói. Hãy dùng Chrome hoặc Edge.",
+    "ruleType": "Gõ chữ đầu để khoá mục tiêu gần đất nhất, mỗi chữ đúng bắn một tia laser. Chỉ cần gõ chữ cái, dấu cách và dấu câu tự điền. Backspace để bỏ khoá.",
+    "ruleSpeak": "Đọc to từ của bất kỳ mục tiêu nào, máy bay bắn mục tiêu gần đất nhất có từ đó.",
+    "ruleShields": "Bạn có 3 khiên, mỗi mục tiêu chạm đất mất 1 khiên. Mỗi 3 đợt có một mục tiêu lớn cần trả lời 2 lần.",
+    "ruleCombo": "Đúng liên tiếp để nhân điểm ×2, ×3, ×4.",
+    "rulePause": "Esc hoặc nút tạm dừng để nghỉ, rời tab cũng tự dừng.",
+    "start": "Bắt đầu",
+    "best": "Kỷ lục {{score}}",
+    "tooFewTitle": "Bộ này quá ít thẻ để chơi",
+    "tooFew": "Mưa từ cần bộ có ít nhất {{count}} thẻ.",
+    "hud": "Thông số ván chơi",
+    "score": "Điểm",
+    "combo": "Chuỗi đúng",
+    "waveLabel": "Đợt",
+    "shields": "Còn {{count}} khiên",
+    "pause": "Tạm dừng",
+    "resume": "Chơi tiếp",
+    "paused": "Đang tạm dừng",
+    "aiming": "Đang ngắm: {{prompt}}",
+    "keyboard": "Bàn phím trong game",
+    "deleteKey": "Xoá chữ đã gõ",
+    "useGameKeyboard": "Dùng bàn phím trong game",
+    "useDeviceKeyboard": "Dùng bàn phím máy",
+    "imeHint": "Bộ gõ tiếng Việt có thể nuốt các phím w, s, f, r, x, j. Bàn phím trong game gõ chính xác hơn.",
+    "typeHint": "Gõ ở đây, chữ được bắn ngay khi bạn gõ",
+    "input": "Gõ từ tiếng Anh",
+    "locked": "Đang nhắm: {{prompt}}, {{count}} chữ",
+    "wave": "Đợt {{wave}}",
+    "listening": "Đang nghe… hãy đọc to từ",
+    "micIdle": "Micro đang tắt",
+    "micDenied": "Micro bị chặn.",
+    "micFailed": "Không nghe được giọng nói.",
+    "switchToTyping": "Chuyển sang gõ",
+    "won": "Bạn đã bắn hạ hết!",
+    "over": "Hết khiên rồi",
+    "points": "{{score}} điểm",
+    "newRecord": "Kỷ lục mới!",
+    "summary": "Đợt {{wave}} · chuỗi đúng dài nhất {{combo}} · bắn hạ {{cleared}} từ",
+    "missed": "Từ bị lọt, ôn lại nhé",
+    "seeResults": "Xem kết quả",
+    "playAgain": "Chơi lại"
+  },
+  "weekly": {
+    "title": "Báo cáo tuần",
+    "loading": "Đang tải báo cáo tuần",
+    "loadFailed": "Không tải được báo cáo tuần",
+    "summary": "Tuần này: {{words}} từ · {{xp}} XP · {{days}}/7 ngày học",
+    "summaryEmpty": "Tuần này bạn chưa học. Xem báo cáo các tuần trước.",
+    "summaryFailed": "Xem số liệu học của tuần này và tuần trước.",
+    "thisWeek": "Tuần này",
+    "lastWeek": "Tuần trước",
+    "weekOf": "Tuần",
+    "older": "Xem tuần trước",
+    "newer": "Xem tuần sau",
+    "heroCurrent": "Tuần này bạn đã học",
+    "heroPast": "Tuần này bạn đã học được",
+    "words": "từ",
+    "wordUnit": "từ",
+    "more": "Hơn tuần trước {{count}} {{unit}}",
+    "less": "Kém tuần trước {{count}} {{unit}}",
+    "same": "Bằng tuần trước",
+    "cheer": {
+      "steady": "Bạn học đều lắm, giữ nhịp này nhé!",
+      "accuracy": "Đúng chưa tới 60%: ôn lại từ hay sai bằng Luyện viết sẽ nhớ chắc hơn.",
+      "moreDaysNow": "Còn vài ngày nữa, học thêm hôm nay để tuần này đều hơn nhé.",
+      "moreDays": "Tuần sau thử học mỗi ngày một chút, nhớ lâu hơn học dồn.",
+      "good": "Tuần học tốt, tiếp tục nhé!"
+    },
+    "tiles": {
+      "newWords": "Từ mới",
+      "accuracy": "Trả lời đúng",
+      "xp": "XP",
+      "studyDays": "Ngày có học",
+      "goalDays": "Ngày đạt mục tiêu {{goal}} XP",
+      "minutes": "Phút học"
+    },
+    "chart": "Số câu mỗi ngày",
+    "hardTitle": "Từ cần ôn",
+    "hardNone": "Không có từ hay sai. Tuyệt vời!",
+    "lapses": "sai {{count}} lần",
+    "practise": "Ôn {{count}} từ hay sai",
+    "emptyCurrent": "Tuần này bạn chưa học",
+    "emptyPast": "Tuần này bạn không học",
+    "emptyHint": "Học vài phút mỗi ngày là đủ để báo cáo tuần có số liệu.",
+    "startNow": "Ôn ngay"
+  },
+  "sentence": {
+    "title": "Đặt câu với từ vừa học",
+    "intro": "Viết mỗi từ một câu, ít nhất {{min}} từ. Nộp cả vòng một lần, AI chấm và gợi ý câu sửa.",
+    "label": "Câu của bạn với “{{term}}”",
+    "placeholder": "Ví dụ: My sister has a big ambition.",
+    "words": "{{count}} từ",
+    "submit": "Nộp để chấm",
+    "submitting": "AI đang chấm…",
+    "continue": "Tiếp tục",
+    "summary": "{{passed}}/{{total}} câu đạt",
+    "remaining": "Còn {{count}} lượt AI chấm hôm nay (mỗi lượt tối đa {{size}} câu).",
+    "remainingNone": "Hết lượt AI chấm hôm nay. Câu vẫn được lọc và tính điểm, mai AI chấm ngữ pháp tiếp.",
+    "guestNote": "Đăng nhập để AI chấm ngữ pháp và gợi ý câu sửa. Lúc này chỉ kiểm tra câu có dùng đúng từ.",
+    "error": "Chưa chấm được. Kiểm tra mạng rồi nộp lại.",
+    "corrected": "Câu sửa",
+    "problem": {
+      "empty": "Hãy viết một câu.",
+      "tooShort": "Câu cần ít nhất {{min}} từ.",
+      "tooLong": "Câu dài quá {{max}} ký tự.",
+      "missingWord": "Câu chưa có từ “{{term}}” (được dùng dạng biến đổi như số nhiều, thêm -ed, -ing).",
+      "copiedExample": "Câu trùng câu ví dụ của thẻ. Hãy tự đặt câu khác.",
+      "repeated": "Câu lặp từ quá nhiều. Hãy viết một câu có nghĩa.",
+      "gibberish": "Câu có chữ gõ bừa. Hãy viết câu bằng từ thật.",
+      "duplicate": "Câu này trùng một câu khác trong vòng. Hãy viết câu mới."
+    },
+    "score": {
+      "2": "Tốt",
+      "1": "Đúng nghĩa, cần sửa ngữ pháp",
+      "0": "Dùng từ chưa đúng nghĩa",
+      "filtered": "Chưa đạt yêu cầu",
+      "ungraded": "Đạt bước kiểm tra, chưa chấm ngữ pháp"
+    }
   }
 }

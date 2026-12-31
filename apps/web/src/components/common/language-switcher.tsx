@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import {
   LOCALE_COOKIE,
   LOCALE_COOKIE_MAX_AGE,
+  loadLocale,
   LOCALES,
   type Locale,
   toLocale,
@@ -22,7 +23,10 @@ function useSwitchLocale() {
     if (next === current) return;
     document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=${LOCALE_COOKIE_MAX_AGE}; samesite=lax`;
     document.documentElement.lang = next;
-    void i18n.changeLanguage(next);
+    // Bộ chuỗi tiếng Anh tải khi cần; lỗi mạng thì vẫn đổi, chuỗi thiếu dùng tiếng Việt.
+    void loadLocale(i18n, next)
+      .catch(() => undefined)
+      .then(() => i18n.changeLanguage(next));
     router.refresh();
   };
   return { current, change };
@@ -50,7 +54,10 @@ export function LanguageSettings() {
   const { t } = useTranslation('common');
   const { current, change } = useSwitchLocale();
   return (
-    <section aria-labelledby="language-title" className="flex flex-col gap-3">
+    <section
+      aria-labelledby="language-title"
+      className="glass-surface flex w-full flex-col gap-3 rounded-xl border border-border p-4 sm:p-5"
+    >
       <div className="flex flex-col gap-1">
         <h2 id="language-title" className="text-h3">
           {t('language.label')}
@@ -67,8 +74,8 @@ export function LanguageSettings() {
             lang={locale}
             onClick={() => change(locale)}
             className={cn(
-              'min-h-11 rounded-md border border-border-strong px-4 font-medium transition-colors duration-fast ease-standard hover:bg-primary-soft',
-              current === locale && 'border-primary bg-primary-soft text-primary',
+              'min-h-11 rounded-full px-4 font-medium',
+              current === locale ? 'glass-button-tint' : 'glass-button',
             )}
           >
             {t(`language.names.${locale}`)}

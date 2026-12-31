@@ -15,14 +15,14 @@ describe('HealthService', () => {
 
   it('báo ok khi database trả lời', async () => {
     const service = createService(() => Promise.resolve());
-    await expect(service.check()).resolves.toEqual({ status: 'ok', db: 'up' });
+    await expect(service.checkDatabase()).resolves.toEqual({ status: 'ok', db: 'up' });
   });
 
   it('trả 503 với DB_UNAVAILABLE khi database lỗi', async () => {
     vi.spyOn(Logger.prototype, 'error').mockImplementation(() => undefined);
     const service = createService(() => Promise.reject(new Error('down')));
 
-    const error = await service.check().catch((caught: unknown) => caught);
+    const error = await service.checkDatabase().catch((caught: unknown) => caught);
 
     expect(error).toBeInstanceOf(ServiceUnavailableException);
     expect((error as ServiceUnavailableException).getResponse()).toMatchObject({

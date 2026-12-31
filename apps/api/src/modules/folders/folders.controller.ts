@@ -39,6 +39,12 @@ export class FoldersController {
     return this.folders.listMine(user.id, query);
   }
 
+  @Get('options')
+  @ApiOperation({ summary: 'Danh sách gọn thư mục của tôi để chọn (không phân trang)' })
+  listOptions(@CurrentUser() user: CurrentUserData) {
+    return this.folders.listMyOptions(user.id);
+  }
+
   @Post()
   @ApiOperation({ summary: 'Tạo thư mục' })
   @ApiZodBody(folderInputSchema)

@@ -10,7 +10,7 @@ import { useStudyStore } from '../session.store';
 import { StudyShell } from './study-shell';
 
 vi.mock('../modes/views', () => ({
-  STUDY_ROUND_SIZE: {},
+  preloadStudyView: () => undefined,
   STUDY_VIEWS: {
     FLASHCARD: ({ question, onAnswer }: StudyModeProps) => (
       <button onClick={() => onAnswer({ questionId: question.id, value: 'known', timeMs: 5 })}>
@@ -44,6 +44,8 @@ const started: StartedSession = {
 const result: SessionResult = {
   session: { ...session, finishedAt: '2026-11-19T00:01:00.000Z', correct: 1, total: 2 },
   wrongCardIds: ['c2'],
+  xpEarned: 0,
+  newBadges: [],
 };
 
 function setup(overrides: Partial<StudyBackend> = {}) {
@@ -70,12 +72,17 @@ const answerAll = async () => {
 describe('StudyShell', () => {
   beforeEach(() => {
     window.sessionStorage.clear();
+    window.localStorage.clear();
+    window.localStorage.setItem('vocab.study.shuffle', 'false');
     useStudyStore.setState({
       session: null,
       questions: [],
+      originalQuestions: [],
       position: 0,
+      recorded: -1,
       pending: [],
       result: null,
+      shuffle: false,
     });
   });
 
@@ -177,5 +184,23 @@ describe('StudyShell', () => {
     await userEvent.click(await screen.findByRole('button', { name: 'Thử lại' }));
 
     expect(await screen.findByRole('button', { name: 'Trả lời apple' })).toBeInTheDocument();
+  });
+
+  it('mặc định trộn câu hỏi ngẫu nhiên và có nút chuyển đổi thứ tự gốc', async () => {
+    window.localStorage.clear();
+    useStudyStore.setState({ shuffle: true });
+    setup();
+
+    const shuffleBtn = await screen.findByRole('button', { name: /Ngẫu nhiên|Thứ tự gốc/ });
+    expect(shuffleBtn).toBeInTheDocument();
+    expect(shuffleBtn).toHaveAttribute('aria-label', 'Ngẫu nhiên');
+
+    await userEvent.click(shuffleBtn);
+    expect(await screen.findByRole('button', { name: 'Thứ tự gốc' })).toBeInTheDocument();
+    expect(window.localStorage.getItem('vocab.study.shuffle')).toBe('false');
+
+    await userEvent.click(screen.getByRole('button', { name: 'Thứ tự gốc' }));
+    expect(await screen.findByRole('button', { name: 'Ngẫu nhiên' })).toBeInTheDocument();
+    expect(window.localStorage.getItem('vocab.study.shuffle')).toBe('true');
   });
 });

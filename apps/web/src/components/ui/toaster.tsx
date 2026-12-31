@@ -11,12 +11,12 @@ export function Toaster() {
     <Sonner
       theme={theme}
       position="bottom-center"
-      mobileOffset={{ bottom: '5rem' }}
+      className="max-md:mb-[calc(4.5rem+env(safe-area-inset-bottom))]"
+      mobileOffset={{ bottom: 'calc(5rem + env(safe-area-inset-bottom))' }}
       toastOptions={{
         unstyled: true,
         classNames: {
-          toast:
-            'flex w-full items-center gap-3 rounded-md border border-border-strong bg-surface p-4 text-small',
+          toast: 'glass-overlay flex w-full items-center gap-3 rounded-menu p-4 text-small',
           description: 'text-text-muted',
           success: 'text-success',
           error: 'text-danger',

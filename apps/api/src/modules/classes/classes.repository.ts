@@ -1,3 +1,4 @@
+import { normalizeSearch } from '@vocab/shared';
 import { Injectable } from '@nestjs/common';
 import type { ClassListQuery } from '@vocab/shared';
 import type { Prisma } from '../../generated/prisma/client';
@@ -11,6 +12,7 @@ const CLASS_SELECT = {
   description: true,
   joinCode: true,
   archivedAt: true,
+  leaderboardEnabled: true,
   createdAt: true,
   _count: { select: { members: true } },
 } as const;
@@ -21,6 +23,7 @@ interface ClassRow {
   description: string | null;
   joinCode: string;
   archivedAt: Date | null;
+  leaderboardEnabled: boolean;
   createdAt: Date;
   _count: { members: number };
 }
@@ -39,6 +42,7 @@ export interface ClassChanges {
   description?: string | null;
   archivedAt?: Date | null;
   joinCode?: string;
+  leaderboardEnabled?: boolean;
 }
 
 @Injectable()
@@ -51,7 +55,7 @@ export class ClassesRepository extends BaseRepository {
     const where: Prisma.ClassWhereInput = {
       teacherId,
       archivedAt: query.archived ? { not: null } : null,
-      ...(query.q ? { name: { contains: query.q, mode: 'insensitive' } } : {}),
+      ...(query.q ? { nameSearch: { contains: normalizeSearch(query.q) } } : {}),
     };
     const ORDER: Record<ClassListQuery['sort'], Prisma.ClassOrderByWithRelationInput> = {
       '-createdAt': { createdAt: 'desc' },
@@ -68,6 +72,15 @@ export class ClassesRepository extends BaseRepository {
       this.prisma.class.count({ where }),
     ]);
     return { items: rows.map(toClass), total };
+  }
+
+  /** Toàn bộ lớp đang hoạt động của giáo viên (gọn, không phân trang) để chọn khi giao bài. */
+  findOptionsByTeacher(teacherId: string) {
+    return this.prisma.class.findMany({
+      where: { teacherId, archivedAt: null },
+      select: { id: true, name: true },
+      orderBy: [{ createdAt: 'desc' }, { id: 'asc' }],
+    });
   }
 
   /** Bài giao, học sinh và bài nộp đúng hạn từ `since` để tính số liệu nhanh của các lớp. */

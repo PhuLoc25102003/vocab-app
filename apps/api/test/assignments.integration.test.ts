@@ -73,8 +73,10 @@ describe('giao bài cho lớp', () => {
 
   it('không có hạn thì dueAt là null, danh sách xếp hạn gần nhất lên trước', async () => {
     await assign({ setId: classSetId, mode: 'FLASHCARD' }).expect(201);
-    await assign({ setId: classSetId, mode: 'MCQ', dueAt: '2026-12-05T00:00:00Z' }).expect(201);
-    await assign({ setId: classSetId, mode: 'WRITE', dueAt: '2026-12-01T00:00:00Z' }).expect(201);
+    // Hạn tính từ hiện tại: bài còn hạn và hết hạn xếp khác nhau nên ngày cố định sẽ hỏng khi qua ngày.
+    const inDays = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
+    await assign({ setId: classSetId, mode: 'MCQ', dueAt: inDays(5) }).expect(201);
+    await assign({ setId: classSetId, mode: 'WRITE', dueAt: inDays(1) }).expect(201);
 
     const response = await call('get', `/classes/${classId}/assignments`, teacher.token).expect(
       200,
@@ -133,9 +135,9 @@ describe('giao bài cho lớp', () => {
     const titles = (body: { data: { setTitle: string }[] }) => body.data.map((a) => a.setTitle);
 
     const all = await list('');
-    expect(titles(all)).toEqual(['Unit 1 cũ', 'Unit 2', 'Ôn tập']);
+    expect(titles(all)).toEqual(['Unit 2', 'Ôn tập', 'Unit 1 cũ']);
     expect(all.counts).toEqual({ open: 2, closed: 1, all: 3 });
-    expect(all.data[1]).toMatchObject({ id: soon, submittedCount: 1, memberCount: 2 });
+    expect(all.data[0]).toMatchObject({ id: soon, submittedCount: 1, memberCount: 2 });
 
     expect(titles(await list('status=open'))).toEqual(['Unit 2', 'Ôn tập']);
     const closed = await list('status=closed');
@@ -146,10 +148,17 @@ describe('giao bài cho lớp', () => {
     expect(titles(searched)).toEqual(['Unit 2', 'Unit 1 cũ']);
     expect(searched.counts).toEqual({ open: 1, closed: 1, all: 2 });
     expect(titles(await list('status=bogus&sort=bogus'))).toEqual([
-      'Unit 1 cũ',
       'Unit 2',
       'Ôn tập',
+      'Unit 1 cũ',
     ]);
+
+    // Bài còn hạn trước, rồi bài hết hạn với bài vừa hết hạn đứng đầu, kể cả khi trang vắt qua hai nhóm.
+    await create('Unit 0 cũ hơn', new Date(Date.now() - 5 * day), new Date(Date.now() - 6 * day));
+    expect(titles(await list('limit=3'))).toEqual(['Unit 2', 'Ôn tập', 'Unit 1 cũ']);
+    expect(titles(await list('limit=3&page=2'))).toEqual(['Unit 0 cũ hơn']);
+    expect(titles(await list('limit=1&page=4'))).toEqual(['Unit 0 cũ hơn']);
+    expect(titles(await list('status=closed'))).toEqual(['Unit 1 cũ', 'Unit 0 cũ hơn']);
   });
 
   it('bộ riêng tư cần đồng ý chia sẻ cho lớp, đồng ý thì bộ chuyển sang CLASS', async () => {

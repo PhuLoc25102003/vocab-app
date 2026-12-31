@@ -35,6 +35,10 @@
     "speak": {
       "name": "Speak",
       "description": "Say the term out loud and get it checked."
+    },
+    "word_rain": {
+      "name": "Word rain",
+      "description": "Shoot down falling meanings by typing or saying the word."
     }
   },
   "schedule": {
@@ -70,8 +74,9 @@
     }
   },
   "highlights": {
-    "modes": "9 study modes",
+    "modes": "10 study modes",
     "schedule": "Automatic review schedule",
+    "game": "Word rain game",
     "free": "Free"
   },
   "start": {
@@ -85,12 +90,73 @@
   "hero": {
     "eyebrow": "Vocabulary practice with a review schedule for every card",
     "title": "Review each word right before you forget it.",
-    "description": "{{brand}} helps you learn vocabulary with flashcards, writing, listening, speaking and quizzes, then schedules reviews so you remember for good without cramming.",
-    "explore": "Explore sets"
+    "description": "{{brand}} helps you learn vocabulary with flashcards, writing, listening, speaking, quizzes and a game, then schedules reviews so you remember for longer without cramming.",
+    "explore": "Explore sets",
+    "titleLead": "Review each word",
+    "titleMark": "right before you forget it.",
+    "teachers": "For teachers",
+    "quiz": "Join a quiz"
   },
   "modesSection": {
-    "title": "Nine ways to practise a set",
-    "description": "Switch it up so your brain stays engaged: see, write, listen and speak."
+    "title": "Ten ways to practise a set",
+    "description": "Switch it up so your brain stays engaged: see, write, listen, speak, and even play."
+  },
+  "gameSection": {
+    "title": "Word rain: review like a game",
+    "description": "Meanings fall from the sky. Type or say the right word to shoot them down before they land. Combos multiply your score and every set keeps its own record.",
+    "points": {
+      "type": "An in-game keyboard, no input method trouble",
+      "speak": "Or say the word out loud and it fires",
+      "combo": "Combos up to x4, beat the record for the set"
+    },
+    "preview": "Sample Word rain screen: three meanings falling, the player has typed rem of remember.",
+    "score": "Score",
+    "combo": "Combo",
+    "drops": {
+      "first": "a red fruit",
+      "second": "above the clouds",
+      "third": "a small pet",
+      "fourth": "being friends",
+      "fifth": "a room of books"
+    }
+  },
+  "featuresSection": {
+    "title": "Fun, steady learning every day",
+    "description": "XP, streaks and leaderboards keep the rhythm; teachers assign work and follow the whole class."
+  },
+  "pathSection": {
+    "title": "One button, ten steps",
+    "description": "Press Start studying and the app walks you from first look to recall, then ends with a round of Word rain. Steps a set cannot use yet are skipped."
+  },
+  "features": {
+    "xp": {
+      "title": "XP and levels",
+      "description": "Every right answer earns XP; hit your daily goal to level up.",
+      "level": "Level 7",
+      "gain": "+10 XP"
+    },
+    "streak": {
+      "title": "Daily streak",
+      "description": "Study every day to keep the streak, with a freeze when you miss one.",
+      "days": "5 days in a row"
+    },
+    "badges": {
+      "title": "Badges",
+      "description": "Unlock badges as you reach learning milestones."
+    },
+    "leaderboard": {
+      "title": "Weekly leaderboard",
+      "description": "Compare XP with classmates, reset every week.",
+      "you": "You"
+    },
+    "classes": {
+      "title": "Classes and assignments",
+      "description": "Teachers assign a set with modes and see who finished and how well."
+    },
+    "reminders": {
+      "title": "Daily reminders",
+      "description": "Phone notifications and emails remind you to review right before you forget."
+    }
   },
   "scheduleSection": {
     "title": "A review schedule that follows your memory",
@@ -109,10 +175,87 @@
     "updatedAt": "Last updated: {{date}}",
     "privacy": "Privacy policy",
     "terms": "Terms of use",
-    "nav": "Legal"
+    "nav": "Legal",
+    "toc": "Contents"
   },
   "shell": {
     "login": "Sign in",
-    "myPage": "My page"
+    "myPage": "Open app"
+  },
+  "demo": {
+    "label": "Try a card",
+    "hint": "Tap the card to see its meaning.",
+    "counter": "Card {{current}}/{{total}}",
+    "again": "Not yet",
+    "good": "Got it",
+    "againResult": "This card comes back soon for more practice.",
+    "goodResult": "Next review set for 1 day from now.",
+    "next": "Another card",
+    "words": {
+      "remember": {
+        "meaning": "to keep in mind",
+        "example": "I remember her name."
+      },
+      "library": {
+        "meaning": "a place to borrow books",
+        "example": "The library opens at eight."
+      },
+      "friendship": {
+        "meaning": "being friends",
+        "example": "Their friendship began at school."
+      }
+    }
+  },
+  "modeGroups": {
+    "see": "See and choose",
+    "write": "Write it out",
+    "listen": "Listen and speak",
+    "play": "Test and play"
+  },
+  "journey": {
+    "options": {
+      "o1": "to keep in mind",
+      "o2": "to forget",
+      "o3": "to repeat",
+      "o4": "to return"
+    },
+    "correct": "Pronounced right",
+    "mastered": "Learned"
+  },
+  "teachers": {
+    "metaTitle": "For English teachers",
+    "title": "Assign vocabulary and see who has not studied.",
+    "description": "Create a class, share its code and assign ready-made word sets for grades 6 to 9. Students study on their phones; you see each student’s progress and the words they miss most.",
+    "start": "Create a free class",
+    "try": "Try it as a student",
+    "stepsTitle": "Start in 3 steps",
+    "steps": {
+      "create": {
+        "title": "Create a class",
+        "description": "Create an account, confirm you are a teacher and name your class."
+      },
+      "invite": {
+        "title": "Share the class code",
+        "description": "Post the 6-character code in your group chat. Students enter it to join."
+      },
+      "assign": {
+        "title": "Assign a word set",
+        "description": "Pick a ready-made set or make your own, then choose the study modes and due date."
+      }
+    },
+    "sample": {
+      "title": "Unit 1, due tonight",
+      "note": "Example of a class progress list",
+      "done": "Submitted",
+      "doing": "In progress",
+      "missed": "Not started",
+      "names": {
+        "done": "Minh Anh",
+        "doing": "Gia Huy",
+        "missed": "Bảo Ngọc"
+      }
+    },
+    "student": "Are you a student with a class code?",
+    "studentJoin": "Enter class code"
   }
 }

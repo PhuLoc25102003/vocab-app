@@ -1,10 +1,13 @@
 const GOOGLE_IDENTITY_URL = 'https://accounts.google.com/gsi';
 const DEFAULT_API_URL = 'http://localhost:4000/api/v1';
-const R2_PUBLIC_ORIGIN = 'https://*.r2.dev';
-const R2_UPLOAD_ORIGIN = 'https://*.r2.cloudflarestorage.com';
+/** Kho ảnh Cloudinary: trình duyệt gửi ảnh tới `api`, hiện ảnh từ `res`. */
+const CLOUDINARY_UPLOAD_ORIGIN = 'https://api.cloudinary.com';
+const CLOUDINARY_IMAGE_ORIGIN = 'https://res.cloudinary.com';
 
 interface SecurityHeaderOptions {
   apiUrl?: string;
+  /** `NEXT_PUBLIC_WS_URL`: WebSocket đi thẳng tới API vì Vercel không chuyển tiếp (ADR 0005). */
+  wsUrl?: string;
   isDev: boolean;
 }
 
@@ -12,22 +15,30 @@ interface SecurityHeaderOptions {
  * Trang dùng prerender một phần nên không gắn được nonce vào script của phần tĩnh.
  * Vì vậy `script-src` phải có `'unsafe-inline'`, các nguồn ngoài vẫn bị giới hạn.
  */
-export function buildContentSecurityPolicy({ apiUrl, isDev }: SecurityHeaderOptions): string {
+export function buildContentSecurityPolicy({
+  apiUrl,
+  wsUrl,
+  isDev,
+}: SecurityHeaderOptions): string {
   // Đường dẫn tương đối là API được chuyển tiếp qua chính web, đã nằm trong 'self'.
   const apiOrigin = apiUrl?.startsWith('/') ? '' : new URL(apiUrl || DEFAULT_API_URL).origin;
+  const wsOrigin = wsUrl ? new URL(wsUrl).origin : '';
   const directives = [
     "default-src 'self'",
     `script-src 'self' 'unsafe-inline' ${GOOGLE_IDENTITY_URL}/client${isDev ? " 'unsafe-eval'" : ''}`,
     `style-src 'self' 'unsafe-inline' ${GOOGLE_IDENTITY_URL}/style`,
-    // Ảnh của thẻ nằm ở R2: đọc qua địa chỉ công khai `*.r2.dev`, tải lên bằng URL ký sẵn.
-    `img-src 'self' data: blob: ${R2_PUBLIC_ORIGIN}`,
+    // Ảnh của thẻ nằm ở Cloudinary (`res.cloudinary.com`) hoặc các nguồn ảnh trực tuyến (Unsplash, Pixabay).
+    `img-src 'self' data: blob: ${CLOUDINARY_IMAGE_ORIGIN} https://images.unsplash.com https://pixabay.com https://cdn.pixabay.com https://lh3.googleusercontent.com`,
+    // Âm thanh phát âm tải từ endpoint `/tts` của API (hoặc `blob:`).
+    ['media-src', "'self'", 'blob:', apiOrigin].filter(Boolean).join(' '),
     "font-src 'self'",
     [
       'connect-src',
       "'self'",
       apiOrigin,
+      wsOrigin,
       `${GOOGLE_IDENTITY_URL}/`,
-      R2_UPLOAD_ORIGIN,
+      CLOUDINARY_UPLOAD_ORIGIN,
       isDev ? 'ws:' : '',
     ]
       .filter(Boolean)

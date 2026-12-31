@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { applyFormError } from '@/lib/form-errors';
 import { requestPasswordReset } from '../api';
 import { Trans, useTranslation } from 'react-i18next';
+import { withErrorReveal } from '@/lib/reveal-error';
 
 const FIELDS = ['email'] as const;
 const linkClass =
@@ -66,7 +67,7 @@ export function ForgotPasswordForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4">
+    <form onSubmit={withErrorReveal(onSubmit)} noValidate className="flex flex-col gap-4">
       {formError ? <FormError>{formError}</FormError> : null}
       <FormField
         label="Email"

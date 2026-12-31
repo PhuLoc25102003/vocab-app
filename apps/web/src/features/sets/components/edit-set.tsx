@@ -1,6 +1,6 @@
 'use client';
 
-import type { Card, CardDraft, SetFormValues } from '@vocab/shared';
+import type { Card, CardDraft, SetFormValues, SetTopic } from '@vocab/shared';
 import type { Route } from 'next';
 import { toast } from 'sonner';
 import { LoadingState } from '@/components/common/loading-state';
@@ -44,7 +44,23 @@ export function EditSet({ id }: { id: string }) {
     return <SetLoadFailure error={set.error} onRetry={() => void set.refetch()} />;
   }
 
-  const { title, description, termLang, defLang, visibility, updatedAt, cards } = set.data;
+  const {
+    title,
+    description,
+    coverImageUrl,
+    termLang,
+    defLang,
+    visibility,
+    category,
+    topic,
+    level,
+    grade,
+    gradeMax,
+    series,
+    seriesOrder,
+    updatedAt,
+    cards,
+  } = set.data;
 
   const save = async ({
     description: nextDescription,
@@ -67,9 +83,17 @@ export function EditSet({ id }: { id: string }) {
       defaultValues={{
         title,
         description: description ?? '',
+        coverImageUrl: coverImageUrl ?? null,
         termLang,
         defLang,
         visibility,
+        category: category ?? null,
+        topic: (topic as SetTopic | null | undefined) ?? null,
+        level: level ?? null,
+        grade: grade ?? null,
+        gradeMax: gradeMax ?? null,
+        series: series ?? null,
+        seriesOrder: seriesOrder ?? null,
         cards: cards.length > 0 ? cards.map(toCardDraft) : [EMPTY_CARD],
       }}
       onSubmit={save}

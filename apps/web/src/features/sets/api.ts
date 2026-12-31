@@ -1,19 +1,27 @@
 import {
-  presignedUploadSchema,
-  uploadConfigSchema,
+  aiConfigResponseSchema,
+  aiFillCardsResponseSchema,
+  type AiConfig,
+  type AiFillCardsInput,
+  publicSeriesListSchema,
   publicSetListSchema,
   setDetailResponseSchema,
   setListSchema,
   setResponseSchema,
   type CreateSetInput,
+  type PublicSeriesList,
   type PublicSetList,
+  type SetCategory,
+  type SetTopic,
   type ReplaceCardsDto,
   type SetDetail,
   type SetList,
   type SetSummary,
   type UpdateSetDto,
-  type ImageContentType,
-  type UploadConfig,
+  setLearnersResponseSchema,
+  setTeacherInviteResponseSchema,
+  type SetLearners,
+  type SetTeacherInvite,
 } from '@vocab/shared';
 import { http, type HttpOptions } from '@/lib/http';
 
@@ -24,10 +32,34 @@ export interface SetListParams {
   sort?: string;
   /** Id thư mục, hoặc `none` cho bộ chưa vào thư mục. */
   folderId?: string;
+  visibility?: string;
 }
 
-export interface PublicSetListParams extends SetListParams {
+/** Bộ lọc của trang Khám phá. `series` kèm `ownerId` là mở một sách. */
+export interface ExploreFilters {
+  grade?: number;
+  topic?: SetTopic;
+  category?: SetCategory;
+  series?: string;
+  ownerId?: string;
+}
+
+export interface PublicSetListParams extends SetListParams, ExploreFilters {
   q: string;
+}
+
+export interface PublicSeriesParams {
+  page: number;
+  limit: number;
+  grade?: number;
+}
+
+function toSearch(params: object): URLSearchParams {
+  const query = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined && value !== '') query.set(key, String(value));
+  }
+  return query;
 }
 
 export async function listMySets({
@@ -36,6 +68,7 @@ export async function listMySets({
   q,
   sort,
   folderId,
+  visibility,
 }: SetListParams): Promise<SetList> {
   const query = new URLSearchParams({ page: String(page), limit: String(limit) });
   if (q) {
@@ -47,19 +80,20 @@ export async function listMySets({
   if (folderId) {
     query.set('folderId', folderId);
   }
+  if (visibility) {
+    query.set('visibility', visibility);
+  }
   return setListSchema.parse(await http(`/sets?${query}`));
 }
 
-export async function listPublicSets({
-  page,
-  limit,
-  q,
-}: PublicSetListParams): Promise<PublicSetList> {
-  const query = new URLSearchParams({ page: String(page), limit: String(limit) });
-  if (q) {
-    query.set('q', q);
-  }
-  return publicSetListSchema.parse(await http(`/sets/public?${query}`, { skipAuth: true }));
+export async function listPublicSets(params: PublicSetListParams): Promise<PublicSetList> {
+  const body = await http(`/sets/public?${toSearch(params)}`, { skipAuth: true });
+  return publicSetListSchema.parse(body);
+}
+
+export async function listPublicSeries(params: PublicSeriesParams): Promise<PublicSeriesList> {
+  const body = await http(`/sets/public/series?${toSearch(params)}`, { skipAuth: true });
+  return publicSeriesListSchema.parse(body);
 }
 
 export async function getSet(id: string, options?: HttpOptions): Promise<SetDetail> {
@@ -96,26 +130,31 @@ export async function replaceCards(id: string, input: ReplaceCardsDto): Promise<
   });
 }
 
-export async function getUploadConfig(): Promise<UploadConfig> {
-  const { data } = await http<{ data: unknown }>('/uploads/config');
-  return uploadConfigSchema.parse(data);
+/** Máy chủ có bật "Điền bằng AI" không. */
+export async function getAiConfig(): Promise<AiConfig> {
+  return aiConfigResponseSchema.parse(await http('/ai/config')).data;
 }
 
-/** Xin URL ký sẵn rồi tải ảnh thẳng lên kho ảnh, trả địa chỉ công khai để lưu vào thẻ. */
-export async function uploadCardImage(file: File): Promise<string> {
-  const { data } = await http<{ data: unknown }>('/uploads/presign', {
-    method: 'POST',
-    body: JSON.stringify({ contentType: file.type as ImageContentType, size: file.size }),
-  });
-  const upload = presignedUploadSchema.parse(data);
-  // Kho ảnh ở domain khác API nên gọi thẳng, không gắn access token.
-  const response = await fetch(upload.uploadUrl, {
-    method: 'PUT',
-    headers: upload.headers,
-    body: file,
-  });
-  if (!response.ok) {
-    throw new Error(`Tải ảnh lên thất bại (${response.status})`);
-  }
-  return upload.publicUrl;
+/** AI soạn thẻ từ danh sách từ, cụm từ học sinh gõ. */
+export async function fillCardsWithAi(input: AiFillCardsInput) {
+  return aiFillCardsResponseSchema.parse(
+    await http('/ai/cards', { method: 'POST', body: JSON.stringify(input) }),
+  ).data;
+}
+
+/** Số người đã học bộ từ của tôi, không có tên (chỉ chủ bộ từ gọi được). */
+export async function getSetLearners(id: string): Promise<SetLearners> {
+  const body = await http(`/sets/${encodeURIComponent(id)}/learners`);
+  return setLearnersResponseSchema.parse(body).data;
+}
+
+/** Tên giáo viên chủ bộ từ để mời vào lớp; `null` khi không cần mời. */
+export async function getSetTeacherInvite(id: string): Promise<SetTeacherInvite> {
+  const body = await http(`/sets/${encodeURIComponent(id)}/teacher-invite`);
+  return setTeacherInviteResponseSchema.parse(body).data;
+}
+
+/** Xin vào lớp của giáo viên sở hữu bộ từ. Feature không import lẫn nhau nên khai báo ở đây. */
+export async function requestToJoinTeacher(teacherId: string): Promise<void> {
+  await http('/classes/join-requests', { method: 'POST', body: JSON.stringify({ teacherId }) });
 }

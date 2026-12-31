@@ -1,7 +1,7 @@
 'use client';
 
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   classListQuerySchema,
   type ClassSort,
@@ -11,7 +11,7 @@ import {
   type ClassListItem,
   type CreateClassInput,
 } from '@vocab/shared';
-import { ChevronRight, Copy, Plus, Users } from 'lucide-react';
+import { ChevronRight, ClipboardCheck, Plus, Users } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -31,11 +31,19 @@ import {
   ListPanel,
   ListToolbar,
 } from '@/components/common/list-panel';
+import {
+  DataTableContainer,
+  DataTableHeader,
+  DataTableRow,
+  DataTableCell,
+  ROW_TITLE_CLASS,
+} from '@/components/common/data-table';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formErrorMessage } from '@/lib/form-errors';
-import { classKeys, createClass, listClasses, CLASSES_PAGE_SIZE } from '../api';
+import { cn } from '@/lib/utils';
+import { classKeys, createClass, listClasses, CLASSES_PAGE_SIZE, getClassInvite } from '../api';
 import { useTranslation } from 'react-i18next';
 
 type CreateClassForm = { name: string; description?: string };
@@ -96,7 +104,7 @@ export function CreateClassDialog({
       await queryClient.invalidateQueries({ queryKey: classKeys.all });
       toast.success(t('teacher.created', { name: created.name }));
       close(false);
-      router.push(`/classes/${created.id}` as Route);
+      router.push(`/classes/${created.id}?invite=1` as Route);
     } catch {
       // Lỗi hiện qua `create.error`.
     }
@@ -130,93 +138,86 @@ export function CreateClassDialog({
   );
 }
 
-function CopyCodeButton({ code }: { code: string }) {
-  const { t } = useTranslation('classes');
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(code);
-      toast.success(t('copy.done', { code }));
-    } catch {
-      toast.error(t('copy.failedManual'));
-    }
-  };
-  return (
-    <Button
-      type="button"
-      variant="ghost"
-      size="icon"
-      aria-label={t('copy.label', { code })}
-      onClick={() => void copy()}
-      className="relative z-10"
-    >
-      <Copy aria-hidden className="size-4" />
-    </Button>
-  );
-}
+import { JoinCodeBadge } from './join-code-badge';
+import { TeacherJoinRequests } from './join-requests';
+
+const TEACHER_CLASS_GRID =
+  'minmax(220px, 1.4fr) minmax(110px, 0.8fr) minmax(160px, 1.1fr) minmax(180px, 1.2fr) minmax(130px, 0.8fr)';
 
 /** Thẻ hàng: cả thẻ mở trang lớp, riêng nút sao chép mã nằm trên lớp link. */
 function ClassRow({ item }: { item: ClassListItem }) {
   const { t } = useTranslation('classes');
-  const initial = item.name.trim().charAt(0).toLocaleUpperCase('vi') || '?';
   return (
-    <li className="relative flex flex-wrap items-center gap-x-4 gap-y-2 border-b border-border py-3 transition-colors duration-fast ease-standard last:border-b-0 hover:bg-primary-soft sm:px-2">
-      <span
-        aria-hidden
-        className="flex size-11 shrink-0 items-center justify-center rounded-md bg-primary-soft font-semibold text-primary"
-      >
-        {initial}
-      </span>
-      <span className="flex min-w-0 flex-1 flex-col">
+    <DataTableRow
+      as="li"
+      gridTemplateColumns={TEACHER_CLASS_GRID}
+      className="relative hover:bg-primary-soft"
+    >
+      <DataTableCell phone={{ span: 8 }}>
         <Link
           href={`/classes/${item.id}` as Route}
-          className="flex min-h-11 items-center font-semibold wrap-anywhere after:absolute after:inset-0"
+          className={cn(
+            'flex items-center font-semibold text-text hover:text-primary hover:underline after:absolute after:inset-0',
+            !item.description && 'min-h-11',
+          )}
+          title={item.name}
         >
-          {item.name}
+          <span className={ROW_TITLE_CLASS}>{item.name}</span>
         </Link>
         {item.description ? (
-          <span className="line-clamp-1 text-small text-text-muted">{item.description}</span>
+          <p className="line-clamp-1 text-small text-text-muted">{item.description}</p>
         ) : null}
-      </span>
-      <span className="flex w-full flex-wrap items-center gap-x-4 gap-y-1 text-small text-text-muted sm:w-auto">
-        <span className="flex items-center gap-1 tabular-nums">
-          <Users aria-hidden className="size-4" />
-          {t('teacher.members', { count: item.memberCount })}
-        </span>
-        <span className="tabular-nums">
-          {t('teacher.openCount', { count: item.openAssignmentCount })}
-        </span>
-        <span className="flex min-w-32 items-center gap-2">
-          {item.onTimeRate === null ? (
-            <span>{t('teacher.noClosed')}</span>
-          ) : (
-            <>
-              <span
-                role="meter"
-                aria-label={t('teacher.onTimeMeter')}
-                aria-valuemin={0}
-                aria-valuemax={100}
-                aria-valuenow={item.onTimeRate}
-                className="h-1.5 w-16 overflow-hidden rounded-full bg-border"
-              >
-                <span
-                  className="block h-full bg-primary"
-                  style={{ width: `${item.onTimeRate}%` }}
-                />
-              </span>
-              <span className="tabular-nums">{t('teacher.onTime', { rate: item.onTimeRate })}</span>
-            </>
-          )}
-        </span>
-        <span className="flex items-center">
-          <span className="rounded-sm bg-primary-soft px-2 font-mono tracking-wider text-primary">
-            <span className="sr-only">{t('codeLabel')}</span>
-            {item.joinCode}
-          </span>
-          <CopyCodeButton code={item.joinCode} />
-        </span>
-      </span>
-      <ChevronRight aria-hidden className="hidden size-5 shrink-0 text-text-muted sm:block" />
-    </li>
+      </DataTableCell>
+
+      <DataTableCell
+        phone={{ span: 3 }}
+        className="flex items-center gap-1.5 text-small tabular-nums text-text-muted whitespace-nowrap"
+      >
+        <Users aria-hidden className="size-4 shrink-0 text-text-muted" />
+        <span>{t('teacher.members', { count: item.memberCount })}</span>
+      </DataTableCell>
+
+      <DataTableCell
+        phone={{ span: 3 }}
+        className="text-small tabular-nums text-text-muted whitespace-nowrap"
+      >
+        {t('teacher.openCount', { count: item.openAssignmentCount })}
+      </DataTableCell>
+
+      <DataTableCell
+        phone={{ span: 6, end: true }}
+        className="flex flex-col gap-1 text-small text-text-muted"
+      >
+        {item.onTimeRate === null ? (
+          <span className="truncate">{t('teacher.noClosed')}</span>
+        ) : (
+          <div className="flex items-center gap-2">
+            <span
+              role="meter"
+              aria-label={t('teacher.onTimeMeter')}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={item.onTimeRate}
+              className="h-1.5 w-14 shrink-0 overflow-hidden rounded-full bg-border max-sm:hidden"
+            >
+              <span className="block h-full bg-primary" style={{ width: `${item.onTimeRate}%` }} />
+            </span>
+            <span className="tabular-nums font-medium text-text whitespace-nowrap">
+              {t('teacher.onTime', { rate: item.onTimeRate })}
+            </span>
+          </div>
+        )}
+      </DataTableCell>
+
+      <DataTableCell
+        align="right"
+        phone={{ span: 4, end: true, top: true }}
+        className="items-center gap-2 text-small"
+      >
+        <JoinCodeBadge code={item.joinCode} />
+        <ChevronRight aria-hidden className="size-4 shrink-0 text-text-muted max-lg:hidden" />
+      </DataTableCell>
+    </DataTableRow>
   );
 }
 
@@ -235,11 +236,12 @@ function ClassList({ view }: { view: ClassesView }) {
   const { t } = useTranslation('classes');
   const router = useRouter();
   const go = (patch: Partial<ClassesView>) =>
-    router.push(classesHref({ ...view, page: 1, ...patch }));
+    router.push(classesHref({ ...view, page: 1, ...patch }), { scroll: false });
   const classes = useQuery({
     queryKey: classKeys.list(view.archived, view.page, view.q, view.sort),
     queryFn: () =>
       listClasses(view.archived, view.page, { q: view.q || undefined, sort: view.sort }),
+    placeholderData: keepPreviousData,
   });
   const total = classes.data?.meta.total;
 
@@ -271,14 +273,26 @@ function ClassList({ view }: { view: ClassesView }) {
     }
   } else {
     body = (
-      <ul
-        aria-label={t(view.archived ? 'teacher.archived' : 'teacher.active')}
-        className="flex flex-col"
-      >
-        {classes.data.data.map((item) => (
-          <ClassRow key={item.id} item={item} />
-        ))}
-      </ul>
+      <DataTableContainer minWidth={900}>
+        <DataTableHeader
+          gridTemplateColumns={TEACHER_CLASS_GRID}
+          columns={[
+            { label: t('teacher.colClassName') },
+            { label: t('teacher.colStudents') },
+            { label: t('teacher.colOpenAssignments') },
+            { label: t('teacher.colOnTime') },
+            { label: t('teacher.colJoinCode'), align: 'right' },
+          ]}
+        />
+        <ul
+          aria-label={t(view.archived ? 'teacher.archived' : 'teacher.active')}
+          className="flex flex-col"
+        >
+          {classes.data.data.map((item) => (
+            <ClassRow key={item.id} item={item} />
+          ))}
+        </ul>
+      </DataTableContainer>
     );
   }
 
@@ -286,9 +300,9 @@ function ClassList({ view }: { view: ClassesView }) {
     <ListPanel
       title={t(view.archived ? 'teacher.archived' : 'teacher.active')}
       count={total}
+      busy={classes.isPlaceholderData}
       toolbar={
         <ListToolbar
-          key={view.q}
           tabs={[false, true].map((archived) => ({
             label: t(archived ? 'teacher.archivedTab' : 'teacher.activeTab'),
             href: classesHref({ ...view, archived, page: 1 }),
@@ -328,9 +342,30 @@ function ClassList({ view }: { view: ClassesView }) {
   );
 }
 
+/**
+ * Giáo viên hay tự bấm thử link mời của mình. Tài khoản giáo viên không vào lớp được nên báo link
+ * có dùng được không, thay vì chỉ hiện danh sách lớp.
+ */
+function OwnInviteNotice({ code }: { code: string }) {
+  const { t } = useTranslation('classes');
+  const invite = useQuery({
+    queryKey: classKeys.invite(code),
+    queryFn: () => getClassInvite(code),
+    retry: false,
+  });
+  if (invite.isPending) return null;
+  return (
+    <p role="status" className="rounded-xl border border-border bg-primary-soft p-4">
+      {invite.data ? t('linkCheck.ok', { name: invite.data.className }) : t('linkCheck.failed')}
+    </p>
+  );
+}
+
 export function TeacherClasses() {
   const { t } = useTranslation('classes');
   const searchParams = useSearchParams();
+  const joinParam = searchParams.get('join');
+  const joinCode = joinParam === '1' ? null : joinParam;
   const view: ClassesView = {
     archived: searchParams.get('archived') === '1',
     q: (searchParams.get('q') ?? '').slice(0, LIST_SEARCH_MAX_LENGTH),
@@ -343,15 +378,24 @@ export function TeacherClasses() {
     <>
       <PageHeader
         title={t('page.title')}
-        description={t('teacher.pageDescription')}
         actions={
-          <Button onClick={() => setCreating(true)}>
-            <Plus aria-hidden className="size-4" />
-            {t('teacher.createTitle')}
-          </Button>
+          <>
+            <Button asChild variant="secondary">
+              <Link href="/classes/quizzes">
+                <ClipboardCheck aria-hidden className="size-4" />
+                {t('teacher.quizzes')}
+              </Link>
+            </Button>
+            <Button onClick={() => setCreating(true)}>
+              <Plus aria-hidden className="size-4" />
+              {t('teacher.createTitle')}
+            </Button>
+          </>
         }
       />
       <CreateClassDialog open={creating} onOpenChange={setCreating} />
+      {joinCode ? <OwnInviteNotice code={joinCode} /> : null}
+      <TeacherJoinRequests />
       <ClassList view={view} />
     </>
   );

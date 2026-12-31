@@ -15,6 +15,7 @@ import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   createSetSchema,
   importCardsSchema,
+  publicSeriesQuerySchema,
   publicSetQuerySchema,
   replaceCardsSchema,
   updateSetSchema,
@@ -24,6 +25,7 @@ import {
 import type {
   CreateSetDto,
   ImportCardsDto,
+  PublicSeriesQuery,
   PublicSetQuery,
   ReplaceCardsDto,
   UpdateSetDto,
@@ -34,13 +36,17 @@ import { CurrentUser, OptionalUser } from '../../common/decorators/current-user.
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { OptionalAuth, Public } from '../../common/decorators/public.decorator';
 import { ZodValidationPipe } from '../../common/pipes/zod-validation.pipe';
+import { SetLearnersService } from './set-learners.service';
 import { SetsService } from './sets.service';
 
 @ApiTags('sets')
 @ApiBearerAuth()
 @Controller('sets')
 export class SetsController {
-  constructor(private readonly sets: SetsService) {}
+  constructor(
+    private readonly sets: SetsService,
+    private readonly setLearners: SetLearnersService,
+  ) {}
 
   @Get()
   @ApiOperation({ summary: 'Danh sách bộ từ của tôi' })
@@ -52,11 +58,40 @@ export class SetsController {
   }
 
   // Phải khai báo trước `:id`.
+  @Get('options')
+  @ApiOperation({ summary: 'Danh sách gọn bộ từ của tôi để chọn (không phân trang)' })
+  listMyOptions(@CurrentUser() user: CurrentUserData) {
+    return this.sets.listMyOptions(user.id);
+  }
+
+  // Phải khai báo trước `:id`.
   @Public()
   @Get('public')
   @ApiOperation({ summary: 'Tìm bộ từ công khai' })
   listPublic(@Query(new ZodValidationPipe(publicSetQuerySchema)) query: PublicSetQuery) {
     return this.sets.listPublic(query);
+  }
+
+  @Public()
+  @Get('public/series')
+  @ApiOperation({ summary: 'Danh sách sách và bộ sưu tập công khai' })
+  listPublicSeries(
+    @Query(new ZodValidationPipe(publicSeriesQuerySchema)) query: PublicSeriesQuery,
+  ) {
+    return this.sets.listPublicSeries(query);
+  }
+
+  @Get(':id/learners')
+  @CheckOwnership('set')
+  @ApiOperation({ summary: 'Số người đã học bộ từ, không có tên' })
+  learners(@Param('id') id: string, @CurrentUser() user: CurrentUserData) {
+    return this.setLearners.count(id, user.id);
+  }
+
+  @Get(':id/teacher-invite')
+  @ApiOperation({ summary: 'Lời mời vào lớp của chủ bộ từ, không có mã lớp' })
+  teacherInvite(@Param('id') id: string, @CurrentUser() user: CurrentUserData) {
+    return this.setLearners.invite(id, user.id, user.role);
   }
 
   @OptionalAuth()
@@ -73,7 +108,7 @@ export class SetsController {
     @CurrentUser() user: CurrentUserData,
     @Body(new ZodValidationPipe(createSetSchema)) dto: CreateSetDto,
   ) {
-    return this.sets.create(user.id, dto);
+    return this.sets.create(user, dto);
   }
 
   @Post(':id/duplicate')
@@ -86,8 +121,12 @@ export class SetsController {
   @CheckOwnership('set')
   @ApiOperation({ summary: 'Sửa thông tin bộ từ' })
   @ApiZodBody(updateSetSchema)
-  update(@Param('id') id: string, @Body(new ZodValidationPipe(updateSetSchema)) dto: UpdateSetDto) {
-    return this.sets.update(id, dto);
+  update(
+    @Param('id') id: string,
+    @Body(new ZodValidationPipe(updateSetSchema)) dto: UpdateSetDto,
+    @CurrentUser() user: CurrentUserData,
+  ) {
+    return this.sets.update(id, dto, user);
   }
 
   @Put(':id/cards')

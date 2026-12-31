@@ -88,6 +88,10 @@ export class ClassMembersService {
     return paginated(items, total, query);
   }
 
+  async listJoinedOptions(userId: string) {
+    return ok(await this.members.findJoinedOptions(userId));
+  }
+
   async getMember(classId: string, userId: string) {
     const member = await this.members.findMember(classId, userId);
     if (!member) {

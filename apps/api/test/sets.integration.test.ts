@@ -52,6 +52,23 @@ describe('bộ từ', () => {
   });
 
   describe('POST /sets', () => {
+    it('học sinh không tạo được bộ công khai, giáo viên thì được', async () => {
+      const response = await call('post', '', owner.token)
+        .send({ title: 'Công khai', visibility: 'PUBLIC' })
+        .expect(403);
+      expect(response.body.error).toMatchObject({
+        code: ERROR_CODES.SET_VISIBILITY_FORBIDDEN,
+        details: [expect.objectContaining({ path: 'visibility' })],
+      });
+      expect(await prisma.studySet.count()).toBe(0);
+
+      const teacher = await createUser('teacher@example.com', 'TEACHER');
+      const created = await call('post', '', teacher.token)
+        .send({ title: 'Công khai', visibility: 'PUBLIC' })
+        .expect(201);
+      expect(created.body.data.visibility).toBe('PUBLIC');
+    });
+
     it('tạo bộ từ kèm thẻ đúng thứ tự, chủ là người gọi', async () => {
       const response = await call('post', '', owner.token)
         .send({
@@ -138,9 +155,10 @@ describe('bộ từ', () => {
 
   describe('PATCH /sets/:id', () => {
     it('chủ sửa được và xoá được mô tả', async () => {
-      const { id } = await seedSet(owner.id, 'Cũ', { description: 'Mô tả' });
+      const teacher = await createUser('teacher@example.com', 'TEACHER');
+      const { id } = await seedSet(teacher.id, 'Cũ', { description: 'Mô tả' });
 
-      const response = await call('patch', `/${id}`, owner.token)
+      const response = await call('patch', `/${id}`, teacher.token)
         .send({ title: 'Mới', description: null, visibility: 'PUBLIC' })
         .expect(200);
 
@@ -149,6 +167,52 @@ describe('bộ từ', () => {
         description: null,
         visibility: 'PUBLIC',
       });
+    });
+
+    it('gắn và gỡ nhãn phân loại, từ chối nhãn sai', async () => {
+      const { id } = await seedSet(owner.id);
+      const tags = {
+        category: 'TEXTBOOK',
+        topic: 'school',
+        level: 'MEDIUM',
+        grade: 6,
+        series: 'Tiếng Anh lớp 6',
+        seriesOrder: 1,
+      };
+
+      const tagged = await call('patch', `/${id}`, owner.token).send(tags).expect(200);
+      expect(tagged.body.data).toMatchObject(tags);
+
+      const cleared = await call('patch', `/${id}`, owner.token)
+        .send({ topic: null, series: null, seriesOrder: null })
+        .expect(200);
+      expect(cleared.body.data).toMatchObject({ topic: null, series: null, grade: 6 });
+
+      const invalid = [
+        { topic: 'spaceships' },
+        { grade: 0 },
+        { seriesOrder: 1000 },
+        { category: 'EXAM' },
+        { grade: 4, gradeMax: 2 },
+      ];
+      for (const body of invalid) {
+        await call('patch', `/${id}`, owner.token).send(body).expect(400);
+      }
+    });
+
+    it('học sinh chỉ để bộ riêng tư, vẫn đưa bộ công khai cũ về riêng tư được', async () => {
+      const { id } = await seedSet(owner.id, 'Cũ', { visibility: 'PUBLIC' });
+
+      for (const visibility of ['PUBLIC', 'CLASS']) {
+        const response = await call('patch', `/${id}`, owner.token)
+          .send({ visibility })
+          .expect(403);
+        expect(response.body.error.code).toBe(ERROR_CODES.SET_VISIBILITY_FORBIDDEN);
+      }
+      const privateSet = await call('patch', `/${id}`, owner.token)
+        .send({ visibility: 'PRIVATE' })
+        .expect(200);
+      expect(privateSet.body.data.visibility).toBe('PRIVATE');
     });
 
     it('không đổi được chủ sở hữu', async () => {
@@ -166,6 +230,40 @@ describe('bộ từ', () => {
 
       await call('patch', `/${id}`, other.token).send({ title: 'B' }).expect(403);
       await call('patch', `/${id}`, admin.token).send({ title: 'C' }).expect(200);
+    });
+
+    it('đặt, đổi và gỡ ảnh bìa; từ chối ảnh ngoài nguồn hỗ trợ', async () => {
+      const { id } = await seedSet(owner.id);
+      const cover = 'https://images.unsplash.com/photo-1560806887-1e4cd0b6cbd6?w=800';
+
+      const set = await call('patch', `/${id}`, owner.token)
+        .send({ coverImageUrl: cover })
+        .expect(200);
+      expect(set.body.data.coverImageUrl).toBe(cover);
+      const listed = await call('get', '', owner.token).expect(200);
+      expect(listed.body.data[0].coverImageUrl).toBe(cover);
+
+      const rejected = await call('patch', `/${id}`, owner.token)
+        .send({ coverImageUrl: 'https://evil.example.com/a.png' })
+        .expect(400);
+      expect(rejected.body.error.code).toBe(ERROR_CODES.CARD_IMAGE_INVALID);
+      await call('patch', `/${id}`, other.token).send({ coverImageUrl: cover }).expect(403);
+
+      const removed = await call('patch', `/${id}`, owner.token)
+        .send({ coverImageUrl: null })
+        .expect(200);
+      expect(removed.body.data.coverImageUrl).toBeNull();
+    });
+
+    it('tạo bộ từ kèm ảnh bìa', async () => {
+      const cover = 'https://cdn.pixabay.com/photo/2020/01/01/apple.jpg';
+      const created = await call('post', '', owner.token)
+        .send({ title: 'Trái cây', coverImageUrl: cover })
+        .expect(201);
+      expect(created.body.data.coverImageUrl).toBe(cover);
+      await call('post', '', owner.token)
+        .send({ title: 'Trái cây', coverImageUrl: 'https://evil.example.com/a.png' })
+        .expect(400);
     });
 
     it('trả 400 khi không có thay đổi', async () => {

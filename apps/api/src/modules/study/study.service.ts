@@ -1,16 +1,28 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import {
+  checkSentence,
+  sentenceFeedbackSchema,
+  sentenceKey,
   ERROR_CODES,
   getMode,
+  HARD_WORD_RULES,
+  type HardWordSetList,
   learnLevel,
   isModeAvailable,
+  xpKindOf,
   type Pagination,
+  type GradeSentencesDto,
+  type GradeSentencesResult,
+  type SentenceFeedback,
   type StartSessionDto,
   type SubmitAnswersDto,
 } from '@vocab/shared';
-import { ok, paginated } from '../../common/base/pagination';
+import { ok, paginated, toSkipTake } from '../../common/base/pagination';
 import { AppError } from '../../common/errors/app-error';
 import type { SetViewer } from '../sets/sets.repository';
+import { BadgeService } from '../progress/badge.service';
+import { StreakService } from '../progress/streak.service';
+import { SentenceGraderService } from './sentence-grader.service';
 import { StudyRepository, type GradedAnswer } from './study.repository';
 
 function setNotFound(): AppError {
@@ -51,7 +63,12 @@ function summarize(attempts: { cardId: string; isCorrect: boolean }[]) {
 
 @Injectable()
 export class StudyService {
-  constructor(private readonly study: StudyRepository) {}
+  constructor(
+    private readonly study: StudyRepository,
+    private readonly streak: StreakService,
+    private readonly badges: BadgeService,
+    private readonly grader: SentenceGraderService,
+  ) {}
 
   async start(
     viewer: SetViewer,
@@ -146,7 +163,40 @@ export class StudyService {
     return { ...paginated(items, total, query), summary: { dueCards, nextDueAt } };
   }
 
-  async submitAnswers(id: string, viewer: SetViewer, { answers }: SubmitAnswersDto) {
+  /** Gom từ hay sai theo bộ, bộ nhiều từ hay sai nhất trước. */
+  async listHardWords(viewer: SetViewer, query: Pagination) {
+    const rows = await this.study.findHardWords(viewer);
+    const sets = new Map<string, HardWordSetList['data'][number]>();
+    for (const { cardId, lapses, card } of rows) {
+      let entry = sets.get(card.set.id);
+      if (!entry) {
+        entry = {
+          setId: card.set.id,
+          title: card.set.title,
+          hardCount: 0,
+          cardIds: [],
+          preview: [],
+        };
+        sets.set(card.set.id, entry);
+      }
+      entry.hardCount += 1;
+      if (entry.cardIds.length < HARD_WORD_RULES.sessionMax) entry.cardIds.push(cardId);
+      if (entry.preview.length < HARD_WORD_RULES.previewSize) {
+        entry.preview.push({ term: card.term, lapses });
+      }
+    }
+    const all = [...sets.values()].sort(
+      (a, b) => b.hardCount - a.hardCount || a.title.localeCompare(b.title, 'vi'),
+    );
+    const { skip, take } = toSkipTake(query);
+    return {
+      ...paginated(all.slice(skip, skip + take), all.length, query),
+      summary: { hardCards: rows.length },
+    };
+  }
+
+  /** Phiên còn mở và bộ từ người học còn xem được. */
+  private async openSession(id: string, viewer: SetViewer) {
     const session = await this.study.findSession(id);
     if (!session) {
       throw sessionNotFound();
@@ -162,9 +212,14 @@ export class StudyService {
     if (!set) {
       throw setNotFound();
     }
+    return { session, set };
+  }
 
+  async submitAnswers(id: string, viewer: SetViewer, { answers }: SubmitAnswersDto) {
+    const { session, set } = await this.openSession(id, viewer);
     const strategy = getMode(session.mode);
     const questions = new Map(strategy.buildQuestions(set.cards, {}).map((q) => [q.id, q]));
+    const terms = new Map(set.cards.map(({ id, term }) => [id, term]));
     const graded: GradedAnswer[] = [];
     const results = [];
     // Thẻ có thể bị xoá khi đang học. Bỏ qua để lô đáp án còn lại vẫn được lưu.
@@ -178,10 +233,22 @@ export class StudyService {
           answer: answer.value,
           isCorrect: result.isCorrect,
           timeMs: answer.timeMs,
+          xpKind: xpKindOf({
+            mode: session.mode,
+            cardId: question.cardId,
+            answer: answer.value,
+            term: terms.get(question.cardId) ?? '',
+          }),
         });
       }
     }
 
+    const xpEarned = await this.persist(viewer.id, id, graded);
+    return ok({ results, ignored: answers.length - graded.length, xpEarned });
+  }
+
+  /** Lưu đáp án chưa lưu, cập nhật lịch ôn và chuỗi ngày học, trả XP của lô. */
+  private async persist(userId: string, id: string, graded: GradedAnswer[]): Promise<number> {
     // Trình duyệt có thể gửi lại một lô khi tải lại trang, lịch ôn không được tính hai lần.
     const seen = new Set((await this.study.findAttemptKeys(id)).map(attemptKey));
     const fresh = graded.filter((attempt) => {
@@ -191,18 +258,109 @@ export class StudyService {
       return isNew;
     });
 
+    const now = new Date();
+    const xpEarned = fresh.length > 0 ? await this.study.saveAnswers(userId, id, fresh, now) : 0;
     if (fresh.length > 0) {
-      await this.study.saveAnswers(viewer.id, id, fresh, new Date());
+      // Học hôm nay mà bỏ lỡ hôm qua thì dùng thẻ giữ chuỗi ngay, không chờ mở Tổng quan.
+      await this.streak.refresh(userId, now);
     }
-    return ok({ results, ignored: answers.length - graded.length });
+    return xpEarned;
   }
 
-  async finish(id: string) {
+  /**
+   * Đặt câu: lọc bằng code trước, chỉ câu qua bước lọc mới gửi AI, cả lô trong một lượt. Câu đúng
+   * khi AI cho từ 1 điểm (em đã dùng đúng nghĩa của từ).
+   */
+  async gradeSentences(id: string, viewer: SetViewer, { answers }: GradeSentencesDto) {
+    const { session, set } = await this.openSession(id, viewer);
+    if (session.mode !== 'SENTENCE') {
+      throw new AppError(
+        ERROR_CODES.STUDY_MODE_UNAVAILABLE,
+        'Phiên học này không phải chế độ Đặt câu',
+        HttpStatus.UNPROCESSABLE_ENTITY,
+      );
+    }
+    const cards = new Map(set.cards.map((card) => [card.id, card]));
+    // Câu trùng trong cùng vòng cũng bị loại: mỗi câu chỉ được chấm một lần.
+    const keys = new Set<string>();
+    const checked = answers.flatMap((answer) => {
+      const card = cards.get(answer.questionId);
+      if (!card) return [];
+      const key = sentenceKey(answer.value);
+      let problem = checkSentence(card.term, answer.value, card.example);
+      if (!problem && keys.has(key)) problem = 'duplicate';
+      keys.add(key);
+      return [{ answer, card, key, problem }];
+    });
+    const valid = checked.filter(({ problem }) => problem === null);
+
+    // Nộp lại đúng câu đã được AI chấm thì dùng lại kết quả cũ, không tốn lượt.
+    const previous = new Map<string, SentenceFeedback>();
+    if (valid.length > 0) {
+      const rows = await this.study.findGradedSentences(
+        viewer.id,
+        valid.map(({ card }) => card.id),
+      );
+      for (const row of rows) {
+        const parsed = sentenceFeedbackSchema.safeParse(row.feedback);
+        const key = `${row.cardId}|${sentenceKey(row.answer)}`;
+        if (parsed.success && parsed.data.aiGraded && !previous.has(key)) {
+          previous.set(key, parsed.data);
+        }
+      }
+    }
+    const feedbackOf = new Map<string, SentenceFeedback>();
+    const fresh = valid.filter(({ answer, card, key }) => {
+      const cached = previous.get(`${card.id}|${key}`);
+      if (cached) feedbackOf.set(answer.questionId, cached);
+      return !cached;
+    });
+    const { grades, remainingToday } =
+      fresh.length > 0
+        ? await this.grader.grade(
+            viewer.id,
+            fresh.map(({ card, answer }) => ({
+              term: card.term,
+              meaning: card.definition,
+              sentence: answer.value.trim(),
+            })),
+            set.termLang,
+          )
+        : { grades: [], remainingToday: null };
+    fresh.forEach(({ answer }, index) => feedbackOf.set(answer.questionId, grades[index]!));
+
+    const results: GradeSentencesResult['results'] = checked.map(({ answer, card, problem }) => {
+      const feedback = feedbackOf.get(answer.questionId) ?? null;
+      return {
+        questionId: answer.questionId,
+        isCorrect: feedback !== null && feedback.score >= 1,
+        expected: card.term,
+        problem,
+        feedback,
+      };
+    });
+    const graded: GradedAnswer[] = checked.map(({ answer, card }, index) => ({
+      cardId: card.id,
+      answer: answer.value,
+      isCorrect: results[index]!.isCorrect,
+      timeMs: answer.timeMs,
+      xpKind: 'recall',
+      feedback: feedbackOf.get(answer.questionId) ?? null,
+    }));
+    const xpEarned = await this.persist(viewer.id, id, graded);
+    return ok({ results, xpEarned, remainingToday });
+  }
+
+  async finish(id: string, userId: string) {
     const { correct, total, wrongCardIds } = summarize(await this.study.findAttempts(id));
     const session = await this.study.finishSession(id, correct, total, new Date());
     if (!session) {
       throw sessionNotFound();
     }
-    return ok({ session, wrongCardIds });
+    const [xpEarned, newBadges] = await Promise.all([
+      this.study.sumSessionXp(id),
+      this.badges.award(userId),
+    ]);
+    return ok({ session, wrongCardIds, xpEarned, newBadges });
   }
 }

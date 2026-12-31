@@ -2,19 +2,30 @@ import {
   assignmentListSchema,
   assignmentResponseSchema,
   assignmentResultListSchema,
+  assignmentSentencesResponseSchema,
   assignmentSummaryResponseSchema,
+  type AssignmentSentence,
   classListSchema,
   classMemberListSchema,
   classMemberResponseSchema,
+  classOptionListResponseSchema,
   memberResultListSchema,
+  memberInsightsResponseSchema,
+  classProgressResponseSchema,
+  remindersResultResponseSchema,
+  type ClassProgress,
+  type RemindersResult,
+  type MemberInsights,
   classResponseSchema,
   joinedClassListSchema,
   joinedClassResponseSchema,
+  leaderboardResponseSchema,
+  type Leaderboard,
   myAssignmentDetailResponseSchema,
   myAssignmentListSchema,
   submissionResponseSchema,
   teacherOverviewResponseSchema,
-  setListSchema,
+  setOptionListResponseSchema,
   type Assignment,
   type AssignmentGroup,
   type AssignmentListQuery,
@@ -24,6 +35,7 @@ import {
   type AssignmentSummary,
   type Class,
   type ClassList,
+  type ClassOption,
   type ClassSort,
   type ClassMember,
   type ClassMemberList,
@@ -39,8 +51,22 @@ import {
   type MyAssignmentList,
   type Submission,
   type TeacherOverview,
-  type SetSummary,
+  type SetOption,
   type UpdateClassInput,
+  type ReportRange,
+  classReportResponseSchema,
+  type ClassReport,
+} from '@vocab/shared';
+import {
+  classInviteResponseSchema,
+  myJoinRequestListSchema,
+  myJoinRequestResponseSchema,
+  teacherJoinRequestListSchema,
+  teacherSearchListSchema,
+  type ClassInvite,
+  type MyJoinRequest,
+  type TeacherJoinRequestList,
+  type TeacherSearchResult,
 } from '@vocab/shared';
 import { http } from '@/lib/http';
 
@@ -51,6 +77,7 @@ export const classKeys = {
   all: ['classes'] as const,
   list: (archived: boolean, page: number, q = '', sort: ClassSort = '-createdAt') =>
     ['classes', 'list', archived, page, q, sort] as const,
+  options: ['classes', 'options'] as const,
   detail: (id: string) => ['classes', 'detail', id] as const,
   members: (id: string, page: number) => ['classes', 'members', id, page] as const,
   membersQuery: (id: string, page: number, q: string, sort: string) =>
@@ -63,7 +90,16 @@ export const classKeys = {
   joinedPage: (page: number) => ['classes', 'joined', page] as const,
   joinedQuery: (page: number, q: string, limit: number) =>
     ['classes', 'joined', page, q, limit] as const,
+  joinedOptions: ['classes', 'joined', 'options'] as const,
+  invite: (code: string) => ['class-invite', code] as const,
+  teachers: (q: string) => ['class-teachers', q] as const,
+  joinRequests: ['classes', 'join-requests'] as const,
+  teacherJoinRequests: ['classes', 'teacher-join-requests'] as const,
   member: (id: string, userId: string) => ['classes', 'member', id, userId] as const,
+  progress: (id: string) => ['classes', 'progress', id] as const,
+  report: (id: string, days: ReportRange) => ['classes', 'report', id, days] as const,
+  memberInsights: (id: string, userId: string, days: ReportRange = 7) =>
+    ['classes', 'member-insights', id, userId, days] as const,
   memberResults: (id: string, userId: string) => ['classes', 'member-results', id, userId] as const,
   myAssignments: ['classes', 'my-assignments'] as const,
   teacherOverview: ['classes', 'teacher-overview'] as const,
@@ -72,6 +108,8 @@ export const classKeys = {
     ['classes', 'my-assignments', page, filter] as const,
   myAssignment: (assignmentId: string) => ['classes', 'my-assignment', assignmentId] as const,
   summary: (id: string, assignmentId: string) => ['classes', 'summary', id, assignmentId] as const,
+  sentences: (id: string, assignmentId: string) =>
+    ['classes', 'sentences', id, assignmentId] as const,
   results: (id: string, assignmentId: string, page: number, status?: string) =>
     ['classes', 'results', id, assignmentId, page, status ?? 'all'] as const,
 };
@@ -167,10 +205,14 @@ export async function removeAssignment(id: string, assignmentId: string): Promis
   });
 }
 
-/** Bộ từ của giáo viên để chọn khi giao bài, mới sửa trước. */
-export async function listMySetsForAssigning(): Promise<SetSummary[]> {
-  const params = new URLSearchParams({ page: '1', limit: '100', sort: '-updatedAt' });
-  return setListSchema.parse(await http(`/sets?${params.toString()}`)).data;
+/** Toàn bộ lớp đang dạy (gọn, không phân trang) để chọn khi giao bài. */
+export async function listClassOptions(): Promise<ClassOption[]> {
+  return classOptionListResponseSchema.parse(await http('/classes/options')).data;
+}
+
+/** Toàn bộ bộ từ của giáo viên (gọn, không phân trang) để chọn khi giao bài. */
+export async function listMySetsForAssigning(): Promise<SetOption[]> {
+  return setOptionListResponseSchema.parse(await http('/sets/options')).data;
 }
 
 export const RESULTS_PAGE_SIZE = 50;
@@ -184,6 +226,15 @@ export async function getAssignmentSummary(
 ): Promise<AssignmentSummary> {
   const body = await http(`${assignmentPath(id, assignmentId)}/summary`);
   return assignmentSummaryResponseSchema.parse(body).data;
+}
+
+/** Câu học sinh viết ở chế độ Đặt câu trong bài giao (issue #501). */
+export async function getAssignmentSentences(
+  id: string,
+  assignmentId: string,
+): Promise<AssignmentSentence[]> {
+  const body = await http(`${assignmentPath(id, assignmentId)}/sentences`);
+  return assignmentSentencesResponseSchema.parse(body).data;
 }
 
 export async function listAssignmentResults(
@@ -223,6 +274,19 @@ export async function listJoinedClasses(
   if (options.q) params.set('q', options.q);
   return joinedClassListSchema.parse(await http(`/classes/joined?${params.toString()}`));
 }
+
+export async function listJoinedClassOptions(): Promise<ClassOption[]> {
+  return classOptionListResponseSchema.parse(await http('/classes/joined/options')).data;
+}
+
+/**
+ * Mọi lớp đã tham gia (gọn, không phân trang) để làm ô lọc lớp và tab Xếp hạng (`joinedClassesQuery`
+ * dùng đúng khoá này nên chỉ gọi API một lần).
+ */
+export const joinedClassOptionsQuery = {
+  queryKey: classKeys.joinedOptions,
+  queryFn: listJoinedClassOptions,
+};
 
 export const MY_ASSIGNMENTS_PAGE_SIZE = 20;
 
@@ -272,6 +336,31 @@ export async function getMember(id: string, userId: string): Promise<ClassMember
 }
 
 /** Kết quả của một học sinh qua các bài giao của lớp, một trang 100 bài. */
+/** Bảng học sinh × bài gần nhất kèm lý do cần nhắc (issue #496). */
+export async function getClassProgress(id: string): Promise<ClassProgress> {
+  return classProgressResponseSchema.parse(await http(`${classPath(id)}/progress`)).data;
+}
+
+/** Nhắc học sinh làm bài; em vừa được nhắc trong 12 giờ hoặc đã xong bài thì bỏ qua. */
+export async function sendReminders(id: string, userIds: string[]): Promise<RemindersResult> {
+  const body = await http(`${classPath(id)}/reminders`, {
+    method: 'POST',
+    body: JSON.stringify({ userIds }),
+  });
+  return remindersResultResponseSchema.parse(body).data;
+}
+
+/** Hồ sơ học sinh cho giáo viên: độ thuộc từ, mức chăm chỉ, điểm gần đây, từ hay sai. */
+export async function getMemberInsights(
+  id: string,
+  userId: string,
+  days: ReportRange = 7,
+): Promise<MemberInsights> {
+  return memberInsightsResponseSchema.parse(
+    await http(`${classPath(id)}/members/${encodeURIComponent(userId)}/insights?days=${days}`),
+  ).data;
+}
+
 export async function listMemberResults(id: string, userId: string): Promise<MemberResultList> {
   return memberResultListSchema.parse(
     await http(`${classPath(id)}/members/${encodeURIComponent(userId)}/results?${ONE_PAGE}`),
@@ -280,4 +369,66 @@ export async function listMemberResults(id: string, userId: string): Promise<Mem
 
 export async function getTeacherOverview(): Promise<TeacherOverview> {
   return teacherOverviewResponseSchema.parse(await http('/teacher/overview')).data;
+}
+
+/** Bảng xếp hạng XP tuần của lớp, giáo viên xem được kể cả khi đã tắt với học sinh. */
+export async function getClassLeaderboard(
+  id: string,
+  week: 'current' | 'previous',
+): Promise<Leaderboard> {
+  const path = `/leaderboard/classes/${encodeURIComponent(id)}?week=${week}`;
+  return leaderboardResponseSchema.parse(await http(path)).data;
+}
+
+/** Báo cáo lớp 7 hoặc 30 ngày cho giáo viên (issue #501). */
+export async function getClassReport(id: string, days: ReportRange): Promise<ClassReport> {
+  return classReportResponseSchema.parse(await http(`${classPath(id)}/report?days=${days}`)).data;
+}
+
+/** Tên lớp và giáo viên từ mã trong link mời, khách gọi được. */
+export async function getClassInvite(code: string): Promise<ClassInvite> {
+  const body = await http(`/classes/invites/${encodeURIComponent(code)}`, { skipAuth: true });
+  return classInviteResponseSchema.parse(body).data;
+}
+
+export async function searchTeachers(q: string): Promise<TeacherSearchResult[]> {
+  const params = new URLSearchParams({ q, page: '1', limit: '20' });
+  return teacherSearchListSchema.parse(await http(`/classes/teachers?${params.toString()}`)).data;
+}
+
+export async function createJoinRequest(teacherId: string): Promise<MyJoinRequest> {
+  const body = await http('/classes/join-requests', {
+    method: 'POST',
+    body: JSON.stringify({ teacherId }),
+  });
+  return myJoinRequestResponseSchema.parse(body).data;
+}
+
+export async function listMyJoinRequests(): Promise<MyJoinRequest[]> {
+  return myJoinRequestListSchema.parse(await http('/classes/join-requests?page=1&limit=20')).data;
+}
+
+export const myJoinRequestsQuery = {
+  queryKey: classKeys.joinRequests,
+  queryFn: listMyJoinRequests,
+};
+
+export async function withdrawJoinRequest(id: string): Promise<void> {
+  await http(`/classes/join-requests/${encodeURIComponent(id)}`, { method: 'DELETE' });
+}
+
+export async function listTeacherJoinRequests(): Promise<TeacherJoinRequestList> {
+  const body = await http('/teacher/join-requests?page=1&limit=50');
+  return teacherJoinRequestListSchema.parse(body);
+}
+
+export async function acceptJoinRequest(id: string, classId: string): Promise<void> {
+  await http(`/teacher/join-requests/${encodeURIComponent(id)}/accept`, {
+    method: 'POST',
+    body: JSON.stringify({ classId }),
+  });
+}
+
+export async function declineJoinRequest(id: string): Promise<void> {
+  await http(`/teacher/join-requests/${encodeURIComponent(id)}/decline`, { method: 'POST' });
 }

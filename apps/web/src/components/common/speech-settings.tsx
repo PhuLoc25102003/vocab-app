@@ -8,12 +8,11 @@ import { cn } from '@/lib/utils';
 import {
   DEFAULT_SPEECH_SETTINGS,
   hasExactVoice,
-  isSpeechSupported,
+  isNativeSpeechSupported,
   loadSpeechSettings,
   saveSpeechSettings,
   speak,
   type Accent,
-  type SpeechRate,
   type SpeechSettings as Settings,
 } from '@/lib/speech';
 import {
@@ -43,7 +42,9 @@ export function SpeechSettings() {
   }, []);
 
   useEffect(() => {
-    if (!isSpeechSupported()) return;
+    // Khi trình duyệt hỗ trợ HTML5 Audio, app phát giọng Edge TTS từ API nên không cần giọng cài sẵn trên máy.
+    if (typeof Audio !== 'undefined') return;
+    if (!isNativeSpeechSupported() || typeof window.speechSynthesis === 'undefined') return;
     // Danh sách giọng của trình duyệt có thể tải sau.
     const check = () => setExact(hasExactVoice(settings.accent));
     check();
@@ -60,30 +61,20 @@ export function SpeechSettings() {
   return (
     <section
       aria-labelledby="speech-title"
-      className="flex w-full flex-col gap-4 rounded-lg border border-border bg-surface p-4 sm:p-5"
+      className="glass-surface flex w-full flex-col gap-4 rounded-xl border border-border p-4 sm:p-5"
     >
       <h2 id="speech-title" className="text-h3">
         {t('speech.title')}
       </h2>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <label className="flex flex-col gap-1 text-small font-medium">
+      <div className="grid gap-4 sm:grid-cols-1">
+        <label className="flex flex-col gap-1 text-small font-medium max-w-sm">
           {t('speech.accent')}
           <Select
             value={settings.accent}
             onChange={(event) => update({ accent: event.target.value as Accent })}
           >
-            <option value="en-US">{t('speech.us')}</option>
             <option value="en-GB">{t('speech.gb')}</option>
-          </Select>
-        </label>
-        <label className="flex flex-col gap-1 text-small font-medium">
-          {t('speech.rate')}
-          <Select
-            value={settings.rate}
-            onChange={(event) => update({ rate: event.target.value as SpeechRate })}
-          >
-            <option value="normal">{t('speech.normal')}</option>
-            <option value="slow">{t('speech.slow')}</option>
+            <option value="en-US">{t('speech.us')}</option>
           </Select>
         </label>
       </div>

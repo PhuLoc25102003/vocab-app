@@ -2,19 +2,24 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ERROR_CODES, type StudyMode } from '@vocab/shared';
-import { X } from 'lucide-react';
+import { ListOrdered, Shuffle, X } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useEffect, useRef, type ReactNode } from 'react';
+import { toast } from 'sonner';
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
 import { LoadingState } from '@/components/common/loading-state';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { HttpError } from '@/lib/http';
+import { preloadSpeech } from '@/lib/speech';
+import { useTypingFocus } from '@/lib/use-typing-focus';
+import { cn } from '@/lib/utils';
 import type { StudyBackend } from '../api';
 import { useAnswerSync } from '../hooks/use-answer-sync';
-import { STUDY_ROUND_SIZE, STUDY_VIEWS } from '../modes/views';
+import { STUDY_ROUND_SIZE } from '../modes/round-size';
+import { preloadStudyView, STUDY_VIEWS } from '../modes/views';
 import { studyKeys } from '../query-keys';
 import {
   clearSnapshot,
@@ -46,6 +51,8 @@ interface StudyShellProps {
   assignmentId?: string;
   /** Nhãn nút thoát ở màn kết quả, mặc định "Về bộ từ". */
   exitLabel?: string;
+  /** Thoát phiên học, ví dụ đóng modal quay lại danh sách. */
+  onExit?: () => void;
   /** Gọi khi máy chủ đã lưu kết quả phiên. */
   onFinished?: () => void;
   /** Chỉ học các thẻ này ngay từ đầu, ví dụ chế độ thứ hai khi ôn nhiều chế độ. Không khôi phục phiên dở. */
@@ -57,28 +64,90 @@ const UNAVAILABLE_CODES = new Set<string>([
   ERROR_CODES.NO_QUESTIONS_FOR_MODE,
 ]);
 
+function ShuffleToggle() {
+  const { t } = useTranslation('study');
+  const shuffle = useStudyStore((state) => state.shuffle);
+  const toggleShuffle = useStudyStore((state) => state.toggleShuffle);
+
+  const handleToggle = () => {
+    toggleShuffle();
+    const nextState = useStudyStore.getState().shuffle;
+    if (nextState) {
+      toast.info(t('shell.shuffleOnToast'));
+    } else {
+      toast.info(t('shell.shuffleOffToast'));
+    }
+  };
+
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      onClick={handleToggle}
+      className={cn(
+        'min-h-11 min-w-11 px-2.5 gap-1.5 text-tiny font-medium rounded-full transition-colors duration-fast shrink-0 select-none',
+        shuffle
+          ? 'bg-primary-soft text-primary border border-primary/25 hover:bg-primary-soft/80'
+          : 'text-text-muted hover:text-text hover:bg-primary-soft/50',
+      )}
+      title={t(shuffle ? 'shell.shuffleOnTooltip' : 'shell.shuffleOffTooltip')}
+      aria-label={t(shuffle ? 'shell.shuffleOn' : 'shell.shuffleOff')}
+    >
+      {shuffle ? (
+        <Shuffle aria-hidden className="size-3.5 text-primary" />
+      ) : (
+        <ListOrdered aria-hidden className="size-3.5 text-text-muted" />
+      )}
+      <span className="sr-only sm:not-sr-only">
+        {t(shuffle ? 'shell.shuffleOn' : 'shell.shuffleOff')}
+      </span>
+    </Button>
+  );
+}
+
 function StudyFrame({
   exitHref,
+  onExit,
   position,
   total,
   header,
+  wide = false,
   children,
 }: {
   exitHref: Route;
+  onExit?: () => void;
   position: number;
   total: number;
   header?: ReactNode;
+  wide?: boolean;
   children: ReactNode;
 }) {
   const { t } = useTranslation('study');
+  const typing = useTypingFocus();
+  const containerWidth = wide ? 'max-w-[960px]' : 'max-w-[720px]';
   return (
-    <div className="fixed inset-0 z-30 flex flex-col overflow-y-auto bg-bg">
-      <header className="mx-auto flex w-full max-w-[720px] items-center gap-3 px-4 py-2">
-        <Button asChild variant="ghost" size="icon">
-          <Link href={exitHref} aria-label={t('shell.exit')}>
+    <div
+      data-study-frame=""
+      data-typing={typing}
+      className="group/study fixed inset-0 z-40 flex flex-col overflow-y-auto overscroll-contain bg-bg pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
+    >
+      <header
+        className={cn(
+          'mx-auto flex w-full items-center gap-2 px-3 py-2 sm:gap-2.5 sm:px-4',
+          containerWidth,
+        )}
+      >
+        {onExit ? (
+          <Button variant="ghost" size="icon" onClick={onExit} aria-label={t('shell.exit')}>
             <X aria-hidden className="size-5" />
-          </Link>
-        </Button>
+          </Button>
+        ) : (
+          <Button asChild variant="ghost" size="icon">
+            <Link href={exitHref} aria-label={t('shell.exit')}>
+              <X aria-hidden className="size-5" />
+            </Link>
+          </Button>
+        )}
         <div
           role="progressbar"
           aria-label={t('shell.progress')}
@@ -88,16 +157,23 @@ function StudyFrame({
           className="h-1 min-w-0 flex-1 overflow-hidden rounded-full bg-border"
         >
           <div
-            className="h-full bg-primary transition-[width] duration-base ease-standard"
-            style={{ width: `${total > 0 ? (position / total) * 100 : 0}%` }}
+            className="h-full w-full origin-left bg-primary transition-transform duration-base ease-standard"
+            style={{ transform: `scaleX(${total > 0 ? position / total : 0})` }}
           />
         </div>
-        <span className="text-small tabular-nums">
+        <span className="text-small tabular-nums whitespace-nowrap">
           {position}/{total}
         </span>
+        <ShuffleToggle />
       </header>
-      {header ? <div className="mx-auto w-full max-w-[720px] px-4">{header}</div> : null}
-      <div className="mx-auto flex w-full max-w-[720px] flex-1 flex-col gap-6 px-4 py-6">
+      {header ? <div className={cn('mx-auto w-full px-4', containerWidth)}>{header}</div> : null}
+      <div
+        className={cn(
+          'mx-auto flex w-full flex-1 flex-col px-4',
+          containerWidth,
+          typing ? 'gap-3 py-2' : 'gap-6 py-4 sm:py-6',
+        )}
+      >
         {children}
       </div>
     </div>
@@ -107,24 +183,32 @@ function StudyFrame({
 function StartFailure({
   error,
   exitHref,
+  onExit,
   onRetry,
 }: {
   error: unknown;
   exitHref: Route;
+  onExit?: () => void;
   onRetry: () => void;
 }) {
   const { t } = useTranslation('study');
   const code = error instanceof HttpError ? error.code : null;
+  const exitAction = onExit ? (
+    <Button variant="secondary" onClick={onExit}>
+      {t('shell.back')}
+    </Button>
+  ) : (
+    <Button asChild variant="secondary">
+      <Link href={exitHref}>{t('shell.back')}</Link>
+    </Button>
+  );
+
   if (code === ERROR_CODES.NO_CARDS_DUE) {
     return (
       <EmptyState
         title={t('shell.allReviewed')}
         description={t('shell.allReviewedHint')}
-        action={
-          <Button asChild variant="secondary">
-            <Link href={exitHref}>{t('shell.back')}</Link>
-          </Button>
-        }
+        action={exitAction}
       />
     );
   }
@@ -133,11 +217,7 @@ function StartFailure({
       <EmptyState
         title={t('shell.noCloze')}
         description={t('shell.noClozeHint')}
-        action={
-          <Button asChild variant="secondary">
-            <Link href={exitHref}>{t('shell.back')}</Link>
-          </Button>
-        }
+        action={exitAction}
       />
     );
   }
@@ -148,20 +228,19 @@ function StartFailure({
         description={
           code === ERROR_CODES.SET_HAS_NO_CARDS ? t('shell.noCardsHint') : t('shell.notFoundHint')
         }
-        action={
-          <Button asChild variant="secondary">
-            <Link href={exitHref}>{t('shell.back')}</Link>
-          </Button>
-        }
+        action={exitAction}
       />
     );
   }
   return (
-    <ErrorState
-      title={t('shell.startFailed')}
-      description={t('shell.checkNetwork')}
-      onRetry={onRetry}
-    />
+    <div className="flex flex-col gap-4">
+      <ErrorState
+        title={t('shell.startFailed')}
+        description={t('shell.checkNetwork')}
+        onRetry={onRetry}
+      />
+      <div>{exitAction}</div>
+    </div>
   );
 }
 
@@ -176,11 +255,13 @@ export function StudyShell({
   onUnavailable,
   assignmentId,
   exitLabel,
+  onExit,
   onFinished,
   cardIds: initialCardIds,
 }: StudyShellProps) {
   const { t } = useTranslation('study');
   const queryClient = useQueryClient();
+  useEffect(() => preloadStudyView(mode), [mode]);
   const snapshotKey =
     backend.resumable && !initialCardIds
       ? studySnapshotKey(setId, mode, dueOnly, assignmentId)
@@ -214,6 +295,7 @@ export function StudyShell({
   const result = useStudyStore((state) => state.result);
   const begin = useStudyStore((state) => state.begin);
   const answer = useStudyStore((state) => state.answer);
+  const skip = useStudyStore((state) => state.skip);
   const record = useStudyStore((state) => state.record);
   const finish = useStudyStore((state) => state.finish);
   const syncAnswers = useAnswerSync(backend);
@@ -280,13 +362,40 @@ export function StudyShell({
     }
   }, [isUnavailable, onUnavailable]);
 
+  useEffect(() => {
+    return () => {
+      useStudyStore.setState({ session: null, result: null, questions: [], position: 0 });
+    };
+  }, []);
+
+  // Tải trước âm thanh TTS cho câu kế tiếp để khi chuyển câu bấm nghe không bị trễ mạng.
+  useEffect(() => {
+    if (!ready || result) return;
+    const nextQuestion = questions[position + 1];
+    if (!nextQuestion) return;
+    if (mode === 'FLASHCARD' || mode === 'MCQ' || mode === 'SPEAK') {
+      preloadSpeech(nextQuestion.prompt, languages.term);
+    } else if (
+      mode === 'DICTATION' ||
+      mode === 'LEARN' ||
+      mode === 'WRITE' ||
+      mode === 'CLOZE' ||
+      mode === 'TEST'
+    ) {
+      preloadSpeech(nextQuestion.expected, languages.term);
+    }
+  }, [languages.term, mode, position, questions, ready, result]);
+
   const total = ready ? questions.length : 0;
+  const wideFrame = mode === 'WORD_RAIN' || mode === 'MATCH';
   const frame = (children: ReactNode) => (
     <StudyFrame
       exitHref={exitHref}
+      onExit={onExit}
       position={Math.min(position, total)}
       total={total}
       header={header}
+      wide={wideFrame}
     >
       {children}
     </StudyFrame>
@@ -297,6 +406,7 @@ export function StudyShell({
       <StartFailure
         error={started.error}
         exitHref={exitHref}
+        onExit={onExit}
         onRetry={() => void started.refetch()}
       />,
     );
@@ -315,6 +425,7 @@ export function StudyShell({
         questions={questions}
         exitHref={exitHref}
         exitLabel={exitLabel}
+        onExit={onExit}
         note={resultNote}
         onRestart={() => void started.refetch()}
         onRetryWrong={() => {
@@ -350,6 +461,9 @@ export function StudyShell({
       question={question}
       languages={languages}
       onAnswer={answer}
+      onSkip={skip}
+      sessionId={session?.id}
+      setId={session?.setId}
       onChecked={record}
       round={questions.slice(position, position + (STUDY_ROUND_SIZE[mode] ?? 1))}
     />,

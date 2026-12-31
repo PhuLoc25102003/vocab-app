@@ -1,4 +1,14 @@
-import { Body, Controller, Get, Param, Patch, Query } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  HttpCode,
+  HttpStatus,
+  Param,
+  Patch,
+  Query,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiOperation, ApiTags } from '@nestjs/swagger';
 import {
   adminUserQuerySchema,
@@ -54,5 +64,12 @@ export class AdminUsersController {
     @Body(new ZodValidationPipe(setUserRoleSchema)) { role }: SetUserRoleDto,
   ) {
     return this.users.setRole(id, admin.id, role);
+  }
+
+  @Delete(':id')
+  @HttpCode(HttpStatus.NO_CONTENT)
+  @ApiOperation({ summary: 'Xoá hẳn tài khoản và mọi dữ liệu của người đó' })
+  remove(@Param('id') id: string, @CurrentUser() admin: CurrentUserData) {
+    return this.users.remove(id, admin.id);
   }
 }

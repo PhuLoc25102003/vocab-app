@@ -30,6 +30,7 @@ import { previewImport } from '../api';
 import { IMPORT_FILE_ACCEPT, ImportFileError, readImportFile } from '../read-file';
 import { downloadTemplate } from '../template-file';
 import { useTranslation } from 'react-i18next';
+import { withErrorReveal } from '@/lib/reveal-error';
 
 const DELIMITERS: readonly ImportDelimiter[] = ['auto', 'tab', 'comma', 'semicolon', 'dash'];
 const COLUMN_CHOICES = Array.from({ length: 10 }, (_, index) => index + 1);
@@ -54,8 +55,9 @@ const DEFAULT_VALUES: ImportPreviewInput = {
     hasHeader: false,
     termColumn: 1,
     definitionColumn: 2,
-    phoneticColumn: '',
-    exampleColumn: '',
+    phoneticColumn: 3,
+    exampleColumn: 4,
+    imageColumn: '',
   },
 };
 
@@ -63,10 +65,15 @@ const DEFAULT_VALUES: ImportPreviewInput = {
 export interface ImportExtraColumns {
   phonetic: boolean;
   example: boolean;
+  image: boolean;
 }
 
 interface ImportSourceProps {
-  onPreview: (result: ImportPreviewResult, columns: ImportExtraColumns) => void;
+  onPreview: (
+    result: ImportPreviewResult,
+    columns: ImportExtraColumns,
+    suggestedTitle?: string,
+  ) => void;
 }
 
 export function ImportSource({ onPreview }: ImportSourceProps) {
@@ -105,6 +112,7 @@ export function ImportSource({ onPreview }: ImportSourceProps) {
     setValue('options.definitionColumn', detected.definitionColumn, options);
     setValue('options.phoneticColumn', detected.phoneticColumn ?? '', options);
     setValue('options.exampleColumn', detected.exampleColumn ?? '', options);
+    setValue('options.imageColumn', detected.imageColumn ?? '', options);
   };
 
   const pasteContent = (event: ClipboardEvent<HTMLTextAreaElement>) => {
@@ -147,10 +155,16 @@ export function ImportSource({ onPreview }: ImportSourceProps) {
   const submit = handleSubmit(async (values) => {
     try {
       const result = await preview.mutateAsync(values);
-      onPreview(result, {
-        phonetic: values.options.phoneticColumn !== undefined,
-        example: values.options.exampleColumn !== undefined,
-      });
+      const suggestedTitle = fileName ? fileName.replace(/\.[^.]+$/, '') : undefined;
+      onPreview(
+        result,
+        {
+          phonetic: values.options.phoneticColumn !== undefined,
+          example: values.options.exampleColumn !== undefined,
+          image: values.options.imageColumn !== undefined,
+        },
+        suggestedTitle,
+      );
     } catch {
       // Lỗi hiện qua `preview.error`.
     }
@@ -165,6 +179,7 @@ export function ImportSource({ onPreview }: ImportSourceProps) {
     definitionColumn: watched?.definitionColumn ?? 2,
     phoneticColumn: watched?.phoneticColumn,
     exampleColumn: watched?.exampleColumn,
+    imageColumn: watched?.imageColumn,
   };
   const { detected, fields } = readFirstRow(content, options.delimiter);
   const singleColumn = detected !== null && fields.length < 2;
@@ -204,16 +219,18 @@ export function ImportSource({ onPreview }: ImportSourceProps) {
   ];
 
   return (
-    <form onSubmit={submit} noValidate className="flex w-full flex-col gap-6">
+    <form onSubmit={withErrorReveal(submit)} noValidate className="flex w-full flex-col gap-6">
       {preview.error ? <FormError>{formErrorMessage(preview.error)}</FormError> : null}
-      <section aria-labelledby="template-title" className="flex flex-col gap-2">
+      <section
+        aria-labelledby="template-title"
+        className="flex flex-col gap-3 rounded-lg border border-border-strong bg-surface p-5 shadow-sm"
+      >
         <StepTitle id="template-title" step={1}>
           {t('import.templateTitle')}{' '}
           <span className="font-normal text-text-muted">{t('import.optional')}</span>
         </StepTitle>
         <p className="max-w-[65ch] text-text-muted">
-          {t('import.templateText1')}
-          {t('import.templateText2')}
+          {t('import.templateText1')} {t('import.templateText2')}
         </p>
         <div>
           <Button type="button" variant="secondary" onClick={() => void saveTemplate()}>
@@ -223,7 +240,10 @@ export function ImportSource({ onPreview }: ImportSourceProps) {
         </div>
         {templateError ? <FormError>{templateError}</FormError> : null}
       </section>
-      <section aria-labelledby="source-title" className="flex flex-col gap-2">
+      <section
+        aria-labelledby="source-title"
+        className="flex flex-col gap-3 rounded-lg border border-border-strong bg-surface p-5 shadow-sm"
+      >
         <StepTitle id="source-title" step={2}>
           {t('import.sourceTitle')}
         </StepTitle>
@@ -266,7 +286,10 @@ export function ImportSource({ onPreview }: ImportSourceProps) {
         </p>
       </section>
 
-      <section aria-labelledby="options-title" className="flex flex-col gap-3">
+      <section
+        aria-labelledby="options-title"
+        className="flex flex-col gap-4 rounded-lg border border-border-strong bg-surface p-5 shadow-sm"
+      >
         <StepTitle id="options-title" step={3}>
           {t('import.optionsTitle')}
         </StepTitle>
@@ -378,6 +401,13 @@ function OptionsFields({
         label={t('import.exampleColumn')}
         error={errors.options?.exampleColumn?.message}
         {...register('options.exampleColumn')}
+      >
+        {optionalColumnOptions}
+      </SelectField>
+      <SelectField
+        label={t('import.imageColumn')}
+        error={errors.options?.imageColumn?.message}
+        {...register('options.imageColumn')}
       >
         {optionalColumnOptions}
       </SelectField>

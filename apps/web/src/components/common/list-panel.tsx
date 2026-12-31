@@ -3,10 +3,12 @@
 import { Search } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
-import { useId, useState, type FormEvent, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Pagination } from '@/components/common/pagination';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { GlassTabGroup, GlassTabIndicator } from '@/components/ui/glass-tabs';
+import { useDebouncedSearch } from '@/lib/use-debounced-search';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 
@@ -23,16 +25,27 @@ interface ListPanelProps {
   toolbar?: ReactNode;
   /** Thường là `ListPager`. */
   footer?: ReactNode;
+  /** Đang tải bộ lọc hoặc trang mới: dữ liệu cũ ở nguyên chỗ và mờ đi, khung không sập. */
+  busy?: boolean;
   children: ReactNode;
 }
 
-export function ListPanel({ title, count, actions, toolbar, footer, children }: ListPanelProps) {
+export function ListPanel({
+  title,
+  count,
+  actions,
+  toolbar,
+  footer,
+  busy = false,
+  children,
+}: ListPanelProps) {
   const { i18n } = useTranslation();
   const titleId = useId();
   return (
     <section
+      data-panel=""
       aria-labelledby={titleId}
-      className="flex min-w-0 flex-col rounded-lg border border-border-strong bg-surface"
+      className="glass-surface flex min-w-0 flex-col rounded-xl border border-border"
     >
       <div className="flex flex-col gap-3 border-b border-border p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -48,21 +61,33 @@ export function ListPanel({ title, count, actions, toolbar, footer, children }: 
         </div>
         {toolbar}
       </div>
-      <div className="flex min-w-0 flex-col px-4 py-2">{children}</div>
+      {/* Không đặt chiều cao hay vùng cuộn riêng: con trỏ nằm trên bảng thì trang vẫn cuộn. */}
+      <div
+        aria-busy={busy}
+        className={cn(
+          'flex min-w-0 flex-col px-4 pb-2 transition-opacity duration-fast ease-standard',
+          busy && 'opacity-60',
+        )}
+      >
+        {children}
+      </div>
       {footer ? <div className="border-t border-border px-4 py-3">{footer}</div> : null}
     </section>
   );
 }
 
 export interface ListTab {
+  key?: string;
   label: string;
-  href: Route;
+  /** Bộ lọc nằm trong URL. Danh sách lọc tại chỗ thì dùng `onSelect`. */
+  href?: Route;
+  onSelect?: () => void;
   current: boolean;
   count?: number;
 }
 
 interface ListToolbarProps {
-  /** Tab trạng thái, mỗi tab là một link để bộ lọc nằm trong URL. */
+  /** Tab trạng thái. */
   tabs?: ListTab[];
   search?: {
     label: string;
@@ -73,37 +98,69 @@ interface ListToolbarProps {
   filters?: ReactNode;
 }
 
+const TAB_CLASS =
+  'glass-button-ghost relative isolate inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-small font-medium text-text-muted hover:text-text aria-pressed:text-primary aria-[current=page]:text-primary';
+
 export function ListToolbar({ tabs, search, filters }: ListToolbarProps) {
   const { t, i18n } = useTranslation();
-  const [draft, setDraft] = useState(search?.value ?? '');
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    search?.onSearch(draft.trim());
-  };
+  const { draft, setDraft, submit } = useDebouncedSearch(search?.value ?? '', search?.onSearch);
+
   return (
-    <div className="flex flex-col gap-3">
+    <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
       {tabs ? (
-        <nav aria-label={t('list.statusFilter')} className="flex flex-wrap gap-1">
-          {tabs.map((tab) => (
-            <Link
-              key={tab.href}
-              href={tab.href}
-              aria-current={tab.current ? 'page' : undefined}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-md px-3 text-small font-medium text-text-muted transition-colors duration-fast ease-standard hover:bg-primary-soft aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary"
-            >
-              {tab.label}
-              {tab.count !== undefined ? ' ' : null}
-              {tab.count !== undefined ? (
-                <span className="tabular-nums">({formatNum(tab.count, i18n.language)})</span>
-              ) : null}
-            </Link>
-          ))}
+        <nav
+          aria-label={t('list.statusFilter')}
+          className="flex max-w-full items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 sm:flex-wrap"
+        >
+          <GlassTabGroup>
+            {tabs.map((tab) => {
+              const key = tab.key ?? tab.label;
+              const content = (
+                <>
+                  {tab.current ? <GlassTabIndicator /> : null}
+                  {tab.label}
+                  {tab.count !== undefined ? ' ' : null}
+                  {tab.count !== undefined ? (
+                    <span className="tabular-nums">({formatNum(tab.count, i18n.language)})</span>
+                  ) : null}
+                </>
+              );
+              return tab.href ? (
+                <Link
+                  key={key}
+                  href={tab.href}
+                  scroll={false}
+                  aria-current={tab.current ? 'page' : undefined}
+                  className={TAB_CLASS}
+                >
+                  {content}
+                </Link>
+              ) : (
+                <button
+                  key={key}
+                  type="button"
+                  aria-pressed={tab.current}
+                  onClick={tab.onSelect}
+                  className={TAB_CLASS}
+                >
+                  {content}
+                </button>
+              );
+            })}
+          </GlassTabGroup>
         </nav>
       ) : null}
       {search || filters ? (
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-2 sm:flex-row sm:items-center lg:min-w-80 lg:flex-1">
           {search ? (
-            <form role="search" onSubmit={submit} className="relative min-w-0 flex-1">
+            <form
+              role="search"
+              onSubmit={(event) => {
+                event.preventDefault();
+                submit();
+              }}
+              className="relative min-w-0 flex-1"
+            >
               <Search
                 aria-hidden
                 className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-muted"
@@ -114,11 +171,13 @@ export function ListToolbar({ tabs, search, filters }: ListToolbarProps) {
                 placeholder={search.label}
                 value={draft}
                 onChange={(event) => setDraft(event.target.value)}
-                className="pl-9"
+                className="pl-9 w-full"
               />
             </form>
           ) : null}
-          {filters ? <div className="flex flex-wrap gap-2 sm:flex-nowrap">{filters}</div> : null}
+          {filters ? (
+            <div className="flex flex-wrap gap-2 sm:flex-nowrap shrink-0">{filters}</div>
+          ) : null}
         </div>
       ) : null}
     </div>
@@ -128,7 +187,14 @@ export function ListToolbar({ tabs, search, filters }: ListToolbarProps) {
 /** Bề rộng cố định cho một ô lọc hoặc sắp xếp trong `ListToolbar`. */
 export function ListFilter({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   return (
-    <div className={cn('min-w-0 flex-1 sm:flex-none', wide ? 'sm:w-56' : 'sm:w-44')}>
+    <div
+      className={cn(
+        'min-w-0 flex-1 sm:flex-none',
+        // Điện thoại: hai ô chọn chung một hàng, bớt phần đệm để chữ không chạm mũi tên.
+        'max-sm:[&_select]:pr-7 max-sm:[&_select]:pl-3 max-sm:[&_svg]:right-2',
+        wide ? 'sm:w-56' : 'sm:w-48',
+      )}
+    >
       {children}
     </div>
   );
@@ -140,35 +206,57 @@ export function ListPager({
   pageSize,
   total,
   hrefFor,
+  onPageChange,
 }: {
   page: number;
   pageSize: number;
   total: number;
-  hrefFor: (page: number) => Route;
+  hrefFor?: (page: number) => Route;
+  onPageChange?: (page: number) => void;
 }) {
   const { t, i18n } = useTranslation();
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
   const pageCount = Math.ceil(total / pageSize);
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <p className="text-small text-text-muted tabular-nums">
+    <div className="flex flex-col items-center gap-2 sm:grid sm:grid-cols-[1fr_auto_1fr]">
+      <p className="text-small text-text-muted tabular-nums sm:justify-self-start">
         {t('list.range', { from, to, total: formatNum(total, i18n.language) })}
       </p>
-      {pageCount > 1 ? <Pagination page={page} pageCount={pageCount} hrefFor={hrefFor} /> : null}
+      {pageCount > 1 ? (
+        hrefFor ? (
+          <Pagination page={page} pageCount={pageCount} hrefFor={hrefFor} />
+        ) : onPageChange ? (
+          <Pagination page={page} pageCount={pageCount} onPageChange={onPageChange} />
+        ) : null
+      ) : null}
     </div>
   );
 }
 
 /** Đang lọc mà không có kết quả: nói rõ và cho xoá bộ lọc. */
-export function ListNoMatch({ text, clearHref }: { text: string; clearHref: Route }) {
+export function ListNoMatch({
+  text,
+  clearHref,
+  onClear,
+}: {
+  text: string;
+  clearHref?: Route;
+  onClear?: () => void;
+}) {
   const { t } = useTranslation();
   return (
     <div className="flex flex-col items-start gap-3 py-8">
       <p className="text-text-muted">{text}</p>
-      <Button asChild variant="secondary">
-        <Link href={clearHref}>{t('actions.clearFilters')}</Link>
-      </Button>
+      {onClear ? (
+        <Button variant="secondary" onClick={onClear}>
+          {t('actions.clearFilters')}
+        </Button>
+      ) : clearHref ? (
+        <Button asChild variant="secondary">
+          <Link href={clearHref}>{t('actions.clearFilters')}</Link>
+        </Button>
+      ) : null}
     </div>
   );
 }

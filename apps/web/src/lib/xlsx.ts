@@ -26,9 +26,9 @@ export interface XlsxSheet {
 }
 
 // Màu lấy từ token `--primary`, `--primary-fg` và `--primary-soft` ở chế độ sáng.
-const PRIMARY = 'FF5F1A9B';
+const PRIMARY = 'FF2563EB';
 const PRIMARY_FG = 'FFFFFFFF';
-const PRIMARY_SOFT = 'FFF3EBFA';
+const PRIMARY_SOFT = 'FFEBF2FE';
 
 /** Vị trí trong `cellXfs` của styles.xml, 0 là ô thường. */
 const STYLE_INDEX: Record<XlsxStyle, number> = { header: 1, headerOptional: 2, title: 3, wrap: 4 };

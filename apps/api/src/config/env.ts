@@ -30,10 +30,28 @@ const envSchema = z.object({
   RATE_LIMIT_REFRESH_PER_MINUTE: z.coerce.number().int().min(1).default(60),
   /** Để trống thì không gửi thư thật, thư được ghi log và giữ trong bộ nhớ (docs/08-deploy.md). */
   BREVO_API_KEY: z.string().trim().default(''),
+  /** Số mail tối đa mỗi ngày của gói Brevo; mail nhắc học chừa lại 50 cho quên mật khẩu. */
+  MAIL_DAILY_LIMIT: z.coerce.number().int().min(60).default(300),
   /** Địa chỉ gửi đã xác minh trong Brevo. */
   EMAIL_FROM: z.string().trim().default(''),
   /** Địa chỉ web để tạo liên kết trong thư. Để trống thì lấy origin đầu tiên của CORS_ORIGINS. */
   WEB_ORIGIN: z.string().trim().default(''),
+  /**
+   * Khoá bí mật cho `POST /internal/jobs/*` (GitHub Actions gọi theo lịch). Để trống thì tắt các
+   * endpoint job. Tạo bằng `openssl rand -hex 32`.
+   */
+  JOBS_SECRET: z
+    .string()
+    .trim()
+    .refine((value) => value === '' || value.length >= 32, 'JOBS_SECRET cần ít nhất 32 ký tự')
+    .default(''),
+  /**
+   * Khoá VAPID cho Web Push, tạo bằng `npx web-push generate-vapid-keys`. Thiếu một biến thì tắt
+   * thông báo đẩy, nhắc học vẫn có trong chuông. `VAPID_SUBJECT` là `mailto:` hoặc địa chỉ web.
+   */
+  VAPID_PUBLIC_KEY: z.string().trim().default(''),
+  VAPID_PRIVATE_KEY: z.string().trim().default(''),
+  VAPID_SUBJECT: z.string().trim().default(''),
   /** Upstash Redis REST, dùng chung bộ đếm rate limit giữa các instance. Để trống thì đếm trong bộ nhớ. */
   UPSTASH_REDIS_REST_URL: z
     .string()
@@ -41,17 +59,45 @@ const envSchema = z.object({
     .pipe(z.union([z.literal(''), z.url()]))
     .default(''),
   UPSTASH_REDIS_REST_TOKEN: z.string().trim().default(''),
-  /** Cloudflare R2 cho ảnh của thẻ. Thiếu một biến thì tắt tải ảnh (docs/08-deploy.md). */
-  R2_ACCOUNT_ID: z.string().trim().default(''),
-  R2_ACCESS_KEY_ID: z.string().trim().default(''),
-  R2_SECRET_ACCESS_KEY: z.string().trim().default(''),
-  R2_BUCKET: z.string().trim().default(''),
-  /** Địa chỉ công khai của bucket, ví dụ https://pub-xxx.r2.dev. */
-  R2_PUBLIC_URL: z
+  /** Kho ảnh Cloudinary (gói Free, không cần thẻ). Thiếu một biến thì tắt tải ảnh (docs/08-deploy.md). */
+  CLOUDINARY_CLOUD_NAME: z
+    .string()
+    .trim()
+    .regex(/^[a-z0-9_-]*$/i, 'Chỉ gồm chữ, số, - và _')
+    .default(''),
+  CLOUDINARY_API_KEY: z.string().trim().default(''),
+  CLOUDINARY_API_SECRET: z.string().trim().default(''),
+  /** Khoá API Unsplash để tìm ảnh trực tuyến cho thẻ. */
+  UNSPLASH_ACCESS_KEY: z.string().trim().default(''),
+  /**
+   * Khoá Gemini API gói miễn phí (Google AI Studio), dùng cho "Điền bằng AI" khi soạn bộ từ.
+   * Để trống thì tắt tính năng này.
+   */
+  GEMINI_API_KEY: z.string().trim().default(''),
+  /**
+   * Bí danh "latest" luôn trỏ tới bản đang có của gói miễn phí, nên không hỏng khi Google ngừng
+   * một bản cũ (tài khoản mới không dùng được `gemini-2.5-flash` nữa).
+   */
+  GEMINI_MODEL: z.string().trim().min(1).default('gemini-flash-lite-latest'),
+  /** URL gốc của Gemini API; điền URL Cloudflare Worker nếu IP server bị chặn vùng. */
+  GEMINI_BASE_URL: z
     .string()
     .trim()
     .pipe(z.union([z.literal(''), z.url()]))
     .default(''),
+  /** Số lượt "Điền bằng AI" mỗi ngày của một người, để gói miễn phí đủ cho mọi người. */
+  AI_DAILY_LIMIT_PER_USER: z.coerce.number().int().min(1).default(20),
+  /** Số lượt AI chấm câu (mỗi lượt tối đa 5 câu) mỗi ngày của một người, chế độ Đặt câu. */
+  AI_SENTENCE_BATCHES_PER_USER: z.coerce.number().int().min(0).default(4),
+  /** Tổng lượt AI chấm câu mỗi ngày của cả app, chừa phần còn lại của gói miễn phí cho điền thẻ. */
+  AI_SENTENCE_DAILY_LIMIT: z.coerce.number().int().min(0).default(600),
+  /** Khoá API Pixabay để tìm ảnh trực tuyến cho thẻ. */
+  PIXABAY_API_KEY: z.string().trim().default(''),
+  /**
+   * Email của super admin, cách nhau bằng dấu phẩy. Không ai đổi vai trò, khoá hay xoá được các
+   * tài khoản này qua trang quản trị. Để trống thì không có super admin.
+   */
+  SUPER_ADMIN_EMAILS: z.string().trim().default(''),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
 });
 
@@ -84,6 +130,12 @@ function parseList(value: string): string[] {
 
 export function parseCorsOrigins(value: string): string[] {
   return parseList(value);
+}
+
+/** Địa chỉ web cho liên kết và chuyển hướng: `WEB_ORIGIN`, thiếu thì lấy origin đầu của CORS. */
+export function resolveWebOrigin(webOrigin: string, corsOrigins: string): string {
+  const [first] = parseCorsOrigins(corsOrigins);
+  return (webOrigin || first || '').replace(/\/$/, '');
 }
 
 /**

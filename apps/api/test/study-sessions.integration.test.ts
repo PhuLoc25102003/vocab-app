@@ -86,7 +86,7 @@ describe('study sessions', () => {
     });
 
     it('Flashcard và Luyện viết kèm ảnh của thẻ, Trắc nghiệm thì không để khỏi lộ đáp án', async () => {
-      const image = 'https://pub.r2.dev/cards/u1/tao.png';
+      const image = 'https://res.cloudinary.com/demo/image/upload/cards/u1/tao.png';
       await prisma.card.updateMany({ where: { term: 'apple' }, data: { imageUrl: image } });
       const imageOf = (body: { data: { questions: { prompt: string; imageUrl?: string }[] } }) =>
         body.data.questions.map(({ imageUrl }) => imageUrl ?? null);
@@ -97,6 +97,26 @@ describe('study sessions', () => {
       expect(imageOf(write.body)).toEqual([image, null]);
       const mcq = await start(owner.token, { setId, mode: 'MCQ' }).expect(201);
       expect(imageOf(mcq.body)).toEqual([null, null]);
+    });
+
+    it('trả phonetic ở các chế độ phù hợp và ẩn ở bài kiểm tra, ghép cặp, mưa từ', async () => {
+      await prisma.card.updateMany({ where: { term: 'apple' }, data: { phonetic: '/ˈæp.əl/' } });
+      const phoneticOf = (body: { data: { questions: { phonetic?: string }[] } }) =>
+        body.data.questions.map(({ phonetic }) => phonetic ?? null);
+
+      const flashcard = await start(owner.token, { setId, mode: 'FLASHCARD' }).expect(201);
+      expect(phoneticOf(flashcard.body)).toEqual(['/ˈæp.əl/', null]);
+      const speak = await start(owner.token, { setId, mode: 'SPEAK' }).expect(201);
+      expect(phoneticOf(speak.body)).toEqual(['/ˈæp.əl/', null]);
+      const mcq = await start(owner.token, { setId, mode: 'MCQ' }).expect(201);
+      expect(phoneticOf(mcq.body)).toEqual(['/ˈæp.əl/', null]);
+      const write = await start(owner.token, { setId, mode: 'WRITE' }).expect(201);
+      expect(phoneticOf(write.body)).toEqual(['/ˈæp.əl/', null]);
+
+      const test = await start(owner.token, { setId, mode: 'TEST' }).expect(201);
+      expect(phoneticOf(test.body)).toEqual([null, null]);
+      const match = await start(owner.token, { setId, mode: 'MATCH' }).expect(201);
+      expect(phoneticOf(match.body)).toEqual([null, null]);
     });
 
     it('trả đáp án lựa chọn cho chế độ Trắc nghiệm', async () => {
@@ -403,7 +423,13 @@ describe('study sessions', () => {
       const first = await finish(id, owner.token).expect(200);
       const second = await finish(id, owner.token).expect(200);
 
-      expect(second.body).toEqual(first.body);
+      // Huy hiệu chỉ báo ở lần kết thúc đầu (ví dụ `night-owl` khi chạy test ban đêm),
+      // nên so phần còn lại và kiểm tra lần gọi lại không báo trùng huy hiệu.
+      expect({ ...second.body.data, newBadges: [] }).toEqual({
+        ...first.body.data,
+        newBadges: [],
+      });
+      expect(second.body.data.newBadges).toEqual([]);
     });
 
     it('trả 401, 403 và 404 đúng trường hợp', async () => {

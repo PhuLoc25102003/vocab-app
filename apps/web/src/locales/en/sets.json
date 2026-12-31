@@ -1,4 +1,10 @@
 {
+  "assignCopy": {
+    "button": "Assign",
+    "title": "Copy this set to assign it?",
+    "description": "You can only assign your own sets. The copy goes to your sets, and editing it never changes the original.",
+    "confirm": "Copy and assign"
+  },
   "languages": {
     "en": "English",
     "vi": "Vietnamese",
@@ -45,6 +51,14 @@
     "speak": {
       "label": "Speak",
       "hint": "Say the term out loud, speech is recognized"
+    },
+    "sentence": {
+      "label": "Sentences",
+      "hint": "Write your own sentences, AI grades and fixes them"
+    },
+    "word_rain": {
+      "label": "Word Rain",
+      "hint": "Shoot falling meanings by typing or saying the word"
     }
   },
   "grid": {
@@ -52,7 +66,7 @@
     "guestLabel": "Try it",
     "guestHint": "Try it without an account. Sign in to save progress and follow a study path.",
     "pathLabel": "Start studying",
-    "pathHint": "Start studying: cards → multiple choice → match → write, one after another."
+    "pathHint": "Start studying: go through every mode in order, from cards, multiple choice and writing to the test and Word rain."
   },
   "cards": {
     "title": "Cards",
@@ -70,22 +84,42 @@
     "limit": "A set can have at most {{max}} cards.",
     "removeTitle": "Delete card {{number}}?",
     "removeDescription": "The card and its progress will be removed from the set when you save.",
-    "removeConfirm": "Delete card"
+    "removeConfirm": "Delete card",
+    "pasteHint": "Add images faster: take a screenshot or copy an image, then press Ctrl+V inside a card. Only use images you have the right to use.",
+    "pasteHintTouch": "Add images faster: press and hold an image on the web, copy it, then tap the card's image box to paste. Only use images you have the right to use."
   },
   "image": {
     "type": "Only PNG, JPEG or WebP images are accepted.",
-    "tooLarge": "The image is larger than 1 MB. Choose a smaller image or resize it.",
+    "tooLarge": "The image is too large. Choose one under 15 MB.",
     "uploadFailed": "Could not upload the image. Check your connection and try again.",
     "label": "Image (optional)",
     "alt": "Image for card {{number}}",
-    "changeFor": "Change the image for card {{number}}",
-    "addFor": "Add an image to card {{number}}",
+    "changeFor": "Change image for card {{number}}",
+    "addFor": "Add image for card {{number}}",
+    "searchFor": "Search image for card {{number}}",
+    "searchAnotherFor": "Search another image for card {{number}}",
+    "searchOnline": "Search image",
+    "searchAnother": "Find another image",
     "uploading": "Uploading image",
+    "uploadFromDevice": "Upload from device",
     "change": "Change image",
     "add": "Add image",
     "removeFor": "Remove the image from card {{number}}",
     "remove": "Remove image",
-    "rules": "PNG, JPEG or WebP, up to 1 MB."
+    "paste": "Paste image",
+    "clipboardEmpty": "No copied image found. Take a screenshot or copy an image, then try again.",
+    "clipboardBlocked": "The browser blocked access to the copied image. Allow it when asked, press Ctrl+V, or upload from your device.",
+    "searchTitle": "Search illustration",
+    "searchDescription": "Search and select photos for vocabulary from Unsplash or Pixabay",
+    "searchPlaceholder": "Enter keyword (e.g. apple, school)...",
+    "searchButton": "Search",
+    "searching": "Searching images...",
+    "searchError": "Could not load images. Check your connection.",
+    "noResults": "No images found for this keyword. Try a simpler English term.",
+    "enterQueryPrompt": "Enter vocabulary to start searching for images.",
+    "clearSearch": "Clear keyword",
+    "closeSearch": "Close",
+    "selectPhoto": "Select photo {{alt}} by {{author}}"
   },
   "list": {
     "range": "Cards {{from}} to {{to}} of {{total}}",
@@ -101,7 +135,9 @@
     "noMatch": "No public set matches \"{{q}}\" yet.",
     "empty": "No public sets yet",
     "emptyHint": "Sets made public will appear here.",
-    "pageEmptyHint": "The list is shorter than this page."
+    "pageEmptyHint": "The list is shorter than this page.",
+    "sort": "Sort public sets",
+    "sortCards": "Most cards"
   },
   "seeAll": "See all",
   "pageEmpty": "This page has no sets",
@@ -111,6 +147,11 @@
     "sortCreated": "Newest",
     "sortTitle": "Name A to Z",
     "sort": "Sort",
+    "filterVisibility": "Filter visibility",
+    "allVisibilities": "All visibilities",
+    "visibilityPrivate": "Private sets",
+    "visibilityPublic": "Public sets",
+    "visibilityClass": "Class sets",
     "noMatch": "You have no set matching \"{{q}}\".",
     "allFiled": "Every set is already in a folder",
     "folderEmpty": "This folder has no sets yet",
@@ -120,19 +161,6 @@
   },
   "empty": "No sets yet",
   "emptyHint": "Create your first set to start studying.",
-  "offline": {
-    "unsupported": "This browser cannot save sets for offline use.",
-    "quota": "This device is out of space. Remove some saved sets and try again.",
-    "failed": "Could not save the set to this device. Try again.",
-    "missing": "Save offline",
-    "outdated": "Update offline copy",
-    "saved": "Remove offline copy",
-    "savedToast": "Saved to this device, available without a connection",
-    "removed": "Offline copy removed",
-    "removeFailed": "Could not remove the offline copy. Try again.",
-    "removeTitle": "Remove the offline copy?",
-    "removeDescription": "The set stays in your account, it just will not be available offline until you save it again."
-  },
   "public": {
     "back": "Back to Explore",
     "loginToCopy": "Sign in to copy",
@@ -153,13 +181,27 @@
   "actions": {
     "deleted": "Set deleted",
     "edit": "Edit set",
+    "editShort": "Edit",
     "more": "More actions",
     "importMore": "Import more cards",
     "delete": "Delete set",
     "deleteTitle": "Delete the set \"{{title}}\"?",
     "deleteDescription": "The set, its cards and your progress will be deleted. This cannot be undone.",
     "copied": "Set copied",
-    "copy": "Copy set"
+    "copy": "Copy set",
+    "copyToLibrary": "Copy to your library",
+    "startStudy": "Start study",
+    "copyLink": "Copy link",
+    "linkCopied": "Set link copied",
+    "duplicate": "Make a copy",
+    "hide": "Hide set",
+    "unhide": "Unhide set",
+    "makePublic": "Make public",
+    "makePublicShort": "Public",
+    "makePrivate": "Make private",
+    "makePrivateShort": "Private",
+    "madePublic": "Set is now public",
+    "madePrivate": "Set is now private"
   },
   "cardCount": "{{count}} cards",
   "summaryCount": "Set of {{count}} cards",
@@ -242,6 +284,7 @@
     "definition": "Definition",
     "phonetic": "Phonetic",
     "example": "Example",
+    "image": "Image (URL)",
     "removeRow": "Remove row {{line}}",
     "delimiters": {
       "auto": "Detect automatically (recommended)",
@@ -257,7 +300,7 @@
       "dash": "dash"
     },
     "delimiterField": "Terms and definitions are separated by",
-    "placeholder": "apple\tquả táo\nbanana\tquả chuối\n\nOne card per line, term and definition separated by a tab, a comma or \" - \".",
+    "placeholder": "apple\tquả táo\t/ˈæp.əl/\tI eat an apple every day.\nbanana\tquả chuối\t/bəˈnæn.ə/\tBananas are rich in potassium.\n\nOne card per line (term, definition, phonetic, example), separated by tabs.",
     "templateFailed": "Could not create the template. Try again.",
     "readFailed": "Could not read the file.",
     "columnSample": "Column {{column}}: {{sample}}",
@@ -266,7 +309,8 @@
       "term": "terms in column {{column}}",
       "definition": "definitions in column {{column}}",
       "phonetic": "phonetics in column {{column}}",
-      "example": "examples in column {{column}}"
+      "example": "examples in column {{column}}",
+      "image": "images in column {{column}}"
     },
     "autoDetectLater": "The separator is detected after you paste or choose a file.",
     "separatedBy": "Separated by {{name}}.",
@@ -294,6 +338,7 @@
     "definitionColumn": "Definition column",
     "phoneticColumn": "Phonetic column (optional)",
     "exampleColumn": "Example column (optional)",
+    "imageColumn": "Image column (optional)",
     "hasHeader": "The first row is a header, skip it",
     "hasHeaderHint": "Turn on if the first row holds column names like Term, Definition.",
     "targetNotFound": "The set was deleted or you do not have access.",
@@ -315,6 +360,70 @@
       "type": "Only .txt, .csv or .xlsx files are accepted.",
       "notText": "The file is not text. Choose a .txt or .csv file.",
       "encoding": "The file is damaged or not UTF-8 text."
+    }
+  },
+  "aiFill": {
+    "title": "Fill with AI",
+    "description": "Type the words or phrases to learn, one per line (meanings optional). The AI fills in the meaning, pronunciation and an example in the cards below for you to check before saving.",
+    "label": "Words and phrases to learn",
+    "hint": "One word or phrase per line. Ctrl + Enter to send.",
+    "placeholder": "apple\nrun out of: hết\ntake care of",
+    "submit": "Fill cards with AI",
+    "working": "The AI is writing your cards, this takes a few seconds…",
+    "remaining": "{{count}} fills left today.",
+    "limit": "Up to {{max}} words at a time.",
+    "added": "Added {{count}} cards from AI",
+    "checkBeforeSave": "Check the meanings and examples before saving.",
+    "nothingFound": "The AI found no words in what you typed. Put one word or phrase on each line.",
+    "allExisting": "These words are already in the set."
+  },
+  "cover": {
+    "label": "Cover image (optional)",
+    "alt": "Set cover image",
+    "add": "Add cover image",
+    "change": "Change cover image"
+  },
+  "learners": {
+    "title": "People who studied this set",
+    "loading": "Counting learners",
+    "failed": "Could not count learners.",
+    "retry": "Try again",
+    "none": "No one has studied this set in 30 days. Send the link to your students to start.",
+    "summary_one": "{{count}} person studied it in 30 days",
+    "summary_other": "{{count}} people studied it in 30 days",
+    "active": "{{count}} studied in the last 7 days",
+    "outside": "{{count}} are not in any of your classes, so you cannot see who they are.",
+    "allInClass": "All of them are in your classes.",
+    "toClasses": "Create a class to see each student",
+    "becomeTeacher": "Turn on a teacher account to see each student"
+  },
+  "invite": {
+    "text": "{{teacherName}} has a class here. Ask to join to get assignments and have your progress followed.",
+    "join": "Ask to join",
+    "dismiss": "Hide invite",
+    "pending": "Request sent to {{teacherName}}. You will be notified once it is accepted.",
+    "declined": "{{teacherName}} did not accept the request. Ask for an invite link or a class code."
+  },
+  "try": {
+    "title": "Try it for 2 minutes, no account needed",
+    "description": "Start with “{{title}}”, {{count}} cards.",
+    "start": "Start now",
+    "teacher": "I am a teacher"
+  },
+  "first": {
+    "title": "Where would you like to start?",
+    "dismiss": "Hide getting started",
+    "study": {
+      "label": "Study a word set",
+      "hint": "Start right away, a few minutes"
+    },
+    "join": {
+      "label": "Join your teacher’s class",
+      "hint": "With a code, a link, or by finding the teacher"
+    },
+    "teacher": {
+      "label": "I am a teacher",
+      "hint": "Create a class and assign work"
     }
   }
 }

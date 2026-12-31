@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { StudentClasses } from '@/features/classes/components/student-classes';
 import { ClassesLoading, TeacherClasses } from '@/features/classes/components/teacher-classes';
+import { BecomeTeacherCard } from '@/features/auth/components/become-teacher';
 import { Can } from '@/features/auth/components/can';
+import { RecentQuizResults } from '@/features/quiz/components/my-quiz-results';
 import { getT } from '@/lib/i18n/server';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,7 +19,7 @@ export default function ClassesPage() {
       action="manage-classes"
       fallback={
         <Suspense fallback={<ClassesLoading />}>
-          <StudentClasses />
+          <StudentClasses intro={<BecomeTeacherCard />} quizResults={<RecentQuizResults />} />
         </Suspense>
       }
     >

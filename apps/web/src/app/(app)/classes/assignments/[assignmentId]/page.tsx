@@ -13,7 +13,7 @@ export default async function AssignmentWorkPage({
 }: PageProps<'/classes/assignments/[assignmentId]'>) {
   const { assignmentId } = await params;
   return (
-    <PageContainer width="narrow">
+    <PageContainer>
       <AssignmentWork assignmentId={assignmentId} />
     </PageContainer>
   );

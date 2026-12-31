@@ -5,7 +5,6 @@ import { paginationSchema, type StudyMode } from '@vocab/shared';
 import { CalendarClock, Check, ChevronDown, Info, Play } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
@@ -15,7 +14,8 @@ import { SetCardList, SetCardShell, SetCardsSkeleton } from '@/components/common
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { listDueSets } from '../api';
-import { loadReviewModes, REVIEW_MODES, reviewHref, saveReviewModes } from '../review-chain';
+import { useReviewModes } from '../hooks/use-review-modes';
+import { REVIEW_MODES, reviewHref } from '../review-chain';
 import { cn } from '@/lib/utils';
 import { studyKeys } from '../query-keys';
 import { Trans, useTranslation } from 'react-i18next';
@@ -56,10 +56,10 @@ const SCHEDULE_STEPS = ['wrong', 'first', 'second', 'later'] as const;
 function ScheduleNote() {
   const { t } = useTranslation(['study', 'common']);
   return (
-    <details className="group rounded-md border border-border-strong bg-surface">
-      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-md px-4 font-medium transition-colors duration-fast ease-standard hover:bg-primary-soft [&::-webkit-details-marker]:hidden">
+    <details className="group rounded-xl border border-border/80 bg-surface shadow-2xs">
+      <summary className="flex min-h-12 cursor-pointer list-none items-center gap-3 rounded-xl px-4 font-medium transition-colors duration-fast ease-standard hover:bg-primary-soft [&::-webkit-details-marker]:hidden">
         <Info aria-hidden className="size-5 shrink-0 text-primary" />
-        <span className="flex-1">{t('review.whenDue')}</span>
+        <span className="flex-1 text-text">{t('review.whenDue')}</span>
         <span className="hidden text-small font-normal text-text-muted group-open:hidden sm:inline">
           {t('review.howItWorks')}
         </span>
@@ -68,10 +68,10 @@ function ScheduleNote() {
           className="size-5 shrink-0 text-text-muted transition-transform duration-fast ease-standard group-open:rotate-180 motion-reduce:transition-none"
         />
       </summary>
-      <ol className="grid gap-3 border-t border-border p-4 text-small sm:grid-cols-2">
+      <ol className="grid gap-3 border-t border-border/60 p-4 text-small sm:grid-cols-2">
         {SCHEDULE_STEPS.map((step) => (
           <li key={step} className="flex flex-col gap-0.5">
-            <span className="font-medium">{t(`review.schedule.${step}.when`)}</span>
+            <span className="font-semibold text-text">{t(`review.schedule.${step}.when`)}</span>
             <span className="text-text-muted">{t(`review.schedule.${step}.then`)}</span>
           </li>
         ))}
@@ -88,9 +88,8 @@ interface ReviewSummaryProps {
   first: { setId: string; title: string } | undefined;
 }
 
-/** Khối tóm tắt nền bảng xanh: số thẻ cần ôn cỡ lớn, chọn chế độ và nút ôn ngay. */
-/** Chọn một, nhiều hoặc tất cả chế độ; số thứ tự là thứ tự ôn (việc 5.28). */
-function ReviewModePicker({
+/** Khối tóm tắt: số thẻ cần ôn cỡ lớn, chọn chế độ và nút ôn ngay. */
+export function ReviewModePicker({
   modes,
   onModesChange,
 }: {
@@ -108,11 +107,22 @@ function ReviewModePicker({
     );
   const all = modes.length === REVIEW_MODES.length;
   return (
-    <fieldset className="flex flex-col gap-2">
-      <legend className="mb-2 text-small font-medium text-board-fg">
-        {t('review.modesLegend')}
-      </legend>
-      <div className="flex flex-wrap gap-2">
+    <fieldset className="flex flex-col gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <legend className="text-small font-semibold text-board-fg">
+          {t('review.modesLegend')}
+        </legend>
+        <button
+          type="button"
+          aria-pressed={all}
+          onClick={() => onModesChange(all ? ['FLASHCARD'] : [...REVIEW_MODES])}
+          className="inline-flex min-h-11 items-center gap-1.5 text-tiny font-medium text-board-fg/80 underline underline-offset-4 transition-colors hover:text-board-fg"
+        >
+          {all ? null : <Check aria-hidden className="size-3.5" />}
+          {t(all ? 'review.onlyFlashcard' : 'review.selectAll')}
+        </button>
+      </div>
+      <div className="grid grid-cols-2 md:grid-cols-3 gap-2.5 w-full">
         {REVIEW_MODES.map((mode) => {
           const order = modes.indexOf(mode);
           const on = order >= 0;
@@ -123,38 +133,25 @@ function ReviewModePicker({
               aria-pressed={on}
               onClick={() => toggle(mode)}
               className={cn(
-                'inline-flex h-9 min-h-9 items-center gap-2 rounded-full border px-3 text-small font-medium transition-colors duration-fast ease-standard sm:h-10 sm:min-h-10',
+                "glass-rim relative inline-flex h-9 w-full min-w-0 items-center justify-start gap-2 rounded-full border px-2.5 text-small font-medium after:absolute after:inset-x-0 after:-inset-y-1 after:rounded-full after:content-['']",
                 on
-                  ? 'border-board-fg bg-board-fg text-board'
-                  : 'border-board-muted/70 text-board-fg hover:border-board-fg',
+                  ? 'border-board-fg bg-board-fg font-semibold text-board'
+                  : 'border-board-muted/40 bg-board-muted/10 text-board-fg/90 hover:border-board-fg/80 hover:bg-board-muted/20',
               )}
             >
               <span
                 aria-hidden
                 className={cn(
-                  'flex size-5 shrink-0 items-center justify-center rounded-full text-tiny tabular-nums transition-colors',
-                  on
-                    ? 'bg-board font-bold text-board-fg'
-                    : 'border border-board-muted/50 text-transparent',
+                  'flex size-5 shrink-0 items-center justify-center rounded-md text-tiny tabular-nums font-bold transition-colors',
+                  on ? 'bg-board text-board-fg' : 'border border-board-muted/50 text-transparent',
                 )}
               >
                 {on ? order + 1 : ''}
               </span>
-              <span>{t(`common:modes.${mode}`)}</span>
+              <span className="truncate">{t(`common:modes.${mode}`)}</span>
             </button>
           );
         })}
-      </div>
-      <div className="mt-1 flex items-center">
-        <button
-          type="button"
-          aria-pressed={all}
-          onClick={() => onModesChange(all ? ['FLASHCARD'] : [...REVIEW_MODES])}
-          className="inline-flex min-h-8 items-center gap-1.5 text-small font-medium text-board-fg/90 underline underline-offset-4 transition-colors hover:text-board-fg"
-        >
-          {all ? null : <Check aria-hidden className="size-4" />}
-          {t(all ? 'review.onlyFlashcard' : 'review.selectAll')}
-        </button>
       </div>
     </fieldset>
   );
@@ -165,35 +162,53 @@ function ReviewSummary({ dueCards, setCount, modes, onModesChange, first }: Revi
   return (
     <section
       aria-labelledby="review-summary"
-      className="flex flex-col gap-6 rounded-lg bg-board p-4 text-board-fg sm:p-6 md:flex-row md:items-end md:justify-between md:p-8"
+      className="flex flex-col gap-6 rounded-2xl border border-board-muted/20 bg-board p-5 sm:p-6 text-board-fg shadow-raised md:flex-row md:items-center md:justify-between"
     >
-      <div className="flex flex-col gap-1">
-        <h2 id="review-summary" className="text-small font-medium text-board-muted">
-          {t('review.dueToday')}
-        </h2>
-        <p className="flex items-baseline gap-3">
-          <span className="text-card tabular-nums">{dueCards}</span>
-          <span className="text-h3">{t('review.cards')}</span>
-        </p>
-        <p className="text-board-muted">
-          <Trans
-            t={t}
-            i18nKey="review.inSets"
-            values={{ count: setCount }}
-            components={[<span key="c" className="tabular-nums" />]}
-          />
-        </p>
-      </div>
-      <div className="flex flex-col items-start gap-4 md:max-w-[560px]">
-        <ReviewModePicker modes={modes} onModesChange={onModesChange} />
+      <div className="flex flex-col gap-3.5 sm:min-w-[240px]">
+        <div className="flex flex-col gap-2">
+          <div className="flex items-center gap-2 text-board-fg/90">
+            <CalendarClock aria-hidden className="size-4.5 text-board-fg" />
+            <h2
+              id="review-summary"
+              className="text-small font-bold uppercase tracking-wider text-board-fg"
+            >
+              {t('review.dueToday')}
+            </h2>
+          </div>
+          <p className="flex items-baseline gap-2.5">
+            <span className="text-display font-bold tabular-nums tracking-tight text-board-fg">
+              {dueCards}
+            </span>
+            <span className="text-h2 font-semibold text-board-fg/90">{t('review.cards')}</span>
+          </p>
+          <p className="text-body text-board-fg/85 leading-snug">
+            <Trans
+              t={t}
+              i18nKey="review.inSets"
+              values={{ count: setCount }}
+              components={[<span key="c" className="tabular-nums font-bold text-board-fg" />]}
+            />
+          </p>
+        </div>
+
         {first ? (
-          <Button asChild className="bg-board-fg text-board hover:bg-surface">
-            <Link href={reviewHref(first.setId, modes)}>
-              <Play aria-hidden className="size-4" />
-              {t('review.startFirst')}
-            </Link>
-          </Button>
+          <div className="pt-1.5">
+            <Button
+              asChild
+              variant="secondary"
+              className="min-h-11 w-full sm:w-auto bg-board-fg px-5 font-bold text-board hover:bg-board-fg/90 hover:text-board"
+            >
+              <Link href={reviewHref(first.setId, modes)}>
+                <Play aria-hidden className="size-4 fill-current" />
+                {t('review.startFirst')}
+              </Link>
+            </Button>
+          </div>
         ) : null}
+      </div>
+
+      <div className="flex flex-1 flex-col gap-3 lg:max-w-[560px] lg:border-l lg:border-board-muted/20 lg:pl-6">
+        <ReviewModePicker modes={modes} onModesChange={onModesChange} />
       </div>
     </section>
   );
@@ -201,16 +216,7 @@ function ReviewSummary({ dueCards, setCount, modes, onModesChange, first }: Revi
 
 export function DueSets() {
   const { t, i18n } = useTranslation(['study', 'common']);
-  const [modes, setModesState] = useState<StudyMode[]>(['FLASHCARD']);
-  useEffect(() => {
-    // Đọc lựa chọn đã lưu sau khi hiện để HTML từ máy chủ và trình duyệt giống nhau.
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- chỉ đọc localStorage một lần
-    setModesState(loadReviewModes());
-  }, []);
-  const setModes = (next: StudyMode[]) => {
-    setModesState(next);
-    saveReviewModes(next);
-  };
+  const [modes, setModes] = useReviewModes();
   const parsedPage = paginationSchema.shape.page.safeParse(useSearchParams().get('page'));
   const page = parsedPage.success ? parsedPage.data : 1;
   const due = useQuery({
@@ -265,14 +271,17 @@ export function DueSets() {
       />
       <ScheduleNote />
       <section aria-labelledby="due-sets" className="flex flex-col gap-4">
-        <h2 id="due-sets" className="text-h2">
+        <h2 id="due-sets" className="flex items-center gap-2 text-h3 font-semibold text-text">
           {t('review.setsWithDue')}
+          <span className="rounded-sm bg-primary-soft px-2 text-small font-semibold tabular-nums text-primary">
+            {summary.dueCards}
+          </span>
         </h2>
         <SetCardList>
           {data.map(({ setId, title, dueCount }) => (
             <SetCardShell
               key={setId}
-              href={`/sets/${setId}` as Route}
+              href={reviewHref(setId, modes)}
               title={title}
               badge={
                 <span className="flex items-center gap-1 rounded-sm bg-primary-soft px-2 text-tiny text-primary">

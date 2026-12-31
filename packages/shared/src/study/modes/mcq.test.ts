@@ -64,4 +64,9 @@ describe('McqMode', () => {
     expect(mode.grade(question!, reply('một')).isCorrect).toBe(true);
     expect(mode.grade(question!, reply('hai')).isCorrect).toBe(false);
   });
+
+  it('carries phonetic when present', () => {
+    const [question] = mode.buildQuestions([{ ...cards[0]!, phonetic: '/mət/' }], { random });
+    expect(question?.phonetic).toBe('/mət/');
+  });
 });

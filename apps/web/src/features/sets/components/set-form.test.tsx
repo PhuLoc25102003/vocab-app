@@ -4,6 +4,7 @@ import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { Activity, type ReactNode } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { ViewerRoleProvider } from '@/components/common/viewer-role';
 import { HttpError } from '@/lib/http';
 import { createSet, getSet, replaceCards, updateSet } from '../api';
 import { CreateSet } from './create-set';
@@ -43,6 +44,7 @@ describe('CreateSet', () => {
     await save();
 
     expect(await screen.findByText('Hãy nhập tên bộ từ')).toBeInTheDocument();
+    expect(screen.getByLabelText('Tên bộ từ')).toHaveFocus();
     expect(screen.getByLabelText('Tên bộ từ')).toHaveAttribute('aria-invalid', 'true');
     expect(createSet).not.toHaveBeenCalled();
   });
@@ -58,26 +60,32 @@ describe('CreateSet', () => {
     expect(vi.mocked(createSet).mock.calls[0]?.[0]).toEqual({
       title: 'Trái cây',
       description: undefined,
+      coverImageUrl: null,
       termLang: 'en',
       defLang: 'vi',
       visibility: 'PUBLIC',
+      category: null,
+      topic: null,
+      level: null,
+      grade: null,
+      gradeMax: null,
+      series: null,
+      seriesOrder: null,
       cards: [],
     });
   });
 
-  it('đảo ngôn ngữ của từ và nghĩa rồi gửi theo chiều mới', async () => {
+  it('không hiển thị trường chọn ngôn ngữ, mặc định termLang là en và defLang là vi', async () => {
     vi.mocked(createSet).mockResolvedValue(summary);
     renderWithQuery(<CreateSet />);
-    await userEvent.type(screen.getByLabelText('Tên bộ từ'), 'Từ tiếng Việt');
-    await userEvent.click(screen.getByRole('button', { name: 'Đảo ngôn ngữ của từ và nghĩa' }));
-
-    expect(screen.getByLabelText('Ngôn ngữ của từ')).toHaveValue('Tiếng Việt');
-    expect(screen.getByLabelText('Ngôn ngữ của nghĩa')).toHaveValue('Tiếng Anh');
+    expect(screen.queryByLabelText('Ngôn ngữ của từ')).not.toBeInTheDocument();
+    expect(screen.queryByLabelText('Ngôn ngữ của nghĩa')).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Tên bộ từ'), 'Bộ từ mới');
     await save();
     await waitFor(() =>
       expect(vi.mocked(createSet).mock.calls[0]?.[0]).toMatchObject({
-        termLang: 'vi',
-        defLang: 'en',
+        termLang: 'en',
+        defLang: 'vi',
       }),
     );
   });
@@ -94,6 +102,34 @@ describe('CreateSet', () => {
       /kể cả người chưa đăng nhập/,
     );
     expect(screen.queryByRole('radio', { name: 'Lớp học' })).not.toBeInTheDocument();
+  });
+
+  it('học sinh chỉ tạo bộ riêng tư nên không thấy lựa chọn ai xem được', async () => {
+    vi.mocked(createSet).mockResolvedValue(summary);
+    renderWithQuery(
+      <ViewerRoleProvider role="STUDENT">
+        <CreateSet />
+      </ViewerRoleProvider>,
+    );
+
+    expect(screen.queryByRole('group', { name: 'Ai xem được' })).not.toBeInTheDocument();
+    expect(screen.queryByText('Phân loại')).not.toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText('Tên bộ từ'), 'Trái cây');
+    await userEvent.click(screen.getByRole('button', { name: 'Lưu bộ từ' }));
+
+    await waitFor(() => expect(createSet).toHaveBeenCalled());
+    expect(vi.mocked(createSet).mock.calls[0]?.[0]).toMatchObject({ visibility: 'PRIVATE' });
+  });
+
+  it('giáo viên vẫn chọn được công khai', () => {
+    renderWithQuery(
+      <ViewerRoleProvider role="TEACHER">
+        <CreateSet />
+      </ViewerRoleProvider>,
+    );
+
+    expect(screen.getByRole('radio', { name: 'Công khai' })).toBeInTheDocument();
+    expect(screen.getByText('Phân loại')).toBeInTheDocument();
   });
 
   it('trở về form trống khi quay lại trang đã ẩn', async () => {
@@ -211,11 +247,65 @@ describe('EditSet', () => {
     expect(updateSet).toHaveBeenCalledWith('s1', {
       title: 'Trái cây',
       description: null,
+      coverImageUrl: null,
       termLang: 'en',
       defLang: 'vi',
       visibility: 'CLASS',
+      category: null,
+      topic: null,
+      level: null,
+      grade: null,
+      gradeMax: null,
+      series: null,
+      seriesOrder: null,
     });
     expect(replaceCards).toHaveBeenCalledWith('s1', { cards: [] });
+  });
+
+  it('đánh dấu sao các trường bắt buộc, trường tuỳ chọn thì không', async () => {
+    vi.mocked(getSet).mockResolvedValue({
+      ...detail,
+      cards: [
+        {
+          id: 'c1',
+          position: 0,
+          term: 'apple',
+          definition: 'quả táo',
+          phonetic: null,
+          example: null,
+          imageUrl: null,
+          audioUrl: null,
+        },
+      ],
+    });
+    renderWithQuery(<EditSet id="s1" />);
+
+    expect(await screen.findByLabelText('Tên bộ từ')).toBeRequired();
+    expect(screen.getByLabelText('Từ')).toBeRequired();
+    expect(screen.getByLabelText('Nghĩa')).toBeRequired();
+    expect(screen.getByLabelText('Mô tả (không bắt buộc)')).not.toBeRequired();
+    expect(screen.getByLabelText('Ví dụ (không bắt buộc)')).not.toBeRequired();
+    expect(screen.getAllByText('*')).toHaveLength(3);
+  });
+
+  it('hiện ảnh bìa đang có và gửi null khi gỡ ảnh bìa', async () => {
+    const cover = 'https://images.unsplash.com/photo-1?w=800';
+    vi.mocked(getSet).mockResolvedValue({ ...detail, coverImageUrl: cover });
+    vi.mocked(updateSet).mockResolvedValue(summary);
+    vi.mocked(replaceCards).mockResolvedValue();
+    renderWithQuery(<EditSet id="s1" />);
+
+    expect(await screen.findByRole('img', { name: 'Ảnh bìa của bộ từ' })).toHaveAttribute(
+      'src',
+      cover,
+    );
+    await userEvent.click(screen.getByRole('button', { name: 'Đổi ảnh bìa' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Gỡ ảnh' }));
+    expect(screen.queryByRole('img', { name: 'Ảnh bìa của bộ từ' })).not.toBeInTheDocument();
+    await save();
+
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith('/sets/s1'));
+    expect(vi.mocked(updateSet).mock.calls[0]?.[1]).toMatchObject({ coverImageUrl: null });
   });
 
   it('báo không tìm thấy khi API trả 404', async () => {

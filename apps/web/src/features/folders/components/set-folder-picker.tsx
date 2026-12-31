@@ -13,7 +13,7 @@ import {
   MenuTrigger,
 } from '@/components/ui/menu';
 import { formErrorMessage } from '@/lib/form-errors';
-import { useFolders, useMoveSet } from '../hooks';
+import { useFolderOptions, useMoveSet } from '../hooks';
 import { useTranslation } from 'react-i18next';
 
 interface SetFolderPickerProps {
@@ -35,9 +35,9 @@ export function SetFolderPicker({
   setTitle,
 }: SetFolderPickerProps) {
   const { t } = useTranslation('sets');
-  const folders = useFolders();
+  const folders = useFolderOptions();
   const move = useMoveSet(setId);
-  const list = folders.data?.data ?? [];
+  const list = folders.data ?? [];
   if (list.length === 0) {
     return null;
   }

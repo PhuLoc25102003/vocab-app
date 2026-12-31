@@ -33,6 +33,8 @@ test('đổi ngôn ngữ giữa tiếng Việt và tiếng Anh, nhớ lựa ch�
   await page.getByRole('button', { name: /switch to Vietnamese/i }).click();
   await expect(page.locator('html')).toHaveAttribute('lang', 'vi');
   await expect(page.getByRole('button', { name: /đổi sang tiếng Anh/i })).toBeVisible();
+  // Next thay thẻ title sau nội dung, quét ngay lúc đó axe báo trang thiếu tiêu đề.
+  await expect(page).toHaveTitle(/Nhớ Từ/);
 
   for (const view of AUDIT_VIEWS) {
     await applyAuditView(page, view);

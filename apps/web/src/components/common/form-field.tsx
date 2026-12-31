@@ -10,10 +10,13 @@ interface FieldText {
   label: string;
   hint?: string;
   error?: string;
+  /** Hiện dấu sao đỏ sau nhãn và báo cho trình đọc màn hình. */
+  required?: boolean;
 }
 
 interface ControlProps {
   id: string;
+  required: boolean | undefined;
   'aria-invalid': true | undefined;
   'aria-describedby': string | undefined;
 }
@@ -22,7 +25,7 @@ interface FieldShellProps extends FieldText {
   children: (control: ControlProps) => ReactNode;
 }
 
-function FieldShell({ label, hint, error: rawError, children }: FieldShellProps) {
+function FieldShell({ label, hint, error: rawError, required, children }: FieldShellProps) {
   const id = useId();
   // Lỗi từ Zod của shared hoặc `details` của API là khoá dịch.
   const error = translateValidation(rawError);
@@ -31,11 +34,17 @@ function FieldShell({ label, hint, error: rawError, children }: FieldShellProps)
 
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={id} className="text-small font-medium">
-        {label}
-      </label>
+      <div className="flex gap-1 text-small font-medium">
+        <label htmlFor={id}>{label}</label>
+        {required ? (
+          <span aria-hidden className="text-danger">
+            *
+          </span>
+        ) : null}
+      </div>
       {children({
         id,
+        required,
         'aria-invalid': error ? true : undefined,
         'aria-describedby': [hintId, errorId].filter(Boolean).join(' ') || undefined,
       })}
@@ -58,9 +67,16 @@ interface FormFieldProps extends FieldText, ComponentProps<typeof Input> {
   trailing?: ReactNode;
 }
 
-export function FormField({ label, hint, error, trailing, ...inputProps }: FormFieldProps) {
+export function FormField({
+  label,
+  hint,
+  error,
+  required,
+  trailing,
+  ...inputProps
+}: FormFieldProps) {
   return (
-    <FieldShell label={label} hint={hint} error={error}>
+    <FieldShell label={label} hint={hint} error={error} required={required}>
       {(control) => (
         <div className="relative">
           <Input {...control} {...inputProps} />
@@ -75,10 +91,11 @@ export function TextareaField({
   label,
   hint,
   error,
+  required,
   ...props
 }: FieldText & ComponentProps<typeof Textarea>) {
   return (
-    <FieldShell label={label} hint={hint} error={error}>
+    <FieldShell label={label} hint={hint} error={error} required={required}>
       {(control) => <Textarea {...control} {...props} />}
     </FieldShell>
   );
@@ -88,10 +105,11 @@ export function SelectField({
   label,
   hint,
   error,
+  required,
   ...props
 }: FieldText & ComponentProps<typeof Select>) {
   return (
-    <FieldShell label={label} hint={hint} error={error}>
+    <FieldShell label={label} hint={hint} error={error} required={required}>
       {(control) => <Select {...control} {...props} />}
     </FieldShell>
   );

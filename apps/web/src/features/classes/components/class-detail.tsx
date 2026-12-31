@@ -13,22 +13,13 @@ import {
   type CreateClassInput,
   type UpdateClassInput,
 } from '@vocab/shared';
-import {
-  Archive,
-  ArchiveRestore,
-  Copy,
-  MoreHorizontal,
-  Pencil,
-  RefreshCw,
-  UserPlus,
-  X,
-} from 'lucide-react';
+import { Archive, ArchiveRestore, MoreHorizontal, Pencil, UserPlus } from 'lucide-react';
 import type { Route } from 'next';
+import { GlassTabGroup, GlassTabIndicator } from '@/components/ui/glass-tabs';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useId, useState } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { getI18n } from 'react-i18next';
 import { toast } from 'sonner';
 import { BackLink } from '@/components/common/back-link';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
@@ -37,15 +28,18 @@ import { ErrorState } from '@/components/common/error-state';
 import { LoadingState } from '@/components/common/loading-state';
 import { FormDialog } from '@/components/common/form-dialog';
 import { FormField, TextareaField } from '@/components/common/form-field';
+import { InviteDialog } from './invite-dialog';
+import { JoinCodeBadge } from './join-code-badge';
 import { Button } from '@/components/ui/button';
-import { Dialog } from '@/components/ui/dialog';
 import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/components/ui/menu';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formErrorMessage } from '@/lib/form-errors';
 import { HttpError } from '@/lib/http';
 import { classKeys, getClass, regenerateJoinCode, updateClass } from '../api';
-import { formatDate } from '../format';
+import { formatDate } from '@/lib/format-date';
 import { type AssignmentsView, ClassAssignments } from './class-assignments';
+import { ClassLeaderboard } from './class-leaderboard';
+import { ClassProgress } from './class-progress';
 import { ClassMembers } from './class-members';
 import { useTranslation } from 'react-i18next';
 
@@ -55,73 +49,6 @@ function useClassMutation<T>(mutationFn: (value: T) => Promise<unknown>) {
     mutationFn,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: classKeys.all }),
   });
-}
-
-async function copyCode(code: string) {
-  const t = getI18n().getFixedT(null, 'classes');
-  try {
-    await navigator.clipboard.writeText(code);
-    toast.success(t('copy.done', { code }));
-  } catch {
-    toast.error(t('detail.copyFailed'));
-  }
-}
-
-/** Mã lớn để chiếu lên bảng, sao chép và đổi mã (việc 5.16b). */
-function InviteDialog({
-  klass,
-  open,
-  onOpenChange,
-  onRegenerate,
-}: {
-  klass: Class;
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  onRegenerate: () => void;
-}) {
-  const { t } = useTranslation(['classes', 'common']);
-  const titleId = useId();
-  return (
-    <Dialog
-      open={open}
-      onRequestClose={() => onOpenChange(false)}
-      labelledBy={titleId}
-      layout="sheet"
-    >
-      <div className="flex flex-col gap-5 p-6">
-        <div className="flex items-start justify-between gap-3">
-          <h2 id={titleId} className="text-h3">
-            {t('detail.inviteTitle', { name: klass.name })}
-          </h2>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t('common:actions.close')}
-            className="-mt-2 -mr-3 shrink-0"
-            onClick={() => onOpenChange(false)}
-          >
-            <X aria-hidden className="size-5" />
-          </Button>
-        </div>
-        <p className="text-text-muted">
-          {klass.archivedAt ? t('detail.inviteArchived') : t('detail.inviteHint')}
-        </p>
-        <p className="rounded-md bg-primary-soft py-6 text-center font-mono text-card tracking-[0.25em] text-primary">
-          {klass.joinCode}
-        </p>
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
-          <Button variant="secondary" onClick={onRegenerate}>
-            <RefreshCw aria-hidden className="size-4" />
-            {t('detail.regenerate')}
-          </Button>
-          <Button onClick={() => void copyCode(klass.joinCode)}>
-            <Copy aria-hidden className="size-4" />
-            {t('detail.copy')}
-          </Button>
-        </div>
-      </div>
-    </Dialog>
-  );
 }
 
 type EditClassForm = { name: string; description?: string };
@@ -191,7 +118,10 @@ type Dialogs = 'invite' | 'edit' | 'regenerate' | 'archive' | null;
 /** Tiêu đề lớp: tên, dòng thông tin có chip mã, nút "Mời học sinh" và menu "⋯". */
 function ClassHeader({ klass }: { klass: Class }) {
   const { t } = useTranslation('classes');
-  const [dialog, setDialog] = useState<Dialogs>(null);
+  // Vừa tạo lớp xong thì mở sẵn hộp mời, bước tiếp theo của giáo viên.
+  const router = useRouter();
+  const invited = useSearchParams().get('invite') === '1';
+  const [dialog, setDialog] = useState<Dialogs>(invited ? 'invite' : null);
   const regenerate = useClassMutation(() => regenerateJoinCode(klass.id));
   const archive = useClassMutation((value: boolean) => updateClass(klass.id, { archived: value }));
   const archived = klass.archivedAt !== null;
@@ -199,10 +129,27 @@ function ClassHeader({ klass }: { klass: Class }) {
   const openLater = (next: Dialogs) => () => setTimeout(() => setDialog(next));
 
   return (
-    <header className="flex flex-col gap-2">
-      <div className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="min-w-0 text-h1 wrap-anywhere">{klass.name}</h1>
-        <div className="flex items-center gap-1">
+    <header className="glass-surface rounded-xl border border-border px-4 py-3 sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex max-w-[65ch] min-w-0 flex-col gap-0.5">
+          <h1 className="text-[1.65rem] font-bold text-text wrap-anywhere tracking-tight leading-tight sm:text-[1.85rem]">
+            {klass.name}
+          </h1>
+          <p className="flex flex-wrap gap-x-3 text-small text-text-muted">
+            {archived ? (
+              <span className="font-medium text-danger">
+                {t('detail.archivedOn', { date: formatDate(klass.archivedAt ?? '') })}
+              </span>
+            ) : null}
+            <span className="font-medium tabular-nums">
+              {t('detail.members', { count: klass.memberCount })}
+            </span>
+            {klass.description ? <span className="wrap-anywhere">{klass.description}</span> : null}
+          </p>
+        </div>
+        {/* Mã lớp, nút mời và menu vừa một hàng ở 360 px để danh sách bên dưới lên cao hơn. */}
+        <div className="flex items-center gap-2 text-small max-sm:w-full">
+          <JoinCodeBadge code={klass.joinCode} className="max-sm:mr-auto" />
           <Button variant="secondary" onClick={() => setDialog('invite')}>
             <UserPlus aria-hidden className="size-4" />
             {t('detail.invite')}
@@ -221,10 +168,6 @@ function ClassHeader({ klass }: { klass: Class }) {
               <MenuItem onSelect={openLater('edit')}>
                 <Pencil aria-hidden className="size-4" />
                 {t('detail.edit')}
-              </MenuItem>
-              <MenuItem onSelect={openLater('regenerate')}>
-                <RefreshCw aria-hidden className="size-4" />
-                {t('detail.regenerateCode')}
               </MenuItem>
               <MenuSeparator />
               {archived ? (
@@ -249,43 +192,15 @@ function ClassHeader({ klass }: { klass: Class }) {
           </Menu>
         </div>
       </div>
-      <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-text-muted">
-        {klass.description ? (
-          <>
-            <span className="min-w-0 wrap-anywhere">{klass.description}</span>
-            <span aria-hidden>·</span>
-          </>
-        ) : null}
-        <span className="tabular-nums">{t('detail.members', { count: klass.memberCount })}</span>
-        <span aria-hidden>·</span>
-        <span className="flex items-center">
-          <span className="rounded-sm bg-primary-soft px-2 font-mono tracking-wider text-primary">
-            <span className="sr-only">{t('codeLabel')}</span>
-            {klass.joinCode}
-          </span>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t('copy.label', { code: klass.joinCode })}
-            onClick={() => void copyCode(klass.joinCode)}
-          >
-            <Copy aria-hidden className="size-4" />
-          </Button>
-        </span>
-      </p>
-      {archived ? (
-        <p
-          role="status"
-          className="max-w-[65ch] border-l-4 border-border-strong pl-3 text-text-muted"
-        >
-          {t('detail.archivedOn', { date: formatDate(klass.archivedAt ?? '') })}
-        </p>
-      ) : null}
 
       <InviteDialog
         klass={klass}
         open={dialog === 'invite'}
-        onOpenChange={(open) => setDialog(open ? 'invite' : null)}
+        onOpenChange={(open) => {
+          setDialog(open ? 'invite' : null);
+          // Bỏ tham số để tải lại trang không mở hộp mời lần nữa.
+          if (!open && invited) router.replace(`/classes/${klass.id}` as Route);
+        }}
         onRegenerate={() => setDialog('regenerate')}
       />
       <EditClassDialog
@@ -331,15 +246,17 @@ function ClassHeader({ klass }: { klass: Class }) {
   );
 }
 
-type ClassTab = 'assignments' | 'students';
+type ClassTab = 'assignments' | 'progress' | 'students' | 'leaderboard';
 
 function TabLink({ href, current, children }: { href: Route; current: boolean; children: string }) {
   return (
     <Link
       href={href}
+      scroll={false}
       aria-current={current ? 'page' : undefined}
-      className="-mb-px inline-flex min-h-11 items-center border-b-2 border-transparent px-3 font-medium text-text-muted transition-colors duration-fast ease-standard hover:text-primary aria-[current=page]:border-primary aria-[current=page]:text-primary"
+      className="glass-button-ghost relative isolate inline-flex min-h-11 shrink-0 items-center whitespace-nowrap rounded-full px-4 font-medium text-text-muted hover:text-text aria-[current=page]:text-primary"
     >
+      {current ? <GlassTabIndicator /> : null}
       {children}
     </Link>
   );
@@ -357,7 +274,11 @@ export function ClassDetail({ id }: { id: string }) {
     sort: assignmentListQuerySchema.shape.sort.parse(searchParams.get('asort') ?? undefined),
     page: readPage('apage'),
   };
-  const tab: ClassTab = searchParams.get('tab') === 'students' ? 'students' : 'assignments';
+  const requestedTab = searchParams.get('tab');
+  const tab: ClassTab =
+    requestedTab === 'students' || requestedTab === 'leaderboard' || requestedTab === 'progress'
+      ? requestedTab
+      : 'assignments';
   const memberQuery = (searchParams.get('q') ?? '').slice(0, CLASS_MEMBER_SEARCH_MAX_LENGTH);
   const memberSort = classMemberListQuerySchema.shape.sort.parse(
     searchParams.get('sort') ?? undefined,
@@ -373,7 +294,7 @@ export function ClassDetail({ id }: { id: string }) {
   }) => {
     const params = new URLSearchParams();
     const nextTab = next.tab ?? tab;
-    if (nextTab === 'students') params.set('tab', 'students');
+    if (nextTab !== 'assignments') params.set('tab', nextTab);
     if (next.q) params.set('q', next.q);
     if (next.sort && next.sort !== 'joinedAt') params.set('sort', next.sort);
     if ((next.page ?? 1) > 1) params.set('page', String(next.page));
@@ -417,15 +338,30 @@ export function ClassDetail({ id }: { id: string }) {
     <>
       <BackLink href="/classes" label={t('detail.backToClasses')} />
       <ClassHeader klass={klass.data} />
-      <nav aria-label={t('detail.sections')} className="flex gap-1 border-b border-border">
-        <TabLink href={classHref({ tab: 'assignments' })} current={tab === 'assignments'}>
-          {t('detail.assignmentsTab')}
-        </TabLink>
-        <TabLink href={classHref({ tab: 'students' })} current={tab === 'students'}>
-          {t('detail.studentsTab', { count: klass.data.memberCount })}
-        </TabLink>
+      <nav
+        aria-label={t('detail.sections')}
+        className="glass-surface flex w-fit max-w-full items-center gap-1 overflow-x-auto rounded-full border border-border p-1 no-scrollbar"
+      >
+        <GlassTabGroup>
+          <TabLink href={classHref({ tab: 'assignments' })} current={tab === 'assignments'}>
+            {t('detail.assignmentsTab')}
+          </TabLink>
+          <TabLink href={classHref({ tab: 'progress' })} current={tab === 'progress'}>
+            {t('detail.progressTab')}
+          </TabLink>
+          <TabLink href={classHref({ tab: 'students' })} current={tab === 'students'}>
+            {t('detail.studentsTab', { count: klass.data.memberCount })}
+          </TabLink>
+          <TabLink href={classHref({ tab: 'leaderboard' })} current={tab === 'leaderboard'}>
+            {t('detail.leaderboardTab')}
+          </TabLink>
+        </GlassTabGroup>
       </nav>
-      {tab === 'assignments' ? (
+      {tab === 'leaderboard' ? (
+        <ClassLeaderboard klass={klass.data} />
+      ) : tab === 'progress' ? (
+        <ClassProgress classId={klass.data.id} />
+      ) : tab === 'assignments' ? (
         <ClassAssignments
           classId={klass.data.id}
           archived={klass.data.archivedAt !== null}
@@ -434,7 +370,6 @@ export function ClassDetail({ id }: { id: string }) {
         />
       ) : (
         <ClassMembers
-          key={`${memberQuery}:${memberSort}`}
           klass={klass.data}
           page={page}
           query={memberQuery}
@@ -442,7 +377,9 @@ export function ClassDetail({ id }: { id: string }) {
           hrefFor={(next) =>
             classHref({ tab: 'students', page: next, q: memberQuery, sort: memberSort })
           }
-          onSearch={({ q, sort }) => router.push(classHref({ tab: 'students', q, sort }))}
+          onSearch={({ q, sort }) =>
+            router.push(classHref({ tab: 'students', q, sort }), { scroll: false })
+          }
           clearHref={classHref({ tab: 'students' })}
         />
       )}

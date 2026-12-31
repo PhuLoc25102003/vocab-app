@@ -1,12 +1,13 @@
 import { gradeText, normalizeAnswer } from '../grading';
 import { registerMode } from '../registry';
-import type {
-  GradeResult,
-  Question,
-  StudyCard,
-  StudyModeStrategy,
-  StudyOptions,
-  UserAnswer,
+import {
+  optionalPhonetic,
+  type GradeResult,
+  type Question,
+  type StudyCard,
+  type StudyModeStrategy,
+  type StudyOptions,
+  type UserAnswer,
 } from '../types';
 
 export const MCQ_CHOICE_COUNT = 4;
@@ -24,7 +25,7 @@ export class McqMode implements StudyModeStrategy {
   readonly mode = 'MCQ' as const;
 
   buildQuestions(cards: StudyCard[], { limit, random = Math.random }: StudyOptions): Question[] {
-    return cards.slice(0, limit ?? cards.length).map(({ id, term, definition }) => {
+    return cards.slice(0, limit ?? cards.length).map(({ id, term, definition, phonetic }) => {
       // Lấy từ toàn bộ thẻ để bộ từ bị giới hạn số câu vẫn đủ đáp án nhiễu.
       const seen = new Set([normalizeAnswer(definition)]);
       const distractors: string[] = [];
@@ -43,6 +44,7 @@ export class McqMode implements StudyModeStrategy {
         prompt: term,
         expected: definition,
         choices: shuffle([definition, ...distractors], random),
+        ...optionalPhonetic(phonetic),
       };
     });
   }

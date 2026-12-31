@@ -19,8 +19,11 @@
     "skipToContent": "Skip to main content"
   },
   "audio": {
+    "listen": "Listen",
     "slow": "{{label}} slowly",
-    "slowTitle": "Listen slowly"
+    "slowLabel": "Slow",
+    "slowTitle": "Listen slowly",
+    "blocked": "Speaker is locked while the mic is on"
   },
   "calendar": {
     "weekdays": "Mo,Tu,We,Th,Fr,Sa,Su",
@@ -36,16 +39,34 @@
     "open": "Open the {{label}} list",
     "options": "{{label}} options"
   },
+  "dashboard": {
+    "teacherAndStudentView": "Teacher & Student workspace",
+    "teacherAndStudentViewHint": "Click to expand your teaching classes, assignments, and personal learning",
+    "myLearningHint": "Click to expand your learning statistics and recent sets",
+    "clickToExpand": "Click to expand"
+  },
   "actions": {
     "cancel": "Cancel",
     "close": "Close",
     "retry": "Try again",
-    "clearFilters": "Clear filters"
+    "clearFilters": "Clear filters",
+    "pageActions": "Page actions"
   },
   "copyLink": {
     "done": "Link copied",
     "failed": "Could not copy. Open the public page and copy it from the address bar.",
     "label": "Copy link"
+  },
+  "inAppBrowser": {
+    "description": "Open in your browser for faster pages and speaking practice.",
+    "guide": "Tap ⋯ or ⋮ in the corner, then choose “Open in browser”.",
+    "dismiss": "Dismiss notice",
+    "label": "Open in your browser",
+    "open": {
+      "chrome": "Open in Chrome",
+      "safari": "Open in Safari"
+    },
+    "guideCopied": "Link copied. Paste it in your browser, or tap ⋯ in the corner and choose “Open in browser”."
   },
   "dateTime": {
     "noDue": "No due date",
@@ -68,13 +89,7 @@
     "range": "{{from}}–{{to}} of {{total}}"
   },
   "loading": {
-    "slowServer": "The server is starting up, this can take about 30 seconds."
-  },
-  "offline": {
-    "title": "You are offline",
-    "description": "There is no network connection, so this page cannot open yet. Check your Wi-Fi or mobile data and try again.",
-    "savedSets": "Sets saved on this device",
-    "savedMeta": "{{count}} cards, saved on {{date}}"
+    "slowServer": "The server is starting up, this can take about 90 seconds."
   },
   "pagination": {
     "label": "Pagination",
@@ -130,7 +145,9 @@
     "MCQ": "Multiple choice",
     "MATCH": "Match",
     "TEST": "Test",
-    "SPEAK": "Speak"
+    "SPEAK": "Speak",
+    "WORD_RAIN": "Word Rain",
+    "SENTENCE": "Sentences"
   },
   "roles": {
     "STUDENT": "Student",
@@ -146,11 +163,12 @@
     "createSet": "Create set",
     "import": "Import",
     "backToSet": "Back to the set",
-    "backToList": "Back to the list",
+    "backToList": "Back to Sets",
     "importMore": "Import more cards",
     "importList": "Import a word list",
     "importDescription": "Paste from Quizlet, Excel, Google Sheets or choose a .txt, .csv or .xlsx file. One card per line.",
     "classes": "Classes",
+    "goToClasses": "Go to Classes",
     "teacherOnly": "For teachers only",
     "teacherOnlyClass": "Only teacher accounts can manage classes.",
     "teacherOnlyResults": "Only teacher accounts can see class results.",
@@ -165,6 +183,7 @@
     "review": "Review today",
     "newSet": "Create set",
     "setDetail": "Set details",
+    "backToReview": "Back to Review",
     "backToExplore": "Back to Explore",
     "backToSets": "Back to Sets",
     "addCards": "Add cards",
@@ -176,15 +195,124 @@
     "checkNetwork": "Check your connection and try again.",
     "notFoundTitle": "Page not found",
     "notFoundDesc": "This link does not exist or has been moved.",
-    "offlineTitle": "Offline",
-    "globalErrorTitle": "An error occurred",
-    "globalErrorDesc": "Please try again. If the error persists, reload after a few minutes.",
     "backToDashboard": "Back to Dashboard",
-    "adminUsersDescription": "Find accounts, change roles, lock or unlock them."
+    "adminUsersDescription": "Find accounts, change roles, lock or unlock them.",
+    "adminHiddenSets": "Public sets management",
+    "adminHiddenSetsDescription": "Search, filter visible or hidden public sets, and moderate as needed.",
+    "adminClasses": "Classes & Students",
+    "adminClassesDescription": "Manage all classes by teacher and unassigned students.",
+    "leaderboard": "Leaderboard",
+    "weeklyReport": "Weekly report",
+    "classReport": "Class report",
+    "studentReport": "Student report"
   },
   "session": {
     "login": "Sign in",
-    "myPage": "To my page",
+    "myPage": "Open app",
     "home": "To home"
-  }
+  },
+  "leaderboard": {
+    "title": "Weekly leaderboard",
+    "description": "Ranked by XP since Monday. The board resets every Monday.",
+    "rank": "Rank",
+    "you": "(You)",
+    "xp": "{{xp}} XP",
+    "loading": "Loading leaderboard",
+    "failed": "Could not load the leaderboard",
+    "empty": "No one has XP yet this week",
+    "emptyHint": "Finish a session to take the top spot.",
+    "viewAll": "View all",
+    "global": "Everyone",
+    "scopes": "Choose a leaderboard",
+    "thisWeek": "This week",
+    "lastWeek": "Last week",
+    "weeks": "Choose a week",
+    "list": "Rankings",
+    "hiddenNote": "You are hidden from the public board. Only you can see your rank.",
+    "disabled": "The teacher turned off this class leaderboard.",
+    "backToDashboard": "Back to Dashboard",
+    "visibility": {
+      "title": "Leaderboard",
+      "label": "Hide me from the public leaderboard",
+      "hint": "Others won't see your name. You still appear on class boards.",
+      "saved": "Leaderboard setting saved",
+      "failed": "Could not save, please try again"
+    }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "open": "Notifications, {{count}} unread",
+    "openNone": "Notifications",
+    "markAll": "Mark all read",
+    "empty": "No notifications yet",
+    "loading": "Loading notifications",
+    "failed": "Could not load notifications",
+    "retry": "Try again",
+    "unread": "Unread",
+    "types": {
+      "ASSIGNMENT_NEW": "New assignment in {{className}}: {{setTitle}}",
+      "ASSIGNMENT_NEW_due": "New assignment in {{className}}: {{setTitle}}, due {{dueAt}}",
+      "ASSIGNMENT_DUE": "Due soon: {{setTitle}}, due {{dueAt}}",
+      "REVIEW_DUE": "Time to review: {{count}} cards are waiting",
+      "BADGE_EARNED": "You earned the {{badge}} badge",
+      "STREAK_FROZEN": "You missed {{day}}, so a streak freeze was used automatically. Your streak is safe; see freezes left on the dashboard",
+      "REVIEW_DUE_streak": "Your {{streakDays}}-day streak is about to end! {{count}} cards to review",
+      "REVIEW_DUE_streakOnly": "Your {{streakDays}}-day streak is about to end! Study one session to keep it",
+      "TEACHER_REMINDER": "{{teacherName}} reminds you: {{count}} assignments left in {{className}}",
+      "JOIN_REQUEST": "{{studentName}} wants to join your class",
+      "JOIN_ACCEPTED": "{{teacherName}} accepted you into {{className}}"
+    },
+    "close": "Close notifications",
+    "filter": "Filter notifications",
+    "emptyFilter": "Nothing here",
+    "more": "Load more",
+    "filters": {
+      "all": "All",
+      "unread": "Unread",
+      "assignment": "Assignments",
+      "class": "Classes",
+      "review": "Reviews",
+      "reward": "Rewards"
+    }
+  },
+  "push": {
+    "promptTitle": "Get a reminder every evening?",
+    "promptBody": "We'll nudge you at 8 pm when cards are due or your streak is at risk. Turn it off any time in Account.",
+    "enable": "Turn on reminders",
+    "later": "Not now",
+    "enabled": "Reminders are on for this device",
+    "failed": "Could not turn on reminders, please try again",
+    "deniedToast": "Your browser is blocking notifications. Allow them in the site settings.",
+    "settingsTitle": "Notifications",
+    "settingsDescription": "Streak, due-card and assignment reminders at 8 pm.",
+    "deviceLabel": "Push notifications on this device",
+    "deviceHint": "Shows even when the page is closed. Turn it on for each device.",
+    "unsupported": "This browser doesn't support push notifications. Reminders still appear in the bell.",
+    "iosInstall": "On iPhone, tap Share then Add to Home Screen, and open the app from that icon to turn on notifications (iOS 16.4+).",
+    "serverOff": "Push notifications aren't set up on the server yet. Reminders still appear in the bell.",
+    "denied": "Notifications are blocked for this site. Allow them again in your browser's site settings.",
+    "typesLabel": "What to remind, and how",
+    "typeReview": "Streak and reviews",
+    "typeAssignment": "Class assignments",
+    "channelPush": "Push",
+    "channelEmail": "Email",
+    "switchLabel": "{{type}}, {{channel}}",
+    "prefsSaved": "Notification settings saved",
+    "prefsFailed": "Could not save, please try again",
+    "test": "Send a test",
+    "testSent": "Test sent, check your device",
+    "testFailed": "Could not send the test",
+    "testTitle": "Test notification",
+    "testBody": "Reminders work on this device.",
+    "typeWeekly": "Weekly report (Sunday)"
+  },
+  "unsubscribe": {
+    "title": "Unsubscribe from reminders",
+    "description": "You'll stop getting streak, review and assignment reminder emails. In-app notifications stay on.",
+    "confirm": "Unsubscribe",
+    "done": "You're unsubscribed. You can turn reminders back on in Account.",
+    "missing": "This link is missing its code. Open the link from the email again, or turn emails off in Account.",
+    "goHome": "Go to home page"
+  },
+  "trialNotice": "In trial: everything is free. A free plan stays afterwards, and early users get a discount."
 }

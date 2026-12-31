@@ -13,14 +13,17 @@
     "dashboard": "Tổng quan",
     "sets": "Bộ từ",
     "explore": "Khám phá",
-    "review": "Ôn hôm nay",
+    "review": "Ôn tập",
     "classes": "Lớp học",
     "main": "Điều hướng chính",
     "skipToContent": "Đến nội dung chính"
   },
   "audio": {
+    "listen": "Nghe",
     "slow": "{{label}} chậm",
-    "slowTitle": "Nghe chậm"
+    "slowLabel": "Nghe chậm",
+    "slowTitle": "Nghe chậm",
+    "blocked": "Loa tạm khoá khi micro đang mở"
   },
   "calendar": {
     "weekdays": "T2,T3,T4,T5,T6,T7,CN",
@@ -36,16 +39,34 @@
     "open": "Mở danh sách {{label}}",
     "options": "Lựa chọn {{label}}"
   },
+  "dashboard": {
+    "teacherAndStudentView": "Giao diện Giáo viên & Học sinh",
+    "teacherAndStudentViewHint": "Bấm để mở xem tổng quan các lớp bạn đang dạy, bài tập và việc học cá nhân",
+    "myLearningHint": "Bấm để xem thống kê học tập và các bộ từ gần đây",
+    "clickToExpand": "Bấm để mở"
+  },
   "actions": {
     "cancel": "Huỷ",
     "close": "Đóng",
     "retry": "Thử lại",
-    "clearFilters": "Xoá bộ lọc"
+    "clearFilters": "Xoá bộ lọc",
+    "pageActions": "Tuỳ chọn trang"
   },
   "copyLink": {
     "done": "Đã sao chép đường dẫn",
     "failed": "Không sao chép được. Hãy mở trang công khai rồi sao chép từ thanh địa chỉ.",
     "label": "Sao chép đường dẫn"
+  },
+  "inAppBrowser": {
+    "description": "Mở bằng trình duyệt để chạy nhanh hơn và luyện nói được.",
+    "guide": "Bấm dấu ⋯ hoặc ⋮ ở góc màn hình rồi chọn “Mở bằng trình duyệt”.",
+    "dismiss": "Đóng thông báo",
+    "label": "Mở bằng trình duyệt ngoài",
+    "open": {
+      "chrome": "Mở bằng Chrome",
+      "safari": "Mở bằng Safari"
+    },
+    "guideCopied": "Đã sao chép link. Dán vào trình duyệt, hoặc bấm ⋯ ở góc màn hình rồi chọn “Mở bằng trình duyệt”."
   },
   "dateTime": {
     "noDue": "Không có hạn",
@@ -68,13 +89,7 @@
     "range": "{{from}}–{{to}} trên {{total}}"
   },
   "loading": {
-    "slowServer": "Máy chủ đang khởi động, có thể mất khoảng 30 giây."
-  },
-  "offline": {
-    "title": "Bạn đang offline",
-    "description": "Không kết nối được mạng nên chưa mở được trang này. Hãy kiểm tra Wi-Fi hoặc dữ liệu di động rồi thử lại.",
-    "savedSets": "Bộ từ đã tải về máy",
-    "savedMeta": "{{count}} thẻ, tải ngày {{date}}"
+    "slowServer": "Máy chủ đang khởi động, có thể mất khoảng 90 giây."
   },
   "pagination": {
     "label": "Phân trang",
@@ -130,7 +145,9 @@
     "MCQ": "Trắc nghiệm",
     "MATCH": "Ghép cặp",
     "TEST": "Kiểm tra",
-    "SPEAK": "Luyện nói"
+    "SPEAK": "Luyện nói",
+    "WORD_RAIN": "Mưa từ",
+    "SENTENCE": "Đặt câu"
   },
   "roles": {
     "STUDENT": "Học sinh",
@@ -146,11 +163,12 @@
     "createSet": "Tạo bộ từ",
     "import": "Nhập từ",
     "backToSet": "Quay lại bộ từ",
-    "backToList": "Quay lại danh sách",
+    "backToList": "Quay lại Bộ từ",
     "importMore": "Nhập thêm thẻ",
     "importList": "Nhập danh sách từ",
     "importDescription": "Dán từ Quizlet, Excel, Google Sheets hoặc chọn file .txt, .csv, .xlsx. Mỗi dòng là một thẻ.",
     "classes": "Lớp học",
+    "goToClasses": "Về trang Lớp học",
     "teacherOnly": "Trang dành cho giáo viên",
     "teacherOnlyClass": "Tài khoản giáo viên mới xem được trang quản lý lớp.",
     "teacherOnlyResults": "Tài khoản giáo viên mới xem được kết quả của lớp.",
@@ -162,9 +180,10 @@
     "adminUsers": "Quản lý người dùng",
     "explore": "Khám phá",
     "exploreDescription": "Bộ từ công khai do cộng đồng tạo. Mở một bộ để học hoặc sao chép về thư viện của bạn.",
-    "review": "Ôn hôm nay",
+    "review": "Ôn tập",
     "newSet": "Tạo bộ từ",
     "setDetail": "Chi tiết bộ từ",
+    "backToReview": "Quay lại Ôn tập",
     "backToExplore": "Quay lại Khám phá",
     "backToSets": "Quay lại Bộ từ",
     "addCards": "Thêm thẻ",
@@ -176,15 +195,124 @@
     "checkNetwork": "Kiểm tra kết nối mạng rồi thử lại.",
     "notFoundTitle": "Không tìm thấy trang",
     "notFoundDesc": "Đường dẫn này không tồn tại hoặc đã được đổi.",
-    "offlineTitle": "Mất kết nối",
-    "globalErrorTitle": "Đã có lỗi xảy ra",
-    "globalErrorDesc": "Hãy thử lại. Nếu vẫn lỗi, tải lại trang sau ít phút.",
     "backToDashboard": "Quay lại Tổng quan",
-    "adminUsersDescription": "Tìm, đổi vai trò, khoá hoặc mở khoá tài khoản."
+    "adminUsersDescription": "Tìm, đổi vai trò, khoá hoặc mở khoá tài khoản.",
+    "adminHiddenSets": "Quản lý bộ từ",
+    "adminHiddenSetsDescription": "Tìm kiếm, lọc bộ từ công khai đang hiển thị hoặc bị ẩn và kiểm duyệt nếu cần.",
+    "adminClasses": "Lớp học & Học sinh",
+    "adminClassesDescription": "Quản lý toàn bộ lớp học của từng giáo viên và học sinh chưa tham gia lớp.",
+    "leaderboard": "Xếp hạng",
+    "weeklyReport": "Báo cáo tuần",
+    "classReport": "Báo cáo lớp",
+    "studentReport": "Báo cáo học sinh"
   },
   "session": {
     "login": "Đăng nhập",
-    "myPage": "Về trang của tôi",
+    "myPage": "Vào học",
     "home": "Về trang chủ"
-  }
+  },
+  "leaderboard": {
+    "title": "Xếp hạng tuần",
+    "description": "Xếp theo XP từ thứ Hai tuần này. Mỗi thứ Hai bảng bắt đầu lại.",
+    "rank": "Hạng",
+    "you": "(Bạn)",
+    "xp": "{{xp}} XP",
+    "loading": "Đang tải bảng xếp hạng",
+    "failed": "Không tải được bảng xếp hạng",
+    "empty": "Tuần này chưa ai có XP",
+    "emptyHint": "Học một phiên để đứng đầu bảng.",
+    "viewAll": "Xem tất cả",
+    "global": "Toàn app",
+    "scopes": "Chọn bảng xếp hạng",
+    "thisWeek": "Tuần này",
+    "lastWeek": "Tuần trước",
+    "weeks": "Chọn tuần",
+    "list": "Danh sách xếp hạng",
+    "hiddenNote": "Bạn đang ẩn tên khỏi bảng chung. Chỉ bạn thấy hạng của mình.",
+    "disabled": "Giáo viên đã tắt bảng xếp hạng của lớp này.",
+    "backToDashboard": "Quay lại Tổng quan",
+    "visibility": {
+      "title": "Bảng xếp hạng",
+      "label": "Ẩn tôi khỏi bảng xếp hạng chung",
+      "hint": "Người khác sẽ không thấy tên bạn. Bạn vẫn có trong bảng của lớp.",
+      "saved": "Đã lưu cài đặt bảng xếp hạng",
+      "failed": "Không lưu được, thử lại nhé"
+    }
+  },
+  "notifications": {
+    "title": "Thông báo",
+    "open": "Thông báo, {{count}} chưa đọc",
+    "openNone": "Thông báo",
+    "markAll": "Đọc hết",
+    "empty": "Chưa có thông báo nào",
+    "loading": "Đang tải thông báo",
+    "failed": "Không tải được thông báo",
+    "retry": "Thử lại",
+    "unread": "Chưa đọc",
+    "types": {
+      "ASSIGNMENT_NEW": "Bài tập mới ở lớp {{className}}: {{setTitle}}",
+      "ASSIGNMENT_NEW_due": "Bài tập mới ở lớp {{className}}: {{setTitle}}, hạn {{dueAt}}",
+      "ASSIGNMENT_DUE": "Sắp hết hạn: {{setTitle}}, hạn {{dueAt}}",
+      "REVIEW_DUE": "Đến giờ ôn tập: {{count}} thẻ đang chờ bạn",
+      "BADGE_EARNED": "Bạn vừa nhận huy hiệu {{badge}}",
+      "STREAK_FROZEN": "Bạn chưa học ngày {{day}} nên app đã tự dùng 1 thẻ giữ chuỗi. Chuỗi vẫn còn, xem số thẻ còn lại ở Tổng quan",
+      "REVIEW_DUE_streak": "Chuỗi {{streakDays}} ngày sắp mất! Còn {{count}} thẻ cần ôn",
+      "REVIEW_DUE_streakOnly": "Chuỗi {{streakDays}} ngày sắp mất! Học một phiên để giữ chuỗi",
+      "TEACHER_REMINDER": "{{teacherName}} nhắc bạn: lớp {{className}} còn {{count}} bài chưa nộp",
+      "JOIN_REQUEST": "{{studentName}} xin vào lớp của bạn",
+      "JOIN_ACCEPTED": "{{teacherName}} đã nhận bạn vào {{className}}"
+    },
+    "close": "Đóng thông báo",
+    "filter": "Lọc thông báo",
+    "emptyFilter": "Không có thông báo nào trong mục này",
+    "more": "Xem thêm",
+    "filters": {
+      "all": "Tất cả",
+      "unread": "Chưa đọc",
+      "assignment": "Bài tập",
+      "class": "Lớp học",
+      "review": "Ôn tập",
+      "reward": "Thành tích"
+    }
+  },
+  "push": {
+    "promptTitle": "Bật nhắc học mỗi tối?",
+    "promptBody": "Mình sẽ nhắc bạn lúc 20:00 khi có thẻ cần ôn hoặc chuỗi sắp mất. Bạn tắt được bất cứ lúc nào ở Tài khoản.",
+    "enable": "Bật nhắc học",
+    "later": "Để sau",
+    "enabled": "Đã bật nhắc học trên thiết bị này",
+    "failed": "Không bật được nhắc học, thử lại nhé",
+    "deniedToast": "Trình duyệt đang chặn thông báo. Mở cài đặt trang web để cho phép.",
+    "settingsTitle": "Thông báo",
+    "settingsDescription": "Nhắc giữ chuỗi, thẻ đến hạn và bài tập sắp hết hạn lúc 20:00.",
+    "deviceLabel": "Thông báo đẩy trên thiết bị này",
+    "deviceHint": "Hiện cả khi đã đóng trang. Mỗi thiết bị bật riêng.",
+    "unsupported": "Trình duyệt này chưa hỗ trợ thông báo đẩy. Bạn vẫn thấy nhắc học trong chuông.",
+    "iosInstall": "Trên iPhone, hãy bấm Chia sẻ rồi Thêm vào màn hình chính, mở app từ biểu tượng đó để bật thông báo (iOS 16.4 trở lên).",
+    "serverOff": "Máy chủ chưa bật thông báo đẩy. Bạn vẫn thấy nhắc học trong chuông.",
+    "denied": "Bạn đã chặn thông báo cho trang này. Mở cài đặt trang web của trình duyệt để cho phép lại.",
+    "typesLabel": "Nhắc gì, qua đâu",
+    "typeReview": "Giữ chuỗi và ôn tập",
+    "typeAssignment": "Bài tập của lớp",
+    "channelPush": "Đẩy",
+    "channelEmail": "Mail",
+    "switchLabel": "{{type}}, {{channel}}",
+    "prefsSaved": "Đã lưu cài đặt thông báo",
+    "prefsFailed": "Không lưu được, thử lại nhé",
+    "test": "Gửi thử",
+    "testSent": "Đã gửi thử, kiểm tra thông báo trên thiết bị",
+    "testFailed": "Không gửi thử được",
+    "testTitle": "Thông báo thử",
+    "testBody": "Nhắc học đã hoạt động trên thiết bị này.",
+    "typeWeekly": "Báo cáo tuần (Chủ nhật)"
+  },
+  "unsubscribe": {
+    "title": "Huỷ nhận mail nhắc học",
+    "description": "Bạn sẽ không nhận mail nhắc giữ chuỗi, ôn tập và bài tập nữa. Thông báo trong app vẫn còn.",
+    "confirm": "Huỷ nhận mail",
+    "done": "Đã huỷ nhận mail nhắc học. Bạn có thể bật lại ở trang Tài khoản.",
+    "missing": "Liên kết thiếu mã. Hãy mở lại liên kết trong mail, hoặc tắt mail ở trang Tài khoản.",
+    "goHome": "Về trang chủ"
+  },
+  "trialNotice": "Đang thử nghiệm: miễn phí toàn bộ. Sau đó vẫn có gói miễn phí, người dùng sớm được ưu đãi."
 }

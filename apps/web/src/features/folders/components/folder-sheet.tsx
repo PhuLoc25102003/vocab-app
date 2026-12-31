@@ -1,6 +1,6 @@
 'use client';
 
-import { NO_FOLDER, type Folder as FolderItem } from '@vocab/shared';
+import { NO_FOLDER, type Folder as FolderItem, normalizeSearch } from '@vocab/shared';
 import { Check, ChevronDown, Folder, FolderMinus, FolderPlus, Library, X } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
@@ -77,9 +77,9 @@ export function FolderSheet({
   if (current === NO_FOLDER) currentName = t('folders.noFolder');
   else if (current)
     currentName = folders.find(({ id }) => id === current)?.name ?? t('folders.folder');
-  const keyword = filter.trim().toLocaleLowerCase('vi');
+  const keyword = normalizeSearch(filter);
   const shown = keyword
-    ? folders.filter(({ name }) => name.toLocaleLowerCase('vi').includes(keyword))
+    ? folders.filter(({ name }) => normalizeSearch(name).includes(keyword))
     : folders;
 
   return (
@@ -120,7 +120,7 @@ export function FolderSheet({
           />
           <ul
             aria-label={t('folders.list')}
-            className="flex max-h-[50dvh] flex-col overflow-y-auto"
+            className="flex max-h-[50dvh] flex-col overflow-y-auto overscroll-contain"
           >
             {keyword ? null : (
               <>

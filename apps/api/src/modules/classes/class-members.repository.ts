@@ -1,3 +1,4 @@
+import { normalizeSearch } from '@vocab/shared';
 import { Injectable } from '@nestjs/common';
 import type { ClassMemberListQuery, JoinedClassListQuery } from '@vocab/shared';
 import { BaseRepository } from '../../common/base/base.repository';
@@ -50,7 +51,7 @@ export class ClassMembersRepository extends BaseRepository {
       userId,
       class: {
         archivedAt: null,
-        ...(query.q ? { name: { contains: query.q, mode: 'insensitive' as const } } : {}),
+        ...(query.q ? { nameSearch: { contains: normalizeSearch(query.q) } } : {}),
       },
     };
     const [rows, total] = await Promise.all([
@@ -65,16 +66,31 @@ export class ClassMembersRepository extends BaseRepository {
     return { items: rows.map(toJoinedClass), total };
   }
 
+  /** Toàn bộ lớp đang hoạt động đã tham gia (gọn, không phân trang) để chọn trong bộ lọc / xếp hạng. */
+  async findJoinedOptions(userId: string) {
+    const rows = await this.prisma.classMember.findMany({
+      where: { userId, class: { archivedAt: null } },
+      select: { class: { select: { id: true, name: true } } },
+      orderBy: [{ joinedAt: 'desc' }, { classId: 'asc' }],
+    });
+    return rows.map((row) => row.class);
+  }
+
   /** Một học sinh trong lớp, tài khoản đã xoá coi như không còn trong lớp. */
   async findMember(classId: string, userId: string) {
     const row = await this.prisma.classMember.findFirst({
       where: { classId, userId, user: { deletedAt: null } },
-      select: { userId: true, joinedAt: true, user: { select: { displayName: true } } },
+      select: {
+        userId: true,
+        joinedAt: true,
+        user: { select: { displayName: true, avatarUrl: true, googleAvatarUrl: true } },
+      },
     });
     return row
       ? {
           userId: row.userId,
           displayName: row.user.displayName,
+          avatarUrl: row.user.avatarUrl ?? row.user.googleAvatarUrl,
           joinedAt: row.joinedAt.toISOString(),
         }
       : null;
@@ -85,7 +101,7 @@ export class ClassMembersRepository extends BaseRepository {
       classId,
       user: {
         deletedAt: null,
-        ...(query.q ? { displayName: { contains: query.q, mode: 'insensitive' as const } } : {}),
+        ...(query.q ? { displayNameSearch: { contains: normalizeSearch(query.q) } } : {}),
       },
     };
     const direction = query.sort.startsWith('-') ? ('desc' as const) : ('asc' as const);
@@ -95,7 +111,11 @@ export class ClassMembersRepository extends BaseRepository {
     const [rows, total] = await Promise.all([
       this.prisma.classMember.findMany({
         where,
-        select: { userId: true, joinedAt: true, user: { select: { displayName: true } } },
+        select: {
+          userId: true,
+          joinedAt: true,
+          user: { select: { displayName: true, avatarUrl: true, googleAvatarUrl: true } },
+        },
         orderBy,
         ...toSkipTake(query),
       }),
@@ -104,6 +124,7 @@ export class ClassMembersRepository extends BaseRepository {
     const items = rows.map(({ userId, joinedAt, user }) => ({
       userId,
       displayName: user.displayName,
+      avatarUrl: user.avatarUrl ?? user.googleAvatarUrl,
       joinedAt: joinedAt.toISOString(),
     }));
     return { items, total };

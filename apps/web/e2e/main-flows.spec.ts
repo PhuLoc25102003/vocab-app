@@ -1,3 +1,4 @@
+import { spawnSync } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
 
 const stamp = Date.now();
@@ -23,7 +24,7 @@ async function logIn(page: Page) {
 }
 
 async function currentCard(page: Page) {
-  await expect(page.getByRole('button', { name: 'Kiểm tra' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Kiểm tra', exact: true })).toBeVisible();
   for (const card of cards) {
     const prompt = page.getByText(card.definition, { exact: true }).filter({ visible: true });
     if ((await prompt.count()) > 0) {
@@ -35,7 +36,7 @@ async function currentCard(page: Page) {
 
 async function submitWrittenAnswer(page: Page, answer: string, feedback: string) {
   await page.getByLabel('Nhập từ').fill(answer);
-  await page.getByRole('button', { name: 'Kiểm tra' }).click();
+  await page.getByRole('button', { name: 'Kiểm tra', exact: true }).click();
   await expect(page.getByRole('status').getByText(feedback)).toBeVisible();
   await page.getByRole('button', { name: 'Câu tiếp theo' }).click();
 }
@@ -61,7 +62,15 @@ test.describe.serial('luồng chính', () => {
     await page.getByLabel('Email').fill(account.email);
     await page.getByLabel('Mật khẩu', { exact: true }).fill(account.password);
     await page.getByRole('button', { name: 'Tạo tài khoản' }).click();
-    await page.waitForURL('**/login?registered=1');
+    await page.waitForURL('**/dashboard');
+    // Học sinh chỉ có bộ riêng tư, chủ bộ công khai phải là giáo viên.
+    const promoted = spawnSync('node', ['e2e/run-sql.mjs'], {
+      input: `UPDATE "User" SET role = 'TEACHER' WHERE email = '${account.email}';`,
+      encoding: 'utf8',
+    });
+    expect(promoted.status, promoted.stderr).toBe(0);
+    await page.context().clearCookies();
+    await page.goto('/login');
     await logIn(page);
     await page.waitForURL('**/dashboard');
 
@@ -73,7 +82,7 @@ test.describe.serial('luồng chính', () => {
 
     // Rời trang trong app hỏi bằng hộp thoại của app; chọn "Ở lại" thì giữ dữ liệu đã nhập.
     const leaveDialog = page.getByRole('dialog', { name: 'Rời trang khi chưa lưu?' });
-    await page.getByRole('link', { name: 'Quay lại danh sách' }).click();
+    await page.getByRole('link', { name: 'Quay lại Bộ từ' }).click();
     await leaveDialog.getByRole('button', { name: 'Ở lại' }).click();
     await page.evaluate(() => window.history.back());
     await leaveDialog.getByRole('button', { name: 'Ở lại' }).click();
@@ -91,6 +100,12 @@ test.describe.serial('luồng chính', () => {
 
     await expect(page.getByRole('heading', { name: setTitle })).toBeVisible();
     setPath = new URL(page.url()).pathname;
+    // Phần còn lại kiểm tra Tổng quan của người học, đưa tài khoản về học sinh.
+    const demoted = spawnSync('node', ['e2e/run-sql.mjs'], {
+      input: `UPDATE "User" SET role = 'STUDENT' WHERE email = '${account.email}';`,
+      encoding: 'utf8',
+    });
+    expect(demoted.status, demoted.stderr).toBe(0);
 
     // Đã lưu thì nút quay lại của trình duyệt không mở lại form.
     await page.goBack();
@@ -152,7 +167,7 @@ test.describe.serial('luồng chính', () => {
     await guest.getByRole('link', { name: 'Khám phá bộ từ' }).click();
     await guest.waitForURL('**/public/explore');
     await guest.getByRole('searchbox', { name: 'Tìm bộ từ theo tên' }).fill(setTitle);
-    await guest.getByRole('button', { name: 'Tìm', exact: true }).click();
+    await guest.getByRole('searchbox', { name: 'Tìm bộ từ theo tên' }).press('Enter');
     await guest.getByRole('link', { name: setTitle }).click();
     await guest.waitForURL(`**/public${setPath}`);
     await expect(guest.getByRole('heading', { name: setTitle })).toBeVisible();
@@ -165,7 +180,7 @@ test.describe.serial('luồng chính', () => {
     await expect(guest.getByText(/^Bạn nhớ/)).toHaveText('Bạn nhớ 2 trên 2 thẻ.');
     expect(studyRequests).toEqual([]);
 
-    await guest.getByRole('link', { name: 'Về bộ từ' }).click();
+    await guest.getByRole('link', { name: 'Trở về' }).click();
     await guest.getByRole('link', { name: 'Quay lại Khám phá' }).filter({ visible: true }).click();
     await guest.waitForURL('**/public/explore');
     await guest.close();
@@ -176,7 +191,7 @@ test.describe.serial('luồng chính', () => {
 
     expect(response?.status()).toBe(404);
     await expect(page.getByRole('heading', { name: 'Không tìm thấy trang' })).toBeVisible();
-    await page.getByRole('link', { name: 'Về trang của tôi' }).click();
+    await page.getByRole('link', { name: 'Vào học' }).click();
     await page.waitForURL('**/dashboard');
     await expect(page.getByRole('heading', { name: 'Tổng quan' })).toBeVisible();
   });
@@ -192,7 +207,7 @@ test.describe.serial('luồng chính', () => {
     await nameDialog.getByLabel('Tên hiển thị').fill('Tên mới E2E');
     await nameDialog.getByRole('button', { name: 'Lưu tên' }).click();
     await expect(page.getByText('Đã lưu tên hiển thị')).toBeVisible();
-    await expect(page.getByRole('button', { name: 'Tài khoản: Tên mới E2E' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Tài khoản: mới E2E' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Đổi mật khẩu' }).click();
     const passwordDialog = page.getByRole('dialog', { name: 'Đổi mật khẩu' });

@@ -3,14 +3,20 @@ import type { Card, SetDetail } from '@vocab/shared';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { optimizeImageUrl } from '@/lib/cloudinary';
 import { HttpError } from '@/lib/http';
-import { getSet, getUploadConfig, replaceCards, updateSet, uploadCardImage } from '../api';
+import { getSet, replaceCards, updateSet } from '../api';
+import { getUploadConfig, uploadCardImage } from '@/lib/uploads';
 import { EditSet } from './edit-set';
 
 vi.mock('next/navigation', () => ({ useRouter: () => ({ replace: vi.fn() }) }));
 vi.mock('../api');
+vi.mock('@/lib/uploads', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/uploads')>();
+  return { ...actual, getUploadConfig: vi.fn(), uploadCardImage: vi.fn() };
+});
 
-const IMAGE = 'https://pub.r2.dev/cards/u1/tao.png';
+const IMAGE = 'https://res.cloudinary.com/demo/image/upload/cards/u1/tao.png';
 const card = (id: string, term: string, imageUrl: string | null): Card => ({
   id,
   position: 0,
@@ -35,8 +41,9 @@ const detail: SetDetail = {
   owner: { displayName: 'An' },
   cards: [card('c1', 'apple', IMAGE), { ...card('c2', 'pear', null), position: 1 }],
 };
-const config = (images: boolean) => ({
+const config = (images: boolean, imageSearch = false) => ({
   images,
+  imageSearch,
   maxBytes: 1024 * 1024,
   contentTypes: ['image/png' as const, 'image/jpeg' as const, 'image/webp' as const],
 });
@@ -83,26 +90,35 @@ describe('ảnh của thẻ trong trình sửa', () => {
   });
 
   it('tải ảnh lên ngay khi chọn, xem trước rồi lưu địa chỉ ảnh, gỡ ảnh thì lưu null', async () => {
-    vi.mocked(uploadCardImage).mockResolvedValue('https://pub.r2.dev/cards/u1/le.webp');
+    vi.mocked(uploadCardImage).mockResolvedValue(
+      'https://res.cloudinary.com/demo/image/upload/cards/u1/le.webp',
+    );
     await renderEditor();
     await waitForImageFields();
 
-    expect(cardGroup(1).getByRole('img', { name: 'Ảnh của thẻ 1' })).toHaveAttribute('src', IMAGE);
+    expect(cardGroup(1).getByRole('img', { name: 'Ảnh của thẻ 1' })).toHaveAttribute(
+      'src',
+      optimizeImageUrl(IMAGE, 480),
+    );
     await userEvent.upload(fileInput(2), png(2000));
     expect(await cardGroup(2).findByRole('img', { name: 'Ảnh của thẻ 2' })).toHaveAttribute(
       'src',
-      'https://pub.r2.dev/cards/u1/le.webp',
+      optimizeImageUrl('https://res.cloudinary.com/demo/image/upload/cards/u1/le.webp', 480),
     );
     expect(cardGroup(2).getByRole('button', { name: 'Đổi ảnh cho thẻ 2' })).toBeInTheDocument();
-    await userEvent.click(cardGroup(1).getByRole('button', { name: 'Gỡ ảnh khỏi thẻ 1' }));
+    await userEvent.click(cardGroup(1).getByRole('button', { name: 'Đổi ảnh cho thẻ 1' }));
+    await userEvent.click(await screen.findByRole('menuitem', { name: 'Gỡ ảnh' }));
     expect(cardGroup(1).queryByRole('img')).not.toBeInTheDocument();
 
     const cards = await saveCards();
     expect(cards?.[0]).toMatchObject({ id: 'c1', imageUrl: null });
-    expect(cards?.[1]).toMatchObject({ id: 'c2', imageUrl: 'https://pub.r2.dev/cards/u1/le.webp' });
+    expect(cards?.[1]).toMatchObject({
+      id: 'c2',
+      imageUrl: 'https://res.cloudinary.com/demo/image/upload/cards/u1/le.webp',
+    });
   });
 
-  it('báo lỗi khi ảnh sai loại, quá 1 MB hoặc tải lên thất bại', async () => {
+  it('báo lỗi khi ảnh sai loại, quá 15 MB hoặc tải lên thất bại', async () => {
     await renderEditor();
     await waitForImageFields();
     const input = fileInput(2);
@@ -111,8 +127,8 @@ describe('ảnh của thẻ trong trình sửa', () => {
       applyAccept: false,
     });
     expect(cardGroup(2).getByRole('alert')).toHaveTextContent('Chỉ nhận ảnh PNG, JPEG hoặc WebP');
-    await userEvent.upload(input, png(1024 * 1024 + 1));
-    expect(cardGroup(2).getByRole('alert')).toHaveTextContent('Ảnh lớn hơn 1 MB');
+    await userEvent.upload(input, png(15 * 1024 * 1024 + 1));
+    expect(cardGroup(2).getByRole('alert')).toHaveTextContent('Ảnh quá lớn');
     expect(uploadCardImage).not.toHaveBeenCalled();
 
     vi.mocked(uploadCardImage).mockRejectedValue(

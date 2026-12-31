@@ -1,12 +1,13 @@
-import { gradeText } from '../grading';
+import { gradeSpokenText } from '../grading';
 import { registerMode } from '../registry';
-import type {
-  GradeResult,
-  Question,
-  StudyCard,
-  StudyModeStrategy,
-  StudyOptions,
-  UserAnswer,
+import {
+  optionalPhonetic,
+  type GradeResult,
+  type Question,
+  type StudyCard,
+  type StudyModeStrategy,
+  type StudyOptions,
+  type UserAnswer,
 } from '../types';
 
 /**
@@ -17,18 +18,22 @@ export class SpeakMode implements StudyModeStrategy {
   readonly mode = 'SPEAK' as const;
 
   buildQuestions(cards: StudyCard[], { limit }: StudyOptions): Question[] {
-    return cards.slice(0, limit ?? cards.length).map(({ id, term, definition }) => ({
-      id,
-      cardId: id,
-      mode: this.mode,
-      prompt: term,
-      expected: term,
-      hint: definition,
-    }));
+    return cards
+      .slice(0, limit ?? cards.length)
+      .map(({ id, term, definition, phonetic, imageUrl }) => ({
+        id,
+        cardId: id,
+        mode: this.mode,
+        prompt: term,
+        expected: term,
+        hint: definition,
+        ...optionalPhonetic(phonetic),
+        ...(imageUrl ? { imageUrl } : {}),
+      }));
   }
 
   grade(question: Question, answer: UserAnswer): GradeResult {
-    return gradeText(question.expected, answer.value);
+    return gradeSpokenText(question.expected, answer.value);
   }
 }
 

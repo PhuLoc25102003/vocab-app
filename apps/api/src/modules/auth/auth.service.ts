@@ -1,4 +1,5 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import {
   ERROR_CODES,
   type AuthUser,
@@ -8,14 +9,11 @@ import {
 } from '@vocab/shared';
 import { ok } from '../../common/base/pagination';
 import { AppError } from '../../common/errors/app-error';
-import { UsersRepository, type Account } from '../users/users.repository';
+import { resolveWebOrigin, type Env } from '../../config/env';
+import { toAuthUser, UsersRepository, type Account } from '../users/users.repository';
 import { AuthSessionService, type IssuedSession, type SessionClient } from './auth-session.service';
 import { GoogleIdentityService } from './google-identity.service';
 import { PasswordService } from './password.service';
-
-function toAuthUser({ id, email, displayName, role }: Account): AuthUser {
-  return { id, email, displayName, role };
-}
 
 /** Tài khoản bị ADMIN khoá không được tạo phiên mới. Chỉ báo sau khi đã xác thực xong. */
 function assertNotLocked(account: Account) {
@@ -43,7 +41,17 @@ export class AuthService {
     private readonly passwords: PasswordService,
     private readonly sessions: AuthSessionService,
     private readonly google: GoogleIdentityService,
+    private readonly config: ConfigService<Env, true>,
   ) {}
+
+  /** Trang đăng nhập của web, nơi API chuyển về sau luồng redirect của Google. */
+  webLoginUrl(query: URLSearchParams): string {
+    const origin = resolveWebOrigin(
+      this.config.get('WEB_ORIGIN', { infer: true }),
+      this.config.get('CORS_ORIGINS', { infer: true }),
+    );
+    return `${origin}/login?${query.toString()}`;
+  }
 
   /** Email đã có hay chưa đều hash và trả cùng kết quả, để không lộ email đã đăng ký. */
   async register({ email, password, displayName }: RegisterInput) {
@@ -68,22 +76,27 @@ export class AuthService {
   }
 
   /** Google đã xác minh email, nên email trùng được gộp vào tài khoản có sẵn. */
-  async loginWithGoogle({ credential }: GoogleLoginInput, client: SessionClient) {
-    const identity = await this.google.verify(credential);
-    const account =
+  async loginWithGoogle({ credential }: GoogleLoginInput, client: SessionClient, nonce?: string) {
+    const identity = await this.google.verify(credential, nonce);
+    const found =
       (await this.users.findByGoogleId(identity.googleId)) ??
-      (await this.users.linkGoogleByEmail(identity.email, identity.googleId)) ??
+      (await this.users.linkGoogleByEmail(
+        identity.email,
+        identity.googleId,
+        identity.googleAvatarUrl,
+      )) ??
       (await this.users.createGoogleUserIfFree(identity)) ??
       // Một request khác có thể vừa tạo chính tài khoản này.
       (await this.users.findByGoogleId(identity.googleId));
-    if (!account) {
+    if (!found) {
       throw new AppError(
         ERROR_CODES.GOOGLE_EMAIL_IN_USE,
         'Email này đã gắn với một tài khoản Google khác.',
         HttpStatus.CONFLICT,
       );
     }
-    assertNotLocked(account);
+    assertNotLocked(found);
+    const account = await this.users.setGoogleAvatar(found, identity.googleAvatarUrl);
     return toSessionResult(toAuthUser(account), await this.sessions.start(account, client));
   }
 

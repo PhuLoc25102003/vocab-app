@@ -35,7 +35,7 @@ Mọi thay đổi đi qua Pull Request, CI phải xanh (lint, typecheck, test, b
 Giao diện có tiếng Việt (mặc định) và tiếng Anh theo ADR 0003.
 
 - **Không viết cứng chuỗi giao diện.** Chữ người dùng thấy (nhãn, nút, `aria-label`, thông báo, tiêu đề) lấy từ `t()`: client dùng `useTranslation('<namespace>')`, server dùng `await getT('<namespace>')` từ `@/lib/i18n/server`. Nội dung người dùng nhập (bộ từ, thẻ, tên lớp) không dịch.
-- Chuỗi nằm ở `apps/web/src/locales/<vi|en>/<namespace>.json`. Thêm khoá thì thêm vào cả hai file; namespace mới thì khai báo thêm trong `resources` ở `src/lib/i18n/config.ts`. Test `config.test.ts` báo lỗi khi hai ngôn ngữ lệch khoá, TypeScript báo lỗi khi gõ sai khoá.
+- Chuỗi nằm ở `apps/web/src/locales/<vi|en>/<namespace>.json`. Thêm khoá thì thêm vào cả hai file; namespace mới thì khai báo thêm ở cả `src/lib/i18n/messages-vi.ts` và `messages-en.ts`. Code chạy ở client không import `lib/i18n/resources.ts` (đủ hai ngôn ngữ, chỉ cho server và test). Test `config.test.ts` báo lỗi khi hai ngôn ngữ lệch khoá, TypeScript báo lỗi khi gõ sai khoá.
 - Ngày giờ và số dùng `Intl` với `INTL_LOCALE[locale]`.
 - Ngôn ngữ lưu trong cookie `vocab.locale`. Root layout đọc cookie trong `Suspense` vì repo bật `cacheComponents`.
 - Màn hình cũ chưa dịch sẽ được chuyển dần ở các việc 6.2 đến 6.6; việc 6.7 thêm script báo chữ tiếng Việt viết cứng.
@@ -86,26 +86,27 @@ Migration chỉ "thêm" an toàn (thêm cột cho phép null, thêm bảng); đ�
 
 ## Biến môi trường
 
-| Biến                                                                     | Nơi dùng                            | Ghi chú                                                                                                                         |
-| ------------------------------------------------------------------------ | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
-| `DATABASE_URL`                                                           | API                                 | Chuỗi kết nối (local Docker / Neon có pooling)                                                                                  |
-| `DIRECT_URL`                                                             | API                                 | Kết nối trực tiếp tới Neon cho migration. Để trống thì dùng `DATABASE_URL`                                                      |
-| `PORT`, `NODE_ENV`                                                       | API                                 | Mặc định `4000`, `development`                                                                                                  |
-| `POSTGRES_PORT`                                                          | `docker-compose.yml` (`.env` ở gốc) | Cổng host của Postgres, mặc định `5432`                                                                                         |
-| `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`                                | API                                 | Hai chuỗi ngẫu nhiên khác nhau, ≥ 32 byte                                                                                       |
-| `JWT_ACCESS_TTL`, `JWT_REFRESH_TTL`                                      | API                                 | `15m`, `30d`                                                                                                                    |
-| `CORS_ORIGINS`                                                           | API                                 | Domain FE, phân cách bằng dấu phẩy                                                                                              |
-| `TRUSTED_PROXIES`                                                        | API                                 | IP hoặc CIDR của proxy trước API, hoặc số tầng proxy (ví dụ `2` khi đi qua Vercel rồi Render). Local để trống                   |
-| `REFRESH_COOKIE_SAME_SITE`, `REFRESH_COOKIE_DOMAIN`                      | API                                 | Thuộc tính cookie refresh, mặc định `lax` và không đặt domain                                                                   |
-| `GOOGLE_CLIENT_ID`                                                       | API                                 | Client ID để kiểm tra Google ID token. Để trống thì tắt đăng nhập Google                                                        |
-| `LOG_LEVEL`                                                              | API                                 | Mức log của Pino, mặc định `info`. Đặt `silent` để tắt                                                                          |
-| `RATE_LIMIT_USER_PER_MINUTE`, `RATE_LIMIT_GUEST_PER_MINUTE`              | API                                 | Số request mỗi phút, mặc định 100 cho người dùng và 300 cho mỗi IP khách. E2E đặt cao hơn                                       |
-| `RATE_LIMIT_REGISTER_PER_MINUTE`, `RATE_LIMIT_REFRESH_PER_MINUTE`        | API                                 | Số lần đăng ký và gọi `/auth/refresh` mỗi phút cho một IP, mặc định 3 và 60. E2E đặt cao hơn                                    |
-| `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET` | API                                 | Chưa dùng. Lưu ảnh, âm thanh                                                                                                    |
-| `SENTRY_DSN`                                                             | API + Web                           | Chưa dùng. Giám sát lỗi                                                                                                         |
-| `NEXT_PUBLIC_GOOGLE_CLIENT_ID`                                           | Web                                 | Trùng `GOOGLE_CLIENT_ID`. Để trống thì ẩn nút Google                                                                            |
-| `NEXT_PUBLIC_API_URL`                                                    | Web                                 | URL backend; tiền tố `NEXT_PUBLIC_` nghĩa là lộ ra trình duyệt, không để secret ở đây                                           |
-| `API_INTERNAL_URL`                                                       | Web                                 | Địa chỉ API mà server của web gọi và chuyển tiếp `/api/v1` tới. Chỉ đặt khi web và API không chung tên miền, xem `08-deploy.md` |
+| Biến                                                                   | Nơi dùng                            | Ghi chú                                                                                                                         |
+| ---------------------------------------------------------------------- | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| `DATABASE_URL`                                                         | API                                 | Chuỗi kết nối (local Docker / Neon có pooling)                                                                                  |
+| `DIRECT_URL`                                                           | API                                 | Kết nối trực tiếp tới Neon cho migration. Để trống thì dùng `DATABASE_URL`                                                      |
+| `PORT`, `NODE_ENV`                                                     | API                                 | Mặc định `4000`, `development`                                                                                                  |
+| `POSTGRES_PORT`                                                        | `docker-compose.yml` (`.env` ở gốc) | Cổng host của Postgres, mặc định `5432`                                                                                         |
+| `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`                              | API                                 | Hai chuỗi ngẫu nhiên khác nhau, ≥ 32 byte                                                                                       |
+| `JWT_ACCESS_TTL`, `JWT_REFRESH_TTL`                                    | API                                 | `15m`, `30d`                                                                                                                    |
+| `CORS_ORIGINS`                                                         | API                                 | Domain FE, phân cách bằng dấu phẩy                                                                                              |
+| `TRUSTED_PROXIES`                                                      | API                                 | IP hoặc CIDR của proxy trước API, hoặc số tầng proxy (ví dụ `2` khi đi qua Vercel rồi Render). Local để trống                   |
+| `REFRESH_COOKIE_SAME_SITE`, `REFRESH_COOKIE_DOMAIN`                    | API                                 | Thuộc tính cookie refresh, mặc định `lax` và không đặt domain                                                                   |
+| `GOOGLE_CLIENT_ID`                                                     | API                                 | Client ID để kiểm tra Google ID token. Để trống thì tắt đăng nhập Google                                                        |
+| `LOG_LEVEL`                                                            | API                                 | Mức log của Pino, mặc định `info`. Đặt `silent` để tắt                                                                          |
+| `RATE_LIMIT_USER_PER_MINUTE`, `RATE_LIMIT_GUEST_PER_MINUTE`            | API                                 | Số request mỗi phút, mặc định 100 cho người dùng và 300 cho mỗi IP khách. E2E đặt cao hơn                                       |
+| `RATE_LIMIT_REGISTER_PER_MINUTE`, `RATE_LIMIT_REFRESH_PER_MINUTE`      | API                                 | Số lần đăng ký và gọi `/auth/refresh` mỗi phút cho một IP, mặc định 3 và 60. E2E đặt cao hơn                                    |
+| `CLOUDINARY_CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | API                                 | Kho ảnh của thẻ và ảnh bìa (gói Free, không cần thẻ). Thiếu một biến thì tắt tải ảnh từ máy                                     |
+| `SENTRY_DSN`                                                           | API + Web                           | Chưa dùng. Giám sát lỗi                                                                                                         |
+| `NEXT_PUBLIC_GOOGLE_CLIENT_ID`                                         | Web                                 | Trùng `GOOGLE_CLIENT_ID`. Để trống thì ẩn nút Google                                                                            |
+| `NEXT_PUBLIC_API_URL`                                                  | Web                                 | URL backend; tiền tố `NEXT_PUBLIC_` nghĩa là lộ ra trình duyệt, không để secret ở đây                                           |
+| `API_INTERNAL_URL`                                                     | Web                                 | Địa chỉ API mà server của web gọi và chuyển tiếp `/api/v1` tới. Chỉ đặt khi web và API không chung tên miền, xem `08-deploy.md` |
+| `NEXT_PUBLIC_SUPPORT_ZALO_URL`                                         | Web                                 | Link Zalo hỗ trợ giáo viên, bắt đầu bằng `https://`. Để trống thì ẩn nút và thẻ liên hệ                                         |
 
 Khi deploy đăng nhập Google: thêm địa chỉ web `https` vào **Authorized JavaScript origins** của Google OAuth Client, đặt hai biến Client ID trên API và web rồi deploy lại, sau đó bấm **Publish app** trong mục Audience. Google không nhận origin có dấu `*`, nên link preview phải thêm từng cái nếu cần.
 
@@ -117,7 +118,7 @@ Có file `.env.example` (không có giá trị thật) ở gốc và trong mỗi
 - Gửi đáp án theo lô (10 câu hoặc khi kết thúc) thay vì mỗi câu một request.
 - Trang bộ từ công khai dùng `use cache` + `cacheLife` của Next.js, làm mới sau 5 phút. Bộ từ vừa chuyển riêng tư hoặc bị xoá có thể còn hiện trên trang này tối đa 5 phút.
 - Tránh N+1: dùng `include` / `select` của Prisma, bật log query chậm (> 200 ms).
-- Endpoint `/health` kiểm tra kết nối DB; theo dõi bằng UptimeRobot hoặc Sentry Uptime.
+- Endpoint `/health` chỉ báo API còn chạy; monitor chỉ được gọi route này. `/health/db` kiểm tra database, không gọi định kỳ vì Neon chỉ ngủ sau 5 phút không có truy vấn.
 - Mỗi request có `requestId`, ghi trong log và trả về trong lỗi để tra cứu.
 - Lighthouse: Performance ≥ 90, Accessibility ≥ 95 trên trang học.
 

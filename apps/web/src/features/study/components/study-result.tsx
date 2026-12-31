@@ -6,12 +6,14 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
 import { Trans, useTranslation } from 'react-i18next';
+import { SessionXp } from './session-xp';
 
 interface StudyResultProps {
   result: SessionResult;
   questions: Question[];
   exitHref: Route;
   exitLabel?: string;
+  onExit?: () => void;
   note?: ReactNode;
   onRestart: () => void;
   onRetryWrong: () => void;
@@ -30,6 +32,7 @@ export function StudyResult({
   questions,
   exitHref,
   exitLabel,
+  onExit,
   note,
   onRestart,
   onRetryWrong,
@@ -41,7 +44,10 @@ export function StudyResult({
   const percent = total > 0 ? Math.round((correct / total) * 100) : 0;
 
   return (
-    <section aria-labelledby="study-result" className="flex flex-col gap-6">
+    <section
+      aria-labelledby="study-result"
+      className="glass-surface flex flex-col gap-6 rounded-2xl border border-border p-6 sm:p-8"
+    >
       <div className="feedback-correct flex flex-col gap-3">
         <h1 id="study-result" className="text-h1">
           {t('result.done')}
@@ -53,11 +59,11 @@ export function StudyResult({
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={percent}
-          className="h-2 w-full overflow-hidden rounded-full bg-border"
+          className="h-2.5 w-full overflow-hidden rounded-full bg-primary-soft"
         >
           <div
-            className="h-full bg-primary transition-[width] duration-base ease-standard"
-            style={{ width: `${percent}%` }}
+            className="h-full w-full origin-left bg-primary transition-transform duration-base ease-standard"
+            style={{ transform: `scaleX(${percent / 100})` }}
           />
         </div>
         <p className="text-text-muted">
@@ -72,19 +78,17 @@ export function StudyResult({
           />
         </p>
         <p className="font-medium">{t(encouragement(percent))}</p>
+        <SessionXp xpEarned={result.xpEarned} newBadges={result.newBadges} />
       </div>
 
       {wrong.length > 0 ? (
         <div className="flex flex-col gap-2">
           <h2 className="text-h3">{t('result.reviewMore')}</h2>
-          <ul className="border-t border-border">
+          <ul className="divide-y divide-border-strong/50 border-y border-border-strong/50">
             {wrong.map(({ id, prompt, expected }) => (
-              <li
-                key={id}
-                className="flex flex-wrap justify-between gap-x-4 border-b border-border py-3"
-              >
-                <span className="font-card break-words">{prompt}</span>
-                <span className="break-words text-text-muted">{expected}</span>
+              <li key={id} className="grid grid-cols-2 gap-x-4 py-3">
+                <span className="font-card wrap-anywhere">{prompt}</span>
+                <span className="wrap-anywhere text-text-muted">{expected}</span>
               </li>
             ))}
           </ul>
@@ -98,9 +102,15 @@ export function StudyResult({
         <Button variant={wrong.length > 0 ? 'secondary' : 'primary'} onClick={onRestart}>
           {t('result.restart')}
         </Button>
-        <Button asChild variant="secondary">
-          <Link href={exitHref}>{exitLabel ?? t('result.backToSet')}</Link>
-        </Button>
+        {onExit ? (
+          <Button variant="secondary" onClick={onExit}>
+            {exitLabel ?? t('result.backToSet')}
+          </Button>
+        ) : (
+          <Button asChild variant="secondary">
+            <Link href={exitHref}>{exitLabel ?? t('result.backToSet')}</Link>
+          </Button>
+        )}
       </div>
     </section>
   );

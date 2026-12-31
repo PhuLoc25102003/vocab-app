@@ -1,17 +1,10 @@
 'use client';
 
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ASSIGNMENT_WINDOWS, type AssignmentWindow, type ClassAssignment } from '@vocab/shared';
-import {
-  CalendarClock,
-  CircleCheck,
-  CircleDashed,
-  ClipboardList,
-  Clock,
-  Trash2,
-  Users,
-} from 'lucide-react';
+import { ChevronRight, CircleCheck, CircleDashed, Send, Clock, Trash2 } from 'lucide-react';
 import type { Route } from 'next';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useState } from 'react';
 import { toast } from 'sonner';
@@ -26,10 +19,18 @@ import {
   ListToolbar,
 } from '@/components/common/list-panel';
 import { LoadingState } from '@/components/common/loading-state';
+import {
+  DataTableContainer,
+  DataTableHeader,
+  DataTableRow,
+  DataTableCell,
+  ROW_TITLE_CLASS,
+} from '@/components/common/data-table';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formErrorMessage } from '@/lib/form-errors';
+import { cn } from '@/lib/utils';
 import {
   type AssignmentFilter,
   ASSIGNMENTS_PAGE_SIZE,
@@ -37,9 +38,9 @@ import {
   listAssignments,
   removeAssignment,
 } from '../api';
-import { formatDateTime } from '../format';
+import { formatDateTime } from '@/lib/format-date';
 import { AssignDialog } from './assign-dialog';
-import { AssignmentRow } from './assignment-row';
+import { SubmitBar } from './submit-bar';
 import { useTranslation } from 'react-i18next';
 
 type AssignmentSort = NonNullable<AssignmentFilter['sort']>;
@@ -70,6 +71,8 @@ const ROW_STATUS = {
   closed: { label: 'assignments.closed', icon: CircleCheck, className: 'text-text-muted' },
 } as const;
 
+const ASSIGNMENT_GRID = 'minmax(200px, 1.8fr) 140px 180px 180px 84px';
+
 function TeacherAssignmentRow({
   classId,
   item,
@@ -88,59 +91,88 @@ function TeacherAssignmentRow({
   if (item.dueAt)
     status = new Date(item.dueAt).getTime() < now ? ROW_STATUS.closed : ROW_STATUS.open;
 
+  const StatusIcon = status.icon;
+
   return (
-    <AssignmentRow
-      href={`/classes/${classId}/assignments/${item.id}` as Route}
-      status={{ ...status, label: t(status.label) }}
-      title={item.setTitle}
-      action={
-        <>
-          <Button
-            variant="ghost"
-            size="icon"
-            aria-label={t('assignments.cancelLabel', { title: item.setTitle })}
-            onClick={() => setConfirming(true)}
-          >
-            <Trash2 aria-hidden className="size-5" />
-          </Button>
-          <ConfirmDialog
-            open={confirming}
-            onOpenChange={setConfirming}
-            title={t('assignments.cancelTitle', { title: item.setTitle })}
-            description={t('assignments.cancelDescription')}
-            confirmLabel={t('assignments.cancel')}
-            cancelLabel={t('assignments.keep')}
-            pending={remove.isPending}
-            error={remove.error ? formErrorMessage(remove.error) : null}
-            onConfirm={() =>
-              remove.mutate(undefined, {
-                onSuccess: async () => {
-                  await queryClient.invalidateQueries({ queryKey: classKeys.assignments(classId) });
-                  setConfirming(false);
-                  toast.success(t('assignments.cancelled'));
-                },
-              })
-            }
-          />
-        </>
-      }
+    <DataTableRow
+      as="li"
+      gridTemplateColumns={ASSIGNMENT_GRID}
+      className="relative hover:bg-primary-soft"
     >
-      <span className="rounded-sm bg-primary-soft px-2 text-tiny text-primary">
-        {t(`common:modes.${modes[0] ?? item.mode}`)}
-        {modes.length > 1 ? ` +${modes.length - 1}` : ''}
-      </span>
-      <span className="flex items-center gap-1">
-        <CalendarClock aria-hidden className="size-4" />
-        {item.dueAt ? t('dueAt', { date: formatDateTime(item.dueAt) }) : t('due.none')}
-      </span>
-      <span className="flex items-center gap-1 tabular-nums">
-        <Users aria-hidden className="size-4" />
-        {t('assignments.submittedCount', {
-          submitted: item.submittedCount,
-          total: item.memberCount,
-        })}
-      </span>
-    </AssignmentRow>
+      <DataTableCell phone={{ span: 10 }}>
+        <Link
+          href={`/classes/${classId}/assignments/${item.id}` as Route}
+          className="flex min-h-11 items-center font-semibold text-text hover:text-primary hover:underline after:absolute after:inset-0"
+          title={item.setTitle}
+        >
+          <span className={ROW_TITLE_CLASS}>{item.setTitle}</span>
+        </Link>
+      </DataTableCell>
+
+      <DataTableCell phone={{ span: 5, last: true }} className="flex items-center">
+        <span className="rounded-sm bg-primary-soft px-2 py-0.5 text-tiny font-medium text-primary whitespace-nowrap">
+          {t(`common:modes.${modes[0] ?? item.mode}`)}
+          {modes.length > 1 ? ` +${modes.length - 1}` : ''}
+        </span>
+      </DataTableCell>
+
+      {/* Trạng thái và hạn là một ý nên nằm chung một ô. */}
+      <DataTableCell className="flex items-center gap-x-2 text-small max-lg:justify-between lg:flex-col lg:items-start">
+        <span className={cn('flex items-center gap-1.5 font-medium', status.className)}>
+          <StatusIcon aria-hidden className="size-4 shrink-0" />
+          {t(status.label)}
+        </span>
+        {item.dueAt ? (
+          <span className="whitespace-nowrap text-text-muted tabular-nums">
+            {formatDateTime(item.dueAt)}
+          </span>
+        ) : null}
+      </DataTableCell>
+
+      <DataTableCell
+        label={t('assignments.colSubmitted')}
+        phone={{ span: 7, end: true, last: true }}
+        className="flex items-center text-small"
+      >
+        <SubmitBar submitted={item.submittedCount} memberCount={item.memberCount} />
+      </DataTableCell>
+
+      <DataTableCell
+        align="right"
+        phone={{ span: 2, end: true, top: true }}
+        className="relative z-10 items-center gap-1"
+      >
+        <Button
+          variant="ghost"
+          size="icon"
+          className="text-text-muted hover:text-danger"
+          aria-label={t('assignments.cancelLabel', { title: item.setTitle })}
+          onClick={() => setConfirming(true)}
+        >
+          <Trash2 aria-hidden className="size-5" />
+        </Button>
+        <ConfirmDialog
+          open={confirming}
+          onOpenChange={setConfirming}
+          title={t('assignments.cancelTitle', { title: item.setTitle })}
+          description={t('assignments.cancelDescription')}
+          confirmLabel={t('assignments.cancel')}
+          cancelLabel={t('assignments.keep')}
+          pending={remove.isPending}
+          error={remove.error ? formErrorMessage(remove.error) : null}
+          onConfirm={() =>
+            remove.mutate(undefined, {
+              onSuccess: async () => {
+                await queryClient.invalidateQueries({ queryKey: classKeys.assignments(classId) });
+                setConfirming(false);
+                toast.success(t('assignments.cancelled'));
+              },
+            })
+          }
+        />
+        <ChevronRight aria-hidden className="size-4 shrink-0 text-text-muted max-lg:hidden" />
+      </DataTableCell>
+    </DataTableRow>
   );
 }
 
@@ -163,7 +195,7 @@ export function ClassAssignments({
   const [assigning, setAssigning] = useState(false);
   const [now] = useState(() => Date.now());
   const go = (patch: Partial<AssignmentsView>) =>
-    router.push(hrefFor({ ...view, page: 1, ...patch }));
+    router.push(hrefFor({ ...view, page: 1, ...patch }), { scroll: false });
   const filter: AssignmentFilter = {
     status: view.status,
     q: view.q || undefined,
@@ -172,6 +204,7 @@ export function ClassAssignments({
   const assignments = useQuery({
     queryKey: classKeys.assignmentsPage(classId, view.page, filter),
     queryFn: () => listAssignments(classId, view.page, filter),
+    placeholderData: keepPreviousData,
   });
 
   let body;
@@ -208,11 +241,23 @@ export function ClassAssignments({
     }
   } else {
     body = (
-      <ul aria-label={t('assignments.title')} className="flex flex-col">
-        {assignments.data.data.map((item) => (
-          <TeacherAssignmentRow key={item.id} classId={classId} item={item} now={now} />
-        ))}
-      </ul>
+      <DataTableContainer minWidth={820}>
+        <DataTableHeader
+          gridTemplateColumns={ASSIGNMENT_GRID}
+          columns={[
+            { label: t('assignments.colSetTitle') },
+            { label: t('assignments.colMode') },
+            { label: t('assignments.colDue') },
+            { label: t('assignments.colSubmitted') },
+            { label: t('assignments.colAction'), align: 'right' },
+          ]}
+        />
+        <ul aria-label={t('assignments.title')} className="flex flex-col">
+          {assignments.data.data.map((item) => (
+            <TeacherAssignmentRow key={item.id} classId={classId} item={item} now={now} />
+          ))}
+        </ul>
+      </DataTableContainer>
     );
   }
 
@@ -220,17 +265,17 @@ export function ClassAssignments({
     <ListPanel
       title={t('assignments.title')}
       count={assignments.data?.meta.total}
+      busy={assignments.isPlaceholderData}
       actions={
         archived ? null : (
           <Button onClick={() => setAssigning(true)}>
-            <ClipboardList aria-hidden className="size-4" />
+            <Send aria-hidden className="size-4" />
             {t('assign.title')}
           </Button>
         )
       }
       toolbar={
         <ListToolbar
-          key={view.q}
           tabs={ASSIGNMENT_WINDOWS.map((status) => ({
             label: t(`assignments.${status}`),
             href: hrefFor({ ...view, status, page: 1 }),

@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import type { OverviewAssignment, TeacherOverview } from '@vocab/shared';
 import { ok } from '../../common/base/pagination';
+import { mustDo } from './assignment-rules';
 import { TeacherOverviewRepository } from './teacher-overview.repository';
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -28,8 +29,8 @@ export interface OverviewInput {
 }
 
 /**
- * Tổng quan của giáo viên (việc 5.19). Học sinh chỉ phải làm bài có hạn từ lúc em vào lớp trở đi
- * (bài không hạn thì ai cũng phải làm); bài nộp của học sinh đã rời lớp không tính.
+ * Tổng quan của giáo viên (việc 5.19). Học sinh phải làm bài theo `mustDo`; bài nộp của học sinh
+ * đã rời lớp không tính.
  */
 export function buildTeacherOverview(input: OverviewInput, now = new Date()): TeacherOverview {
   const since30 = new Date(now.getTime() - 30 * DAY_MS);
@@ -53,11 +54,10 @@ export function buildTeacherOverview(input: OverviewInput, now = new Date()): Te
       students.add(userId);
       if (joinedAt >= since7) newStudents.add(userId);
     }
-    const mustDo = (dueAt: Date | null) =>
-      klass.members.filter(({ joinedAt }) => !dueAt || joinedAt <= dueAt);
-
     for (const assignment of klass.assignments) {
-      const roster = mustDo(assignment.dueAt);
+      const roster = klass.members.filter(({ userId, joinedAt }) =>
+        mustDo(joinedAt, assignment.dueAt, submitted.has(`${assignment.id}:${userId}`)),
+      );
       const handedIn = roster.filter(({ userId }) => submitted.has(`${assignment.id}:${userId}`));
       if (!assignment.dueAt || assignment.dueAt > now) {
         open.push({
@@ -152,7 +152,8 @@ export function buildTeacherOverview(input: OverviewInput, now = new Date()): Te
 export class TeacherOverviewService {
   constructor(private readonly overview: TeacherOverviewRepository) {}
 
-  async get(teacherId: string) {
-    return ok(buildTeacherOverview(await this.overview.findTeacherData(teacherId)));
+  async get(teacherId: string, now = new Date()) {
+    const since = new Date(now.getTime() - 30 * DAY_MS);
+    return ok(buildTeacherOverview(await this.overview.findTeacherData(teacherId, since), now));
   }
 }

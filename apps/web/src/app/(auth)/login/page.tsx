@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import { Suspense } from 'react';
 import { PageHeader } from '@/components/common/page-header';
 import { AuthFormSkeleton } from '@/features/auth/components/auth-form-skeleton';
@@ -20,6 +21,12 @@ export default async function LoginPage() {
         <GoogleSignIn text="signin_with" />
         <LoginForm />
       </Suspense>
+      <Link
+        href="/quiz"
+        className="inline-flex min-h-11 items-center self-start text-primary underline underline-offset-4"
+      >
+        {t('quizLink')}
+      </Link>
     </>
   );
 }

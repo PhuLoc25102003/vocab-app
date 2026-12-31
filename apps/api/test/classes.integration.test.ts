@@ -4,7 +4,7 @@ import request from 'supertest';
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { AccessTokenService } from '../src/common/auth/access-token.service';
 import { PrismaService } from '../src/infrastructure/prisma/prisma.service';
-import { generateJoinCode } from '../src/modules/classes/classes.service';
+import { generateJoinCode } from '../src/common/base/join-code';
 import { createTestApp } from './support/app';
 import { resetDatabase } from './support/database';
 

@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { BRAND_NAME, Logo } from '@/components/common/logo';
 import { SessionLink } from '@/components/common/session-link';
 import { LanguageToggle } from '@/components/common/language-switcher';
+import { TopBar } from '@/components/common/top-bar';
 import { ThemeToggle } from '@/components/common/theme-toggle';
 import { useTranslation } from 'react-i18next';
 
@@ -14,24 +15,31 @@ const LEGAL_LINKS = [
 ] as const;
 
 /** Khung chung của các trang công khai: logo, đổi giao diện, đăng nhập và link pháp lý. */
-export function MarketingShell({ children }: { children: ReactNode }) {
+export function MarketingShell({
+  children,
+  bare = false,
+}: {
+  children: ReactNode;
+  /** Trang đăng nhập, đăng ký: bỏ nút đăng nhập trên header. */
+  bare?: boolean;
+}) {
   const { t } = useTranslation('marketing');
   return (
     <div className="flex flex-1 flex-col">
-      <header className="border-b border-border">
-        <div className="mx-auto flex min-h-16 w-full max-w-[1120px] items-center gap-2 px-4 md:px-6 lg:px-8">
-          <Logo href="/" />
-          <div className="ml-auto flex items-center gap-2">
-            <LanguageToggle />
-            <ThemeToggle />
+      <TopBar>
+        <Logo href="/" compact />
+        <div className="ml-auto flex shrink-0 items-center gap-1 sm:gap-2">
+          <LanguageToggle />
+          <ThemeToggle />
+          {!bare && (
             <SessionLink
               variant="secondary"
               guest={{ href: '/login', label: t('shell.login') }}
               member={{ href: '/dashboard', label: t('shell.myPage') }}
             />
-          </div>
+          )}
         </div>
-      </header>
+      </TopBar>
 
       {children}
 

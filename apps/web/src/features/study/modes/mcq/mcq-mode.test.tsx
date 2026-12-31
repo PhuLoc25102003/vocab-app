@@ -75,4 +75,16 @@ describe('McqModeView', () => {
 
     expect(screen.queryByRole('button', { name: 'Câu tiếp theo' })).not.toBeInTheDocument();
   });
+
+  it('hiện phiên âm dưới từ khi câu hỏi có phiên âm', () => {
+    render(
+      <McqModeView
+        question={{ ...question, phonetic: '/ˈæp.əl/' }}
+        languages={{ term: 'en', definition: 'vi' }}
+        onAnswer={vi.fn()}
+      />,
+    );
+
+    expect(screen.getByText('/ˈæp.əl/')).toBeInTheDocument();
+  });
 });

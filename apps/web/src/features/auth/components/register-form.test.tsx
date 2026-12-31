@@ -3,16 +3,17 @@ import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { HttpError } from '@/lib/http';
-import { registerAccount } from '../api';
+import { login, registerAccount } from '../api';
 import { RegisterForm } from './register-form';
 
 const navigation = vi.hoisted(() => ({
   replace: vi.fn(),
+  refresh: vi.fn(),
   params: new URLSearchParams(),
 }));
 
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ replace: navigation.replace }),
+  useRouter: () => ({ replace: navigation.replace, refresh: navigation.refresh }),
   useSearchParams: () => navigation.params,
 }));
 vi.mock('../api');
@@ -31,9 +32,27 @@ describe('RegisterForm', () => {
     navigation.params = new URLSearchParams();
   });
 
-  it('đăng ký rồi chuyển sang đăng nhập, giữ next', async () => {
+  it('đăng ký xong vào thẳng trang next, link giáo viên có lời nhắc', async () => {
+    navigation.params = new URLSearchParams({ next: '/classes?teacher=1' });
+    vi.mocked(registerAccount).mockResolvedValue();
+    vi.mocked(login).mockResolvedValue({
+      accessToken: 't',
+      user: { id: 'u1', email: 'an@example.com', displayName: 'An', role: 'STUDENT' },
+    });
+    render(<RegisterForm />);
+    expect(screen.getByText(/Dành cho giáo viên/)).toBeInTheDocument();
+
+    await fillRegister();
+
+    await waitFor(() => expect(navigation.replace).toHaveBeenCalledWith('/classes?teacher=1'));
+    expect(login).toHaveBeenCalledWith({ email: 'an@example.com', password: 'mat-khau-dai' });
+    expect(screen.getByLabelText('Mật khẩu')).toHaveValue('');
+  });
+
+  it('không vào thẳng được thì chuyển sang đăng nhập, giữ next', async () => {
     navigation.params = new URLSearchParams('next=/sets');
     vi.mocked(registerAccount).mockResolvedValue();
+    vi.mocked(login).mockRejectedValue(new HttpError('', 500, ERROR_CODES.INTERNAL_ERROR));
     render(<RegisterForm />);
 
     await fillRegister();

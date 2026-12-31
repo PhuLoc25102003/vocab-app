@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { PageHeader } from '@/components/common/page-header';
 import { DueSets, DueSetsLoading } from '@/features/study/components/due-sets';
+import { HardWords } from '@/features/study/components/hard-words';
 import { getT } from '@/lib/i18n/server';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -17,6 +18,7 @@ export default async function ReviewPage() {
       <Suspense fallback={<DueSetsLoading />}>
         <DueSets />
       </Suspense>
+      <HardWords />
     </>
   );
 }

@@ -1,32 +1,24 @@
 'use client';
 
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ASSIGNMENT_GROUPS,
   type AssignmentGroup,
   assignmentGroupSchema,
-  ERROR_CODES,
-  joinClassSchema,
-  JOIN_CODE_LENGTH,
-  type JoinClassInput,
   type JoinedClass,
   LIST_SEARCH_MAX_LENGTH,
-  type MyAssignment,
   myAssignmentListQuerySchema,
   paginationSchema,
 } from '@vocab/shared';
-import { CalendarClock, LogIn, LogOut } from 'lucide-react';
+import { ClipboardCheck, LogIn, LogOut } from 'lucide-react';
 import type { Route } from 'next';
+import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useState } from 'react';
-import { useForm } from 'react-hook-form';
+import { useState, type ReactNode } from 'react';
 import { toast } from 'sonner';
 import { ConfirmDialog } from '@/components/common/confirm-dialog';
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
-import { FormDialog } from '@/components/common/form-dialog';
-import { FormField } from '@/components/common/form-field';
 import { LoadingState } from '@/components/common/loading-state';
 import { PageHeader } from '@/components/common/page-header';
 import {
@@ -36,125 +28,31 @@ import {
   ListPanel,
   ListToolbar,
 } from '@/components/common/list-panel';
+import {
+  DataTableContainer,
+  DataTableHeader,
+  DataTableRow,
+  DataTableCell,
+} from '@/components/common/data-table';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formErrorMessage } from '@/lib/form-errors';
-import { HttpError } from '@/lib/http';
 import {
+  joinedClassOptionsQuery,
   classKeys,
   JOINED_PAGE_SIZE,
-  joinClass,
   leaveClass,
   listJoinedClasses,
   listMyAssignments,
   MY_ASSIGNMENTS_PAGE_SIZE,
   type MyAssignmentFilter,
 } from '../api';
-import { formatDateTime } from '../format';
-import { AssignmentRow } from './assignment-row';
-import { PROGRESS_STATUS } from './status-label';
+import { FindTeacherDialog } from './find-teacher-dialog';
+import { JoinDialog } from './join-dialog';
+import { MyJoinRequests } from './join-requests';
+import { MyAssignmentTable } from './my-assignment-table';
 import { useTranslation } from 'react-i18next';
-
-const CLASS_OPTIONS_LIMIT = 100;
-
-const assignmentHref = ({ id }: MyAssignment) => `/classes/assignments/${id}` as Route;
-
-function JoinDialog({
-  open,
-  onOpenChange,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-}) {
-  const { t } = useTranslation('classes');
-  const queryClient = useQueryClient();
-  const join = useMutation({ mutationFn: (dto: JoinClassInput) => joinClass(dto) });
-  const form = useForm<{ joinCode: string }, unknown, JoinClassInput>({
-    resolver: zodResolver(joinClassSchema),
-    defaultValues: { joinCode: '' },
-  });
-
-  const close = (next: boolean) => {
-    if (!next) {
-      form.reset();
-      join.reset();
-    }
-    onOpenChange(next);
-  };
-
-  const submit = form.handleSubmit((dto) =>
-    join.mutate(dto, {
-      onSuccess: async (joined) => {
-        await queryClient.invalidateQueries({ queryKey: classKeys.all });
-        toast.success(t('student.joined', { name: joined.name }));
-        close(false);
-      },
-      onError: (error) => {
-        const message =
-          error instanceof HttpError && error.code === ERROR_CODES.CLASS_NOT_FOUND
-            ? t('student.codeNotFound')
-            : formErrorMessage(error);
-        form.setError('joinCode', { message });
-      },
-    }),
-  );
-
-  return (
-    <FormDialog
-      open={open}
-      onOpenChange={close}
-      title={t('student.joinTitle')}
-      description={t('student.joinDescription', { length: JOIN_CODE_LENGTH })}
-      submitLabel={t('student.join')}
-      pending={join.isPending}
-      dirty={form.formState.isDirty}
-      onSubmit={(event) => void submit(event)}
-    >
-      <FormField
-        label={t('student.code')}
-        autoComplete="off"
-        autoCapitalize="characters"
-        spellCheck={false}
-        maxLength={JOIN_CODE_LENGTH + 4}
-        className="font-mono tracking-[0.2em] uppercase"
-        error={form.formState.errors.joinCode?.message}
-        {...form.register('joinCode')}
-      />
-    </FormDialog>
-  );
-}
-
-function MyAssignmentRow({ item }: { item: MyAssignment }) {
-  const { t } = useTranslation(['classes', 'common']);
-  return (
-    <AssignmentRow
-      href={assignmentHref(item)}
-      status={{
-        ...PROGRESS_STATUS[item.progressStatus],
-        label: t(PROGRESS_STATUS[item.progressStatus].label),
-      }}
-      title={item.setTitle}
-    >
-      <span>{item.className}</span>
-      <span className="rounded-sm bg-primary-soft px-2 text-tiny text-primary">
-        {t(`common:modes.${item.mode}`)}
-        {item.modes.length > 1 ? ` +${item.modes.length - 1}` : ''}
-      </span>
-      {item.modes.length > 1 ? (
-        <span className="tabular-nums">
-          {t('work.modes', { done: item.doneModes, total: item.modes.length })}
-        </span>
-      ) : null}
-      {item.dueAt ? (
-        <span className="flex items-center gap-1">
-          <CalendarClock aria-hidden className="size-4" />
-          {t('dueAt', { date: formatDateTime(item.dueAt) })}
-        </span>
-      ) : null}
-    </AssignmentRow>
-  );
-}
 
 type AssignmentSort = NonNullable<MyAssignmentFilter['sort']>;
 
@@ -206,7 +104,7 @@ function MyAssignments({ view }: { view: ClassesView }) {
   const { t } = useTranslation('classes');
   const router = useRouter();
   const go = (patch: Partial<ClassesView>) =>
-    router.push(viewHref({ ...view, bpage: 1, ...patch }));
+    router.push(viewHref({ ...view, bpage: 1, ...patch }), { scroll: false });
   const filter: MyAssignmentFilter = {
     group: view.group,
     classId: view.classId || undefined,
@@ -216,12 +114,9 @@ function MyAssignments({ view }: { view: ClassesView }) {
   const assignments = useQuery({
     queryKey: classKeys.myAssignmentsQuery(view.bpage, filter),
     queryFn: () => listMyAssignments(view.bpage, filter),
+    placeholderData: keepPreviousData,
   });
-  // Ô lọc lớp lấy tối đa 100 lớp đã tham gia, đủ cho một học sinh.
-  const classes = useQuery({
-    queryKey: classKeys.joinedQuery(1, '', CLASS_OPTIONS_LIMIT),
-    queryFn: () => listJoinedClasses(1, { limit: CLASS_OPTIONS_LIMIT }),
-  });
+  const classes = useQuery(joinedClassOptionsQuery);
   const filtered = Boolean(view.classId || view.q);
   const counts = assignments.data?.counts;
 
@@ -255,14 +150,10 @@ function MyAssignments({ view }: { view: ClassesView }) {
     );
   } else {
     body = (
-      <ul
-        aria-label={t('student.list', { group: t(`student.groups.${view.group}`) })}
-        className="flex flex-col"
-      >
-        {assignments.data.data.map((item) => (
-          <MyAssignmentRow key={item.id} item={item} />
-        ))}
-      </ul>
+      <MyAssignmentTable
+        items={assignments.data.data}
+        label={t('student.list', { group: t(`student.groups.${view.group}`) })}
+      />
     );
   }
 
@@ -270,9 +161,9 @@ function MyAssignments({ view }: { view: ClassesView }) {
     <ListPanel
       title={t('student.title')}
       count={assignments.data?.meta.total}
+      busy={assignments.isPlaceholderData}
       toolbar={
         <ListToolbar
-          key={view.q}
           tabs={ASSIGNMENT_GROUPS.map((group) => ({
             label: t(`student.groups.${group}`),
             href: viewHref({ ...view, group, bpage: 1 }),
@@ -289,7 +180,7 @@ function MyAssignments({ view }: { view: ClassesView }) {
                   onChange={(event) => go({ classId: event.target.value })}
                 >
                   <option value="">{t('student.allClasses')}</option>
-                  {classes.data?.data.map((klass) => (
+                  {classes.data?.map((klass) => (
                     <option key={klass.id} value={klass.id}>
                       {klass.name}
                     </option>
@@ -329,6 +220,8 @@ function MyAssignments({ view }: { view: ClassesView }) {
   );
 }
 
+const JOINED_CLASS_GRID = 'minmax(220px, 1.5fr) minmax(180px, 1fr) 120px';
+
 function JoinedRow({ item }: { item: JoinedClass }) {
   const { t } = useTranslation('classes');
   const queryClient = useQueryClient();
@@ -336,21 +229,30 @@ function JoinedRow({ item }: { item: JoinedClass }) {
   const leave = useMutation({ mutationFn: () => leaveClass(item.id) });
 
   return (
-    <li className="flex min-h-16 items-center justify-between gap-3 border-b border-border py-2 last:border-b-0">
-      <span className="flex min-w-0 flex-col">
-        <span className="font-medium wrap-anywhere">{item.name}</span>
-        <span className="text-small wrap-anywhere text-text-muted">
-          {t('student.teacher', { name: item.teacherName })}
+    <DataTableRow as="li" gridTemplateColumns={JOINED_CLASS_GRID}>
+      <DataTableCell className="flex min-w-0 flex-col">
+        <span className="font-medium text-text truncate" title={item.name}>
+          {item.name}
         </span>
-      </span>
-      <Button
-        variant="ghost"
-        aria-label={t('student.leaveLabel', { name: item.name })}
-        onClick={() => setConfirming(true)}
-      >
-        <LogOut aria-hidden className="size-4" />
-        {t('student.leave')}
-      </Button>
+        {item.description ? (
+          <span className="line-clamp-1 text-small text-text-muted">{item.description}</span>
+        ) : null}
+      </DataTableCell>
+
+      <DataTableCell phone={{ span: 7 }} className="text-small text-text-muted truncate">
+        {t('student.teacher', { name: item.teacherName })}
+      </DataTableCell>
+
+      <DataTableCell align="right" phone={{ span: 5, end: true }}>
+        <Button
+          variant="ghost"
+          aria-label={t('student.leaveLabel', { name: item.name })}
+          onClick={() => setConfirming(true)}
+        >
+          <LogOut aria-hidden className="size-4" />
+          {t('student.leave')}
+        </Button>
+      </DataTableCell>
       <ConfirmDialog
         open={confirming}
         onOpenChange={setConfirming}
@@ -370,7 +272,7 @@ function JoinedRow({ item }: { item: JoinedClass }) {
           })
         }
       />
-    </li>
+    </DataTableRow>
   );
 }
 
@@ -380,6 +282,7 @@ function JoinedClasses({ view }: { view: ClassesView }) {
   const joined = useQuery({
     queryKey: classKeys.joinedQuery(view.cpage, view.cq, JOINED_PAGE_SIZE),
     queryFn: () => listJoinedClasses(view.cpage, { q: view.cq || undefined }),
+    placeholderData: keepPreviousData,
   });
 
   let body;
@@ -408,11 +311,21 @@ function JoinedClasses({ view }: { view: ClassesView }) {
     );
   } else {
     body = (
-      <ul aria-label={t('student.joinedTitle')} className="flex flex-col">
-        {joined.data.data.map((item) => (
-          <JoinedRow key={item.id} item={item} />
-        ))}
-      </ul>
+      <DataTableContainer minWidth={590}>
+        <DataTableHeader
+          gridTemplateColumns={JOINED_CLASS_GRID}
+          columns={[
+            { label: t('student.colClass') },
+            { label: t('student.colTeacher') },
+            { label: t('student.colAction'), align: 'right' },
+          ]}
+        />
+        <ul aria-label={t('student.joinedTitle')} className="flex flex-col">
+          {joined.data.data.map((item) => (
+            <JoinedRow key={item.id} item={item} />
+          ))}
+        </ul>
+      </DataTableContainer>
     );
   }
 
@@ -420,13 +333,13 @@ function JoinedClasses({ view }: { view: ClassesView }) {
     <ListPanel
       title={t('student.joinedTitle')}
       count={joined.data?.meta.total}
+      busy={joined.isPlaceholderData}
       toolbar={
         <ListToolbar
-          key={view.cq}
           search={{
             label: t('teacher.search'),
             value: view.cq,
-            onSearch: (cq) => router.push(viewHref({ ...view, cq, cpage: 1 })),
+            onSearch: (cq) => router.push(viewHref({ ...view, cq, cpage: 1 }), { scroll: false }),
           }}
         />
       }
@@ -446,24 +359,58 @@ function JoinedClasses({ view }: { view: ClassesView }) {
   );
 }
 
-export function StudentClasses() {
+/**
+ * `intro` là khung mời bật tài khoản giáo viên do trang truyền vào. Học sinh đã ở trong lớp không
+ * thấy, trừ khi mở từ link dành cho giáo viên. `?join=1` mở sẵn ô nhập mã lớp, `?join=<mã>` (đến
+ * từ link mời) điền sẵn mã. `quizResults` là các bài kiểm tra nhanh đã làm, thuộc feature quiz.
+ */
+export function StudentClasses({
+  intro,
+  quizResults,
+}: { intro?: ReactNode; quizResults?: ReactNode } = {}) {
   const { t } = useTranslation('classes');
-  const [joining, setJoining] = useState(false);
-  const view = readView(useSearchParams());
+  const searchParams = useSearchParams();
+  const router = useRouter();
+  const joinParam = searchParams.get('join');
+  const [joining, setJoining] = useState(Boolean(joinParam));
+  const [finding, setFinding] = useState(false);
+  const view = readView(searchParams);
+  const classes = useQuery(joinedClassOptionsQuery);
+  const showIntro = searchParams.get('teacher') === '1' || classes.data?.length === 0;
   return (
     <>
       <PageHeader
         title={t('page.title')}
-        description={t('student.pageDescription')}
         actions={
-          <Button onClick={() => setJoining(true)}>
-            <LogIn aria-hidden className="size-4" />
-            {t('student.joinTitle')}
-          </Button>
+          <>
+            <Button asChild variant="secondary">
+              <Link href="/quiz">
+                <ClipboardCheck aria-hidden className="size-4" />
+                {t('student.quiz')}
+              </Link>
+            </Button>
+            <Button onClick={() => setJoining(true)}>
+              <LogIn aria-hidden className="size-4" />
+              {t('student.joinTitle')}
+            </Button>
+          </>
         }
       />
-      <JoinDialog open={joining} onOpenChange={setJoining} />
+      <JoinDialog
+        open={joining}
+        initialCode={joinParam && joinParam !== '1' ? joinParam : ''}
+        onOpenChange={(open) => {
+          setJoining(open);
+          // Bỏ tham số để tải lại trang không mở hộp này lần nữa.
+          if (!open && joinParam) router.replace('/classes');
+        }}
+        onFindTeacher={() => setFinding(true)}
+      />
+      <FindTeacherDialog open={finding} onOpenChange={setFinding} />
+      <MyJoinRequests />
+      {showIntro ? intro : null}
       <MyAssignments view={view} />
+      {quizResults}
       <JoinedClasses view={view} />
     </>
   );

@@ -55,6 +55,12 @@ export class ClassMembershipController {
     return this.members.listJoined(user.id, query);
   }
 
+  @Get('joined/options')
+  @ApiOperation({ summary: 'Danh sách gọn lớp đã tham gia để chọn (không phân trang)' })
+  listJoinedOptions(@CurrentUser() user: CurrentUserData) {
+    return this.members.listJoinedOptions(user.id);
+  }
+
   @Get('assignments')
   @ApiOperation({
     summary: 'Bài cần làm ở các lớp đã tham gia, kèm trạng thái đã làm, chưa làm, quá hạn',

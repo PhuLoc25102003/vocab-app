@@ -54,4 +54,16 @@ describe('TestMode', () => {
       expect(mode.grade(question, answer(question.id, '')).isCorrect).toBe(false);
     }
   });
+
+  it('gắn imageUrl khi thẻ có ảnh minh hoạ', () => {
+    const withImage = [{ ...cards[0]!, imageUrl: 'https://images.example.com/photo.jpg' }];
+    const [question] = mode.buildQuestions(withImage, { random });
+    expect(question?.imageUrl).toBe('https://images.example.com/photo.jpg');
+  });
+
+  it('không gắn phonetic để tránh lộ gợi ý trong bài kiểm tra', () => {
+    const withPhonetic = [{ ...cards[0]!, phonetic: '/ˈæp.əl/' }];
+    const [question] = mode.buildQuestions(withPhonetic, { random });
+    expect(question).not.toHaveProperty('phonetic');
+  });
 });

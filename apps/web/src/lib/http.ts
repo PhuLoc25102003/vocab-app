@@ -5,8 +5,8 @@ import { apiErrorSchema } from '@vocab/shared';
  * Server của web không gọi được đường dẫn tương đối, nên dùng `API_INTERNAL_URL` nếu có.
  * Biến không có tiền tố `NEXT_PUBLIC_` luôn rỗng ở trình duyệt.
  */
-const API_URL =
-  process.env.API_INTERNAL_URL ?? process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api/v1';
+export const BROWSER_API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000/api/v1';
+const API_URL = process.env.API_INTERNAL_URL ?? BROWSER_API_URL;
 
 export class HttpError extends Error {
   constructor(
@@ -39,6 +39,23 @@ export function configureHttpAuth(next: HttpAuth | null): void {
   auth = next;
 }
 
+/** Access token hiện tại, hoặc token mới khi `refresh` (dùng cho kết nối WebSocket). */
+export async function accessToken({ refresh = false } = {}): Promise<string | null> {
+  if (!auth) return null;
+  return refresh ? auth.refreshAccessToken() : auth.getAccessToken();
+}
+
+const REQUEST_TIMEOUT_MS = 30_000;
+
+function withTimeoutSignal(signal?: AbortSignal | null): AbortSignal | undefined {
+  if (typeof AbortSignal === 'undefined' || typeof AbortSignal.timeout !== 'function') {
+    return signal ?? undefined;
+  }
+  const timeout = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
+  if (!signal) return timeout;
+  return typeof AbortSignal.any === 'function' ? AbortSignal.any([signal, timeout]) : signal;
+}
+
 async function send<T>(path: string, init: RequestInit, token: string | null): Promise<T> {
   const headers = new Headers(init.headers);
   if (init.body && !headers.has('Content-Type')) {
@@ -51,9 +68,14 @@ async function send<T>(path: string, init: RequestInit, token: string | null): P
   const response = await fetch(`${API_URL}${path}`, {
     ...init,
     headers,
+    signal: withTimeoutSignal(init.signal),
     credentials: 'include',
   });
+  return readResponse<T>(response);
+}
 
+/** Đọc body hoặc ném `HttpError` theo dạng lỗi chung của API. */
+export async function readResponse<T>(response: Response): Promise<T> {
   if (response.status === 204) {
     return undefined as T;
   }

@@ -39,6 +39,15 @@ export class FoldersRepository extends BaseRepository {
     return { items: rows.map(toFolder), total };
   }
 
+  /** Toàn bộ thư mục của chủ (gọn, không phân trang) để chọn khi chuyển thư mục. */
+  findOptionsByOwner(ownerId: string) {
+    return this.prisma.folder.findMany({
+      where: { ownerId },
+      select: { id: true, name: true },
+      orderBy: [{ name: 'asc' }, { id: 'asc' }],
+    });
+  }
+
   /** So sánh không phân biệt hoa thường. `exceptId` bỏ qua chính thư mục đang đổi tên. */
   async nameTaken(ownerId: string, name: string, exceptId?: string): Promise<boolean> {
     const found = await this.prisma.folder.findFirst({

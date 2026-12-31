@@ -1,0 +1,81 @@
+{
+  "catalog": {
+    "category": {
+      "CENTER": "Center course",
+      "TEXTBOOK": "Textbook",
+      "TOPIC": "Topic",
+      "OCCASION": "Holidays"
+    },
+    "level": {
+      "EASY": "Easy",
+      "MEDIUM": "Medium",
+      "HARD": "Hard"
+    },
+    "topic": {
+      "school": "School",
+      "family": "Family",
+      "food": "Food",
+      "animals": "Animals",
+      "body": "Body",
+      "clothes": "Clothes",
+      "home": "Home",
+      "weather": "Weather",
+      "nature": "Nature",
+      "jobs": "Jobs",
+      "environment": "Environment",
+      "technology": "Technology",
+      "transport": "Transport",
+      "places": "Places",
+      "sports": "Sports",
+      "hobbies": "Hobbies",
+      "health": "Health",
+      "holidays": "Festivals",
+      "culture": "Culture",
+      "basics": "Basics"
+    },
+    "grade": "Grade {{grade}}",
+    "gradeRange": "Grades {{from}}–{{to}}"
+  },
+  "filters": {
+    "grade": "Grade",
+    "topic": "Topic",
+    "category": "Type",
+    "clear": "Clear filters",
+    "forYou": "For your grade {{grade}}",
+    "forYouHint": "Grade {{grade}} textbook sets and topic sets at your level.",
+    "seeAll": "See all",
+    "changeGrade": "Change grade",
+    "pickGrade": "Which grade are you in?",
+    "pickGradeHint": "Pick once and Explore will suggest sets for your grade.",
+    "gradeSaved": "Saved grade {{grade}}",
+    "gradeFailed": "Couldn't save your grade. Check your connection and try again.",
+    "lessonCount_one": "{{count}} lesson",
+    "lessonCount_other": "{{count}} lessons",
+    "allSets": "All sets",
+    "results": "Results",
+    "bookLessons": "Lessons in textbook order.",
+    "noFilterMatch": "No sets match these filters yet. Try removing a filter or picking another grade.",
+    "label": "Filter sets",
+    "allGrades": "All grades",
+    "allTopics": "All topics",
+    "allCategories": "All types",
+    "book": "Book",
+    "allBooks": "All books",
+    "centerBooks": "Center courses",
+    "schoolBooks": "School curriculum"
+  },
+  "form": {
+    "title": "Category",
+    "hint": "Helps students find this set on Explore.",
+    "category": "Type",
+    "topic": "Topic",
+    "level": "Level",
+    "grade": "From grade",
+    "series": "Textbook or collection",
+    "seriesHint": "For example: English Grade 6. Sets with the same name are grouped into one book.",
+    "seriesOrder": "Lesson no.",
+    "none": "None",
+    "gradeMax": "To grade",
+    "gradeMaxHint": "Leave empty if the set is for one grade."
+  }
+}

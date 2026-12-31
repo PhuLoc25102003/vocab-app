@@ -39,6 +39,7 @@ const klass: Class = {
   archivedAt: null,
   createdAt: '2026-11-01T00:00:00.000Z',
   memberCount: 1,
+  leaderboardEnabled: true,
 };
 const members = {
   data: [
@@ -105,13 +106,17 @@ describe('ClassDetail', () => {
       screen.getByRole('searchbox', { name: 'Tìm học sinh theo tên' }),
       'an{enter}',
     );
-    expect(navigation.push).toHaveBeenCalledWith('/classes/c1?tab=students&q=an');
+    expect(navigation.push).toHaveBeenCalledWith('/classes/c1?tab=students&q=an', {
+      scroll: false,
+    });
     await userEvent.selectOptions(
       screen.getByRole('combobox', { name: 'Sắp xếp học sinh' }),
       'name',
     );
     // URL giả không đổi sau Enter nên ô sắp xếp giữ từ khoá cũ (rỗng) của URL.
-    expect(navigation.push).toHaveBeenLastCalledWith('/classes/c1?tab=students&sort=name');
+    expect(navigation.push).toHaveBeenLastCalledWith('/classes/c1?tab=students&sort=name', {
+      scroll: false,
+    });
     expect(screen.getByRole('link', { name: 'Học sinh (1)' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -177,8 +182,10 @@ describe('ClassDetail', () => {
           createdAt: '2026-11-01T00:00:00.000Z',
           status: 'done',
           completedAt: '2026-11-20T00:00:00.000Z',
-          correct: 9,
-          total: 10,
+          correct: null,
+          total: null,
+          progressStatus: 'submitted',
+          submission: { submittedAt: '2026-11-20T00:00:00.000Z', score: 90, late: false },
         },
       ],
       meta: { page: 1, limit: 100, total: 1 },
@@ -206,7 +213,9 @@ describe('ClassDetail', () => {
     renderDetail();
 
     expect(
-      await screen.findByText('Gửi mã ABC234 cho học sinh để các em tham gia lớp.'),
+      await screen.findByText(
+        'Bấm Mời học sinh để gửi link vào lớp, hoặc đọc mã ABC234 cho các em.',
+      ),
     ).toBeInTheDocument();
   });
 

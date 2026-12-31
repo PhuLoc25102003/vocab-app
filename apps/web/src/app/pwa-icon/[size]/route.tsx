@@ -1,7 +1,7 @@
 import { ImageResponse } from 'next/og';
 import { BRAND_COLORS } from '@/lib/brand';
 
-const SIZES = new Set([192, 512]);
+const SIZES = new Set([32, 48, 192, 512]);
 
 /** Icon PNG cho PWA: nền màu thương hiệu, hai thẻ chồng nhau, chừa lề an toàn cho maskable. */
 export function GET(_request: Request, { params }: { params: Promise<{ size: string }> }) {

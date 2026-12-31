@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { toStudyDay, type AdminStats } from '@vocab/shared';
+import { median, toStudyDay, type AdminStats } from '@vocab/shared';
 import { BaseRepository } from '../../common/base/base.repository';
 import { PrismaService } from '../../infrastructure/prisma/prisma.service';
 
@@ -42,7 +42,36 @@ export class AdminStatsRepository extends BaseRepository {
   }
 
   /** Không tính tài khoản và bộ từ đã xoá. */
-  async count(now = new Date()): Promise<AdminStats> {
+  /** Đợt thử giáo viên (issue #501): số giáo viên, sĩ số trung vị, số lần dùng 30 ngày. */
+  async usage(now = new Date()): Promise<AdminStats['usage']> {
+    const since = new Date(now.getTime() - 30 * DAY_MS);
+    const [teachers, perTeacher, sizes, events] = await Promise.all([
+      this.prisma.user.count({ where: { role: 'TEACHER', deletedAt: null } }),
+      this.prisma.class.groupBy({
+        by: ['teacherId'],
+        where: { archivedAt: null },
+        _count: { _all: true },
+      }),
+      this.prisma.classMember.groupBy({
+        by: ['classId'],
+        where: { class: { archivedAt: null } },
+        _count: { _all: true },
+      }),
+      this.prisma.$queryRaw<
+        { type: AdminStats['usage']['events30d'][number]['type']; count: number; users: number }[]
+      >`
+        SELECT type::text AS type, count(*)::int AS count, count(DISTINCT "userId")::int AS users
+        FROM "UsageEvent" WHERE "createdAt" >= ${since} GROUP BY type ORDER BY type`,
+    ]);
+    return {
+      teachers,
+      teachersWithTwoClasses: perTeacher.filter(({ _count }) => _count._all >= 2).length,
+      medianClassSize: median(sizes.map(({ _count }) => _count._all)),
+      events30d: events,
+    };
+  }
+
+  async count(now = new Date()): Promise<Omit<AdminStats, 'usage'>> {
     const activeUser = { deletedAt: null };
     const activeSet = { deletedAt: null };
     const since7 = new Date(now.getTime() - 7 * DAY_MS);

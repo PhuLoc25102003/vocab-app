@@ -75,6 +75,18 @@ describe('LearnMode', () => {
     expect(mode.grade(write!, answer(write!.id, '  TERM 0 ')).isCorrect).toBe(true);
     expect(mode.grade(write!, answer(write!.id, '')).isCorrect).toBe(false);
   });
+
+  it('gắn phonetic cho cả câu trắc nghiệm và câu gõ từ khi thẻ có phiên âm', () => {
+    const withPhonetic = cards.map((card, index) =>
+      index === 0 ? { ...card, phonetic: '/tɜːm/' } : card,
+    );
+    const questions = mode.buildQuestions(withPhonetic, { random });
+    const choice = questions.find(({ id }) => id === 'c0:choice');
+    const write = questions.find(({ id }) => id === 'c0:write');
+
+    expect(choice?.phonetic).toBe('/tɜːm/');
+    expect(write?.phonetic).toBe('/tɜːm/');
+  });
 });
 
 describe('learnLevel', () => {

@@ -13,11 +13,11 @@ const question: Question = {
   expected: 'Apple',
 };
 
-function setup() {
+function setup(current: Question = question) {
   const onAnswer = vi.fn();
   render(
     <WriteModeView
-      question={question}
+      question={current}
       languages={{ term: 'en', definition: 'vi' }}
       onAnswer={onAnswer}
     />,
@@ -31,6 +31,26 @@ describe('WriteModeView', () => {
 
     expect(screen.getByText('quả táo')).toBeInTheDocument();
     expect(input).toHaveFocus();
+  });
+
+  it('không tự focus vào ô nhập trên thiết bị cảm ứng', () => {
+    const matchMedia = vi.fn().mockImplementation((query: string) => ({
+      matches: query === '(pointer: coarse)',
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }));
+    vi.stubGlobal('matchMedia', matchMedia);
+    try {
+      const { input } = setup();
+      expect(input).not.toHaveFocus();
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 
   it('chấm đúng rồi sang câu sau bằng Enter', async () => {
@@ -64,6 +84,23 @@ describe('WriteModeView', () => {
 
     expect(screen.queryByText('Chưa đúng')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Kiểm tra' })).toBeDisabled();
+  });
+
+  it('ẩn phiên âm trước khi kiểm tra và hiện sau khi chấm đúng hoặc sai', async () => {
+    setup({ ...question, phonetic: '/ˈæp.əl/' });
+
+    expect(screen.queryByText('/ˈæp.əl/')).not.toBeInTheDocument();
+
+    await userEvent.keyboard('apple{Enter}');
+    expect(screen.getByText('/ˈæp.əl/')).toBeInTheDocument();
+  });
+
+  it('hiện phiên âm cùng đáp án đúng khi trả lời sai', async () => {
+    setup({ ...question, phonetic: '/ˈæp.əl/' });
+
+    await userEvent.keyboard('aple{Enter}');
+    expect(screen.getByText('Chưa đúng')).toBeInTheDocument();
+    expect(screen.getByText('/ˈæp.əl/')).toBeInTheDocument();
   });
 });
 

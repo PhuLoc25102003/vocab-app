@@ -7,11 +7,11 @@ vi.mock('@/lib/http', async (importOriginal) => ({
   http: vi.fn(),
 }));
 
-const card = (id: string, term: string) => ({
+const card = (id: string, term: string, phonetic: string | null = null) => ({
   id,
   term,
   definition: `nghĩa ${term}`,
-  phonetic: null,
+  phonetic,
   example: null,
   imageUrl: null,
   audioUrl: null,
@@ -79,42 +79,11 @@ describe('createGuestBackend', () => {
 
     expect(second.session.id).not.toBe(first.session.id);
   });
-});
 
-describe('createGuestBackend với nguồn riêng', () => {
-  it('lấy bộ từ từ nguồn được truyền vào và trả đáp án lần đầu khi xong phiên', async () => {
-    const onFinish = vi.fn();
-    const backend = createGuestBackend({
-      loadSet: async () => ({
-        termLang: 'en',
-        defLang: 'vi',
-        cards: [
-          {
-            id: 'c1',
-            position: 0,
-            term: 'cat',
-            definition: 'con mèo',
-            phonetic: null,
-            example: null,
-            imageUrl: null,
-            audioUrl: null,
-          },
-        ],
-      }),
-      onFinish,
-    });
+  it('giữ phiên âm từ bộ từ công khai cho các chế độ phù hợp', async () => {
+    vi.mocked(http).mockResolvedValue(detail([card('c1', 'apple', '/ˈæp.əl/')]));
+    const { questions } = await createGuestBackend().start('set1', 'SPEAK');
 
-    const { session } = await backend.start('s1', 'FLASHCARD');
-    await backend.submit(session.id, [
-      { questionId: 'c1', value: 'known', timeMs: 500 },
-      { questionId: 'c1', value: 'unknown', timeMs: 400 },
-    ]);
-    const result = await backend.finish(session.id);
-
-    expect(result.session).toMatchObject({ total: 1, correct: 1 });
-    expect(onFinish).toHaveBeenCalledWith({
-      session: expect.objectContaining({ setId: 's1', mode: 'FLASHCARD' }),
-      answers: [{ questionId: 'c1', value: 'known', timeMs: 500 }],
-    });
+    expect(questions[0]?.phonetic).toBe('/ˈæp.əl/');
   });
 });

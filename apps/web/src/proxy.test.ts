@@ -44,6 +44,13 @@ describe('proxy', () => {
     );
   });
 
+  it('link mời: khách xem trang mời, người có phiên vào trang Lớp học với mã điền sẵn', () => {
+    expect(proxy(requestTo('/join/ABC234')).headers.get('location')).toBeNull();
+    expect(proxy(requestTo('/join/ABC234', true)).headers.get('location')).toBe(
+      'http://localhost:3000/classes?join=ABC234',
+    );
+  });
+
   it('cho khách vào trang đăng ký', () => {
     expect(proxy(requestTo('/register')).headers.get('location')).toBeNull();
   });

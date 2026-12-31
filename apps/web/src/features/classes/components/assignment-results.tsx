@@ -1,138 +1,262 @@
 'use client';
 
-import { useQuery } from '@tanstack/react-query';
+import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import {
   paginationSchema,
   PROGRESS_STATUSES,
   progressStatusSchema,
+  type Assignment,
   type AssignmentResult,
   type AssignmentSummary,
   type ProgressStatus,
+  matchesSearch,
 } from '@vocab/shared';
+import {
+  AlertCircle,
+  Award,
+  CalendarClock,
+  CheckCircle2,
+  Clock,
+  Send,
+  TriangleAlert,
+} from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { useState } from 'react';
 import { BackLink } from '@/components/common/back-link';
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
 import { LoadingState } from '@/components/common/loading-state';
+import { ListNoMatch, ListPager, ListPanel, ListToolbar } from '@/components/common/list-panel';
+import {
+  DataTableContainer,
+  DataTableHeader,
+  DataTableRow,
+  DataTableCell,
+} from '@/components/common/data-table';
 import { PageHeader } from '@/components/common/page-header';
-import { Pagination } from '@/components/common/pagination';
 import { Skeleton } from '@/components/ui/skeleton';
 import { HttpError } from '@/lib/http';
-import {
-  classKeys,
-  getAssignmentSummary,
-  listAssignmentResults,
-  listAssignments,
-  RESULTS_PAGE_SIZE,
-} from '../api';
+import { classKeys, getAssignmentSummary, listAssignmentResults, RESULTS_PAGE_SIZE } from '../api';
 import { cn } from '@/lib/utils';
+import { StatTile } from './stat-tile';
 import { percent, PROGRESS_STATUS } from './status-label';
-import { formatDateTime } from '../format';
+import { formatDateTime } from '@/lib/format-date';
+import { AssignmentSentences } from './assignment-sentences';
 import { useTranslation } from 'react-i18next';
 
-function Stat({ label, value, note }: { label: string; value: string; note?: string }) {
+/** Khung tiến độ nộp bài của cả lớp, cùng kiểu khung tiến độ ở trang làm bài của học sinh. */
+function HandInPanel({
+  summary,
+  assignment,
+}: {
+  summary: AssignmentSummary;
+  assignment: Assignment;
+}) {
+  const { t } = useTranslation(['classes', 'common']);
+  const { memberCount, submittedCount, lateCount } = summary;
+  const handedIn = submittedCount + lateCount;
+  const modes = assignment.modes?.length ? assignment.modes : [assignment.mode];
+  // Giờ mở trang, đủ để tô đỏ hạn đã qua; không cần cập nhật theo từng giây.
+  const [now] = useState(() => Date.now());
+  const overdue = assignment.dueAt !== null && Date.parse(assignment.dueAt) < now;
   return (
-    <div className="flex flex-col gap-1 rounded-md border border-border-strong bg-surface p-4">
-      <dt className="text-small text-text-muted">{label}</dt>
-      <dd className="text-h2 tabular-nums">{value}</dd>
-      {note ? <dd className="text-small text-text-muted">{note}</dd> : null}
-    </div>
+    <section
+      aria-labelledby="hand-in-title"
+      className="glass-surface flex flex-col gap-4 rounded-xl border border-border p-4 sm:p-5"
+    >
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h2 id="hand-in-title" className="flex items-center gap-1.5 font-semibold">
+          <Send aria-hidden className="size-5 shrink-0 text-primary" />
+          {t('results.handedIn')}
+        </h2>
+        <span className="text-h3 font-bold tabular-nums">{`${handedIn}/${memberCount}`}</span>
+      </div>
+      <div
+        role="progressbar"
+        aria-labelledby="hand-in-title"
+        aria-valuemin={0}
+        aria-valuemax={memberCount}
+        aria-valuenow={handedIn}
+        className="h-2 w-full overflow-hidden rounded-full bg-border"
+      >
+        <div
+          className="h-full w-full origin-left bg-primary transition-transform duration-base ease-standard"
+          style={{ transform: `scaleX(${memberCount ? handedIn / memberCount : 0})` }}
+        />
+      </div>
+      <p className="text-small text-text-muted">
+        {memberCount
+          ? t('results.percentStudents', { percent: percent(handedIn, memberCount) })
+          : t('results.noStudents')}
+      </p>
+      <div className="flex flex-col gap-3 border-t border-border pt-3 text-small">
+        <p className={cn('flex items-center gap-1.5', overdue ? 'text-danger' : 'text-text-muted')}>
+          <CalendarClock aria-hidden className="size-4 shrink-0" />
+          {t('dueLabel')}{' '}
+          <span className="tabular-nums">
+            {assignment.dueAt ? formatDateTime(assignment.dueAt) : t('results.noDueLower')}
+          </span>
+        </p>
+        <ul aria-label={t('results.modeScores')} className="flex flex-wrap gap-1.5">
+          {modes.map((mode) => (
+            <li
+              key={mode}
+              className="rounded-full bg-primary-soft px-2.5 py-0.5 text-tiny font-medium text-primary"
+            >
+              {t(`common:modes.${mode}`)}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
   );
 }
 
-function SummaryView({ summary }: { summary: AssignmentSummary }) {
+function SummaryStats({ summary }: { summary: AssignmentSummary }) {
   const { t } = useTranslation('classes');
-  const { memberCount, submittedCount, lateCount, missedCount, averageScore, hardCards } = summary;
-  const handedIn = submittedCount + lateCount;
+  const { submittedCount, lateCount, missedCount, averageScore } = summary;
   return (
-    <>
-      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-        <Stat
-          label={t('results.handedIn')}
-          value={`${handedIn}/${memberCount}`}
-          note={
-            memberCount
-              ? t('results.percentStudents', { percent: percent(handedIn, memberCount) })
-              : t('results.noStudents')
-          }
-        />
-        <Stat label={t('results.late')} value={String(lateCount)} />
-        <Stat label={t('results.missed')} value={String(missedCount)} />
-        <Stat
-          label={t('results.average')}
-          value={averageScore === null ? t('results.none') : `${averageScore}%`}
-          note={t('results.averageNote')}
-        />
-      </dl>
-      <section aria-labelledby="hard-cards-title" className="flex flex-col gap-2">
+    <dl className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <StatTile
+        label={t('members.onTime')}
+        value={String(submittedCount)}
+        tone="text-success"
+        icon={CheckCircle2}
+        iconBg="bg-success-soft"
+      />
+      <StatTile
+        label={t('results.late')}
+        value={String(lateCount)}
+        tone="text-warning"
+        icon={Clock}
+        iconBg="bg-warning-soft"
+      />
+      <StatTile
+        label={t('results.missed')}
+        value={String(missedCount)}
+        tone="text-danger"
+        icon={AlertCircle}
+        iconBg="bg-danger-soft"
+      />
+      <StatTile
+        label={t('results.average')}
+        value={averageScore === null ? t('results.none') : `${averageScore}%`}
+        note={t('results.averageNote')}
+        tone="text-primary"
+        icon={Award}
+        iconBg="bg-primary-soft"
+      />
+    </dl>
+  );
+}
+
+function HardWords({ summary }: { summary: AssignmentSummary }) {
+  const { t } = useTranslation('classes');
+  const { hardCards } = summary;
+  return (
+    <section
+      aria-labelledby="hard-cards-title"
+      className="glass-surface flex flex-col gap-4 rounded-xl border border-border p-4 sm:p-5"
+    >
+      <div className="flex items-center gap-3">
+        <span
+          aria-hidden
+          className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-danger-soft text-danger"
+        >
+          <TriangleAlert className="size-5" />
+        </span>
         <h2 id="hard-cards-title" className="text-h3">
           {t('results.hardWords')}
         </h2>
-        {hardCards.length === 0 ? (
-          <p className="text-text-muted">{t('results.noWrong')}</p>
-        ) : (
-          <ol className="flex flex-col">
-            {hardCards.map((card) => (
-              <li
-                key={card.cardId}
-                className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-b border-border py-2 last:border-b-0"
-              >
-                <span className="min-w-0 wrap-anywhere">
-                  <span className="font-medium">{card.term}</span>
-                  <span className="text-text-muted"> · {card.definition}</span>
-                </span>
-                <span className="text-small text-danger tabular-nums">
-                  {t('results.wrongRatio', { wrong: card.wrongCount, attempts: card.attemptCount })}
-                </span>
-              </li>
-            ))}
-          </ol>
-        )}
-      </section>
-    </>
+      </div>
+      {hardCards.length === 0 ? (
+        <p className="text-text-muted">{t('results.noWrong')}</p>
+      ) : (
+        <ol className="flex flex-col gap-2">
+          {hardCards.map((card) => (
+            <li
+              key={card.cardId}
+              className="flex flex-col gap-1 rounded-lg border border-border bg-surface px-3 py-2"
+            >
+              <span className="min-w-0 wrap-anywhere">
+                <span className="font-semibold text-text">{card.term}</span>
+                <span className="text-text-muted"> · {card.definition}</span>
+              </span>
+              <span className="text-small font-semibold text-danger tabular-nums">
+                {t('results.wrongRatio', { wrong: card.wrongCount, attempts: card.attemptCount })}
+              </span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </section>
   );
 }
+
+const RESULT_GRID = 'minmax(150px, 1.1fr) 104px minmax(240px, 2fr) 130px';
 
 function ResultRow({ classId, row }: { classId: string; row: AssignmentResult }) {
   const { t } = useTranslation(['classes', 'common']);
   const { label, icon: Icon, className } = PROGRESS_STATUS[row.progressStatus];
   return (
-    <li className="grid min-h-14 grid-cols-[1fr_auto] items-center gap-x-4 gap-y-1 border-b border-border py-2 last:border-b-0 sm:grid-cols-[2fr_1fr_2fr_auto]">
-      <Link
-        href={`/classes/${classId}/members/${row.userId}` as Route}
-        className="inline-flex min-h-11 items-center font-medium text-primary underline-offset-4 wrap-anywhere hover:underline"
+    <DataTableRow as="li" gridTemplateColumns={RESULT_GRID} className="hover:bg-primary-soft">
+      <DataTableCell className="flex min-w-0 flex-col">
+        <Link
+          href={`/classes/${classId}/members/${row.userId}` as Route}
+          className="flex min-h-11 items-center truncate font-semibold text-primary hover:underline"
+          title={row.displayName}
+        >
+          {row.displayName}
+        </Link>
+      </DataTableCell>
+
+      <DataTableCell phone={{ span: 5 }} className="flex items-center">
+        <span className={cn('flex items-center gap-1.5 text-small font-medium', className)}>
+          <Icon aria-hidden className="size-4 shrink-0" />
+          <span>{t(label)}</span>
+        </span>
+      </DataTableCell>
+
+      <DataTableCell phone={{ last: true }}>
+        <ul aria-label={t('results.modeScores')} className="flex flex-wrap items-center gap-1.5">
+          {row.modeScores.map(({ mode, done, score }) => (
+            <li
+              key={mode}
+              className={cn(
+                'shrink-0 rounded-md px-2 py-0.5 text-tiny font-medium transition-colors',
+                done
+                  ? 'bg-primary-soft text-primary font-semibold'
+                  : 'border border-border/70 bg-surface/50 text-text-muted',
+              )}
+            >
+              {t(`common:modes.${mode}`)}
+              {done ? (score === null ? ' ✓' : ` ${score}%`) : ' –'}
+            </li>
+          ))}
+        </ul>
+      </DataTableCell>
+
+      <DataTableCell
+        align="right"
+        phone={{ span: 7, end: true }}
+        className="text-small tabular-nums text-text-muted"
       >
-        {row.displayName}
-      </Link>
-      <span className={cn('flex items-center gap-1 font-medium', className)}>
-        <Icon aria-hidden className="size-4 shrink-0" />
-        {t(label)}
-      </span>
-      <ul
-        aria-label={t('results.modeScores')}
-        className="col-span-2 flex flex-wrap gap-1 sm:col-span-1"
-      >
-        {row.modeScores.map(({ mode, done, score }) => (
-          <li
-            key={mode}
-            className={cn(
-              'rounded-sm px-2 text-tiny',
-              done ? 'bg-primary-soft text-primary' : 'border border-border text-text-muted',
-            )}
-          >
-            {t(`common:modes.${mode}`)}
-            {done ? (score === null ? ' ✓' : ` ${score}%`) : ' –'}
-          </li>
-        ))}
-      </ul>
-      <span className="text-right text-small tabular-nums sm:text-body">
-        {row.submission
-          ? `${row.submission.score === null ? t('results.handedIn') : `${row.submission.score}%`} · ${formatDateTime(row.submission.submittedAt)}`
-          : t('results.notSubmitted')}
-      </span>
-    </li>
+        {row.submission ? (
+          <span className="flex items-baseline gap-x-2 lg:flex-col lg:items-end">
+            <span className="font-semibold text-text">
+              {row.submission.score === null ? t('results.handedIn') : `${row.submission.score}%`}
+            </span>
+            <span className="text-tiny whitespace-nowrap">
+              {formatDateTime(row.submission.submittedAt)}
+            </span>
+          </span>
+        ) : (
+          <span>{t('results.notSubmitted')}</span>
+        )}
+      </DataTableCell>
+    </DataTableRow>
   );
 }
 
@@ -141,8 +265,9 @@ const STATUS_FILTERS: (ProgressStatus | undefined)[] = [undefined, ...PROGRESS_S
 function ResultsList({ classId, assignmentId }: { classId: string; assignmentId: string }) {
   const { t } = useTranslation(['classes', 'common']);
   const searchParams = useSearchParams();
-  const page = paginationSchema.shape.page.catch(1).parse(searchParams.get('page') ?? undefined);
-  const parsedStatus = progressStatusSchema.safeParse(searchParams.get('status'));
+  const [studentQuery, setStudentQuery] = useState('');
+  const page = paginationSchema.shape.page.catch(1).parse(searchParams?.get('page') ?? undefined);
+  const parsedStatus = progressStatusSchema.safeParse(searchParams?.get('status'));
   const status = parsedStatus.success ? parsedStatus.data : undefined;
   const base = `/classes/${classId}/assignments/${assignmentId}`;
   const href = (next: { page?: number; status?: ProgressStatus }) => {
@@ -155,22 +280,14 @@ function ResultsList({ classId, assignmentId }: { classId: string; assignmentId:
   const results = useQuery({
     queryKey: classKeys.results(classId, assignmentId, page, status),
     queryFn: () => listAssignmentResults(classId, assignmentId, page, status),
+    placeholderData: keepPreviousData,
   });
 
-  const filters = (
-    <nav aria-label={t('common:list.statusFilter')} className="flex flex-wrap gap-1">
-      {STATUS_FILTERS.map((value) => (
-        <Link
-          key={value ?? 'all'}
-          href={href({ status: value })}
-          aria-current={value === status ? 'page' : undefined}
-          className="inline-flex min-h-11 items-center rounded-md px-3 text-small font-medium text-text-muted transition-colors duration-fast ease-standard hover:bg-primary-soft aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary"
-        >
-          {value ? t(PROGRESS_STATUS[value].label) : t('results.all')}
-        </Link>
-      ))}
-    </nav>
-  );
+  const data = results.data?.data ?? [];
+  const meta = results.data?.meta;
+  const filteredData = studentQuery
+    ? data.filter((row) => matchesSearch(row.displayName, studentQuery))
+    : data;
 
   let body;
   if (results.isPending) {
@@ -187,7 +304,7 @@ function ResultsList({ classId, assignmentId }: { classId: string; assignmentId:
         onRetry={() => void results.refetch()}
       />
     );
-  } else if (results.data.data.length === 0) {
+  } else if (data.length === 0) {
     body = status ? (
       <EmptyState
         title={t('results.noneInStatus')}
@@ -196,28 +313,66 @@ function ResultsList({ classId, assignmentId }: { classId: string; assignmentId:
     ) : (
       <EmptyState title={t('results.noStudents')} description={t('results.sendCode')} />
     );
-  } else {
-    const { data, meta } = results.data;
+  } else if (filteredData.length === 0) {
     body = (
-      <>
+      <ListNoMatch
+        text={t('results.noMatch', { q: studentQuery })}
+        onClear={() => setStudentQuery('')}
+      />
+    );
+  } else {
+    body = (
+      <DataTableContainer minWidth={720}>
+        <DataTableHeader
+          gridTemplateColumns={RESULT_GRID}
+          columns={[
+            { label: t('results.colStudent') },
+            { label: t('results.colStatus') },
+            { label: t('results.colModeScores') },
+            { label: t('results.colSubmission'), align: 'right' },
+          ]}
+        />
         <ul aria-label={t('results.perStudentList')} className="flex flex-col">
-          {data.map((row) => (
+          {filteredData.map((row) => (
             <ResultRow key={row.userId} classId={classId} row={row} />
           ))}
         </ul>
-        <Pagination
-          page={meta.page}
-          pageCount={Math.ceil(meta.total / RESULTS_PAGE_SIZE)}
-          hrefFor={(next) => href({ page: next, status })}
-        />
-      </>
+      </DataTableContainer>
     );
   }
+
   return (
-    <>
-      {filters}
+    <ListPanel
+      title={t('results.perStudent')}
+      count={meta?.total}
+      busy={results.isPlaceholderData}
+      toolbar={
+        <ListToolbar
+          tabs={STATUS_FILTERS.map((value) => ({
+            label: value ? t(PROGRESS_STATUS[value].label) : t('results.all'),
+            href: href({ status: value, page: 1 }),
+            current: value === status,
+          }))}
+          search={{
+            label: t('results.searchStudent'),
+            value: studentQuery,
+            onSearch: (q) => setStudentQuery(q),
+          }}
+        />
+      }
+      footer={
+        meta && meta.total > 0 ? (
+          <ListPager
+            page={meta.page}
+            pageSize={RESULTS_PAGE_SIZE}
+            total={meta.total}
+            hrefFor={(next) => href({ page: next, status })}
+          />
+        ) : null
+      }
+    >
       {body}
-    </>
+    </ListPanel>
   );
 }
 
@@ -230,16 +385,12 @@ export function AssignmentResults({
 }) {
   const { t } = useTranslation(['classes', 'common']);
   const backHref = `/classes/${classId}` as Route;
-  const assignments = useQuery({
-    queryKey: classKeys.assignments(classId),
-    queryFn: () => listAssignments(classId),
-  });
   const summary = useQuery({
     queryKey: classKeys.summary(classId, assignmentId),
     queryFn: () => getAssignmentSummary(classId, assignmentId),
   });
 
-  if (assignments.isPending || summary.isPending) {
+  if (summary.isPending) {
     return (
       <LoadingState label={t('results.loading')}>
         <Skeleton className="h-10 w-2/3" />
@@ -247,51 +398,60 @@ export function AssignmentResults({
       </LoadingState>
     );
   }
-  const assignment = assignments.data?.data.find((item) => item.id === assignmentId);
-  const missing =
-    (assignments.isSuccess && !assignment) ||
-    (summary.error instanceof HttpError && [403, 404].includes(summary.error.status));
-  if (missing) {
+  if (summary.isError) {
+    const missing = summary.error instanceof HttpError && [403, 404].includes(summary.error.status);
     return (
       <>
         <BackLink href={backHref} label={t('backToClass')} />
-        <EmptyState title={t('results.notFound')} description={t('results.notFoundHint')} />
-      </>
-    );
-  }
-  if (assignments.isError || summary.isError || !assignment) {
-    return (
-      <>
-        <BackLink href={backHref} label={t('backToClass')} />
-        <ErrorState
-          title={t('results.failed')}
-          description={t('checkNetwork')}
-          onRetry={() => {
-            void assignments.refetch();
-            void summary.refetch();
-          }}
-        />
+        {missing ? (
+          <EmptyState title={t('results.notFound')} description={t('results.notFoundHint')} />
+        ) : (
+          <ErrorState
+            title={t('results.failed')}
+            description={t('checkNetwork')}
+            onRetry={() => void summary.refetch()}
+          />
+        )}
       </>
     );
   }
 
-  const due = assignment.dueAt
+  const { assignment } = summary.data;
+  const modes = assignment.modes?.length ? assignment.modes : [assignment.mode];
+  const modesText = modes.map((mode) => t(`common:modes.${mode}`)).join(', ');
+  const dueText = assignment.dueAt
     ? t('results.dueLower', { date: formatDateTime(assignment.dueAt) })
     : t('results.noDueLower');
+
   return (
     <>
       <BackLink href={backHref} label={t('backToClass')} />
-      <PageHeader
-        title={assignment.setTitle}
-        description={`${(assignment.modes?.length ? assignment.modes : [assignment.mode]).map((mode) => t(`common:modes.${mode}`)).join(', ')} · ${due}`}
-      />
-      <SummaryView summary={summary.data} />
-      <section aria-labelledby="results-title" className="flex flex-col gap-2">
-        <h2 id="results-title" className="text-h2">
-          {t('results.perStudent')}
-        </h2>
-        <ResultsList classId={classId} assignmentId={assignmentId} />
-      </section>
+      <PageHeader title={assignment.setTitle} description={`${modesText} · ${dueText}`} />
+      {/* Màn rộng: số liệu và bảng học sinh bên trái, tiến độ nộp và từ hay sai bên phải.
+          Điện thoại: hai cột tan ra (`contents`), xếp tiến độ nộp, số liệu, bảng, từ hay sai. */}
+      <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div className="flex flex-col gap-6 max-xl:contents xl:sticky xl:top-24 xl:order-2">
+          <div className="max-xl:order-1">
+            <HandInPanel summary={summary.data} assignment={assignment} />
+          </div>
+          <div className="max-xl:order-4">
+            <HardWords summary={summary.data} />
+          </div>
+        </div>
+        <div className="flex min-w-0 flex-col gap-6 max-xl:contents xl:order-1">
+          <div className="max-xl:order-2">
+            <SummaryStats summary={summary.data} />
+          </div>
+          <div className="min-w-0 max-xl:order-3">
+            <ResultsList classId={classId} assignmentId={assignmentId} />
+          </div>
+          {modes.includes('SENTENCE') ? (
+            <div className="min-w-0 max-xl:order-5">
+              <AssignmentSentences classId={classId} assignmentId={assignmentId} />
+            </div>
+          ) : null}
+        </div>
+      </div>
     </>
   );
 }

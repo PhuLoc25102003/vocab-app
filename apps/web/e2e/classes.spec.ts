@@ -15,9 +15,6 @@ const cards = [
   { term: 'fish', definition: 'con cá' },
 ];
 
-const visibleField = (page: Page, label: string) =>
-  page.getByLabel(label, { exact: true }).filter({ visible: true });
-
 function sql(input: string) {
   const result = spawnSync('node', ['e2e/run-sql.mjs'], { input, encoding: 'utf8' });
   expect(result.status, result.stderr).toBe(0);
@@ -29,10 +26,6 @@ async function signUp(page: Page, name: string, email: string) {
   await page.getByLabel('Email').fill(email);
   await page.getByLabel('Mật khẩu', { exact: true }).fill(password);
   await page.getByRole('button', { name: 'Tạo tài khoản' }).click();
-  await page.waitForURL('**/login?registered=1');
-  await visibleField(page, 'Email').fill(email);
-  await visibleField(page, 'Mật khẩu').fill(password);
-  await page.getByRole('button', { name: 'Đăng nhập', exact: true }).click();
   await page.waitForURL('**/dashboard');
 }
 
@@ -74,6 +67,10 @@ test('giáo viên tạo lớp và giao bài, học sinh vào lớp bằng mã, l
   await createDialog.getByLabel('Tên lớp').fill(className);
   await createDialog.getByRole('button', { name: 'Tạo lớp' }).click();
   await teacher.waitForURL('**/classes/*');
+  // Tạo xong hộp mời mở sẵn, đóng lại để làm tiếp.
+  const inviteDialog = teacher.getByRole('dialog', { name: `Mời học sinh vào ${className}` });
+  await inviteDialog.getByRole('button', { name: 'Đóng' }).click();
+  await expect(inviteDialog).toBeHidden();
   await expect(teacher.getByRole('heading', { name: className })).toBeVisible();
   // Mã lớp nằm trong nhãn của nút sao chép cạnh chip mã.
   const copyLabel = await teacher
@@ -119,7 +116,7 @@ test('giáo viên tạo lớp và giao bài, học sinh vào lớp bằng mã, l
   );
   await answerAll(student);
   await expect(student.getByText(/^Bạn nhớ/)).toBeVisible();
-  await student.getByRole('link', { name: 'Về bài tập để nộp' }).click();
+  await student.getByRole('link', { name: 'Quay lại bài tập để nộp' }).click();
   await student.waitForURL('**/classes/assignments/*');
   await student.getByRole('button', { name: 'Nộp bài' }).click();
   await student.getByRole('dialog').getByRole('button', { name: 'Nộp bài' }).click();
@@ -136,18 +133,27 @@ test('giáo viên tạo lớp và giao bài, học sinh vào lớp bằng mã, l
   await teacher.goto(classPath);
   await assigned.getByRole('link', { name: new RegExp(setTitle) }).click();
   await teacher.waitForURL('**/assignments/*');
-  await expect(teacher.getByText('1/1', { exact: true })).toBeVisible();
+  await expect(teacher.getByText('1/1', { exact: true }).filter({ visible: true })).toBeVisible();
   const results = teacher.getByRole('list', { name: 'Kết quả từng học sinh' });
   // Trạng thái theo bài nộp và điểm từng chế độ (việc 5.17).
   await expect(results).toContainText('Đã nộp');
   await expect(results).toContainText('Trắc nghiệm 100%');
   await results.getByRole('link', { name: 'An' }).click();
   await teacher.waitForURL('**/members/*');
-  await expect(teacher.getByText('Đã làm 1/1 bài.')).toBeVisible();
+  // Hồ sơ học sinh (issue #496): ô "Bài đã nộp" 1/1 và bài nằm ở nhóm Đã nộp.
+  await expect(teacher.getByRole('heading', { name: 'An' })).toBeVisible();
+  await expect(teacher.getByText('Bài đã nộp')).toBeVisible();
+  await expect(teacher.getByRole('definition').filter({ hasText: /^1\/1$/ })).toBeVisible();
+  await expect(teacher.getByRole('link', { name: /Đã nộp \(1\)/ })).toBeVisible();
 
   // Các trang lớp học đạt accessibility ở light và dark 360 px.
   const issues: string[] = [];
-  const teacherPaths = ['/classes', classPath, new URL(teacher.url()).pathname];
+  const teacherPaths = [
+    '/classes',
+    classPath,
+    `${classPath}?tab=progress`,
+    new URL(teacher.url()).pathname,
+  ];
   for (const view of AUDIT_VIEWS) {
     await applyAuditView(teacher, view);
     for (const path of teacherPaths) {

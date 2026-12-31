@@ -26,13 +26,16 @@ function setup(current: Question = question) {
 
 describe('FlashcardMode', () => {
   it('ảnh của thẻ nằm ở mặt nghĩa', async () => {
-    setup({ ...question, imageUrl: 'https://pub.r2.dev/cards/u1/tao.png' });
+    setup({
+      ...question,
+      imageUrl: 'https://res.cloudinary.com/demo/image/upload/cards/u1/tao.png',
+    });
 
     expect(screen.queryByRole('img', { name: 'Ảnh minh hoạ cho apple' })).not.toBeInTheDocument();
     await userEvent.click(screen.getByRole('button', { name: 'Lật thẻ' }));
     expect(screen.getByRole('img', { name: 'Ảnh minh hoạ cho apple' })).toHaveAttribute(
       'src',
-      'https://pub.r2.dev/cards/u1/tao.png',
+      'https://res.cloudinary.com/demo/image/upload/f_auto,q_auto,w_640,c_limit/cards/u1/tao.png',
     );
   });
 
@@ -86,5 +89,13 @@ describe('FlashcardMode', () => {
     await userEvent.keyboard(' ');
 
     expect(screen.getByRole('button', { name: 'Lật về mặt trước' })).toBeInTheDocument();
+  });
+
+  it('hiện phiên âm ở mặt trước khi thẻ có phiên âm', () => {
+    setup({ ...question, phonetic: '/ˈæp.əl/' });
+
+    const phonetic = screen.getByText('/ˈæp.əl/');
+    expect(phonetic).toBeInTheDocument();
+    expect(phonetic.parentElement).toHaveAttribute('aria-hidden', 'false');
   });
 });

@@ -3,21 +3,26 @@ import {
   ERROR_CODES,
   type AssignmentListQuery,
   type AssignmentModeProgress,
-  type AssignmentStatus,
   type CreateAssignmentDto,
   type MyAssignmentListQuery,
   type ProgressStatus,
   type StudyMode,
   type Submission,
+  WORD_RAIN_MIN_CARDS,
 } from '@vocab/shared';
 import { ok, paginated } from '../../common/base/pagination';
 import type { CurrentUserData } from '../../common/decorators/current-user.decorator';
 import { AppError } from '../../common/errors/app-error';
+import { NotificationsService } from '../notifications/notifications.service';
+import { legacyStatus } from './assignment-rules';
 import { AssignmentsRepository } from './assignments.repository';
 
 @Injectable()
 export class AssignmentsService {
-  constructor(private readonly assignments: AssignmentsRepository) {}
+  constructor(
+    private readonly assignments: AssignmentsRepository,
+    private readonly notifications: NotificationsService,
+  ) {}
 
   /**
    * Giáo viên chỉ giao bộ của mình, ADMIN giao được mọi bộ. Bộ riêng tư thì học sinh không
@@ -39,6 +44,14 @@ export class AssignmentsService {
         [{ path: 'shareToClass', code: 'private', message: 'Bộ từ đang riêng tư' }],
       );
     }
+    if (dto.modes.includes('WORD_RAIN') && set.cardCount < WORD_RAIN_MIN_CARDS) {
+      throw new AppError(
+        ERROR_CODES.VALIDATION_ERROR,
+        `Mưa từ cần bộ có ít nhất ${WORD_RAIN_MIN_CARDS} thẻ`,
+        HttpStatus.UNPROCESSABLE_ENTITY,
+        [{ path: 'modes', code: 'too_few_cards', message: 'Mưa từ cần ít nhất 4 thẻ' }],
+      );
+    }
     if (dto.modes.includes('MATCH') && set.cardCount < 2) {
       throw new AppError(
         ERROR_CODES.VALIDATION_ERROR,
@@ -54,6 +67,7 @@ export class AssignmentsService {
       dueAt: dto.dueAt ? new Date(dto.dueAt) : null,
       shareSet,
     });
+    await this.notifications.notifyNewAssignment(classId, assignment);
     return ok(assignment);
   }
 
@@ -72,7 +86,7 @@ export class AssignmentsService {
     }
   }
 
-  /** Đã học xong là `done` kể cả khi nộp trễ; quá hạn mà chưa học là `overdue`. */
+  /** Bài giao, tiến độ từng chế độ và bài nộp của một học sinh. */
   private async memberDetail(id: string, userId: string) {
     const row = await this.assignments.findOneForMember(id, userId);
     if (!row) {
@@ -149,11 +163,13 @@ export class AssignmentsService {
     const withStatus = items
       .map(({ submission, ...item }) => {
         const modes = item.modes.length ? item.modes : [item.mode];
+        const progress = progressStatus(submission, item.doneModes, item.dueAt, now);
         return {
           ...item,
           modes,
-          status: assignmentStatus(item.completedAt, item.dueAt, now),
-          progressStatus: progressStatus(submission, item.doneModes, item.dueAt, now),
+          status: legacyStatus(progress),
+          progressStatus: progress,
+          completedAt: submission?.submittedAt.toISOString() ?? null,
         };
       })
       .map((item, index) => ({ item, index }))
@@ -222,16 +238,6 @@ export function progressStatus(
   if (submission) return submission.late ? 'late' : 'submitted';
   if (dueAt && new Date(dueAt) < now) return 'missed';
   return doneModes > 0 ? 'in_progress' : 'todo';
-}
-
-export function assignmentStatus(
-  completedAt: string | null,
-  dueAt: string | null,
-  now: Date,
-): AssignmentStatus {
-  if (completedAt) return 'done';
-  if (dueAt && new Date(dueAt) < now) return 'overdue';
-  return 'pending';
 }
 
 function toSubmission({

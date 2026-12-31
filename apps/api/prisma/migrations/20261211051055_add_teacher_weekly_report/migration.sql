@@ -1,0 +1,2 @@
+-- AlterEnum
+ALTER TYPE "ReminderKind" ADD VALUE 'TEACHER_WEEKLY_REPORT';
