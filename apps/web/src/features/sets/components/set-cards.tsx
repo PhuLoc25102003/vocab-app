@@ -3,22 +3,24 @@
 import type { PublicSetSummary, SetSummary } from '@vocab/shared';
 import { Layers } from 'lucide-react';
 import type { Route } from 'next';
-import { Fragment, type ReactNode } from 'react';
+import { Fragment, useDeferredValue, type ReactNode } from 'react';
 import {
   SetCardList,
+  SetCardPlaceholder,
   SetCardShell,
   SetCardsSkeleton,
   type SetCardShellProps,
 } from '@/components/common/set-card-shell';
 import { UserAvatar } from '@/components/common/user-avatar';
+import { getDateTimeFormatter } from '@/lib/intl-cache';
 import { useTranslation } from 'react-i18next';
 
+const DATE_PARTS = { day: '2-digit', month: '2-digit', year: 'numeric' } as const;
 const formatSetDate = (dateStr: string, locale: string) =>
-  new Intl.DateTimeFormat(locale === 'en' ? 'en-US' : 'vi-VN', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric',
-  }).format(new Date(dateStr));
+  getDateTimeFormatter(locale, DATE_PARTS).format(new Date(dateStr));
+
+/** Số thẻ dựng ngay, đủ kín màn hình điện thoại. Phần còn lại React dựng nền, chia nhỏ từng nhịp. */
+const FIRST_CARDS = 8;
 
 export type SetCardData = SetSummary & Partial<Pick<PublicSetSummary, 'owner'>>;
 
@@ -82,9 +84,13 @@ export function SetCardGrid<T extends SetCardData>({
 }: SetCardGridProps<T>) {
   const { t, i18n } = useTranslation(['sets', 'common']);
   const catalogLabel = useCatalogLabel();
+  // Dữ liệu từ TanStack Query làm React dựng cả danh sách trong một nhịp không ngắt được. Giá trị
+  // hoãn cho phép vẽ các thẻ đầu trước; thẻ chưa dựng giữ chỗ đúng chiều cao nên không xô lệch.
+  const ready = useDeferredValue(sets.length, Math.min(FIRST_CARDS, sets.length));
   return (
     <SetCardList>
-      {sets.map((set) => {
+      {sets.map((set, index) => {
+        if (index >= FIRST_CARDS && index >= ready) return <SetCardPlaceholder key={set.id} />;
         const { id, title, description, coverImageUrl, cardCount, visibility, updatedAt, owner } =
           set;
         const catalog = variant === 'community' ? catalogLabel(set) : null;
