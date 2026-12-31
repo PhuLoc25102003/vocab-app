@@ -326,10 +326,8 @@
     "cancel": "Cancel assignment",
     "keep": "Keep",
     "cancelled": "Assignment cancelled",
-    "submittedCount": "{{submitted}}/{{total}} submitted",
     "colSetTitle": "Assignment",
     "colMode": "Mode",
-    "colStatus": "Status",
     "colDue": "Due date",
     "colSubmitted": "Submitted",
     "colAction": "Action",
@@ -498,6 +496,8 @@
     "lapses_other": "Missed {{count}} times"
   },
   "classProgress": {
+    "showAll": "Show all {{count}} students",
+    "showLess": "Show fewer",
     "loading": "Loading class progress",
     "failed": "Could not load class progress",
     "noStudents": "No students yet",

@@ -129,8 +129,8 @@ function ClassHeader({ klass }: { klass: Class }) {
   const openLater = (next: Dialogs) => () => setTimeout(() => setDialog(next));
 
   return (
-    <header className="glass-surface flex flex-col gap-3 rounded-xl border border-border px-4 py-2.5 sm:px-5 sm:py-3.5">
-      <div className="flex min-h-[44px] flex-wrap items-center justify-between gap-3">
+    <header className="glass-surface rounded-xl border border-border px-4 py-3 sm:px-5">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex max-w-[65ch] min-w-0 flex-col gap-0.5">
           <h1 className="text-[1.65rem] font-bold text-text wrap-anywhere tracking-tight leading-tight sm:text-[1.85rem]">
             {klass.name}
@@ -139,7 +139,17 @@ function ClassHeader({ klass }: { klass: Class }) {
             <p className="wrap-anywhere text-small text-text-muted">{klass.description}</p>
           ) : null}
         </div>
-        <div className="flex items-center gap-1">
+        {/* Sĩ số, mã lớp và nút mời cùng một hàng để danh sách bên dưới lên cao hơn. */}
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-small">
+          {archived ? (
+            <span className="font-medium text-danger">
+              {t('detail.archivedOn', { date: formatDate(klass.archivedAt ?? '') })}
+            </span>
+          ) : null}
+          <span className="mr-1 font-medium text-text-muted tabular-nums">
+            {t('detail.members', { count: klass.memberCount })}
+          </span>
+          <JoinCodeBadge code={klass.joinCode} />
           <Button variant="secondary" onClick={() => setDialog('invite')}>
             <UserPlus aria-hidden className="size-4" />
             {t('detail.invite')}
@@ -181,21 +191,6 @@ function ClassHeader({ klass }: { klass: Class }) {
             </MenuContent>
           </Menu>
         </div>
-      </div>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border pt-2.5 text-small text-text-muted">
-        <span className="tabular-nums font-medium text-text">
-          {t('detail.members', { count: klass.memberCount })}
-        </span>
-        <span aria-hidden>·</span>
-        <JoinCodeBadge code={klass.joinCode} />
-        {archived ? (
-          <>
-            <span aria-hidden>·</span>
-            <span className="font-medium text-danger">
-              {t('detail.archivedOn', { date: formatDate(klass.archivedAt ?? '') })}
-            </span>
-          </>
-        ) : null}
       </div>
 
       <InviteDialog

@@ -326,10 +326,8 @@
     "cancel": "Huỷ bài giao",
     "keep": "Giữ lại",
     "cancelled": "Đã huỷ bài giao",
-    "submittedCount": "{{submitted}}/{{total}} đã nộp",
     "colSetTitle": "Bài tập",
     "colMode": "Chế độ",
-    "colStatus": "Trạng thái",
     "colDue": "Hạn nộp",
     "colSubmitted": "Đã nộp",
     "colAction": "Thao tác",
@@ -498,6 +496,8 @@
     "lapses_other": "Sai {{count}} lần"
   },
   "classProgress": {
+    "showAll": "Xem cả {{count}} em",
+    "showLess": "Thu gọn",
     "loading": "Đang tải tiến độ lớp",
     "failed": "Không tải được tiến độ lớp",
     "noStudents": "Lớp chưa có học sinh",

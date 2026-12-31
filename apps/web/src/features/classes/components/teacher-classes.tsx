@@ -145,32 +145,23 @@ const TEACHER_CLASS_GRID =
 /** Thẻ hàng: cả thẻ mở trang lớp, riêng nút sao chép mã nằm trên lớp link. */
 function ClassRow({ item }: { item: ClassListItem }) {
   const { t } = useTranslation('classes');
-  const initial = item.name.trim().charAt(0).toLocaleUpperCase('vi') || '?';
   return (
     <DataTableRow
       as="li"
       gridTemplateColumns={TEACHER_CLASS_GRID}
       className="relative hover:bg-primary-soft"
     >
-      <DataTableCell className="flex min-w-0 items-center gap-3">
-        <span
-          aria-hidden
-          className="flex size-10 shrink-0 items-center justify-center rounded-md bg-primary-soft font-semibold text-primary"
+      <DataTableCell className="flex min-h-11 flex-col justify-center">
+        <Link
+          href={`/classes/${item.id}` as Route}
+          className="truncate font-semibold text-text hover:text-primary hover:underline after:absolute after:inset-0"
+          title={item.name}
         >
-          {initial}
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col">
-          <Link
-            href={`/classes/${item.id}` as Route}
-            className="flex min-h-11 items-center font-semibold text-text truncate hover:text-primary hover:underline after:absolute after:inset-0"
-            title={item.name}
-          >
-            {item.name}
-          </Link>
-          {item.description ? (
-            <span className="line-clamp-1 text-small text-text-muted">{item.description}</span>
-          ) : null}
-        </span>
+          {item.name}
+        </Link>
+        {item.description ? (
+          <span className="line-clamp-1 text-small text-text-muted">{item.description}</span>
+        ) : null}
       </DataTableCell>
 
       <DataTableCell className="flex items-center gap-1.5 text-small tabular-nums text-text-muted whitespace-nowrap">
@@ -204,9 +195,9 @@ function ClassRow({ item }: { item: ClassListItem }) {
         )}
       </DataTableCell>
 
-      <DataTableCell align="right" className="flex items-center justify-end gap-2 text-small">
+      <DataTableCell align="right" className="items-center gap-2 text-small max-lg:ml-auto">
         <JoinCodeBadge code={item.joinCode} />
-        <ChevronRight aria-hidden className="size-4 shrink-0 text-text-muted" />
+        <ChevronRight aria-hidden className="size-4 shrink-0 text-text-muted max-lg:hidden" />
       </DataTableCell>
     </DataTableRow>
   );
