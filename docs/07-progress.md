@@ -634,8 +634,8 @@ Thiết kế ở mục "5a. Danh sách lớn" của `docs/use-cases/06-vai-tro-v
 - [x] **7.84** Health check không chạm database: `/health` chỉ báo API còn chạy, kiểm tra database chuyển sang `/health/db`, để Neon được ngủ và không hết hạn mức compute (tháng 12/2026 dùng 80% sau nửa tháng).
 - [x] **7.85** Kiểm tra nhanh: giáo viên tạo phòng từ bộ từ (cả bộ riêng tư), học sinh vào bằng QR, link hoặc mã và chỉ điền tên; đề tổng hợp hoặc từng kỹ năng, thống kê theo em, kỹ năng và từ hay sai (`docs/use-cases/06-vai-tro-va-lop-hoc.md` mục 6d).
 - [x] **7.86** Xem lại bài kiểm tra nhanh: đáp án hiện khi phòng đóng nếu giáo viên tắt xem ngay; em đang đăng nhập có khung "Bài kiểm tra đã làm" ở trang Lớp học.
-- [x] **7.87** Bảng quản lý cuộn theo trang (lăn chuột không còn kẹt), tìm và lọc giữ nguyên danh sách cũ khi đang tải, điện thoại xếp dòng thay vì bảng ngang; trang lớp gọn lại; mở được bài giao ngoài trang đầu; nút "Giao bài" ngay trong bộ từ, bộ công khai của người khác thì sao chép rồi giao (issue #528).
-- [x] **7.88** Đồng bộ giao diện và làm mượt: đổi sáng tối mở ra từ nút bấm, menu và hộp thoại mở không còn khựng trên máy tính, tab và nút quay lại một kiểu ở mọi trang, thao tác trên bảng quản trị gộp vào menu ba chấm, sửa bộ từ có nút lưu luôn trong tầm tay, bài còn hạn đứng trước bài hết hạn (issue #528).
+- [x] **7.87** Bảng quản lý cuộn theo trang (lăn chuột không còn kẹt), tìm và lọc giữ nguyên danh sách cũ khi đang tải, điện thoại xếp dòng thay vì bảng ngang; trang lớp gọn lại; mở được bài giao ngoài trang đầu; nút "Giao bài" ngay trong bộ từ, bộ công khai của người khác thì sao chép rồi giao (issue #528) (#529).
+- [x] **7.88** Đồng bộ giao diện và làm mượt: đổi sáng tối mở ra từ nút bấm, menu và hộp thoại mở không còn khựng trên máy tính, tab và nút quay lại một kiểu ở mọi trang, thao tác trên bảng quản trị gộp vào menu ba chấm, sửa bộ từ có nút lưu luôn trong tầm tay, bài còn hạn đứng trước bài hết hạn (issue #528) (#529).
 
 ## Quyết định cần chốt
 

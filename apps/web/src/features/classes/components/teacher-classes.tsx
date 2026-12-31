@@ -151,16 +151,17 @@ function ClassRow({ item }: { item: ClassListItem }) {
       gridTemplateColumns={TEACHER_CLASS_GRID}
       className="relative hover:bg-primary-soft"
     >
-      <DataTableCell className="flex min-h-11 flex-col justify-center">
+      <DataTableCell>
         <Link
           href={`/classes/${item.id}` as Route}
-          className="truncate font-semibold text-text hover:text-primary hover:underline after:absolute after:inset-0"
+          className="flex min-h-11 items-center font-semibold text-text hover:text-primary hover:underline after:absolute after:inset-0"
           title={item.name}
         >
-          {item.name}
+          <span className="truncate">{item.name}</span>
         </Link>
+        {/* Link cao đủ 44 px nên kéo mô tả lên sát tên lớp. */}
         {item.description ? (
-          <span className="line-clamp-1 text-small text-text-muted">{item.description}</span>
+          <p className="-mt-2 line-clamp-1 pb-1 text-small text-text-muted">{item.description}</p>
         ) : null}
       </DataTableCell>
 
