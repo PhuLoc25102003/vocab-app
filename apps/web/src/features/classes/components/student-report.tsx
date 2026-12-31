@@ -14,7 +14,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { HttpError } from '@/lib/http';
 import { cn } from '@/lib/utils';
 import { classKeys, getClassReport, getMemberInsights } from '../api';
-import { formatDate } from '../format';
+import { formatDate } from '@/lib/format-date';
 import { studentConclusion } from '../report-text';
 import { slugify } from '../report-xlsx';
 import { ReportFooter, ReportHeading, ReportToolbar } from './class-report';

@@ -2,19 +2,17 @@
 
 import { ChevronDown, MoreHorizontal } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { phoneCell, type PhoneCell } from '@/components/common/data-table';
 import { Button } from '@/components/ui/button';
 import { Menu, MenuContent, MenuTrigger } from '@/components/ui/menu';
 import { cn } from '@/lib/utils';
 
 /**
  * Ô thao tác cuối dòng: từ 1024 px là cột cuối, hẹp hơn thì nằm góc trên bên phải của dòng để không
- * chiếm thêm một hàng. Dòng chứa nó cần `relative`, ô đầu cần chừa chỗ bằng `ROW_LEAD_CLASS`.
+ * chiếm thêm một hàng. Ô đầu của dòng dùng `ROW_LEAD` để chừa chỗ.
  */
-const ROW_ACTION_CLASS = 'flex justify-end max-lg:absolute max-lg:top-3 max-lg:right-0';
-export const ROW_LEAD_CLASS = 'max-lg:pr-14';
-
-/** Đợi menu đóng và trả focus về nút ba chấm rồi mới mở hộp thoại. */
-export const afterMenuCloses = (open: () => void) => () => setTimeout(open);
+const ROW_ACTION_CLASS = cn('flex justify-end', phoneCell({ span: 2, end: true, top: true }));
+export const ROW_LEAD: PhoneCell = { span: 10 };
 
 /** Mọi thao tác của một dòng gộp trong một nút ba chấm. */
 export function RowMenu({

@@ -44,7 +44,7 @@
     "showAnswersHint": "When off, students only see their mark until the room closes."
   },
   "list": {
-    "title": "Quiz rooms",
+    "title": "Quizzes",
     "description": "Quick vocabulary checks, no student account needed.",
     "rooms": "Your rooms",
     "loading": "Loading quiz rooms",
@@ -52,7 +52,7 @@
     "empty": "No rooms yet",
     "emptyHint": "Create a room from a set, then share the code, link or QR with students.",
     "submitted": "{{done}}/{{count}} submitted",
-    "average": "average mark {{mark}}",
+    "average": "avg {{mark}}",
     "back": "Back to Classes"
   },
   "share": {

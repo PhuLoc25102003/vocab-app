@@ -1,18 +1,69 @@
 'use client';
 
 import { MoreHorizontal } from 'lucide-react';
-import { useState, type ReactNode } from 'react';
+import { Children, cloneElement, Fragment, isValidElement, type ReactNode } from 'react';
 import { Button } from '@/components/ui/button';
-import { Menu, MenuContent, MenuTrigger } from '@/components/ui/menu';
+import { afterMenuCloses, Menu, MenuContent, MenuItem, MenuTrigger } from '@/components/ui/menu';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
+
+/** Trải fragment lồng nhau ra danh sách phẳng, bỏ `null` và `false`. */
+function flattenActions(node: ReactNode): ReactNode[] {
+  return Children.toArray(node).flatMap((child) =>
+    isValidElement<{ children?: ReactNode }>(child) && child.type === Fragment
+      ? flattenActions(child.props.children)
+      : [child],
+  );
+}
+
+/** Nút của trang khi nằm trong menu: bỏ khối màu và viền kính để trông như một mục menu. */
+function asMenuRow(action: ReactNode): ReactNode {
+  if (!isValidElement<{ onClick?: () => void; variant?: string; className?: string }>(action)) {
+    return action;
+  }
+  const { onClick } = action.props;
+  return cloneElement(action, {
+    variant: 'ghost',
+    className: 'w-full justify-start data-highlighted:bg-none data-highlighted:shadow-none',
+    ...(onClick ? { onClick: afterMenuCloses(onClick) } : {}),
+  });
+}
+
+/**
+ * Nút ở đầu trang. Từ 640 px hiện đủ. Trên điện thoại: một nút thì để thẳng cạnh tiêu đề, từ hai
+ * nút trở lên gộp vào nút ba chấm. Mỗi nút phải nhận `variant`, `className` và sự kiện từ ngoài.
+ */
+export function HeaderActions({ children }: { children: ReactNode }) {
+  const { t } = useTranslation('common');
+  const actions = flattenActions(children);
+  if (actions.length <= 1) return actions;
+  return (
+    <>
+      <div className="hidden items-center gap-2 sm:flex">{actions}</div>
+      <div className="sm:hidden">
+        <Menu>
+          <MenuTrigger asChild>
+            <Button variant="secondary" size="icon" aria-label={t('actions.pageActions')}>
+              <MoreHorizontal aria-hidden className="size-5" />
+            </Button>
+          </MenuTrigger>
+          <MenuContent>
+            {actions.map((action, index) => (
+              <MenuItem key={index} asChild>
+                {asMenuRow(action)}
+              </MenuItem>
+            ))}
+          </MenuContent>
+        </Menu>
+      </div>
+    </>
+  );
+}
 
 interface PageHeaderProps {
   title: string;
   description?: string;
-  /** Việc chính của trang, luôn hiện; nhiều nút thì bọc trong fragment. Trên điện thoại `actions` bị gom vào menu nên đừng để ở đó. */
-  primaryAction?: ReactNode;
-  /** Các nút hành động khác của trang, tối đa một nút primary. */
+  /** Các nút của trang, tối đa một nút primary. Xem `HeaderActions`. */
   actions?: ReactNode;
   className?: string;
   headingTag?: 'h1' | 'h2';
@@ -22,69 +73,41 @@ interface PageHeaderProps {
 export function PageHeader({
   title,
   description,
-  primaryAction,
   actions,
   className,
   headingTag = 'h1',
   headingId,
 }: PageHeaderProps) {
-  const { t } = useTranslation('common');
-  const [menuOpen, setMenuOpen] = useState(false);
   const HeadingTag = headingTag;
 
   return (
     <header
       className={cn(
-        'glass-surface flex min-h-[60px] sm:min-h-[64px] items-center justify-between gap-3 rounded-xl border border-border px-4 py-2.5 sm:px-5 sm:py-3 transition-colors duration-fast',
-        // Điện thoại: nút xuống dòng riêng, không ép tiêu đề và mô tả thành cột hẹp.
-        primaryAction && 'max-sm:flex-wrap max-sm:py-4',
+        'glass-surface grid min-h-[60px] content-center items-center gap-x-3 gap-y-0.5 rounded-xl border border-border px-4 py-2.5 transition-colors duration-fast sm:min-h-[64px] sm:px-5 sm:py-3',
+        actions ? 'grid-cols-[minmax(0,1fr)_auto]' : 'grid-cols-1',
         className,
       )}
     >
-      <div className="flex max-w-[65ch] min-w-0 flex-col gap-0.5">
-        <HeadingTag
-          id={headingId}
-          className="text-h1 font-bold text-text wrap-anywhere tracking-tight"
-        >
-          {title}
-        </HeadingTag>
-        {description ? (
-          <p className="wrap-anywhere text-small text-text-muted">{description}</p>
-        ) : null}
-      </div>
-      {primaryAction ? (
-        <div className="flex flex-wrap gap-2 max-sm:w-full max-sm:*:grow sm:shrink-0">
-          {primaryAction}
-        </div>
+      <HeadingTag
+        id={headingId}
+        className="max-w-[65ch] text-h1 font-bold text-text wrap-anywhere tracking-tight"
+      >
+        {title}
+      </HeadingTag>
+      {/* Điện thoại: mô tả trải hết chiều ngang dưới tiêu đề và nút, không bị nút ép thành cột hẹp. */}
+      {description ? (
+        <p className="col-span-full max-w-[65ch] text-small wrap-anywhere text-text-muted sm:col-span-1">
+          {description}
+        </p>
       ) : null}
       {actions ? (
-        <div className="flex items-center gap-2 shrink-0">
-          {/* Desktop inline actions */}
-          <div className="hidden sm:flex sm:items-center sm:gap-2">{actions}</div>
-
-          {/* Mobile 3-dots button & dropdown menu */}
-          <div className="sm:hidden">
-            <Menu open={menuOpen} onOpenChange={setMenuOpen}>
-              <MenuTrigger asChild>
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="icon"
-                  aria-label={t('actions.pageActions')}
-                >
-                  <MoreHorizontal aria-hidden className="size-5" />
-                </Button>
-              </MenuTrigger>
-              <MenuContent
-                align="end"
-                className="flex min-w-48 flex-col gap-1.5 p-2 [&_a]:flex [&_a]:w-full [&_a]:items-center [&_a]:justify-start [&_button]:flex [&_button]:w-full [&_button]:items-center [&_button]:justify-start"
-              >
-                <div onClick={() => setMenuOpen(false)} className="flex flex-col gap-1.5 w-full">
-                  {actions}
-                </div>
-              </MenuContent>
-            </Menu>
-          </div>
+        <div
+          className={cn(
+            'col-start-2 row-start-1 flex items-center gap-2',
+            description && 'sm:row-end-3',
+          )}
+        >
+          <HeaderActions>{actions}</HeaderActions>
         </div>
       ) : null}
     </header>

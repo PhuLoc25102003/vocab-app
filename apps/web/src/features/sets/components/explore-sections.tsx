@@ -58,11 +58,12 @@ export interface ExploreGrade {
 function GradePicker({ grade, onDone }: { grade: ExploreGrade; onDone?: () => void }) {
   const { t } = useTranslation(['explore', 'sets']);
   return (
-    <ul aria-label={t('filters.pickGrade')} className="flex flex-wrap gap-2">
+    <ul aria-label={t('filters.pickGrade')} className="grid grid-cols-4 gap-2 sm:flex sm:flex-wrap">
       {GRADES.map((option) => (
         <li key={option}>
           <Button
             variant="secondary"
+            className="w-full max-sm:px-2"
             disabled={grade.pending}
             onClick={() =>
               grade.change(option).then(

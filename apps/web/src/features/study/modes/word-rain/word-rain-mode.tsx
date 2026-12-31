@@ -156,9 +156,9 @@ export function WordRainModeView({
             <h3 className="text-h3">{t('wordRain.missed')}</h3>
             <ul className="divide-y divide-border-strong/50 border-y border-border-strong/50">
               {missed.map(({ id, prompt, expected }) => (
-                <li key={id} className="flex flex-wrap justify-between gap-x-4 py-3">
-                  <span className="font-card break-words">{expected}</span>
-                  <span className="break-words text-text-muted">{prompt}</span>
+                <li key={id} className="grid grid-cols-2 gap-x-4 py-3">
+                  <span className="font-card wrap-anywhere">{expected}</span>
+                  <span className="wrap-anywhere text-text-muted">{prompt}</span>
                 </li>
               ))}
             </ul>

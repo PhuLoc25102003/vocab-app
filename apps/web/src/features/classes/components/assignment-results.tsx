@@ -42,7 +42,7 @@ import { classKeys, getAssignmentSummary, listAssignmentResults, RESULTS_PAGE_SI
 import { cn } from '@/lib/utils';
 import { StatTile } from './stat-tile';
 import { percent, PROGRESS_STATUS } from './status-label';
-import { formatDateTime } from '../format';
+import { formatDateTime } from '@/lib/format-date';
 import { AssignmentSentences } from './assignment-sentences';
 import { useTranslation } from 'react-i18next';
 
@@ -212,14 +212,14 @@ function ResultRow({ classId, row }: { classId: string; row: AssignmentResult })
         </Link>
       </DataTableCell>
 
-      <DataTableCell className="flex items-center">
+      <DataTableCell phone={{ span: 5 }} className="flex items-center">
         <span className={cn('flex items-center gap-1.5 text-small font-medium', className)}>
           <Icon aria-hidden className="size-4 shrink-0" />
           <span>{t(label)}</span>
         </span>
       </DataTableCell>
 
-      <DataTableCell className="max-lg:order-last max-lg:basis-full">
+      <DataTableCell phone={{ last: true }}>
         <ul aria-label={t('results.modeScores')} className="flex flex-wrap items-center gap-1.5">
           {row.modeScores.map(({ mode, done, score }) => (
             <li
@@ -238,7 +238,11 @@ function ResultRow({ classId, row }: { classId: string; row: AssignmentResult })
         </ul>
       </DataTableCell>
 
-      <DataTableCell align="right" className="text-small tabular-nums text-text-muted">
+      <DataTableCell
+        align="right"
+        phone={{ span: 7, end: true }}
+        className="text-small tabular-nums text-text-muted"
+      >
         {row.submission ? (
           <span className="flex items-baseline gap-x-2 lg:flex-col lg:items-end">
             <span className="font-semibold text-text">

@@ -27,7 +27,7 @@
     "loading": "Loading class work",
     "failed": "Could not load class work",
     "title": "Class work",
-    "seeAll": "See all assignments",
+    "seeAll": "See all",
     "backLabel": "Back to Classes",
     "loadingAssignment": "Loading assignment",
     "notFound": "Assignment not found",
@@ -46,8 +46,8 @@
   "overview": {
     "submitted": "Submitted",
     "allGood": "Classes are on track, nothing to flag.",
-    "lowSubmissions": "{{due}} · {{submitted}}/{{total}} submitted",
-    "missedStreak": "Missed {{count}} in a row · {{className}}",
+    "lowSubmissions": "{{submitted}}/{{total}} submitted",
+    "missedStreak": "Missed {{count}} in a row",
     "step1": "Create a class with an easy name, like \"10A1 - English\".",
     "step2": "Share the invite link so students can join.",
     "step3": "Assign a set with modes and a due date.",
@@ -111,7 +111,7 @@
     "colOnTime": "On time",
     "colJoinCode": "Join code",
     "pageDescription": "Classes you teach. Students join with the class code.",
-    "quizzes": "Quick quiz"
+    "quizzes": "Quizzes"
   },
   "copy": {
     "done": "Copied code {{code}}",
@@ -206,7 +206,7 @@
     },
     "withdraw": "Withdraw",
     "withdrawFrom": "Withdraw the request to {{teacher}}",
-    "quiz": "Join a quiz"
+    "quiz": "Join quiz"
   },
   "sort": {
     "due": "Due soonest",

@@ -14,7 +14,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { cn } from '@/lib/utils';
-import { formatDate } from '../format';
+import { formatDate } from '@/lib/format-date';
 import { StatTile } from './stat-tile';
 
 function Panel({ title, children }: { title: string; children: ReactNode }) {
@@ -204,7 +204,7 @@ export function MemberInsights({
                   <li key={item.assignmentId} className="border-b border-border last:border-b-0">
                     <Link
                       href={`/classes/${classId}/assignments/${item.assignmentId}` as Route}
-                      className="flex min-h-11 items-center justify-between gap-3 py-2 hover:bg-primary-soft sm:px-2"
+                      className="flex min-h-11 items-center justify-between gap-3 py-2 hover:bg-primary-soft sm:-mx-2 sm:px-2"
                     >
                       <span className="flex min-w-0 flex-col">
                         <span className="truncate font-medium" title={item.setTitle}>

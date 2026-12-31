@@ -19,7 +19,7 @@ const enTimeFormat = new Intl.DateTimeFormat('en-US', {
 });
 
 /** Ngày trước giờ sau, ví dụ "01/12/2026 23:59" (vi) hoặc "12/01/2026 11:59 PM" (en). */
-export function formatDateTime(value: string, locale: Locale = 'vi'): string {
+export function formatDateTime(value: string | Date, locale: Locale = 'vi'): string {
   const date = new Date(value);
   if (locale === 'en') {
     return `${enDateFormat.format(date)} ${enTimeFormat.format(date)}`;
@@ -27,7 +27,7 @@ export function formatDateTime(value: string, locale: Locale = 'vi'): string {
   return `${viDateFormat.format(date)} ${viTimeFormat.format(date)}`;
 }
 
-export function formatDate(value: string, locale: Locale = 'vi'): string {
+export function formatDate(value: string | Date, locale: Locale = 'vi'): string {
   const date = new Date(value);
   if (locale === 'en') {
     return enDateFormat.format(date);

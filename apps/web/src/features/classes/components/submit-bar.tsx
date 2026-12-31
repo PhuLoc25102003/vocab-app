@@ -14,7 +14,7 @@ export function SubmitBar({ submitted, memberCount }: { submitted: number; membe
         aria-valuemin={0}
         aria-valuemax={memberCount}
         aria-valuenow={submitted}
-        className="h-1.5 w-20 overflow-hidden rounded-full bg-border"
+        className="h-1.5 w-16 overflow-hidden rounded-full bg-border sm:w-20"
       >
         <span className="block h-full bg-primary" style={{ width: `${value}%` }} />
       </span>

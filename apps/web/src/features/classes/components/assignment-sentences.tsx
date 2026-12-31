@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { classKeys, getAssignmentSentences } from '../api';
-import { formatDateTime } from '../format';
+import { formatDateTime } from '@/lib/format-date';
 
 type Tone = 'good' | 'fix' | 'bad';
 const TONE = {

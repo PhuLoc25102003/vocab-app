@@ -239,11 +239,11 @@ function JoinedRow({ item }: { item: JoinedClass }) {
         ) : null}
       </DataTableCell>
 
-      <DataTableCell className="text-small text-text-muted truncate">
+      <DataTableCell phone={{ span: 7 }} className="text-small text-text-muted truncate">
         {t('student.teacher', { name: item.teacherName })}
       </DataTableCell>
 
-      <DataTableCell align="right">
+      <DataTableCell align="right" phone={{ span: 5, end: true }}>
         <Button
           variant="ghost"
           aria-label={t('student.leaveLabel', { name: item.name })}
@@ -381,7 +381,7 @@ export function StudentClasses({
     <>
       <PageHeader
         title={t('page.title')}
-        primaryAction={
+        actions={
           <>
             <Button asChild variant="secondary">
               <Link href="/quiz">

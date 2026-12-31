@@ -27,7 +27,14 @@ import {
   ContextMenuItem,
   ContextMenuSeparator,
 } from '@/components/ui/context-menu';
-import { Menu, MenuContent, MenuItem, MenuSeparator, MenuTrigger } from '@/components/ui/menu';
+import {
+  afterMenuCloses,
+  Menu,
+  MenuContent,
+  MenuItem,
+  MenuSeparator,
+  MenuTrigger,
+} from '@/components/ui/menu';
 import { formErrorMessage } from '@/lib/form-errors';
 import { cn } from '@/lib/utils';
 import { useDeleteSet, useDuplicateSet } from '../hooks/use-set';
@@ -73,9 +80,6 @@ export interface SetMenuOptions {
   /** Bỏ những mục trang đã có nút riêng. */
   exclude?: readonly string[];
 }
-
-/** Đợi menu đóng và trả focus về nút ba chấm rồi mới mở hộp thoại. */
-const afterMenuCloses = (open: () => void) => () => setTimeout(open);
 
 /**
  * Một danh sách thao tác cho mọi nơi hiện bộ từ: thẻ ở Bộ từ, thẻ ở Khám phá, menu chuột phải
@@ -290,49 +294,81 @@ export function SetMenuDropdown({
   /** `card` cho thẻ, `header` cho đầu trang chi tiết. */
   trigger?: 'card' | 'header';
 }) {
-  const { t } = useTranslation('sets');
+  const only = items.length === 1 ? items[0] : undefined;
+  if (only) {
+    // Một thao tác thì hiện thẳng, không giấu sau nút ba chấm.
+    const Icon = only.icon;
+    const icon = <Icon aria-hidden className="size-5" />;
+    return (
+      <Button
+        asChild={Boolean(only.href)}
+        variant={trigger === 'header' ? 'secondary' : 'ghost'}
+        size="icon"
+        disabled={only.disabled}
+        aria-label={only.label}
+        title={only.label}
+        className="shrink-0"
+        onClick={only.onSelect}
+      >
+        {only.href ? <Link href={only.href}>{icon}</Link> : icon}
+      </Button>
+    );
+  }
   return (
     <Menu>
-      <MenuTrigger asChild>
-        <Button
-          variant={trigger === 'header' ? 'secondary' : 'ghost'}
-          size="icon"
-          aria-label={t('actions.more')}
-          className={cn(
-            'size-11 shrink-0',
-            trigger === 'card' &&
-              'text-text-muted transition-colors duration-fast ease-standard hover:bg-surface hover:text-primary',
-          )}
-        >
-          <MoreHorizontal aria-hidden className="size-5" />
-        </Button>
-      </MenuTrigger>
-      <MenuContent>
-        {byGroup(items).map((group, index) => (
-          <Fragment key={group[0]?.group}>
-            {index > 0 ? <MenuSeparator /> : null}
-            {group.map((item) =>
-              item.href ? (
-                <MenuItem key={item.key} asChild danger={item.danger}>
-                  <Link href={item.href}>
-                    <ItemBody item={item} />
-                  </Link>
-                </MenuItem>
-              ) : (
-                <MenuItem
-                  key={item.key}
-                  danger={item.danger}
-                  disabled={item.disabled}
-                  onSelect={item.onSelect}
-                >
-                  <ItemBody item={item} />
-                </MenuItem>
-              ),
-            )}
-          </Fragment>
-        ))}
-      </MenuContent>
+      <MoreTrigger trigger={trigger} />
+      <SetMenuContent items={items} />
     </Menu>
+  );
+}
+
+function MoreTrigger({ trigger }: { trigger: 'card' | 'header' }) {
+  const { t } = useTranslation('sets');
+  return (
+    <MenuTrigger asChild>
+      <Button
+        variant={trigger === 'header' ? 'secondary' : 'ghost'}
+        size="icon"
+        aria-label={t('actions.more')}
+        className={cn(
+          'size-11 shrink-0',
+          trigger === 'card' &&
+            'text-text-muted transition-colors duration-fast ease-standard hover:bg-surface hover:text-primary',
+        )}
+      >
+        <MoreHorizontal aria-hidden className="size-5" />
+      </Button>
+    </MenuTrigger>
+  );
+}
+
+function SetMenuContent({ items }: { items: SetMenuItem[] }) {
+  return (
+    <MenuContent>
+      {byGroup(items).map((group, index) => (
+        <Fragment key={group[0]?.group}>
+          {index > 0 ? <MenuSeparator /> : null}
+          {group.map((item) =>
+            item.href ? (
+              <MenuItem key={item.key} asChild danger={item.danger}>
+                <Link href={item.href}>
+                  <ItemBody item={item} />
+                </Link>
+              </MenuItem>
+            ) : (
+              <MenuItem
+                key={item.key}
+                danger={item.danger}
+                disabled={item.disabled}
+                onSelect={item.onSelect}
+              >
+                <ItemBody item={item} />
+              </MenuItem>
+            ),
+          )}
+        </Fragment>
+      ))}
+    </MenuContent>
   );
 }
 
@@ -367,8 +403,26 @@ export function SetMenuContextContent({ items }: { items: SetMenuItem[] }) {
   );
 }
 
-/** Menu của một thẻ bộ từ: nút ba chấm hoặc menu chuột phải. */
+/**
+ * Menu của một thẻ bộ từ: nút ba chấm hoặc menu chuột phải. Một trang có hàng chục thẻ nên danh sách
+ * mục, các mutation và hộp thoại chỉ dựng khi menu mở lần đầu, sau đó giữ lại vì hộp thoại mở sau
+ * khi menu đã đóng. Menu chuột phải do `SetCardShell` dựng muộn theo cách tương tự.
+ */
 export function SetCardMenu({
+  variant,
+  ...options
+}: SetMenuOptions & { variant: 'dropdown' | 'context' }) {
+  const [opened, setOpened] = useState(false);
+  if (variant === 'context') return <SetCardMenuBody variant="context" {...options} />;
+  return (
+    <Menu onOpenChange={(open) => open && setOpened(true)}>
+      <MoreTrigger trigger="card" />
+      {opened ? <SetCardMenuBody variant="dropdown" {...options} /> : null}
+    </Menu>
+  );
+}
+
+function SetCardMenuBody({
   variant,
   ...options
 }: SetMenuOptions & { variant: 'dropdown' | 'context' }) {
@@ -378,7 +432,7 @@ export function SetCardMenu({
       {variant === 'context' ? (
         <SetMenuContextContent items={items} />
       ) : (
-        <SetMenuDropdown items={items} />
+        <SetMenuContent items={items} />
       )}
       {dialogs}
     </>

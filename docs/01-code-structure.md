@@ -56,6 +56,7 @@ src/
 ├── lib/
 │   ├── http.ts                   # một HTTP client duy nhất, tự refresh token
 │   ├── query-client.ts
+│   ├── format-date.ts            # ngày, giờ hiện trên giao diện
 │   └── speech.ts                 # bọc Web Speech API
 └── proxy.ts                      # chặn route (app) khi chưa đăng nhập
 ```

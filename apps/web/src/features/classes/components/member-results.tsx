@@ -17,7 +17,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { FileText } from 'lucide-react';
 import { HttpError } from '@/lib/http';
 import { classKeys, getMember, getMemberInsights, listMemberResults } from '../api';
-import { formatDate, formatDateTime } from '../format';
+import { formatDate, formatDateTime } from '@/lib/format-date';
 import { MemberInsights } from './member-insights';
 import { RangeSwitch, readRange } from './range-switch';
 import { ProgressLabel } from './status-label';
@@ -46,10 +46,10 @@ function ResultRow({ classId, row }: { classId: string; row: MemberResult }) {
       <span className="col-span-2 flex min-w-0 flex-col sm:col-span-1">
         <Link
           href={`/classes/${classId}/assignments/${row.id}` as Route}
-          className="inline-flex min-h-11 items-center truncate font-semibold text-primary hover:underline"
+          className="inline-flex min-h-11 items-center font-semibold text-primary hover:underline"
           title={row.setTitle}
         >
-          {row.setTitle}
+          <span className="truncate">{row.setTitle}</span>
         </Link>
         <span className="text-small text-text-muted">
           {t(`common:modes.${row.mode}`)}

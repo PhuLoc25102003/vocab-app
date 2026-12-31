@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatDateTime } from './format';
+import { formatDate, formatDateTime } from './format-date';
 
 describe('định dạng ngày giờ của lớp học', () => {
   it('ngày trước giờ sau, có năm ở tiếng Việt', () => {

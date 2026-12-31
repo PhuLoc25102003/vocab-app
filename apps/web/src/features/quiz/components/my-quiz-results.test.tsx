@@ -50,7 +50,7 @@ describe('bài kiểm tra đã làm', () => {
 
     vi.mocked(listMyQuizResults).mockResolvedValueOnce(page([result], 5));
     show(<RecentQuizResults />);
-    expect(await screen.findByRole('link', { name: 'Unit 1' })).toHaveAttribute(
+    expect(await screen.findByRole('link', { name: /^Unit 1/ })).toHaveAttribute(
       'href',
       '/classes/quiz-results/e1',
     );

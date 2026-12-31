@@ -27,15 +27,15 @@
     "loading": "Đang tải bài tập lớp",
     "failed": "Không tải được bài tập lớp",
     "title": "Bài tập lớp",
-    "seeAll": "Xem tất cả bài tập",
+    "seeAll": "Xem tất cả",
     "backLabel": "Quay lại Lớp học",
     "loadingAssignment": "Đang tải bài tập",
     "notFound": "Không tìm thấy bài tập",
     "notFoundHint": "Bài này đã bị xoá, hoặc bạn không còn trong lớp được giao bài.",
     "backToClasses": "Quay lại Lớp học",
     "failedAssignment": "Không tải được bài tập",
-    "remaining": "Còn {{count}} bài cần làm",
-    "missedCount": "{{count}} bài bỏ lỡ"
+    "remaining": "{{count}} bài cần làm",
+    "missedCount": "{{count}} bỏ lỡ"
   },
   "feedback": {
     "title": "Bạn dùng app thấy thế nào?",
@@ -46,8 +46,8 @@
   "overview": {
     "submitted": "Đã nộp",
     "allGood": "Lớp đang ổn, chưa có gì cần nhắc.",
-    "lowSubmissions": "{{due}} · mới nộp {{submitted}}/{{total}}",
-    "missedStreak": "Bỏ lỡ {{count}} bài liền · {{className}}",
+    "lowSubmissions": "Mới nộp {{submitted}}/{{total}}",
+    "missedStreak": "Bỏ lỡ {{count}} bài liền",
     "step1": "Tạo lớp và đặt tên dễ nhận ra, ví dụ \"10A1 - Tiếng Anh\".",
     "step2": "Gửi link mời vào nhóm lớp để học sinh vào lớp.",
     "step3": "Giao bộ từ kèm các chế độ và hạn nộp.",
@@ -111,7 +111,7 @@
     "colOnTime": "Đúng hạn",
     "colJoinCode": "Mã tham gia",
     "pageDescription": "Lớp bạn đang dạy. Học sinh tham gia bằng mã lớp.",
-    "quizzes": "Kiểm tra nhanh"
+    "quizzes": "Kiểm tra"
   },
   "copy": {
     "done": "Đã sao chép mã {{code}}",
@@ -206,7 +206,7 @@
     },
     "withdraw": "Rút lại",
     "withdrawFrom": "Rút yêu cầu gửi {{teacher}}",
-    "quiz": "Vào phòng kiểm tra"
+    "quiz": "Vào kiểm tra"
   },
   "sort": {
     "due": "Hạn gần nhất",
@@ -263,7 +263,7 @@
     "noStudents": "Lớp chưa có học sinh",
     "late": "Nộp trễ",
     "missed": "Bỏ lỡ",
-    "average": "Điểm trung bình",
+    "average": "Điểm TB",
     "none": "Chưa có",
     "averageNote": "Tính lần làm tốt nhất của học sinh đã làm",
     "hardWords": "Từ cả lớp hay sai",
@@ -520,7 +520,7 @@
     "cooldown": "Mỗi em chỉ nhắc một lần trong {{hours}} giờ",
     "reasons": {
       "missed": "Bỏ lỡ bài",
-      "dueSoon": "Bài sắp hết hạn",
+      "dueSoon": "Sắp hết hạn",
       "inactive": "{{days}} ngày chưa học"
     },
     "matrixTitle": "Bảng tiến độ",

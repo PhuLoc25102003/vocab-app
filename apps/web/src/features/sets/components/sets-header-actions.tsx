@@ -5,6 +5,7 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
+import { HeaderActions } from '@/components/common/page-header';
 import { Button } from '@/components/ui/button';
 
 export function SetsHeaderActions() {
@@ -17,7 +18,7 @@ export function SetsHeaderActions() {
   const importHref = (folderId ? `/sets/import?folder=${folderId}` : '/sets/import') as Route;
 
   return (
-    <>
+    <HeaderActions>
       <Button asChild variant="secondary">
         <Link href={importHref} className="flex items-center gap-1.5">
           <FileUp aria-hidden className="size-4 shrink-0" />
@@ -30,6 +31,6 @@ export function SetsHeaderActions() {
           <span>{t('pages.createSet')}</span>
         </Link>
       </Button>
-    </>
+    </HeaderActions>
   );
 }

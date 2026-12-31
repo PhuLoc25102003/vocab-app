@@ -122,7 +122,8 @@ describe('AdminClasses', () => {
 
     expect(await screen.findByText('Tổng số lớp học')).toBeInTheDocument();
     expect(screen.getByText('Học sinh trong lớp')).toBeInTheDocument();
-    expect(screen.getByText('Học sinh chưa có lớp')).toBeInTheDocument();
+    // Ở ô số liệu và ở tiêu đề danh sách bên dưới.
+    expect(screen.getAllByText('Học sinh chưa có lớp')).toHaveLength(2);
 
     // Thông tin giáo viên
     expect(screen.getByText('Thầy Hưng')).toBeInTheDocument();
@@ -132,7 +133,7 @@ describe('AdminClasses', () => {
     // Học sinh chưa có lớp
     expect(screen.getByText('Trần Thị C')).toBeInTheDocument();
     expect(screen.getByText('s3@example.com')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Thao tác với s3@example.com' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Khoá s3@example.com' })).toBeInTheDocument();
   });
 
   it('mở rộng danh sách lớp học và học sinh của giáo viên', async () => {

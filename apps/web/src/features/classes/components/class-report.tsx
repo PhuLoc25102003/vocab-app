@@ -28,7 +28,7 @@ import { HttpError } from '@/lib/http';
 import { trackUsage } from '@/lib/usage';
 import { cn } from '@/lib/utils';
 import { classKeys, getClassReport } from '../api';
-import { formatDate } from '../format';
+import { formatDate } from '@/lib/format-date';
 import { attentionText } from '../report-text';
 import { downloadReportPdf } from '../report-pdf';
 import { downloadClassReport, slugify } from '../report-xlsx';

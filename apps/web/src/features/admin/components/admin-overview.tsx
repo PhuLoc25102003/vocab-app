@@ -18,6 +18,7 @@ import { useId, useState, type ReactNode, type PointerEvent } from 'react';
 import { ErrorState } from '@/components/common/error-state';
 import { LoadingState } from '@/components/common/loading-state';
 import { PageHeader } from '@/components/common/page-header';
+import { RowLines } from '@/components/common/row-lines';
 import { StatTile } from '@/components/common/stat-tile';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -167,7 +168,7 @@ function TodoRow({
       {href && action ? (
         <Link
           href={href}
-          className="inline-flex min-h-11 shrink-0 items-center font-medium text-primary hover:underline"
+          className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-end font-medium text-primary hover:underline"
         >
           {action}
         </Link>
@@ -285,7 +286,7 @@ export function AdminOverview() {
           <Button asChild>
             <Link href="/admin/users" className="flex items-center gap-2">
               <ShieldCheck aria-hidden className="size-4" />
-              <span>{t('manageUsers')}</span>
+              <span>{t('manageShort')}</span>
             </Link>
           </Button>
         }
@@ -383,15 +384,17 @@ export function AdminOverview() {
               {data.recentUsers.map((user) => (
                 <li
                   key={user.id}
-                  className="flex min-h-11 flex-wrap items-center gap-x-3 border-b border-border py-2 text-small last:border-b-0"
+                  className="flex min-h-11 items-center border-b border-border py-2 text-small last:border-b-0"
                 >
-                  <span className="font-medium wrap-anywhere">{user.displayName}</span>
-                  <span className="min-w-0 truncate text-text-muted" title={user.email}>
-                    {user.email}
-                  </span>
-                  <span className="ml-auto rounded-sm bg-primary-soft px-2 text-tiny text-primary">
-                    {t(`overviewRoles.${user.role}`)}
-                  </span>
+                  <RowLines
+                    title={<span className="font-medium">{user.displayName}</span>}
+                    value={
+                      <span className="rounded-sm bg-primary-soft px-2 text-tiny text-primary">
+                        {t(`overviewRoles.${user.role}`)}
+                      </span>
+                    }
+                    meta={<span title={user.email}>{user.email}</span>}
+                  />
                 </li>
               ))}
             </ul>
@@ -410,10 +413,10 @@ export function AdminOverview() {
                   <span className="flex min-w-0 flex-1 flex-col">
                     <Link
                       href={`/sets/${set.id}` as Route}
-                      className="font-medium text-primary truncate hover:underline"
+                      className="relative flex font-medium text-primary hover:underline after:absolute after:inset-x-0 after:-inset-y-2.5"
                       title={set.title}
                     >
-                      {set.title}
+                      <span className="truncate">{set.title}</span>
                     </Link>
                     <span className="text-text-muted truncate">
                       {t('setMeta', { owner: set.ownerName, count: set.cardCount })}

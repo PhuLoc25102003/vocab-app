@@ -19,6 +19,12 @@ export function Menu({
 }: ComponentPropsWithoutRef<typeof DropdownMenu.Root>) {
   return <DropdownMenu.Root modal={modal} {...props} />;
 }
+
+/** Đợi menu đóng và trả focus về nút mở rồi mới mở hộp thoại, để đóng hộp thoại không mất focus. */
+export const afterMenuCloses = (open: () => void) => () => {
+  setTimeout(open);
+};
+
 export const MenuTrigger = DropdownMenu.Trigger;
 export const MenuRadioGroup = DropdownMenu.RadioGroup;
 export const MenuSub = DropdownMenu.Sub;

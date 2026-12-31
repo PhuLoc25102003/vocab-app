@@ -1,14 +1,14 @@
 'use client';
 
-import { SEARCH_DEBOUNCE_MS } from '@vocab/shared';
 import { Search } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
-import { useId, useState, useEffect, type FormEvent, type ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Pagination } from '@/components/common/pagination';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { GlassTabGroup, GlassTabIndicator } from '@/components/ui/glass-tabs';
+import { useDebouncedSearch } from '@/lib/use-debounced-search';
 import { cn } from '@/lib/utils';
 import { useTranslation } from 'react-i18next';
 
@@ -103,30 +103,8 @@ const TAB_CLASS =
 
 export function ListToolbar({ tabs, search, filters }: ListToolbarProps) {
   const { t, i18n } = useTranslation();
-  const [prevSearchValue, setPrevSearchValue] = useState(search?.value ?? '');
-  const [draft, setDraft] = useState(search?.value ?? '');
+  const { draft, setDraft, submit } = useDebouncedSearch(search?.value ?? '', search?.onSearch);
 
-  if ((search?.value ?? '') !== prevSearchValue) {
-    setPrevSearchValue(search?.value ?? '');
-    // Kết quả tìm của chính chữ đang gõ thì giữ nguyên ô (cả dấu cách cuối vừa gõ),
-    // chỉ ghi đè khi giá trị đổi từ nơi khác như đổi tab hay xoá bộ lọc.
-    if (draft.trim() !== (search?.value ?? '')) setDraft(search?.value ?? '');
-  }
-
-  useEffect(() => {
-    if (!search) return;
-    const trimmed = draft.trim();
-    if (trimmed === (search.value ?? '')) return;
-    const timer = setTimeout(() => {
-      search.onSearch(trimmed);
-    }, SEARCH_DEBOUNCE_MS);
-    return () => clearTimeout(timer);
-  }, [draft, search]);
-
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    search?.onSearch(draft.trim());
-  };
   return (
     <div className="flex flex-col gap-3 lg:flex-row lg:flex-wrap lg:items-center">
       {tabs ? (
@@ -175,7 +153,14 @@ export function ListToolbar({ tabs, search, filters }: ListToolbarProps) {
       {search || filters ? (
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center lg:min-w-80 lg:flex-1">
           {search ? (
-            <form role="search" onSubmit={submit} className="relative min-w-0 flex-1">
+            <form
+              role="search"
+              onSubmit={(event) => {
+                event.preventDefault();
+                submit();
+              }}
+              className="relative min-w-0 flex-1"
+            >
               <Search
                 aria-hidden
                 className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-text-muted"
@@ -202,7 +187,14 @@ export function ListToolbar({ tabs, search, filters }: ListToolbarProps) {
 /** Bề rộng cố định cho một ô lọc hoặc sắp xếp trong `ListToolbar`. */
 export function ListFilter({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   return (
-    <div className={cn('min-w-0 flex-1 sm:flex-none', wide ? 'sm:w-56' : 'sm:w-48')}>
+    <div
+      className={cn(
+        'min-w-0 flex-1 sm:flex-none',
+        // Điện thoại: hai ô chọn chung một hàng, bớt phần đệm để chữ không chạm mũi tên.
+        'max-sm:[&_select]:pr-7 max-sm:[&_select]:pl-3 max-sm:[&_svg]:right-2',
+        wide ? 'sm:w-56' : 'sm:w-48',
+      )}
+    >
       {children}
     </div>
   );
@@ -227,8 +219,8 @@ export function ListPager({
   const to = Math.min(total, page * pageSize);
   const pageCount = Math.ceil(total / pageSize);
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2">
-      <p className="text-small text-text-muted tabular-nums">
+    <div className="flex flex-col items-center gap-2 sm:grid sm:grid-cols-[1fr_auto_1fr]">
+      <p className="text-small text-text-muted tabular-nums sm:justify-self-start">
         {t('list.range', { from, to, total: formatNum(total, i18n.language) })}
       </p>
       {pageCount > 1 ? (

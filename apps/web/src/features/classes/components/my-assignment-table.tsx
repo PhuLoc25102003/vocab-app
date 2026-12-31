@@ -6,13 +6,15 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import {
+  DataTableCell,
   DataTableContainer,
   DataTableHeader,
   TABLE_ROW_CLASS,
   tableCols,
+  ROW_TITLE_CLASS,
 } from '@/components/common/data-table';
 import { cn } from '@/lib/utils';
-import { formatDateTime } from '../format';
+import { formatDateTime } from '@/lib/format-date';
 import { dueText } from './class-work';
 import { PROGRESS_STATUS } from './status-label';
 
@@ -24,9 +26,12 @@ function Progress({ done, total }: { done: number; total: number }) {
   const { t } = useTranslation('classes');
   const value = total > 0 ? Math.round((done / total) * 100) : 0;
   return (
-    <span className="flex flex-col gap-1 max-lg:w-24">
+    <span className="flex flex-col gap-1 max-lg:flex-row max-lg:items-center max-lg:gap-2">
       <span className="text-small tabular-nums">{t('work.modes', { done, total })}</span>
-      <span aria-hidden className="h-1.5 w-full overflow-hidden rounded-full bg-border">
+      <span
+        aria-hidden
+        className="h-1.5 w-full overflow-hidden rounded-full bg-border max-lg:w-14 max-lg:shrink-0"
+      >
         <span className="block h-full rounded-full bg-primary" style={{ width: `${value}%` }} />
       </span>
     </span>
@@ -50,36 +55,51 @@ function Row({ item }: { item: MyAssignment }) {
           'min-h-16 py-3 transition-colors duration-fast ease-standard hover:bg-primary-soft focus-visible:bg-primary-soft lg:px-3',
         )}
       >
-        <span className="truncate font-medium" title={item.setTitle}>
-          {item.setTitle}
-        </span>
-        <span className="truncate text-small text-text-muted" title={item.className}>
-          {item.className}
-        </span>
-        <span className="w-fit rounded-sm bg-primary-soft px-2 py-0.5 text-tiny font-medium text-primary">
-          {t(`common:modes.${item.mode}`)}
-          {extra}
-        </span>
-        <Progress done={item.doneModes} total={item.modes.length} />
-        <span className="flex flex-col text-small">
-          <span className={cn(!item.dueAt && 'text-text-muted')}>
+        <DataTableCell phone={{ span: 8 }} className="font-medium">
+          <span className={ROW_TITLE_CLASS} title={item.setTitle}>
+            {item.setTitle}
+          </span>
+        </DataTableCell>
+        <DataTableCell phone={{ span: 5 }} className="truncate text-small text-text-muted">
+          <span title={item.className}>{item.className}</span>
+        </DataTableCell>
+        <DataTableCell phone={{ span: 5, last: true }}>
+          <span className="rounded-sm bg-primary-soft px-2 py-0.5 text-tiny font-medium whitespace-nowrap text-primary">
+            {t(`common:modes.${item.mode}`)}
+            {extra}
+          </span>
+        </DataTableCell>
+        <DataTableCell phone={{ span: 7, end: true, last: true }}>
+          <Progress done={item.doneModes} total={item.modes.length} />
+        </DataTableCell>
+        {/* Điện thoại chỉ giữ một cách nói hạn: "Hạn mai 23:59" thay cho cả ngày giờ. */}
+        <DataTableCell phone={{ span: 7, end: true }} className="flex flex-col text-small">
+          <span
+            className={cn(!item.dueAt && 'text-text-muted', open && item.dueAt && 'max-lg:hidden')}
+          >
             {item.dueAt ? formatDateTime(item.dueAt) : t('due.none')}
           </span>
           {open && item.dueAt ? (
             <span
               className={cn(
-                'text-tiny',
+                'text-tiny max-lg:text-small',
                 item.progressStatus === 'missed' ? 'font-medium text-danger' : 'text-text-muted',
               )}
             >
               {dueText(item.dueAt, undefined, t)}
             </span>
           ) : null}
-        </span>
-        <span className={cn('flex items-center gap-1 text-small font-medium', status.className)}>
+        </DataTableCell>
+        <DataTableCell
+          phone={{ span: 4, end: true, top: true }}
+          className={cn(
+            'flex items-center gap-1 text-small font-medium whitespace-nowrap',
+            status.className,
+          )}
+        >
           <StatusIcon aria-hidden className="size-4 shrink-0" />
           {t(status.label)}
-        </span>
+        </DataTableCell>
         <ChevronRight aria-hidden className="size-5 text-text-muted max-lg:hidden" />
       </Link>
     </li>

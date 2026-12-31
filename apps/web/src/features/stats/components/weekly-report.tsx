@@ -15,6 +15,7 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { RowLines } from '@/components/common/row-lines';
 import { ErrorState } from '@/components/common/error-state';
 import { LoadingState } from '@/components/common/loading-state';
 import { Button } from '@/components/ui/button';
@@ -185,19 +186,18 @@ function HardWordsCard({ report }: { report: WeeklyReport }) {
         <>
           <ul className="divide-y divide-border-strong/50 border-t border-border-strong/50">
             {report.hardWords.map(({ term, setTitle, lapses }) => (
-              <li
-                key={`${setTitle}-${term}`}
-                className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5"
-              >
-                <span className="min-w-0 font-card wrap-anywhere">{term}</span>
-                <span className="min-w-0 flex-1 text-small break-words text-text-muted">
-                  {setTitle}
-                </span>
-                {lapses > 0 ? (
-                  <span className="text-small text-danger tabular-nums">
-                    {t('weekly.lapses', { count: lapses })}
-                  </span>
-                ) : null}
+              <li key={`${setTitle}-${term}`} className="flex py-2.5">
+                <RowLines
+                  title={<span className="font-card">{term}</span>}
+                  value={
+                    lapses > 0 ? (
+                      <span className="text-small text-danger tabular-nums">
+                        {t('weekly.lapses', { count: lapses })}
+                      </span>
+                    ) : null
+                  }
+                  meta={setTitle}
+                />
               </li>
             ))}
           </ul>

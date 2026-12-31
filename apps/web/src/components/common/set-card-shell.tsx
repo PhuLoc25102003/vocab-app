@@ -4,6 +4,7 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import {
   forwardRef,
+  useState,
   useSyncExternalStore,
   type ComponentPropsWithoutRef,
   type ReactNode,
@@ -96,6 +97,8 @@ export const SetCardShell = forwardRef<HTMLLIElement, SetCardShellProps>(functio
     getFinePointerSnapshot,
     () => true,
   );
+  // Danh sách dài có hàng chục thẻ: nội dung menu chỉ dựng khi mở lần đầu.
+  const [menuOpened, setMenuOpened] = useState(false);
   const hasCover = Boolean(coverUrl);
   const card = (
     <li
@@ -183,15 +186,20 @@ export const SetCardShell = forwardRef<HTMLLIElement, SetCardShellProps>(functio
 
   if (contextMenu && allowContextMenu) {
     return (
-      <ContextMenu>
+      <ContextMenu onOpenChange={(open) => open && setMenuOpened(true)}>
         <ContextMenuTrigger asChild>{card}</ContextMenuTrigger>
-        {contextMenu}
+        {menuOpened ? contextMenu : null}
       </ContextMenu>
     );
   }
 
   return card;
 });
+
+/** Giữ chỗ cho thẻ chưa dựng, cùng chiều cao với `SetCardShell`. */
+export function SetCardPlaceholder() {
+  return <li aria-hidden className="h-36" />;
+}
 
 export function SetCardsSkeleton({ count, label }: { count: number; label: string }) {
   return (

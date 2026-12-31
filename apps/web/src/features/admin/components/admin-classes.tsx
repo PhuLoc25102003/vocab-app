@@ -8,6 +8,7 @@ import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import {
+  DataTableCell,
   DataTableContainer,
   DataTableHeader,
   DataTableRow,
@@ -26,16 +27,17 @@ import {
 import { LoadingState } from '@/components/common/loading-state';
 import { UserAvatar } from '@/components/common/user-avatar';
 import { Button } from '@/components/ui/button';
-import { MenuItem } from '@/components/ui/menu';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formErrorMessage } from '@/lib/form-errors';
 import { HttpError } from '@/lib/http';
+import { formatDate } from '@/lib/format-date';
+import type { Locale } from '@/lib/i18n/config';
 import { cn } from '@/lib/utils';
 import { adminKeys, getAdminClassesOverview, unlockUser } from '../api';
 import { AssignClassDialog } from './assign-class-dialog';
 import { LockDialog } from './lock-dialog';
-import { afterMenuCloses, ROW_LEAD_CLASS, RowExpander, RowMenu } from './row-actions';
+import { ROW_LEAD, RowExpander } from './row-actions';
 
 const TEACHERS_PAGE_SIZE = 5;
 const UNASSIGNED_PAGE_SIZE = 10;
@@ -94,7 +96,7 @@ function TeacherClassRow({ item }: { item: AdminClassItem }) {
     <div className="rounded-xl border border-border bg-surface p-3">
       <div style={tableCols(CLASS_GRID)} className={cn(TABLE_ROW_CLASS, 'relative')}>
         {/* Tên lớp */}
-        <div className={cn('min-w-0', ROW_LEAD_CLASS)}>
+        <DataTableCell phone={ROW_LEAD}>
           <span className="font-semibold text-text text-body truncate block" title={item.name}>
             {item.name}
           </span>
@@ -103,27 +105,35 @@ function TeacherClassRow({ item }: { item: AdminClassItem }) {
               {item.description}
             </p>
           ) : null}
-        </div>
+        </DataTableCell>
 
         {/* Mã tham gia */}
-        <div>
+        <DataTableCell phone={{ span: 6 }}>
           <span className="rounded-sm bg-primary-soft px-2 py-0.5 font-mono text-tiny font-medium text-primary whitespace-nowrap inline-block">
             {t('classes.code')}: {item.joinCode}
           </span>
-        </div>
+        </DataTableCell>
 
         {/* Số học sinh */}
-        <div className="text-small text-text-muted text-center tabular-nums whitespace-nowrap">
+        <DataTableCell
+          align="center"
+          phone={{ span: 6, end: true }}
+          className="text-small text-text-muted tabular-nums whitespace-nowrap"
+        >
           {t('classes.membersCount', { count: item.memberCount })}
-        </div>
+        </DataTableCell>
 
         {/* Số bài tập */}
-        <div className="text-small text-text-muted text-center tabular-nums whitespace-nowrap">
+        <DataTableCell
+          align="center"
+          phone={{ span: 6, end: true, last: true }}
+          className="text-small text-text-muted tabular-nums whitespace-nowrap"
+        >
           {t('classes.assignmentsCount', { count: item.assignmentCount })}
-        </div>
+        </DataTableCell>
 
         {/* Trạng thái */}
-        <div className="text-center">
+        <DataTableCell align="center" phone={{ span: 6 }}>
           {item.archivedAt ? (
             <span className="rounded-sm bg-border px-2 py-0.5 text-tiny text-text-muted whitespace-nowrap inline-block">
               {t('classes.archived')}
@@ -133,7 +143,7 @@ function TeacherClassRow({ item }: { item: AdminClassItem }) {
               {t('active')}
             </span>
           )}
-        </div>
+        </DataTableCell>
 
         {item.members.length > 0 ? (
           <RowExpander
@@ -162,17 +172,14 @@ function TeacherClassRow({ item }: { item: AdminClassItem }) {
             />
             <div className="flex flex-col divide-y divide-border">
               {item.members.map((member) => {
-                const joinedDate = new Intl.DateTimeFormat(
-                  i18n.language === 'en' ? 'en-US' : 'vi-VN',
-                  { dateStyle: 'short' },
-                ).format(new Date(member.joinedAt));
+                const joinedDate = formatDate(member.joinedAt, i18n.language as Locale);
                 return (
                   <div
                     key={member.id}
                     style={tableCols(CLASS_STUDENT_GRID)}
                     className={cn(TABLE_ROW_CLASS, 'gap-y-1 py-2 text-small')}
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
+                    <DataTableCell className="flex items-center gap-2.5">
                       <UserAvatar
                         name={member.displayName}
                         src={member.avatarUrl}
@@ -184,13 +191,16 @@ function TeacherClassRow({ item }: { item: AdminClassItem }) {
                       >
                         {member.displayName}
                       </span>
-                    </div>
-                    <span className="text-text-muted truncate block min-w-0" title={member.email}>
-                      {member.email}
-                    </span>
-                    <span className="text-tiny text-text-muted text-right whitespace-nowrap">
+                    </DataTableCell>
+                    <DataTableCell className="truncate text-text-muted">
+                      <span title={member.email}>{member.email}</span>
+                    </DataTableCell>
+                    <DataTableCell
+                      align="right"
+                      className="text-tiny text-text-muted whitespace-nowrap"
+                    >
                       {t('classes.joinedAt', { date: joinedDate })}
-                    </span>
+                    </DataTableCell>
                   </div>
                 );
               })}
@@ -210,7 +220,7 @@ function TeacherRow({ teacher }: { teacher: AdminTeacherItem }) {
     <li className="flex flex-col border-b border-border py-3 last:border-b-0 lg:px-3 transition-colors duration-fast hover:bg-primary-soft/50">
       <div style={tableCols(TEACHER_GRID)} className={cn(TABLE_ROW_CLASS, 'relative')}>
         {/* Cột 1: Thông tin Giáo viên */}
-        <div className={cn('flex min-w-0 items-center gap-3', ROW_LEAD_CLASS)}>
+        <DataTableCell phone={ROW_LEAD} className="flex items-center gap-3">
           <UserAvatar
             name={teacher.displayName}
             src={teacher.avatarUrl}
@@ -230,21 +240,25 @@ function TeacherRow({ teacher }: { teacher: AdminTeacherItem }) {
               {teacher.email}
             </span>
           </div>
-        </div>
+        </DataTableCell>
 
         {/* Cột 2: Số lớp học */}
-        <div className="text-small text-center whitespace-nowrap">
+        <DataTableCell align="center" phone={{ span: 6 }} className="text-small whitespace-nowrap">
           <span className="rounded-sm bg-primary-soft/60 px-2.5 py-1 text-tiny font-medium text-primary tabular-nums inline-block">
             {t('classes.classesCount', { count: teacher.classCount })}
           </span>
-        </div>
+        </DataTableCell>
 
         {/* Cột 3: Tổng học sinh */}
-        <div className="text-small text-center whitespace-nowrap">
+        <DataTableCell
+          align="center"
+          phone={{ span: 6, end: true }}
+          className="text-small whitespace-nowrap"
+        >
           <span className="rounded-full border border-border bg-bg px-2.5 py-1 text-tiny font-medium text-text-muted tabular-nums inline-block">
             {t('classes.membersCount', { count: teacher.totalStudents })}
           </span>
-        </div>
+        </DataTableCell>
 
         {teacher.classes.length > 0 ? (
           <RowExpander
@@ -297,9 +311,7 @@ function UnassignedStudentRow({
   const isLocked = Boolean(student.lockedAt);
   const [assigning, setAssigning] = useState(false);
 
-  const createdDate = new Intl.DateTimeFormat(i18n.language === 'en' ? 'en-US' : 'vi-VN', {
-    dateStyle: 'medium',
-  }).format(new Date(student.createdAt));
+  const createdDate = formatDate(student.createdAt, i18n.language as Locale);
 
   const unlock = useMutation({
     mutationFn: () => unlockUser(student.id),
@@ -318,7 +330,7 @@ function UnassignedStudentRow({
   return (
     <DataTableRow gridTemplateColumns={UNASSIGNED_GRID} className="relative">
       {/* Cột 1: Học sinh (Avatar + Tên) */}
-      <div className={cn('flex min-w-0 items-center gap-3', ROW_LEAD_CLASS)}>
+      <DataTableCell className="flex items-center gap-3">
         <UserAvatar
           name={student.displayName}
           src={student.avatarUrl}
@@ -333,20 +345,25 @@ function UnassignedStudentRow({
         >
           {student.displayName}
         </span>
-      </div>
+      </DataTableCell>
 
       {/* Cột 2: Email */}
-      <div className="text-small text-text-muted min-w-0">
+      <DataTableCell phone={{ span: 8 }} className="text-small text-text-muted">
         <span className="truncate block" title={student.email}>
           {student.email}
         </span>
-      </div>
+      </DataTableCell>
 
       {/* Cột 3: Ngày đăng ký */}
-      <div className="text-small text-text-muted tabular-nums whitespace-nowrap">{createdDate}</div>
+      <DataTableCell
+        phone={{ span: 4, end: true }}
+        className="text-small text-text-muted tabular-nums whitespace-nowrap"
+      >
+        {createdDate}
+      </DataTableCell>
 
       {/* Cột 4: Trạng thái (đồng bộ phong cách với trang Người dùng) */}
-      <div className="flex flex-col gap-0.5 min-w-0">
+      <DataTableCell phone={{ span: 5 }} className="flex flex-col gap-0.5">
         <span
           className={cn(
             'inline-flex items-center gap-1.5 rounded-sm px-2 py-0.5 text-tiny font-medium w-fit whitespace-nowrap',
@@ -358,16 +375,16 @@ function UnassignedStudentRow({
         </span>
         {isLocked && student.lockReason ? (
           <span
-            className="text-tiny text-danger truncate block max-w-xs"
+            className="block max-w-xs truncate text-tiny text-danger max-lg:whitespace-normal"
             title={student.lockReason}
           >
             {t('lockedReason', { reason: student.lockReason })}
           </span>
         ) : null}
-      </div>
+      </DataTableCell>
 
-      {/* Cột 5: xếp lớp là việc chính của bảng này nên để ngoài, khoá nằm trong menu. */}
-      <div className="flex items-center justify-end gap-1">
+      {/* Cột 5: xếp lớp là việc chính của bảng này nên có chữ, khoá chỉ hiện biểu tượng. */}
+      <DataTableCell align="right" phone={{ span: 7, end: true }} className="items-center gap-1">
         <Button
           variant="secondary"
           className="gap-1.5 px-3.5 text-small whitespace-nowrap"
@@ -377,20 +394,21 @@ function UnassignedStudentRow({
           <UserPlus aria-hidden className="size-4 shrink-0 text-primary" />
           {t('assignClass.button')}
         </Button>
-        <RowMenu label={t('users.actionsOf', { email: student.email })} busy={unlock.isPending}>
+        <Button
+          variant="ghost"
+          size="icon"
+          loading={unlock.isPending}
+          aria-label={t(isLocked ? 'users.unlockOf' : 'users.lockOf', { email: student.email })}
+          title={t(isLocked ? 'unlock' : 'lock.submit')}
+          onClick={() => (isLocked ? unlock.mutate() : onLockClick(student))}
+        >
           {isLocked ? (
-            <MenuItem onSelect={() => unlock.mutate()}>
-              <Unlock aria-hidden className="size-5 text-success" />
-              {t('unlock')}
-            </MenuItem>
+            <Unlock aria-hidden className="size-5 text-success" />
           ) : (
-            <MenuItem onSelect={afterMenuCloses(() => onLockClick(student))}>
-              <Lock aria-hidden className="size-5 text-text-muted" />
-              {t('lock.submit')}
-            </MenuItem>
+            <Lock aria-hidden className="size-5 text-text-muted" />
           )}
-        </RowMenu>
-      </div>
+        </Button>
+      </DataTableCell>
       <AssignClassDialog student={student} open={assigning} onOpenChange={setAssigning} />
     </DataTableRow>
   );

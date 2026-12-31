@@ -25,8 +25,8 @@ Tỉ lệ tính theo số đầu việc, không phản ánh khối lượng củ
 | 4. Luyện nói và offline | Luyện phát âm, học khi mất mạng            |       6 |       6 | Xong       |
 | 5. Vai trò và lớp học   | Tổng quan theo vai trò, giao và nộp bài    |      39 |      39 | Xong       |
 | 6. Đa ngôn ngữ          | Toàn bộ giao diện tiếng Việt và tiếng Anh  |      22 |      22 | Xong       |
-| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      91 |      91 | Xong       |
-| **Toàn dự án**          |                                            | **278** | **282** | **99%**    |
+| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      95 |      95 | Xong       |
+| **Toàn dự án**          |                                            | **282** | **286** | **99%**    |
 
 ## Cách cập nhật
 
@@ -636,6 +636,10 @@ Thiết kế ở mục "5a. Danh sách lớn" của `docs/use-cases/06-vai-tro-v
 - [x] **7.86** Xem lại bài kiểm tra nhanh: đáp án hiện khi phòng đóng nếu giáo viên tắt xem ngay; em đang đăng nhập có khung "Bài kiểm tra đã làm" ở trang Lớp học.
 - [x] **7.87** Bảng quản lý cuộn theo trang (lăn chuột không còn kẹt), tìm và lọc giữ nguyên danh sách cũ khi đang tải, điện thoại xếp dòng thay vì bảng ngang; trang lớp gọn lại; mở được bài giao ngoài trang đầu; nút "Giao bài" ngay trong bộ từ, bộ công khai của người khác thì sao chép rồi giao (issue #528) (#529).
 - [x] **7.88** Đồng bộ giao diện và làm mượt: đổi sáng tối mở ra từ nút bấm, menu và hộp thoại mở không còn khựng trên máy tính, tab và nút quay lại một kiểu ở mọi trang, thao tác trên bảng quản trị gộp vào menu ba chấm, sửa bộ từ có nút lưu luôn trong tầm tay, bài còn hạn đứng trước bài hết hạn (issue #528) (#529).
+- [x] **7.89** Đầu trang trên điện thoại: một nút thì để thẳng, từ hai nút mới gộp vào menu ba chấm; nhãn nút ngắn hơn; phân trang nằm giữa ở mọi danh sách (issue #531) (#532).
+- [x] **7.90** Mở trang Bộ từ và menu trên thẻ nhanh hơn: dựng 8 thẻ đầu trước, menu chỉ dựng khi bấm lần đầu (issue #531) (#532).
+- [x] **7.91** Dòng danh sách trên điện thoại xếp theo cột cố định ở mọi trang quản lý, bài tập, kiểm tra và thống kê, không còn mục rớt dòng lẻ loi (issue #531) (#532).
+- [x] **7.92** Tìm rồi bấm ngay vào một bộ từ thì luôn mở đúng bộ đó, không còn bị kéo về trang tìm trên máy chậm (issue #531) (#532).
 
 ## Quyết định cần chốt
 
