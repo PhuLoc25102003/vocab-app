@@ -202,7 +202,14 @@ export function ListToolbar({ tabs, search, filters }: ListToolbarProps) {
 /** Bề rộng cố định cho một ô lọc hoặc sắp xếp trong `ListToolbar`. */
 export function ListFilter({ children, wide = false }: { children: ReactNode; wide?: boolean }) {
   return (
-    <div className={cn('min-w-0 flex-1 sm:flex-none', wide ? 'sm:w-56' : 'sm:w-48')}>
+    <div
+      className={cn(
+        'min-w-0 flex-1 sm:flex-none',
+        // Điện thoại: hai ô chọn chung một hàng, bớt phần đệm để chữ không chạm mũi tên.
+        'max-sm:[&_select]:pr-7 max-sm:[&_select]:pl-3 max-sm:[&_svg]:right-2',
+        wide ? 'sm:w-56' : 'sm:w-48',
+      )}
+    >
       {children}
     </div>
   );

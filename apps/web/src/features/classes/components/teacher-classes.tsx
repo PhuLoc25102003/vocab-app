@@ -36,11 +36,13 @@ import {
   DataTableHeader,
   DataTableRow,
   DataTableCell,
+  ROW_TITLE_CLASS,
 } from '@/components/common/data-table';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formErrorMessage } from '@/lib/form-errors';
+import { cn } from '@/lib/utils';
 import { classKeys, createClass, listClasses, CLASSES_PAGE_SIZE, getClassInvite } from '../api';
 import { useTranslation } from 'react-i18next';
 
@@ -151,30 +153,41 @@ function ClassRow({ item }: { item: ClassListItem }) {
       gridTemplateColumns={TEACHER_CLASS_GRID}
       className="relative hover:bg-primary-soft"
     >
-      <DataTableCell>
+      <DataTableCell phone={{ span: 8 }}>
         <Link
           href={`/classes/${item.id}` as Route}
-          className="flex min-h-11 items-center font-semibold text-text hover:text-primary hover:underline after:absolute after:inset-0"
+          className={cn(
+            'flex items-center font-semibold text-text hover:text-primary hover:underline after:absolute after:inset-0',
+            !item.description && 'min-h-11',
+          )}
           title={item.name}
         >
-          <span className="truncate">{item.name}</span>
+          <span className={ROW_TITLE_CLASS}>{item.name}</span>
         </Link>
-        {/* Link cao đủ 44 px nên kéo mô tả lên sát tên lớp. */}
         {item.description ? (
-          <p className="-mt-2 line-clamp-1 pb-1 text-small text-text-muted">{item.description}</p>
+          <p className="line-clamp-1 text-small text-text-muted">{item.description}</p>
         ) : null}
       </DataTableCell>
 
-      <DataTableCell className="flex items-center gap-1.5 text-small tabular-nums text-text-muted whitespace-nowrap">
+      <DataTableCell
+        phone={{ span: 3 }}
+        className="flex items-center gap-1.5 text-small tabular-nums text-text-muted whitespace-nowrap"
+      >
         <Users aria-hidden className="size-4 shrink-0 text-text-muted" />
         <span>{t('teacher.members', { count: item.memberCount })}</span>
       </DataTableCell>
 
-      <DataTableCell className="text-small tabular-nums text-text-muted whitespace-nowrap">
+      <DataTableCell
+        phone={{ span: 3 }}
+        className="text-small tabular-nums text-text-muted whitespace-nowrap"
+      >
         {t('teacher.openCount', { count: item.openAssignmentCount })}
       </DataTableCell>
 
-      <DataTableCell className="flex flex-col gap-1 text-small text-text-muted min-w-0">
+      <DataTableCell
+        phone={{ span: 6, end: true }}
+        className="flex flex-col gap-1 text-small text-text-muted"
+      >
         {item.onTimeRate === null ? (
           <span className="truncate">{t('teacher.noClosed')}</span>
         ) : (
@@ -185,7 +198,7 @@ function ClassRow({ item }: { item: ClassListItem }) {
               aria-valuemin={0}
               aria-valuemax={100}
               aria-valuenow={item.onTimeRate}
-              className="h-1.5 w-14 shrink-0 overflow-hidden rounded-full bg-border"
+              className="h-1.5 w-14 shrink-0 overflow-hidden rounded-full bg-border max-sm:hidden"
             >
               <span className="block h-full bg-primary" style={{ width: `${item.onTimeRate}%` }} />
             </span>
@@ -196,7 +209,11 @@ function ClassRow({ item }: { item: ClassListItem }) {
         )}
       </DataTableCell>
 
-      <DataTableCell align="right" className="items-center gap-2 text-small max-lg:ml-auto">
+      <DataTableCell
+        align="right"
+        phone={{ span: 4, end: true, top: true }}
+        className="items-center gap-2 text-small"
+      >
         <JoinCodeBadge code={item.joinCode} />
         <ChevronRight aria-hidden className="size-4 shrink-0 text-text-muted max-lg:hidden" />
       </DataTableCell>

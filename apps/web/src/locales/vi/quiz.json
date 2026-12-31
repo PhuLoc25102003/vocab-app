@@ -44,7 +44,7 @@
     "showAnswersHint": "Tắt thì học sinh chỉ thấy điểm, đáp án hiện khi phòng đóng."
   },
   "list": {
-    "title": "Phòng kiểm tra",
+    "title": "Kiểm tra",
     "description": "Kiểm tra nhanh từ vựng, học sinh không cần tài khoản.",
     "rooms": "Các phòng đã tạo",
     "loading": "Đang tải phòng kiểm tra",
@@ -52,7 +52,7 @@
     "empty": "Chưa có phòng nào",
     "emptyHint": "Tạo phòng từ một bộ từ rồi gửi mã, link hoặc QR cho học sinh.",
     "submitted": "{{done}}/{{count}} em đã nộp",
-    "average": "điểm trung bình {{mark}}",
+    "average": "TB {{mark}}",
     "back": "Quay lại Lớp học"
   },
   "share": {
@@ -90,7 +90,7 @@
     "emptyClosed": "Mở lại phòng để học sinh vào làm bài.",
     "joined": "Đã vào",
     "submitted": "Đã nộp",
-    "average": "Điểm trung bình",
+    "average": "Điểm TB",
     "working": "Đang làm bài",
     "detail": "Đúng {{correct}}/{{total}} câu · {{count}} phút",
     "late": "Quá giờ",

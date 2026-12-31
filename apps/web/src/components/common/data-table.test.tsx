@@ -19,6 +19,19 @@ describe('DataTable components', () => {
     expect(screen.getByText('3')).toHaveAttribute('data-label', 'Trễ');
   });
 
+  it('màn hẹp: ô trọn một hàng nếu không chỉ định, ô cuối hàng bám mép phải', () => {
+    render(
+      <DataTableRow gridTemplateColumns="1fr 1fr 1fr">
+        <DataTableCell>Tên</DataTableCell>
+        <DataTableCell phone={{ span: 5 }}>Trạng thái</DataTableCell>
+        <DataTableCell phone={{ span: 7, end: true }}>Hạn nộp</DataTableCell>
+      </DataTableRow>,
+    );
+    expect(screen.getByText('Tên')).toHaveClass('max-lg:col-span-full');
+    expect(screen.getByText('Trạng thái')).toHaveClass('max-lg:col-span-5');
+    expect(screen.getByText('Hạn nộp')).toHaveClass('max-lg:col-span-7', 'max-lg:justify-self-end');
+  });
+
   it('render DataTableHeader với danh sách cột', () => {
     render(
       <DataTableHeader
@@ -44,7 +57,8 @@ describe('DataTable components', () => {
     );
 
     expect(screen.getByText('Dữ liệu 1')).toBeInTheDocument();
+    // Căn phải chỉ tính từ 1024 px, màn hẹp căn theo `phone`.
     const cell2 = screen.getByText('Dữ liệu 2');
-    expect(cell2).toHaveClass('text-right');
+    expect(cell2).toHaveClass('lg:text-right');
   });
 });

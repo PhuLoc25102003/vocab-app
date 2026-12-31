@@ -78,11 +78,11 @@ describe('TeacherOverview', () => {
     expect(screen.getByText('+5 trong 7 ngày')).toBeInTheDocument();
     expect(screen.getByText('78%')).toBeInTheDocument();
     const attention = screen.getByRole('region', { name: 'Cần chú ý' });
-    expect(attention).toHaveTextContent('mới nộp 12/32');
-    expect(within(attention).getByRole('link', { name: 'Lan' })).toHaveAttribute(
-      'href',
-      '/classes/c1/members/u1',
-    );
+    expect(attention).toHaveTextContent('Mới nộp 12/32');
+    // Cả dòng là một liên kết, đọc được tên học sinh và số bài bỏ lỡ.
+    const streak = within(attention).getByRole('link', { name: /^Lan/ });
+    expect(streak).toHaveAttribute('href', '/classes/c1/members/u1');
+    expect(streak).toHaveTextContent('Bỏ lỡ 2 bài liền');
     const soon = screen.getByRole('region', { name: 'Sắp đến hạn' });
     expect(within(soon).getByRole('link')).toHaveAttribute('href', '/classes/c1/assignments/a1');
     expect(screen.getByRole('region', { name: 'Bài vừa nộp' })).toHaveTextContent('92%');

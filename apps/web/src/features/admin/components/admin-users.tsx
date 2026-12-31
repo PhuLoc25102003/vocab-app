@@ -26,7 +26,13 @@ import {
   Unlock,
   User,
 } from 'lucide-react';
-import { DataTableContainer, DataTableHeader, DataTableRow } from '@/components/common/data-table';
+import {
+  DataTableCell,
+  DataTableContainer,
+  DataTableHeader,
+  DataTableRow,
+  phoneCell,
+} from '@/components/common/data-table';
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
 import {
@@ -59,7 +65,7 @@ import {
   type AdminUsersView,
 } from '../api';
 import { LockDialog } from './lock-dialog';
-import { ROW_LEAD_CLASS, RowMenu } from './row-actions';
+import { ROW_LEAD, RowMenu } from './row-actions';
 import { DeleteUserDialog, RoleChangeDialog } from './user-action-dialogs';
 import { UserActivityDialog, useTimeAgo, type ActivityTab } from './user-activity-dialog';
 
@@ -153,7 +159,7 @@ function UserRow({ user }: { user: AdminUser }) {
   return (
     <DataTableRow gridTemplateColumns={USER_GRID} className="relative">
       {/* Cột 1: Người dùng (Avatar + Tên + Email + Chỉ báo online) */}
-      <div className={cn('flex min-w-0 items-center gap-3', ROW_LEAD_CLASS)}>
+      <DataTableCell phone={ROW_LEAD} className="flex items-center gap-3">
         <div className="relative shrink-0">
           <UserAvatar
             name={user.displayName}
@@ -180,14 +186,16 @@ function UserRow({ user }: { user: AdminUser }) {
             {user.email}
           </p>
         </div>
-      </div>
+      </DataTableCell>
 
-      {/* Cột 2: Trạng thái (Hoạt động/Khoá + Online/Offline) */}
-      <div className="flex flex-col gap-1 min-w-0">
-        <div className="flex items-center gap-1.5 flex-wrap">
+      {/* Cột 2: Trạng thái (Hoạt động/Khoá + Online/Offline). Điện thoại tách ra: online nằm bên
+          phải vai trò, bị khoá thì thêm một hàng lý do, đang hoạt động thì không cần nhắc. */}
+      <DataTableCell className="flex flex-col gap-1 max-lg:contents">
+        <div className="flex flex-wrap items-center gap-1.5 max-lg:contents">
           <span
             className={cn(
               'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-tiny font-medium w-fit whitespace-nowrap',
+              locked && !user.lockReason ? phoneCell({ last: true }) : 'max-lg:hidden',
               locked ? 'bg-danger-soft text-danger' : 'border border-border bg-bg text-text',
             )}
           >
@@ -201,6 +209,9 @@ function UserRow({ user }: { user: AdminUser }) {
             className={cn(
               'glass-button-ghost relative inline-flex w-fit cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2 py-0.5 text-tiny font-medium',
               'after:absolute after:-inset-x-1 after:-inset-y-3 after:content-[""]',
+              phoneCell({ span: 7, end: true, last: true }),
+              // Chưa online thì không có nền, bù phần đệm để chữ chạm mép phải như các dòng khác.
+              !user.isOnline && 'max-lg:-mr-2',
               user.isOnline ? 'bg-success-soft text-success' : 'text-text-muted hover:text-text',
             )}
           >
@@ -215,14 +226,20 @@ function UserRow({ user }: { user: AdminUser }) {
           </button>
         </div>
         {locked && user.lockReason ? (
-          <span className="text-tiny text-danger truncate block" title={user.lockReason}>
+          <span
+            className={cn(
+              'block truncate text-tiny text-danger max-lg:order-2 max-lg:whitespace-normal',
+              phoneCell(),
+            )}
+            title={user.lockReason}
+          >
             {t('lockedReason', { reason: user.lockReason })}
           </span>
         ) : null}
-      </div>
+      </DataTableCell>
 
-      {/* Cột 3: Bộ từ học gần đây */}
-      <div className="min-w-0">
+      {/* Cột 3: Bộ từ học gần đây. Điện thoại xem trong hộp thoại hoạt động, mở từ nút online. */}
+      <DataTableCell className="max-lg:hidden">
         {user.recentSets && user.recentSets.length > 0 ? (
           <button
             type="button"
@@ -238,12 +255,13 @@ function UserRow({ user }: { user: AdminUser }) {
         ) : (
           <span className="text-tiny text-text-muted px-2 py-1 block">—</span>
         )}
-        <UserActivityDialog user={user} tab={activityTab} onTabChange={setActivityTab} />
-      </div>
+      </DataTableCell>
 
       {/* Cột 4: Vai trò (Badge trực quan) */}
-      <div className="flex min-w-0 flex-wrap items-center gap-1.5">
-        <RoleBadge role={user.role} />
+      <DataTableCell phone={{ span: 5 }} className="flex flex-wrap items-center gap-1.5">
+        <span className={cn('contents', user.isSuperAdmin && 'max-lg:hidden')}>
+          <RoleBadge role={user.role} />
+        </span>
         {user.isSuperAdmin ? (
           <span
             className="inline-flex items-center gap-1 rounded-full bg-highlight px-2 py-0.5 text-tiny font-semibold text-highlight-fg"
@@ -253,7 +271,7 @@ function UserRow({ user }: { user: AdminUser }) {
             {t('superAdmin')}
           </span>
         ) : null}
-      </div>
+      </DataTableCell>
 
       {/* Cột 5: đổi vai trò, khoá, xoá gộp trong một menu. Super admin không có thao tác. */}
       {user.isSuperAdmin ? null : (
@@ -292,6 +310,7 @@ function UserRow({ user }: { user: AdminUser }) {
           </MenuItem>
         </RowMenu>
       )}
+      <UserActivityDialog user={user} tab={activityTab} onTabChange={setActivityTab} />
       <LockDialog user={user} open={locking && !locked} onOpenChange={setLocking} />
       <RoleChangeDialog user={user} role={pendingRole} onClose={() => setPendingRole(null)} />
       <DeleteUserDialog

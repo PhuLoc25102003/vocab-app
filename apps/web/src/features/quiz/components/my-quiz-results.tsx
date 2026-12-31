@@ -12,9 +12,12 @@ import { ErrorState } from '@/components/common/error-state';
 import { ListPager, ListPanel } from '@/components/common/list-panel';
 import { LoadingState } from '@/components/common/loading-state';
 import { PageHeader } from '@/components/common/page-header';
+import { RowLines } from '@/components/common/row-lines';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
+import { formatDate } from '@/lib/format-date';
 import { HttpError } from '@/lib/http';
+import type { Locale } from '@/lib/i18n/config';
 import { getMyQuizResult, listMyQuizResults, QUIZ_PAGE_SIZE, quizKeys } from '../api';
 import { QuizResultCard } from './quiz-result-card';
 
@@ -35,34 +38,27 @@ export function MyQuizResultsLoading() {
 
 function ResultRows({ results }: { results: MyQuizResult[] }) {
   const { t, i18n } = useTranslation('quiz');
-  const date = new Intl.DateTimeFormat(i18n.language, { dateStyle: 'short', timeStyle: 'short' });
   const number = new Intl.NumberFormat(i18n.language);
   return (
     <ul aria-label={t('mine.title')} className="flex flex-col">
       {results.map(({ id, title, teacherName, correct, total, submittedAt }) => (
-        <li
-          key={id}
-          className="relative flex items-center gap-3 border-b border-border py-3 last:border-b-0 hover:bg-primary-soft/50"
-        >
-          <div className="flex min-w-0 flex-1 flex-col">
-            <Link
-              href={`/classes/quiz-results/${id}` as Route}
-              className="flex min-h-11 items-center font-semibold wrap-anywhere hover:text-primary hover:underline after:absolute after:inset-0"
-            >
-              {title}
-            </Link>
-            <p className="text-small text-text-muted tabular-nums">
-              {[
-                teacherName,
-                date.format(new Date(submittedAt)),
-                t('result.score', { correct, total }),
-              ].join(' · ')}
-            </p>
-          </div>
-          <p className="text-h3 font-bold text-primary tabular-nums">
-            <span className="sr-only">{t('entries.mark')} </span>
-            {number.format(quizMark(correct, total))}
-          </p>
+        <li key={id} className="border-b border-border last:border-b-0">
+          <Link
+            href={`/classes/quiz-results/${id}` as Route}
+            className="flex min-h-16 items-center py-2 hover:bg-primary-soft/50"
+          >
+            <RowLines
+              title={<span className="font-semibold">{title}</span>}
+              value={
+                <span className="text-h3 font-bold text-primary tabular-nums">
+                  <span className="sr-only">{t('entries.mark')} </span>
+                  {number.format(quizMark(correct, total))}
+                </span>
+              }
+              meta={`${formatDate(submittedAt, i18n.language as Locale)} · ${teacherName}`}
+              metaEnd={t('result.score', { correct, total })}
+            />
+          </Link>
         </li>
       ))}
     </ul>

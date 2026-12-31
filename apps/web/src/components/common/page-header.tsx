@@ -83,23 +83,30 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        'glass-surface flex min-h-[60px] sm:min-h-[64px] items-center justify-between gap-3 rounded-xl border border-border px-4 py-2.5 sm:px-5 sm:py-3 transition-colors duration-fast',
+        'glass-surface grid min-h-[60px] content-center items-center gap-x-3 gap-y-0.5 rounded-xl border border-border px-4 py-2.5 transition-colors duration-fast sm:min-h-[64px] sm:px-5 sm:py-3',
+        actions ? 'grid-cols-[minmax(0,1fr)_auto]' : 'grid-cols-1',
         className,
       )}
     >
-      <div className="flex max-w-[65ch] min-w-0 flex-col gap-0.5">
-        <HeadingTag
-          id={headingId}
-          className="text-h1 font-bold text-text wrap-anywhere tracking-tight"
-        >
-          {title}
-        </HeadingTag>
-        {description ? (
-          <p className="wrap-anywhere text-small text-text-muted">{description}</p>
-        ) : null}
-      </div>
+      <HeadingTag
+        id={headingId}
+        className="max-w-[65ch] text-h1 font-bold text-text wrap-anywhere tracking-tight"
+      >
+        {title}
+      </HeadingTag>
+      {/* Điện thoại: mô tả trải hết chiều ngang dưới tiêu đề và nút, không bị nút ép thành cột hẹp. */}
+      {description ? (
+        <p className="col-span-full max-w-[65ch] text-small wrap-anywhere text-text-muted sm:col-span-1">
+          {description}
+        </p>
+      ) : null}
       {actions ? (
-        <div className="flex shrink-0 items-center gap-2">
+        <div
+          className={cn(
+            'col-start-2 row-start-1 flex items-center gap-2',
+            description && 'sm:row-end-3',
+          )}
+        >
           <HeaderActions>{actions}</HeaderActions>
         </div>
       ) : null}

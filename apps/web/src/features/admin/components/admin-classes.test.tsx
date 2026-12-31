@@ -122,7 +122,8 @@ describe('AdminClasses', () => {
 
     expect(await screen.findByText('Tổng số lớp học')).toBeInTheDocument();
     expect(screen.getByText('Học sinh trong lớp')).toBeInTheDocument();
-    expect(screen.getByText('Học sinh chưa có lớp')).toBeInTheDocument();
+    // Ở ô số liệu và ở tiêu đề danh sách bên dưới.
+    expect(screen.getAllByText('Học sinh chưa có lớp')).toHaveLength(2);
 
     // Thông tin giáo viên
     expect(screen.getByText('Thầy Hưng')).toBeInTheDocument();

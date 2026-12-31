@@ -6,13 +6,22 @@ import type { Route } from 'next';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { DataTableContainer, DataTableHeader, DataTableRow } from '@/components/common/data-table';
+import {
+  DataTableCell,
+  DataTableContainer,
+  DataTableHeader,
+  DataTableRow,
+  phoneCell,
+  ROW_TITLE_CLASS,
+} from '@/components/common/data-table';
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
 import { ListNoMatch, ListPager, ListPanel, ListToolbar } from '@/components/common/list-panel';
 import { LoadingState } from '@/components/common/loading-state';
 import { Skeleton } from '@/components/ui/skeleton';
+import { formatDate, formatDateTime } from '@/lib/format-date';
 import { HttpError } from '@/lib/http';
+import type { Locale } from '@/lib/i18n/config';
 import { cn } from '@/lib/utils';
 import { adminKeys, ADMIN_SETS_PAGE_SIZE, listPublicSets, type AdminSetsView } from '../api';
 import { HideSetButton } from './hide-set-button';
@@ -44,38 +53,32 @@ const SET_GRID =
 function SetRow({ item }: { item: AdminSetItem }) {
   const { t, i18n } = useTranslation('admin');
 
-  const locale = i18n.language === 'en' ? 'en-US' : 'vi-VN';
-  const hiddenDate = item.hiddenAt
-    ? new Intl.DateTimeFormat(locale, { dateStyle: 'medium', timeStyle: 'short' }).format(
-        new Date(item.hiddenAt),
-      )
-    : null;
-  const createdDate = new Intl.DateTimeFormat(locale, { dateStyle: 'medium' }).format(
-    new Date(item.createdAt),
-  );
+  const locale = i18n.language as Locale;
+  const hiddenDate = item.hiddenAt ? formatDateTime(item.hiddenAt, locale) : null;
+  const createdDate = formatDate(item.createdAt, locale);
 
   const isHidden = Boolean(item.hiddenAt);
 
   return (
     <DataTableRow gridTemplateColumns={SET_GRID}>
       {/* Cột 1: Bộ từ */}
-      <div className="flex flex-col gap-1 min-w-0">
+      <DataTableCell phone={{ span: 8 }} className="flex flex-col gap-1">
         <Link
           href={`/sets/${item.id}` as Route}
-          className="font-semibold text-primary hover:underline truncate block max-lg:leading-[2.75rem]"
+          className="relative block font-semibold text-primary hover:underline after:absolute after:inset-x-0 after:-inset-y-2.5 lg:after:hidden"
           title={item.title}
         >
-          {item.title}
+          <span className={ROW_TITLE_CLASS}>{item.title}</span>
         </Link>
         <span className="rounded-full border border-border bg-bg px-2.5 py-0.5 text-tiny text-text-muted whitespace-nowrap w-fit">
           {t('publicSets.cardsCount', { count: item.cardCount })}
         </span>
-      </div>
+      </DataTableCell>
 
       {/* Cột 2: Tác giả */}
-      <div className="flex flex-col min-w-0">
+      <DataTableCell className="flex flex-col max-lg:flex-row max-lg:items-baseline max-lg:justify-between max-lg:gap-3">
         <span
-          className="font-medium text-text text-small truncate block"
+          className="font-medium text-text text-small truncate block max-lg:shrink-0 max-lg:max-w-[60%]"
           title={item.owner.displayName}
         >
           {item.owner.displayName}
@@ -83,10 +86,13 @@ function SetRow({ item }: { item: AdminSetItem }) {
         <span className="text-small text-text-muted truncate block" title={item.owner.email}>
           {item.owner.email}
         </span>
-      </div>
+      </DataTableCell>
 
-      {/* Cột 3: Thời gian */}
-      <div className="flex flex-col text-small text-text-muted min-w-0">
+      {/* Cột 3: Thời gian. Điện thoại: ngày ở mép phải, ngang hàng với trạng thái. */}
+      <DataTableCell
+        phone={{ span: 7, end: true, last: true }}
+        className="flex flex-col text-small text-text-muted"
+      >
         <span className="tabular-nums whitespace-nowrap">
           {isHidden ? hiddenDate : createdDate}
         </span>
@@ -98,29 +104,36 @@ function SetRow({ item }: { item: AdminSetItem }) {
             {t('publicSets.by')}: {item.hiddenBy.displayName}
           </span>
         ) : null}
-      </div>
+      </DataTableCell>
 
-      {/* Cột 4: Trạng thái */}
-      <div className="flex flex-col gap-0.5 min-w-0">
+      {/* Cột 4: Trạng thái. Điện thoại: lý do ẩn dài nên có hàng riêng ở cuối. */}
+      <DataTableCell className="flex flex-col gap-0.5 max-lg:contents">
         <span
           className={cn(
             'rounded-sm px-2 py-0.5 text-tiny font-medium w-fit whitespace-nowrap',
+            phoneCell({ span: 5 }),
             isHidden ? 'bg-danger-soft text-danger' : 'bg-success-soft text-success',
           )}
         >
           {isHidden ? t('publicSets.statusHidden') : t('publicSets.statusVisible')}
         </span>
         {isHidden && item.hiddenReason ? (
-          <span className="text-tiny text-danger truncate block" title={item.hiddenReason}>
+          <span
+            className={cn(
+              'block truncate text-tiny text-danger max-lg:order-2 max-lg:whitespace-normal',
+              phoneCell(),
+            )}
+            title={item.hiddenReason}
+          >
             {item.hiddenReason}
           </span>
         ) : null}
-      </div>
+      </DataTableCell>
 
       {/* Cột 5: Thao tác (căn phải) */}
-      <div className="flex justify-end">
+      <DataTableCell align="right" phone={{ span: 4, end: true, top: true }}>
         <HideSetButton setId={item.id} hidden={isHidden} />
-      </div>
+      </DataTableCell>
     </DataTableRow>
   );
 }

@@ -24,6 +24,7 @@ import {
   DataTableHeader,
   DataTableRow,
   DataTableCell,
+  ROW_TITLE_CLASS,
 } from '@/components/common/data-table';
 import { Button } from '@/components/ui/button';
 import { Select } from '@/components/ui/select';
@@ -37,7 +38,7 @@ import {
   listAssignments,
   removeAssignment,
 } from '../api';
-import { formatDateTime } from '../format';
+import { formatDateTime } from '@/lib/format-date';
 import { AssignDialog } from './assign-dialog';
 import { SubmitBar } from './submit-bar';
 import { useTranslation } from 'react-i18next';
@@ -98,17 +99,17 @@ function TeacherAssignmentRow({
       gridTemplateColumns={ASSIGNMENT_GRID}
       className="relative hover:bg-primary-soft"
     >
-      <DataTableCell>
+      <DataTableCell phone={{ span: 10 }}>
         <Link
           href={`/classes/${classId}/assignments/${item.id}` as Route}
           className="flex min-h-11 items-center font-semibold text-text hover:text-primary hover:underline after:absolute after:inset-0"
           title={item.setTitle}
         >
-          <span className="truncate">{item.setTitle}</span>
+          <span className={ROW_TITLE_CLASS}>{item.setTitle}</span>
         </Link>
       </DataTableCell>
 
-      <DataTableCell className="flex items-center">
+      <DataTableCell phone={{ span: 5, last: true }} className="flex items-center">
         <span className="rounded-sm bg-primary-soft px-2 py-0.5 text-tiny font-medium text-primary whitespace-nowrap">
           {t(`common:modes.${modes[0] ?? item.mode}`)}
           {modes.length > 1 ? ` +${modes.length - 1}` : ''}
@@ -116,7 +117,7 @@ function TeacherAssignmentRow({
       </DataTableCell>
 
       {/* Trạng thái và hạn là một ý nên nằm chung một ô. */}
-      <DataTableCell className="flex flex-wrap items-center gap-x-2 text-small lg:flex-col lg:items-start">
+      <DataTableCell className="flex items-center gap-x-2 text-small max-lg:justify-between lg:flex-col lg:items-start">
         <span className={cn('flex items-center gap-1.5 font-medium', status.className)}>
           <StatusIcon aria-hidden className="size-4 shrink-0" />
           {t(status.label)}
@@ -128,11 +129,19 @@ function TeacherAssignmentRow({
         ) : null}
       </DataTableCell>
 
-      <DataTableCell label={t('assignments.colSubmitted')} className="flex items-center text-small">
+      <DataTableCell
+        label={t('assignments.colSubmitted')}
+        phone={{ span: 7, end: true, last: true }}
+        className="flex items-center text-small"
+      >
         <SubmitBar submitted={item.submittedCount} memberCount={item.memberCount} />
       </DataTableCell>
 
-      <DataTableCell align="right" className="relative z-10 items-center gap-1 max-lg:ml-auto">
+      <DataTableCell
+        align="right"
+        phone={{ span: 2, end: true, top: true }}
+        className="relative z-10 items-center gap-1"
+      >
         <Button
           variant="ghost"
           size="icon"

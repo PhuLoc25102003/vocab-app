@@ -20,7 +20,7 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { classKeys, getClassProgress, sendReminders } from '../api';
-import { formatDate, formatDateTime } from '../format';
+import { formatDate, formatDateTime } from '@/lib/format-date';
 import { PROGRESS_STATUS } from './status-label';
 
 /** Danh sách cần nhắc chỉ hiện vài em đầu để bảng tiến độ không bị đẩy xuống quá xa. */
@@ -95,15 +95,16 @@ function NeedsReminder({
             return (
               <li
                 key={student.userId}
-                className="flex items-center justify-between gap-3 border-b border-border py-1.5 last:border-b-0"
+                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-1 border-b border-border py-2 last:border-b-0 sm:flex"
               >
-                <span className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
-                  <Link
-                    href={`/classes/${classId}/members/${student.userId}` as Route}
-                    className="inline-flex min-h-11 items-center font-semibold wrap-anywhere text-primary hover:underline"
-                  >
-                    {student.displayName}
-                  </Link>
+                <Link
+                  href={`/classes/${classId}/members/${student.userId}` as Route}
+                  className="inline-flex min-h-11 items-center font-semibold wrap-anywhere text-primary hover:underline"
+                >
+                  {student.displayName}
+                </Link>
+                {/* Điện thoại: lý do nằm riêng một hàng dưới tên và nút. */}
+                <span className="flex min-w-0 flex-wrap items-center gap-x-3 gap-y-1 max-sm:order-last max-sm:col-span-2 sm:flex-1">
                   <span className="flex flex-wrap gap-1.5">
                     {student.reasons.map((reason) => (
                       <span

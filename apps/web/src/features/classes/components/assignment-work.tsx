@@ -24,7 +24,7 @@ import { formErrorMessage } from '@/lib/form-errors';
 import { HttpError } from '@/lib/http';
 import { cn } from '@/lib/utils';
 import { classKeys, getMyAssignment, submitMyAssignment } from '../api';
-import { formatDateTime } from '../format';
+import { formatDateTime } from '@/lib/format-date';
 import { PROGRESS_STATUS } from './status-label';
 import { useTranslation } from 'react-i18next';
 

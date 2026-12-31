@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query';
 import { Award, BookOpen, Flame, Snowflake, TrendingUp } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
+import { RowLines } from '@/components/common/row-lines';
 import { EmptyState } from '@/components/common/empty-state';
 import { ErrorState } from '@/components/common/error-state';
 import { LoadingState } from '@/components/common/loading-state';
@@ -219,20 +220,24 @@ export function StatsOverview({
           <h3 className="text-h3">{t('stats.hardWords')}</h3>
           <ul className="divide-y divide-border-strong/50 border-t border-border-strong/50">
             {hardCards.map(({ cardId, setId, term, definition, wrongCount }) => (
-              <li
-                key={cardId}
-                className="flex flex-wrap items-baseline justify-between gap-x-4 py-2.5"
-              >
-                <Link
-                  href={`/sets/${setId}` as Route}
-                  className="inline-flex min-h-11 min-w-11 items-center font-card wrap-anywhere"
-                >
-                  {term}
-                </Link>
-                <span className="min-w-0 flex-1 break-words text-text-muted">{definition}</span>
-                <span className="text-small tabular-nums">
-                  {t('stats.wrongCount', { count: wrongCount })}
-                </span>
+              <li key={cardId} className="flex pb-2.5">
+                <RowLines
+                  title={
+                    <Link
+                      href={`/sets/${setId}` as Route}
+                      className="inline-flex min-h-11 min-w-11 items-center font-card"
+                    >
+                      {term}
+                    </Link>
+                  }
+                  value={
+                    <span className="text-small tabular-nums">
+                      {t('stats.wrongCount', { count: wrongCount })}
+                    </span>
+                  }
+                  meta={definition}
+                  wrapMeta
+                />
               </li>
             ))}
           </ul>

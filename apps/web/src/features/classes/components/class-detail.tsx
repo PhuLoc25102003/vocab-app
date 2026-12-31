@@ -36,7 +36,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { formErrorMessage } from '@/lib/form-errors';
 import { HttpError } from '@/lib/http';
 import { classKeys, getClass, regenerateJoinCode, updateClass } from '../api';
-import { formatDate } from '../format';
+import { formatDate } from '@/lib/format-date';
 import { type AssignmentsView, ClassAssignments } from './class-assignments';
 import { ClassLeaderboard } from './class-leaderboard';
 import { ClassProgress } from './class-progress';
@@ -148,8 +148,8 @@ function ClassHeader({ klass }: { klass: Class }) {
           </p>
         </div>
         {/* Mã lớp, nút mời và menu vừa một hàng ở 360 px để danh sách bên dưới lên cao hơn. */}
-        <div className="flex items-center gap-2 text-small max-sm:w-full max-sm:justify-between">
-          <JoinCodeBadge code={klass.joinCode} />
+        <div className="flex items-center gap-2 text-small max-sm:w-full">
+          <JoinCodeBadge code={klass.joinCode} className="max-sm:mr-auto" />
           <Button variant="secondary" onClick={() => setDialog('invite')}>
             <UserPlus aria-hidden className="size-4" />
             {t('detail.invite')}

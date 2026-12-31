@@ -3,16 +3,17 @@
 import { useQuery } from '@tanstack/react-query';
 import { getI18n, useTranslation } from 'react-i18next';
 import type { MyAssignment } from '@vocab/shared';
-import { ArrowRight, CalendarClock, ClipboardList, School } from 'lucide-react';
+import { ArrowRight, ClipboardList } from 'lucide-react';
 import type { Route } from 'next';
 import Link from 'next/link';
 import { ErrorState } from '@/components/common/error-state';
 import { LoadingState } from '@/components/common/loading-state';
+import { RowLines } from '@/components/common/row-lines';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { classKeys, listMyAssignments } from '../api';
-import { formatDateTime } from '../format';
+import { formatDateTime } from '@/lib/format-date';
 import { PROGRESS_STATUS } from './status-label';
 import type { Locale } from '@/lib/i18n/config';
 
@@ -62,40 +63,38 @@ function WorkRow({ item }: { item: MyAssignment }) {
   return (
     <li
       className={cn(
-        'flex flex-wrap items-center gap-x-4 gap-y-3 rounded-lg border bg-surface p-3 sm:flex-nowrap sm:p-4',
+        'flex flex-col gap-3 rounded-lg border bg-surface p-3 sm:flex-row sm:items-center sm:gap-4 sm:p-4',
         missed ? 'border-danger/40' : 'border-border',
       )}
     >
-      <span className="flex min-w-0 flex-1 flex-col gap-1.5">
-        <span
-          className={cn(
-            'inline-flex w-fit items-center gap-1 rounded-full px-2 py-0.5 text-tiny font-semibold',
-            PILL[item.progressStatus],
-            className,
-          )}
-        >
-          <Icon aria-hidden className="size-3.5 shrink-0" />
-          {t(label)}
-        </span>
-        <span className="font-semibold wrap-anywhere">{item.setTitle}</span>
-        <span className="flex flex-wrap items-center gap-x-3 gap-y-1 text-small text-text-muted">
-          <span className="inline-flex items-center gap-1">
-            <School aria-hidden className="size-3.5 shrink-0" />
-            {item.className}
-          </span>
+      <RowLines
+        title={<span className="font-semibold">{item.setTitle}</span>}
+        value={
           <span
-            className={cn('inline-flex items-center gap-1', missed && 'font-medium text-danger')}
+            className={cn(
+              'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-tiny font-semibold',
+              PILL[item.progressStatus],
+              className,
+            )}
           >
-            <CalendarClock aria-hidden className="size-3.5 shrink-0" />
+            <Icon aria-hidden className="size-3.5 shrink-0" />
+            {t(label)}
+          </span>
+        }
+        meta={
+          <>
+            {item.className}
+            {item.modes.length > 1
+              ? ` · ${t('work.modes', { done: item.doneModes, total: item.modes.length })}`
+              : null}
+          </>
+        }
+        metaEnd={
+          <span className={cn(missed && 'font-medium text-danger')}>
             {dueText(item.dueAt, undefined, t)}
           </span>
-          {item.modes.length > 1 ? (
-            <span className="tabular-nums">
-              {t('work.modes', { done: item.doneModes, total: item.modes.length })}
-            </span>
-          ) : null}
-        </span>
-      </span>
+        }
+      />
       <Button
         asChild
         variant={missed ? 'primary' : 'secondary'}
@@ -148,10 +147,10 @@ export function ClassWork() {
       aria-labelledby="class-work-title"
       className="glass-surface flex flex-col gap-4 rounded-xl border border-border p-4 sm:p-5"
     >
-      <div className="flex flex-wrap items-center gap-3">
+      <div className="flex items-center gap-3">
         <span
           aria-hidden
-          className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary"
+          className="hidden size-10 shrink-0 items-center justify-center rounded-lg bg-primary-soft text-primary sm:flex"
         >
           <ClipboardList className="size-5" />
         </span>
@@ -171,7 +170,7 @@ export function ClassWork() {
         </span>
         <Link
           href="/classes"
-          className="inline-flex min-h-11 items-center gap-1 text-small font-medium text-primary hover:underline"
+          className="inline-flex min-h-11 shrink-0 items-center gap-1 text-small font-medium text-primary hover:underline"
         >
           {t('work.seeAll')}
           <ArrowRight aria-hidden className="size-4" />

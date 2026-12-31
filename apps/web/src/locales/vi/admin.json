@@ -169,7 +169,7 @@
     "classesMobile": "Lớp học"
   },
   "publicSets": {
-    "title": "Quản lý bộ từ công khai",
+    "title": "Bộ từ công khai",
     "loading": "Đang tải bộ từ công khai",
     "failed": "Không tải được danh sách bộ từ công khai",
     "search": "Tìm theo tên bộ từ hoặc tác giả",
@@ -237,7 +237,7 @@
     "totalClasses": "Tổng số lớp học",
     "totalStudentsInClasses": "Học sinh trong lớp",
     "totalUnassignedStudents": "Học sinh chưa có lớp",
-    "byTeacherTitle": "Toàn bộ lớp học theo giáo viên",
+    "byTeacherTitle": "Lớp theo giáo viên",
     "teacherCount": "{{count}} giáo viên",
     "classesCount": "{{count}} lớp",
     "viewClasses": "Xem lớp học của {{name}}",
@@ -252,7 +252,7 @@
     "viewStudents": "Xem học sinh lớp {{name}}",
     "studentList": "Danh sách học sinh",
     "joinedAt": "Tham gia {{date}}",
-    "unassignedTitle": "Học sinh chưa tham gia lớp học nào",
+    "unassignedTitle": "Học sinh chưa có lớp",
     "searchUnassignedPlaceholder": "Tìm học sinh theo tên hoặc email...",
     "emptyUnassignedTitle": "Tất cả học sinh đều đã có lớp",
     "emptyUnassignedDesc": "Hiện không có học sinh nào chưa tham gia lớp học.",

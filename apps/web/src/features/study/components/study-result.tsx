@@ -86,9 +86,9 @@ export function StudyResult({
           <h2 className="text-h3">{t('result.reviewMore')}</h2>
           <ul className="divide-y divide-border-strong/50 border-y border-border-strong/50">
             {wrong.map(({ id, prompt, expected }) => (
-              <li key={id} className="flex flex-wrap justify-between gap-x-4 py-3">
-                <span className="font-card break-words">{prompt}</span>
-                <span className="break-words text-text-muted">{expected}</span>
+              <li key={id} className="grid grid-cols-2 gap-x-4 py-3">
+                <span className="font-card wrap-anywhere">{prompt}</span>
+                <span className="wrap-anywhere text-text-muted">{expected}</span>
               </li>
             ))}
           </ul>

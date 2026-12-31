@@ -18,6 +18,7 @@ import { useState, type ReactNode } from 'react';
 import { ErrorState } from '@/components/common/error-state';
 import { LoadingState } from '@/components/common/loading-state';
 import { PageHeader } from '@/components/common/page-header';
+import { RowLines } from '@/components/common/row-lines';
 import { StatTile } from '@/components/common/stat-tile';
 import { TrialNotice } from '@/components/common/trial-notice';
 import { Button } from '@/components/ui/button';
@@ -25,7 +26,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { cn } from '@/lib/utils';
 import { classKeys, getTeacherOverview, listClassOptions } from '../api';
 import { dueText } from './class-work';
-import { formatDateTime } from '../format';
+import { formatDateTime } from '@/lib/format-date';
 import { AssignDialog } from './assign-dialog';
 import { SubmitBar } from './submit-bar';
 import { TeacherJoinRequests } from './join-requests';
@@ -66,34 +67,42 @@ function Attention({ attention }: { attention: Overview['attention'] }) {
     <ul className="flex flex-col">
       {lowSubmissions.map((item) => (
         <li key={item.assignmentId} className="border-b border-border py-2 last:border-b-0">
-          <Link href={resultsHref(item)} className="flex min-h-11 flex-col justify-center">
-            <span className="font-medium wrap-anywhere text-primary">
-              {item.setTitle} · {item.className}
-            </span>
-            <span className="text-small text-text-muted">
-              {t('overview.lowSubmissions', {
-                due: dueText(item.dueAt, undefined, t),
-                submitted: item.submitted,
-                total: item.memberCount,
-              })}
-            </span>
+          <Link href={resultsHref(item)} className="flex min-h-11 items-center">
+            <RowLines
+              title={<span className="font-medium text-primary">{item.setTitle}</span>}
+              value={
+                <span className="text-small tabular-nums">
+                  {t('overview.lowSubmissions', {
+                    submitted: item.submitted,
+                    total: item.memberCount,
+                  })}
+                </span>
+              }
+              meta={item.className}
+              metaEnd={dueText(item.dueAt, undefined, t)}
+            />
           </Link>
         </li>
       ))}
       {missedStreaks.map((item) => (
         <li
           key={`${item.classId}:${item.userId}`}
-          className="flex min-h-11 flex-col justify-center border-b border-border py-2 last:border-b-0"
+          className="border-b border-border py-2 last:border-b-0"
         >
           <Link
             href={`/classes/${item.classId}/members/${item.userId}` as Route}
-            className="inline-flex min-h-11 items-center font-medium wrap-anywhere text-primary"
+            className="flex min-h-11 items-center"
           >
-            {item.displayName}
+            <RowLines
+              title={<span className="font-medium text-primary">{item.displayName}</span>}
+              value={
+                <span className="text-small text-danger">
+                  {t('overview.missedStreak', { count: item.missed })}
+                </span>
+              }
+              meta={item.className}
+            />
           </Link>
-          <span className="text-small text-danger">
-            {t('overview.missedStreak', { count: item.missed, className: item.className })}
-          </span>
         </li>
       ))}
     </ul>
@@ -334,7 +343,7 @@ export function TeacherOverview() {
           tone="success"
         />
       </dl>
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
         <Panel title={t('overview.attention')}>
           <Attention attention={data.attention} />
         </Panel>
@@ -347,17 +356,16 @@ export function TeacherOverview() {
                 <li key={item.assignmentId} className="border-b border-border last:border-b-0">
                   <Link
                     href={resultsHref(item)}
-                    className="flex min-h-14 flex-wrap items-center justify-between gap-x-3 gap-y-1 py-2 hover:bg-primary-soft sm:px-2"
+                    className="flex min-h-14 items-center py-2 hover:bg-primary-soft sm:-mx-2 sm:px-2"
                   >
-                    <span className="flex min-w-0 flex-col">
-                      <span className="font-medium wrap-anywhere">
-                        {item.setTitle} · {item.className}
-                      </span>
-                      <span className="text-small text-text-muted">
-                        {dueText(item.dueAt, undefined, t)}
-                      </span>
-                    </span>
-                    <SubmitBar submitted={item.submitted} memberCount={item.memberCount} />
+                    <RowLines
+                      title={<span className="font-medium">{item.setTitle}</span>}
+                      value={
+                        <SubmitBar submitted={item.submitted} memberCount={item.memberCount} />
+                      }
+                      meta={item.className}
+                      metaEnd={dueText(item.dueAt, undefined, t)}
+                    />
                   </Link>
                 </li>
               ))}
@@ -378,23 +386,21 @@ export function TeacherOverview() {
               >
                 <Link
                   href={`/classes/${item.classId}/members/${item.userId}` as Route}
-                  className="flex min-h-14 items-center justify-between gap-3 py-2 hover:bg-primary-soft sm:px-2"
+                  className="flex min-h-14 items-center py-2 hover:bg-primary-soft sm:-mx-2 sm:px-2"
                 >
-                  <span className="flex min-w-0 flex-col">
-                    <span className="font-medium wrap-anywhere">{item.displayName}</span>
-                    <span className="text-small text-text-muted wrap-anywhere">
-                      {item.setTitle} · {item.className}
-                    </span>
-                  </span>
-                  <span className="flex shrink-0 flex-col items-end text-right">
-                    <span className="font-medium tabular-nums">
-                      {item.score === null ? t('overview.submitted') : `${item.score}%`}
-                      {item.late ? <span className="text-danger">{t('overview.late')}</span> : null}
-                    </span>
-                    <span className="text-small text-text-muted tabular-nums">
-                      {formatDateTime(item.submittedAt)}
-                    </span>
-                  </span>
+                  <RowLines
+                    title={<span className="font-medium">{item.displayName}</span>}
+                    value={
+                      <span className="font-medium tabular-nums">
+                        {item.score === null ? t('overview.submitted') : `${item.score}%`}
+                        {item.late ? (
+                          <span className="text-danger">{t('overview.late')}</span>
+                        ) : null}
+                      </span>
+                    }
+                    meta={`${item.setTitle} · ${item.className}`}
+                    metaEnd={formatDateTime(item.submittedAt)}
+                  />
                 </Link>
               </li>
             ))}

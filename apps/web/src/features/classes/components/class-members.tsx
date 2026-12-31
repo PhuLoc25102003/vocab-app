@@ -31,7 +31,7 @@ import { Select } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formErrorMessage } from '@/lib/form-errors';
 import { classKeys, listMemberResults, listMembers, MEMBERS_PAGE_SIZE, removeMember } from '../api';
-import { formatDate, formatDateTime } from '../format';
+import { formatDate, formatDateTime } from '@/lib/format-date';
 import { StatTile } from './stat-tile';
 import { StatusLabel, percent } from './status-label';
 import { useTranslation } from 'react-i18next';
@@ -251,13 +251,18 @@ function MemberRow({ member, onOpen }: { member: ClassMember; onOpen: () => void
         </button>
       </DataTableCell>
 
-      <DataTableCell label={t('members.joined')} className="text-small text-text-muted">
+      {/* Kéo sát tên vì nút tên cao đủ 44 px. */}
+      <DataTableCell
+        label={t('members.joined')}
+        className="text-small text-text-muted max-lg:-mt-4"
+      >
         {formatDate(member.joinedAt)}
       </DataTableCell>
 
       <DataTableCell
         label={t('members.onTime')}
         align="right"
+        phone={{ span: 3 }}
         className="text-small tabular-nums font-semibold text-success"
       >
         {stats.onTime}
@@ -266,6 +271,7 @@ function MemberRow({ member, onOpen }: { member: ClassMember; onOpen: () => void
       <DataTableCell
         label={t('members.lateCol')}
         align="right"
+        phone={{ span: 3 }}
         className="text-small tabular-nums font-semibold text-warning"
       >
         {stats.late}
@@ -274,6 +280,7 @@ function MemberRow({ member, onOpen }: { member: ClassMember; onOpen: () => void
       <DataTableCell
         label={t('members.missed')}
         align="right"
+        phone={{ span: 3 }}
         className="text-small tabular-nums font-semibold text-danger"
       >
         {stats.missed}
@@ -282,6 +289,7 @@ function MemberRow({ member, onOpen }: { member: ClassMember; onOpen: () => void
       <DataTableCell
         label={t('members.average')}
         align="right"
+        phone={{ span: 3 }}
         className="text-small tabular-nums font-semibold text-text"
       >
         {score(stats.averageScore, t('results.none'))}
