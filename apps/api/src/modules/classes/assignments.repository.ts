@@ -159,6 +159,15 @@ export class AssignmentsRepository extends BaseRepository {
     };
   }
 
+  /** Một bài giao của lớp, `null` khi không thuộc lớp này hoặc bộ đã xoá. */
+  async findInClass(classId: string, id: string) {
+    const row = await this.prisma.assignment.findFirst({
+      where: { id, classId, set: { deletedAt: null } },
+      select: ASSIGNMENT_SELECT,
+    });
+    return row && toAssignment(row);
+  }
+
   /** Trả `false` nếu bài giao không thuộc lớp này. */
   async delete(classId: string, id: string): Promise<boolean> {
     const { count } = await this.prisma.assignment.deleteMany({ where: { id, classId } });

@@ -150,6 +150,7 @@ describe('kết quả lớp', () => {
     const response = await get(summaryUrl()).expect(200);
 
     expect(response.body.data).toEqual({
+      assignment: expect.objectContaining({ id: assignmentId, classId, setId, mode: 'MCQ' }),
       memberCount: 3,
       doneCount: 2,
       overdueCount: 1,

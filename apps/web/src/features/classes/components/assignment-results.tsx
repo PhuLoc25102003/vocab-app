@@ -381,16 +381,12 @@ export function AssignmentResults({
 }) {
   const { t } = useTranslation(['classes', 'common']);
   const backHref = `/classes/${classId}` as Route;
-  const assignments = useQuery({
-    queryKey: classKeys.assignments(classId),
-    queryFn: () => listAssignments(classId),
-  });
   const summary = useQuery({
     queryKey: classKeys.summary(classId, assignmentId),
     queryFn: () => getAssignmentSummary(classId, assignmentId),
   });
 
-  if (assignments.isPending || summary.isPending) {
+  if (summary.isPending) {
     return (
       <LoadingState label={t('results.loading')}>
         <Skeleton className="h-10 w-2/3" />
@@ -398,34 +394,25 @@ export function AssignmentResults({
       </LoadingState>
     );
   }
-  const assignment = assignments.data?.data.find((item) => item.id === assignmentId);
-  const missing =
-    (assignments.isSuccess && !assignment) ||
-    (summary.error instanceof HttpError && [403, 404].includes(summary.error.status));
-  if (missing) {
+  if (summary.isError) {
+    const missing = summary.error instanceof HttpError && [403, 404].includes(summary.error.status);
     return (
       <>
         <BackLink href={backHref} label={t('backToClass')} />
-        <EmptyState title={t('results.notFound')} description={t('results.notFoundHint')} />
-      </>
-    );
-  }
-  if (assignments.isError || summary.isError || !assignment) {
-    return (
-      <>
-        <BackLink href={backHref} label={t('backToClass')} />
-        <ErrorState
-          title={t('results.failed')}
-          description={t('checkNetwork')}
-          onRetry={() => {
-            void assignments.refetch();
-            void summary.refetch();
-          }}
-        />
+        {missing ? (
+          <EmptyState title={t('results.notFound')} description={t('results.notFoundHint')} />
+        ) : (
+          <ErrorState
+            title={t('results.failed')}
+            description={t('checkNetwork')}
+            onRetry={() => void summary.refetch()}
+          />
+        )}
       </>
     );
   }
 
+  const { assignment } = summary.data;
   const modes = assignment.modes?.length ? assignment.modes : [assignment.mode];
   const modesText = modes.map((mode) => t(`common:modes.${mode}`)).join(', ');
   const dueText = assignment.dueAt
