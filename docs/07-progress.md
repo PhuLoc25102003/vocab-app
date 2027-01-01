@@ -25,8 +25,8 @@ Tỉ lệ tính theo số đầu việc, không phản ánh khối lượng củ
 | 4. Luyện nói và offline | Luyện phát âm, học khi mất mạng            |       6 |       6 | Xong       |
 | 5. Vai trò và lớp học   | Tổng quan theo vai trò, giao và nộp bài    |      39 |      39 | Xong       |
 | 6. Đa ngôn ngữ          | Toàn bộ giao diện tiếng Việt và tiếng Anh  |      22 |      22 | Xong       |
-| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      95 |      95 | Xong       |
-| **Toàn dự án**          |                                            | **282** | **286** | **99%**    |
+| 7. Động lực và trò chơi | XP, chuỗi, xếp hạng, nhắc học, Mưa từ      |      96 |      96 | Xong       |
+| **Toàn dự án**          |                                            | **283** | **287** | **99%**    |
 
 ## Cách cập nhật
 
@@ -640,6 +640,7 @@ Thiết kế ở mục "5a. Danh sách lớn" của `docs/use-cases/06-vai-tro-v
 - [x] **7.90** Mở trang Bộ từ và menu trên thẻ nhanh hơn: dựng 8 thẻ đầu trước, menu chỉ dựng khi bấm lần đầu (issue #531) (#532).
 - [x] **7.91** Dòng danh sách trên điện thoại xếp theo cột cố định ở mọi trang quản lý, bài tập, kiểm tra và thống kê, không còn mục rớt dòng lẻ loi (issue #531) (#532).
 - [x] **7.92** Tìm rồi bấm ngay vào một bộ từ thì luôn mở đúng bộ đó, không còn bị kéo về trang tìm trên máy chậm (issue #531) (#532).
+- [x] **7.93** Mở lại trang tạo hoặc sửa bộ từ thì nội dung vừa gõ được nhận đúng, không còn báo thiếu tên hay lưu lại tên cũ; test web chạy qua React Compiler như bản build (#534).
 
 ## Quyết định cần chốt
 
