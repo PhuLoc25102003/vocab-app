@@ -150,6 +150,30 @@ describe('CreateSet', () => {
     await waitFor(() => expect(screen.getByLabelText('Tên bộ từ')).toHaveValue(''));
   });
 
+  it('mở lại trang đã ẩn thì tên vừa gõ vẫn được lưu, không báo thiếu tên', async () => {
+    vi.mocked(createSet).mockResolvedValue(summary);
+    const client = new QueryClient();
+    const page = (mode: 'visible' | 'hidden') => (
+      <QueryClientProvider client={client}>
+        <Activity mode={mode}>
+          <CreateSet />
+        </Activity>
+      </QueryClientProvider>
+    );
+    const { rerender } = render(page('visible'));
+    await userEvent.type(screen.getByLabelText('Tên bộ từ'), 'Unit 6');
+
+    rerender(page('hidden'));
+    rerender(page('visible'));
+    await waitFor(() => expect(screen.getByLabelText('Tên bộ từ')).toHaveValue(''));
+    await userEvent.type(screen.getByLabelText('Tên bộ từ'), 'Unit 7');
+    await save();
+
+    await waitFor(() => expect(createSet).toHaveBeenCalled());
+    expect(vi.mocked(createSet).mock.calls[0]?.[0]).toMatchObject({ title: 'Unit 7' });
+    expect(screen.queryByText('Hãy nhập tên bộ từ')).not.toBeInTheDocument();
+  });
+
   it('gắn lỗi của API vào đúng ô và giữ nguyên trang', async () => {
     vi.mocked(createSet).mockRejectedValue(
       new HttpError('Dữ liệu không hợp lệ', 400, ERROR_CODES.VALIDATION_ERROR, [

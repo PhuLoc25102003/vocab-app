@@ -152,7 +152,27 @@ interface SetFormProps {
   submitLabel?: string;
 }
 
-export function SetForm({
+/**
+ * Next giữ trang đã rời ở trạng thái ẩn, effect chạy lại khi trang hiện ra. Lúc đó dựng form mới
+ * để không còn dữ liệu của lần nhập trước. Không dùng `reset()`: nó xoá danh sách ô đã đăng ký và
+ * chờ `register()` chạy lại khi render, nhưng React Compiler ghi nhớ kết quả `register()` nên các ô
+ * mất liên kết với form, gõ gì cũng bị bỏ qua.
+ */
+export function SetForm(props: SetFormProps) {
+  const [visit, setVisit] = useState(0);
+  const hasMounted = useRef(false);
+
+  useEffect(() => {
+    if (hasMounted.current) {
+      setVisit((current) => current + 1);
+    }
+    hasMounted.current = true;
+  }, []);
+
+  return <SetFormFields key={visit} {...props} />;
+}
+
+function SetFormFields({
   cancelHref,
   defaultValues,
   onSubmit,
@@ -163,12 +183,10 @@ export function SetForm({
   const { t } = useTranslation('sets');
   const router = useRouter();
   const [initialValues] = useState(defaultValues);
-  const hasMounted = useRef(false);
   const {
     control,
     register,
     handleSubmit,
-    reset,
     setError,
     setFocus,
     setValue,
@@ -180,20 +198,13 @@ export function SetForm({
     defaultValues: initialValues,
   });
 
-  // Next giữ trang đã rời ở trạng thái ẩn. Effect chạy lại khi trang hiện ra,
-  // nên người dùng không thấy dữ liệu của lần nhập trước.
+  // Nếu có thẻ được import (nhiều hơn thẻ trống ban đầu), trigger kiểm tra lỗi ngay để hiện cảnh báo
   useEffect(() => {
-    if (hasMounted.current) {
-      reset(initialValues);
-    } else {
-      // Nếu có thẻ được import (nhiều hơn thẻ trống ban đầu), trigger kiểm tra lỗi ngay để hiện cảnh báo
-      const hasImportedCards = initialValues.cards.some((c) => c.term || c.definition);
-      if (hasImportedCards) {
-        void trigger();
-      }
+    const hasImportedCards = initialValues.cards.some((c) => c.term || c.definition);
+    if (hasImportedCards) {
+      void trigger();
     }
-    hasMounted.current = true;
-  }, [initialValues, reset, trigger]);
+  }, [initialValues, trigger]);
 
   // Sửa bộ có sẵn thì mọi thay đổi đều đáng hỏi. Tạo bộ mới thì chỉ hỏi khi đã gõ nội dung,
   // không hỏi khi chỉ thêm rồi xoá dòng trống.
