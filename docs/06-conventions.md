@@ -63,6 +63,7 @@ Cách chạy:
 
 - `npm test` chạy test của `shared`, `api` và `web`. Test của API cần Postgres, chạy `npm run db:up` trước.
 - Test của `shared` và `web` đặt cạnh code (`*.test.ts`, `*.test.tsx`). Test của API đặt trong `apps/api/test` để không lọt vào bản build, integration test đặt tên `*.integration.test.ts`.
+- Test của `web` chạy code đã qua React Compiler như bản build (`apps/web/vitest.config.mts`). Server component viết dạng `export async function` được loại trừ vì Next cũng không biên dịch phía server.
 - Integration test dùng database `<tên>_test`, lấy từ `DATABASE_URL`. Database này được tạo tự động và áp dụng migration trước khi chạy. Dữ liệu dev không bị đụng tới.
 - Dùng `createTestApp()` và `resetDatabase()` trong `apps/api/test/support`.
 
